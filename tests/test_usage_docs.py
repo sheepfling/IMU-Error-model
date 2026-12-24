@@ -14,6 +14,7 @@ import pytest
         ("docs/measurement-v1.md", 1),
         ("examples/imu_profiles/trimble.md", 1),
         ("examples/imu_profiles/caterpillar.md", 1),
+        ("examples/imu_profiles/analog-devices.md", 1),
         ("docs/catalog.md", 1),
         ("docs/catalog.md", 2),
         ("docs/catalog.md", 3),

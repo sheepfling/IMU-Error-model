@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Group ADIS16470 under adis1647x and add 19 inactive Analog Devices
+  variants with per-axis random walks and typed published performance.
+  The ADIS16470 key and its numerical configuration remain unchanged.
+
 - Browse manufacturers, families and sensor technologies across the catalog.
   Resolve model aliases and sourced part numbers with issuer and variant details.
 

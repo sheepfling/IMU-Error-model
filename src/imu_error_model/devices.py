@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from functools import cached_property
-from math import degrees
+from math import degrees, sqrt
 from pathlib import Path
 from types import MappingProxyType
 from typing import Literal, Protocol, runtime_checkable
@@ -13,7 +13,7 @@ from typing import Literal, Protocol, runtime_checkable
 from numpy.random import Generator, SeedSequence
 from pydantic.dataclasses import dataclass as validated_dataclass
 
-from .catalog import DeviceSpec, FamilyEnvelope, characterize, packaged_manifest, realize_scenario
+from .catalog import PublishedPerformance, DeviceSpec, FamilyEnvelope, characterize, packaged_manifest, realize_scenario
 from .characterizations import Characterization, ImuOverrides
 from .quantities import (
     AccelerationNoiseUnit, AccelerationUnit, AngularRateNoiseUnit, AngularRateUnit, DurationUnit, EngineeringUnit,
@@ -292,6 +292,7 @@ class Device:
     estimates: Mapping[str, Estimate]
     factory: Callable[[ImuConfig, Generator | None], ImuModelProtocol] = ImuModel
     product: Product | None = None
+    published: PublishedPerformance | None = None
 
     def __post_init__(self) -> None:
         if not self.name or "nominal" not in self.estimates:
@@ -404,10 +405,25 @@ class Device:
                 ("arw", config.gyroscope, "Angle random walk", "°/√h", degrees(60.0)),
                 ("vrw", config.accelerometer, "Velocity random walk", "m/s/√h", 60.0),
         ):
+            dependency = "gyro_noise" if key == "arw" else "accel_noise"
             if channel.noise_covariance is None:
-                dependency = "gyro_noise" if key == "arw" else "accel_noise"
                 result[key] = Parameter(description, unit, channel.white_noise_density * coefficient,
                                         EvidenceKind.DERIVED, dependencies=(dependency,))
+            else:
+                noise = result[dependency]
+                display = degrees(1.0) if key == "arw" else 1e6 / 9.80665
+                for i, axis_name in enumerate("xyz"):
+                    density = sqrt(max(0.0, channel.noise_covariance[i][i]))
+                    component = f"{dependency}_{axis_name}"
+                    result[component] = replace(
+                        noise, description=f"{noise.description} ({axis_name})", default=density * display,
+                        evidence=estimate.noise_evidence, distribution="fixed", sources=estimate.profile.metadata.sources,
+                    )
+                    result[f"{key}_{axis_name}"] = Parameter(
+                        f"{description} ({axis_name})", unit, density * coefficient,
+                        EvidenceKind.DERIVED, dependencies=(component,),
+                    )
+                ####
             ####
         ####
         return result
@@ -508,9 +524,18 @@ class PackagedProfiles:
             estimates = {"nominal": base}
             for label, variant in spec.alternatives.items():
                 estimates[label] = Estimate(variant.apply(profile, label), variant.description,
+                                            range_evidence=spec.range_evidence, rate_evidence=spec.rate_evidence,
                                             noise_evidence=EvidenceKind.ASSUMED)
             ####
-            yield Device(name, estimates, product=manifest.directory.products[name])
+            published = spec.published
+            if published and published.gyro_density_deg_s_sqrt_hz and "band_density" not in estimates:
+                estimates["band_density"] = Estimate(
+                    published.band_density(profile), "Direct density substitution. Spectral conventions may differ.",
+                    range_evidence=spec.range_evidence, rate_evidence=spec.rate_evidence,
+                    noise_evidence=EvidenceKind.ASSUMED,
+                )
+            ####
+            yield Device(name, estimates, product=manifest.directory.products[name], published=published)
         ####
     ####
 ####

@@ -265,3 +265,7 @@ Use `catalog.debug_devices()` for the ideal baseline, human benchmark
 and phone proxy. Hardware with an unknown manufacturer remains available
 by issuer. See the [Caterpillar assembly study](../examples/imu_profiles/caterpillar.md)
 for part lookup, shared slider assumptions and reported cross-references.
+
+The [Analog Devices comparison](../examples/imu_profiles/analog-devices.md)
+shows how to discover ordering suffixes and compare axis-specific
+`device.published` values with the simulated noise estimates.

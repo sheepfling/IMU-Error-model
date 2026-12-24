@@ -188,7 +188,21 @@
             "unit": "°/s/√Hz"
           }
         }
-      }
+      },
+      "published": {
+        "arw_deg_sqrt_h": [0.34, 0.34, 0.34],
+        "gyro_stability_deg_h": [8, 8, 8],
+        "gyro_temp_error_deg_s": [0.2, 0.2, 0.2],
+        "gyro_bandwidth_hz": [550, 550, 550],
+        "vrw_m_s_sqrt_h": [0.037, 0.037, 0.037],
+        "accel_stability_ug": [13, 13, 13],
+        "accel_temp_error_mg": 4,
+        "accel_density_ug_sqrt_hz": [100, 100, 100],
+        "accel_bandwidth_hz": 600,
+        "gyro_density_deg_s_sqrt_hz": [0.008, 0.008, 0.008]
+      },
+      "range_evidence": "published",
+      "rate_evidence": "derived"
     },
     "cat_5630598": {
       "description": "Cat 563-0598 · Cat lists 320 fitment and PWM output. No PWM encoding simulated. GS520 proxy for all values. Clipping disabled.",
@@ -219,6 +233,383 @@
       "range_evidence": "proxy",
       "rate_evidence": "proxy",
       "unknown_bandwidth": true
+    },
+    "ADIS16475-1": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.15, 0.15, 0.15],
+        "gyro_stability_deg_h": [2, 2, 2],
+        "gyro_temp_error_deg_s": [0.2, 0.2, 0.2],
+        "gyro_bandwidth_hz": [550, 550, 550],
+        "vrw_m_s_sqrt_h": [0.012, 0.012, 0.012],
+        "accel_stability_ug": [3.6, 3.6, 3.6],
+        "accel_temp_error_mg": 1,
+        "accel_density_ug_sqrt_hz": [23, 23, 23],
+        "accel_bandwidth_hz": 600,
+        "gyro_density_deg_s_sqrt_hz": [0.003, 0.003, 0.003],
+        "gyro_repeatability_deg_s": [0.7, 0.7, 0.7],
+        "accel_repeatability_mg": 1.4
+      }
+    },
+    "ADIS16477-1": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.15, 0.15, 0.15],
+        "gyro_stability_deg_h": [2, 2, 2],
+        "gyro_temp_error_deg_s": [0.2, 0.2, 0.2],
+        "gyro_bandwidth_hz": [550, 550, 550],
+        "vrw_m_s_sqrt_h": [0.037, 0.037, 0.037],
+        "accel_stability_ug": [13, 13, 13],
+        "accel_temp_error_mg": 3,
+        "accel_density_ug_sqrt_hz": [100, 100, 100],
+        "accel_bandwidth_hz": 600,
+        "gyro_density_deg_s_sqrt_hz": [0.003, 0.003, 0.003],
+        "gyro_repeatability_deg_s": [0.7, 0.7, 0.7],
+        "accel_repeatability_mg": 6
+      }
+    },
+    "ADIS16475-2": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.15, 0.15, 0.15],
+        "gyro_stability_deg_h": [2.5, 2.5, 2.5],
+        "gyro_temp_error_deg_s": [0.2, 0.2, 0.2],
+        "gyro_bandwidth_hz": [550, 550, 550],
+        "vrw_m_s_sqrt_h": [0.012, 0.012, 0.012],
+        "accel_stability_ug": [3.6, 3.6, 3.6],
+        "accel_temp_error_mg": 1,
+        "accel_density_ug_sqrt_hz": [23, 23, 23],
+        "accel_bandwidth_hz": 600,
+        "gyro_density_deg_s_sqrt_hz": [0.003, 0.003, 0.003],
+        "gyro_repeatability_deg_s": [0.7, 0.7, 0.7],
+        "accel_repeatability_mg": 1.4
+      }
+    },
+    "ADIS16477-2": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.15, 0.15, 0.15],
+        "gyro_stability_deg_h": [2.5, 2.5, 2.5],
+        "gyro_temp_error_deg_s": [0.2, 0.2, 0.2],
+        "gyro_bandwidth_hz": [550, 550, 550],
+        "vrw_m_s_sqrt_h": [0.037, 0.037, 0.037],
+        "accel_stability_ug": [13, 13, 13],
+        "accel_temp_error_mg": 3,
+        "accel_density_ug_sqrt_hz": [100, 100, 100],
+        "accel_bandwidth_hz": 600,
+        "gyro_density_deg_s_sqrt_hz": [0.003, 0.003, 0.003],
+        "gyro_repeatability_deg_s": [0.7, 0.7, 0.7],
+        "accel_repeatability_mg": 6
+      }
+    },
+    "ADIS16475-3": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.3, 0.3, 0.3],
+        "gyro_stability_deg_h": [7, 7, 7],
+        "gyro_temp_error_deg_s": [0.2, 0.2, 0.2],
+        "gyro_bandwidth_hz": [550, 550, 550],
+        "vrw_m_s_sqrt_h": [0.012, 0.012, 0.012],
+        "accel_stability_ug": [3.6, 3.6, 3.6],
+        "accel_temp_error_mg": 1,
+        "accel_density_ug_sqrt_hz": [23, 23, 23],
+        "accel_bandwidth_hz": 600,
+        "gyro_density_deg_s_sqrt_hz": [0.007, 0.007, 0.007],
+        "gyro_repeatability_deg_s": [0.7, 0.7, 0.7],
+        "accel_repeatability_mg": 1.4
+      }
+    },
+    "ADIS16477-3": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.3, 0.3, 0.3],
+        "gyro_stability_deg_h": [7, 7, 7],
+        "gyro_temp_error_deg_s": [0.2, 0.2, 0.2],
+        "gyro_bandwidth_hz": [550, 550, 550],
+        "vrw_m_s_sqrt_h": [0.037, 0.037, 0.037],
+        "accel_stability_ug": [13, 13, 13],
+        "accel_temp_error_mg": 3,
+        "accel_density_ug_sqrt_hz": [100, 100, 100],
+        "accel_bandwidth_hz": 600,
+        "gyro_density_deg_s_sqrt_hz": [0.007, 0.007, 0.007],
+        "gyro_repeatability_deg_s": [0.7, 0.7, 0.7],
+        "accel_repeatability_mg": 6
+      }
+    },
+    "ADIS16505-1": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.13, 0.13, 0.19],
+        "gyro_stability_deg_h": [1.5, 2.3, 1.7],
+        "gyro_temp_error_deg_s": [0.3, 0.7, 0.3],
+        "gyro_bandwidth_hz": [480, 480, 590],
+        "vrw_m_s_sqrt_h": [0.009, 0.009, 0.012],
+        "accel_stability_ug": [2.70224796439151, 2.70224796439151, 4.394976877934871],
+        "accel_temp_error_mg": 0.9993218887183698,
+        "accel_density_ug_sqrt_hz": [17.029260756731404, 17.029260756731404, 24.779103975363657],
+        "accel_bandwidth_hz": 750,
+        "gyro_repeatability_deg_s": [0.14, 1.4, 0.14],
+        "accel_repeatability_mg": 1.9986437774367396
+      }
+    },
+    "ADIS16507-1": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.13, 0.13, 0.19],
+        "gyro_stability_deg_h": [1.5, 2.3, 1.7],
+        "gyro_temp_error_deg_s": [0.3, 0.7, 0.3],
+        "gyro_bandwidth_hz": [480, 480, 590],
+        "vrw_m_s_sqrt_h": [0.039, 0.039, 0.033],
+        "accel_stability_ug": [12.746452662224105, 12.746452662224105, 13.66419725390424],
+        "accel_temp_error_mg": 1.4989828330775545,
+        "accel_density_ug_sqrt_hz": [89.73502674205768, 89.73502674205768, 74.64322678998435],
+        "accel_bandwidth_hz": 750,
+        "gyro_density_deg_s_sqrt_hz": [0.003, 0.003, 0.0043],
+        "gyro_repeatability_deg_s": [0.14, 1.4, 0.14],
+        "accel_repeatability_mg": 5.995931332310218
+      }
+    },
+    "ADIS16505-2": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.15, 0.15, 0.2],
+        "gyro_stability_deg_h": [2.2, 2.7, 1.6],
+        "gyro_temp_error_deg_s": [0.3, 0.7, 0.3],
+        "gyro_bandwidth_hz": [480, 480, 590],
+        "vrw_m_s_sqrt_h": [0.009, 0.009, 0.012],
+        "accel_stability_ug": [2.70224796439151, 2.70224796439151, 4.394976877934871],
+        "accel_temp_error_mg": 0.9993218887183698,
+        "accel_density_ug_sqrt_hz": [17.029260756731404, 17.029260756731404, 24.779103975363657],
+        "accel_bandwidth_hz": 750,
+        "gyro_repeatability_deg_s": [0.14, 1.4, 0.14],
+        "accel_repeatability_mg": 1.9986437774367396
+      }
+    },
+    "ADIS16507-2": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.15, 0.15, 0.2],
+        "gyro_stability_deg_h": [2.2, 2.7, 1.6],
+        "gyro_temp_error_deg_s": [0.3, 0.7, 0.3],
+        "gyro_bandwidth_hz": [480, 480, 590],
+        "vrw_m_s_sqrt_h": [0.039, 0.039, 0.033],
+        "accel_stability_ug": [12.746452662224105, 12.746452662224105, 13.66419725390424],
+        "accel_temp_error_mg": 1.4989828330775545,
+        "accel_density_ug_sqrt_hz": [89.73502674205768, 89.73502674205768, 74.64322678998435],
+        "accel_bandwidth_hz": 750,
+        "gyro_density_deg_s_sqrt_hz": [0.0034, 0.0034, 0.0046],
+        "gyro_repeatability_deg_s": [0.14, 1.4, 0.14],
+        "accel_repeatability_mg": 5.995931332310218
+      }
+    },
+    "ADIS16501": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.15, 0.15, 0.2],
+        "gyro_stability_deg_h": [2.7, 2.7, 2.7],
+        "gyro_temp_error_deg_s": [0.3, 0.7, 0.3],
+        "gyro_bandwidth_hz": [480, 480, 590],
+        "vrw_m_s_sqrt_h": [0.039, 0.039, 0.033],
+        "accel_stability_ug": [12.7, 12.7, 13.7],
+        "accel_temp_error_mg": 1.6,
+        "accel_density_ug_sqrt_hz": [89.6, 89.6, 89.6],
+        "accel_bandwidth_hz": 750,
+        "gyro_density_deg_s_sqrt_hz": [0.0043, 0.0043, 0.0034],
+        "gyro_repeatability_deg_s": [0.14, 1.4, 0.14],
+        "accel_repeatability_mg": 6
+      }
+    },
+    "ADIS16505-3": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.29, 0.29, 0.32],
+        "gyro_stability_deg_h": [7.5, 8.1, 4.9],
+        "gyro_temp_error_deg_s": [0.3, 0.7, 0.3],
+        "gyro_bandwidth_hz": [573, 573, 639],
+        "vrw_m_s_sqrt_h": [0.009, 0.009, 0.012],
+        "accel_stability_ug": [2.70224796439151, 2.70224796439151, 4.394976877934871],
+        "accel_temp_error_mg": 0.9993218887183698,
+        "accel_density_ug_sqrt_hz": [17.029260756731404, 17.029260756731404, 24.779103975363657],
+        "accel_bandwidth_hz": 750,
+        "gyro_repeatability_deg_s": [0.14, 1.4, 0.14],
+        "accel_repeatability_mg": 1.9986437774367396
+      }
+    },
+    "ADIS16507-3": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.29, 0.29, 0.32],
+        "gyro_stability_deg_h": [7.5, 8.1, 4.9],
+        "gyro_temp_error_deg_s": [0.3, 0.7, 0.3],
+        "gyro_bandwidth_hz": [573, 573, 639],
+        "vrw_m_s_sqrt_h": [0.039, 0.039, 0.033],
+        "accel_stability_ug": [12.746452662224105, 12.746452662224105, 13.66419725390424],
+        "accel_temp_error_mg": 1.4989828330775545,
+        "accel_density_ug_sqrt_hz": [89.73502674205768, 89.73502674205768, 74.64322678998435],
+        "accel_bandwidth_hz": 750,
+        "gyro_density_deg_s_sqrt_hz": [0.0061, 0.0061, 0.007],
+        "gyro_repeatability_deg_s": [0.14, 1.4, 0.14],
+        "accel_repeatability_mg": 5.995931332310218
+      }
+    },
+    "ADIS16500": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.29, 0.29, 0.32],
+        "gyro_stability_deg_h": [7.5, 8.1, 4.9],
+        "gyro_temp_error_deg_s": [0.3, 0.7, 0.3],
+        "gyro_bandwidth_hz": [573, 573, 639],
+        "vrw_m_s_sqrt_h": [0.039, 0.039, 0.033],
+        "accel_stability_ug": [12.746452662224105, 12.746452662224105, 13.66419725390424],
+        "accel_temp_error_mg": 1.4989828330775545,
+        "accel_density_ug_sqrt_hz": [89.73502674205768, 89.73502674205768, 74.64322678998435],
+        "accel_bandwidth_hz": 750,
+        "gyro_density_deg_s_sqrt_hz": [0.0061, 0.0061, 0.007],
+        "gyro_repeatability_deg_s": [0.14, 1.4, 0.14],
+        "accel_repeatability_mg": 5.995931332310218
+      }
+    },
+    "ADIS16575-2": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.2, 0.2, 0.2],
+        "gyro_stability_deg_h": [2, 2, 2],
+        "gyro_temp_error_deg_s": [0.05, 0.05, 0.05],
+        "gyro_bandwidth_hz": [519, 519, 519],
+        "vrw_m_s_sqrt_h": [0.0087, 0.0087, 0.0087],
+        "accel_stability_ug": [2.9, 2.9, 2.9],
+        "accel_temp_error_mg": 0.3,
+        "accel_density_ug_sqrt_hz": [14.9, 14.9, 14.9],
+        "accel_bandwidth_hz": 750,
+        "gyro_density_deg_s_sqrt_hz": [0.004, 0.004, 0.004],
+        "gyro_repeatability_deg_s": [0.08333333333333333, 0.08333333333333333, 0.08333333333333333],
+        "accel_repeatability_mg": 1.4
+      }
+    },
+    "ADIS16576-2": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.2, 0.2, 0.2],
+        "gyro_stability_deg_h": [2, 2, 2],
+        "gyro_temp_error_deg_s": [0.05, 0.05, 0.05],
+        "gyro_bandwidth_hz": [519, 519, 519],
+        "vrw_m_s_sqrt_h": [0.037, 0.037, 0.037],
+        "accel_stability_ug": [13, 13, 13],
+        "accel_temp_error_mg": 0.67,
+        "accel_density_ug_sqrt_hz": [80, 80, 80],
+        "accel_bandwidth_hz": 750,
+        "gyro_density_deg_s_sqrt_hz": [0.004, 0.004, 0.004],
+        "gyro_repeatability_deg_s": [0.08333333333333333, 0.08333333333333333, 0.08333333333333333],
+        "accel_repeatability_mg": 3
+      }
+    },
+    "ADIS16577-2": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.2, 0.2, 0.2],
+        "gyro_stability_deg_h": [2, 2, 2],
+        "gyro_temp_error_deg_s": [0.05, 0.05, 0.05],
+        "gyro_bandwidth_hz": [519, 519, 519],
+        "vrw_m_s_sqrt_h": [0.05, 0.05, 0.05],
+        "accel_stability_ug": [16, 16, 16],
+        "accel_temp_error_mg": 0.7,
+        "accel_density_ug_sqrt_hz": [82, 82, 82],
+        "accel_bandwidth_hz": 750,
+        "gyro_density_deg_s_sqrt_hz": [0.004, 0.004, 0.004],
+        "gyro_repeatability_deg_s": [0.08333333333333333, 0.08333333333333333, 0.08333333333333333],
+        "accel_repeatability_mg": 6
+      }
+    },
+    "ADIS16576-3": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.35, 0.35, 0.35],
+        "gyro_stability_deg_h": [7.5, 7.5, 7.5],
+        "gyro_temp_error_deg_s": [0.05555555555555555, 0.05555555555555555, 0.05555555555555555],
+        "gyro_bandwidth_hz": [546, 546, 546],
+        "vrw_m_s_sqrt_h": [0.037, 0.037, 0.037],
+        "accel_stability_ug": [13, 13, 13],
+        "accel_temp_error_mg": 0.67,
+        "accel_density_ug_sqrt_hz": [80, 80, 80],
+        "accel_bandwidth_hz": 750,
+        "gyro_density_deg_s_sqrt_hz": [0.006, 0.006, 0.006],
+        "gyro_repeatability_deg_s": [0.09444444444444444, 0.09444444444444444, 0.09444444444444444],
+        "accel_repeatability_mg": 3
+      }
+    },
+    "ADIS16577-3": {
+      "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "derived",
+      "published": {
+        "arw_deg_sqrt_h": [0.35, 0.35, 0.35],
+        "gyro_stability_deg_h": [7.5, 7.5, 7.5],
+        "gyro_temp_error_deg_s": [0.05555555555555555, 0.05555555555555555, 0.05555555555555555],
+        "gyro_bandwidth_hz": [546, 546, 546],
+        "vrw_m_s_sqrt_h": [0.05, 0.05, 0.05],
+        "accel_stability_ug": [16, 16, 16],
+        "accel_temp_error_mg": 0.7,
+        "accel_density_ug_sqrt_hz": [82, 82, 82],
+        "accel_bandwidth_hz": 750,
+        "gyro_density_deg_s_sqrt_hz": [0.006, 0.006, 0.006],
+        "gyro_repeatability_deg_s": [0.09444444444444444, 0.09444444444444444, 0.09444444444444444],
+        "accel_repeatability_mg": 6
+      }
     }
   },
   "directory": {
@@ -756,6 +1147,403 @@
         "aliases": [
           "GS420",
           "Trimble GS420"
+        ]
+      },
+      "ADIS16475-1": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16475"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16475-1BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16477-1": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16477"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16477-1BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16477.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16475-2": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16475"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16475-2BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16477-2": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16477"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16477-2BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16477.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16475-3": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16475"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16475-3BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16477-3": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16477"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16477-3BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16477.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16505-1": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16505"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16505-1BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16507-1": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16507"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16507-1BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16507.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16505-2": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16505"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16505-2BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16507-2": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16507"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16507-2BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16507.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16501": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16501-2"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16501-2BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16501.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16505-3": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16505"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16505-3BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16507-3": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16507"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16507-3BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16507.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16500": {
+        "manufacturer": "Analog Devices",
+        "aliases": [],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16500AMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16500.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16575-2": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16575"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16575-2BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16576-2": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16576"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16576-2BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16577-2": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16577"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16577-2BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16576-3": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16576"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16576-3BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ADIS16577-3": {
+        "manufacturer": "Analog Devices",
+        "aliases": [
+          "ADIS16577"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16577-3BMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
         ]
       }
     }

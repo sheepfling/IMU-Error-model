@@ -2,11 +2,12 @@
 
 from collections.abc import Mapping
 from enum import StrEnum
+from math import radians
 from functools import lru_cache
 from importlib.resources import files
 from typing import Literal, Self
 
-from pydantic import Field, StrictFloat, model_validator
+from pydantic import PositiveFloat, Field, StrictFloat, model_validator
 
 from .characterizations import (
     AccelerometerCharacterization, AccelerometerOverrides, Characterization, GyroscopeCharacterization,
@@ -23,7 +24,7 @@ from .quantities import (
     Evidence, EvidenceKind, Fixed, Fraction, FractionEstimate, FractionUnit, Specification, Unknown,
 )
 
-__all__ = ["CatalogManifest", "FamilyEnvelope", "ScenarioParameter", "profile_families", "scenario_parameters",
+__all__ = ["PublishedPerformance", "CatalogManifest", "FamilyEnvelope", "ScenarioParameter", "profile_families", "scenario_parameters",
            "profile_scenario"]
 
 
@@ -183,7 +184,59 @@ class Alternative(Specification):
 ####
 
 
+AxisTriplet = tuple[PositiveFloat, PositiveFloat, PositiveFloat]
+
+
+class PublishedPerformance(Specification):
+    """Typical datasheet metrics, in X/Y/Z order. Temperature errors are magnitudes."""
+
+    arw_deg_sqrt_h: AxisTriplet
+    vrw_m_s_sqrt_h: AxisTriplet
+    gyro_stability_deg_h: AxisTriplet
+    accel_stability_ug: AxisTriplet
+    gyro_repeatability_deg_s: AxisTriplet | None = None
+    accel_repeatability_mg: PositiveFloat | None = None
+    gyro_temp_error_deg_s: AxisTriplet
+    accel_temp_error_mg: PositiveFloat
+    gyro_bandwidth_hz: AxisTriplet
+    accel_bandwidth_hz: PositiveFloat
+    gyro_density_deg_s_sqrt_hz: AxisTriplet | None = None
+    accel_density_ug_sqrt_hz: AxisTriplet
+
+    def band_density(self, base: LoadedProfile) -> LoadedProfile:
+        """Substitute data sheet densities for both channels, preserving directional differences."""
+        if self.gyro_density_deg_s_sqrt_hz is None:
+            raise ValueError("incomplete gyro density data")
+        ####
+
+        def channel(axis: AxisConfig, densities: AxisTriplet, factor: float) -> AxisConfig:
+            x, y, z = (v * factor for v in densities)
+            scalar = x == y == z
+            covariance = None if scalar else ((x*x, 0, 0), (0, y*y, 0), (0, 0, z*z))
+            return AxisConfig.model_validate(axis.model_dump() | dict(
+                white_noise_density=x if scalar else 0.0, noise_covariance=covariance,
+            ))
+        ####
+
+        config = base.config
+        return LoadedProfile(
+            model_name=base.model_name, source_path=base.source_path, sample_period_s=base.sample_period_s,
+            metadata=ProfileMetadata.model_validate(base.metadata.model_dump() | dict(
+                active=False, revision=base.metadata.revision + "-band_density",
+            )),
+            config=ImuConfig(
+                accelerometer=channel(config.accelerometer, self.accel_density_ug_sqrt_hz, 9.80665e-6),
+                gyroscope=channel(config.gyroscope, self.gyro_density_deg_s_sqrt_hz, radians(1)),
+                output_scale_accelerometer=config.output_scale_accelerometer,
+                output_scale_gyroscope=config.output_scale_gyroscope,
+            ),
+        )
+    ####
+####
+
+
 class DeviceSpec(Specification):
+    published: PublishedPerformance | None = None
     description: str
     range_evidence: EvidenceKind = EvidenceKind.ESTIMATE
     rate_evidence: EvidenceKind = EvidenceKind.ESTIMATE
@@ -234,6 +287,7 @@ def packaged_manifest() -> CatalogManifest:
 def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: DeviceSpec) -> Characterization:
     """Promote fixed SI settings and shared estimates without changing the source profile."""
     a, g = profile.config.accelerometer, profile.config.gyroscope
+    white_only = "white_noise_only" in profile.metadata.tags
     estimate = Evidence(kind=EvidenceKind.ASSUMED if envelope else EvidenceKind.ESTIMATE)
     ranges = Evidence(kind=spec.range_evidence, sources=profile.metadata.sources)
     noise = Evidence(kind=spec.noise_evidence, sources=profile.metadata.sources)
@@ -251,6 +305,9 @@ def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: 
     ####
 
     def fraction(value: float) -> FractionEstimate:
+        if white_only:
+            return FractionEstimate(unit=FractionUnit.FRACTION, distribution=Unknown(), evidence=missing)
+        ####
         return FractionEstimate(unit=FractionUnit.FRACTION, distribution=Fixed(value=value), evidence=estimate)
     ####
 
@@ -262,7 +319,7 @@ def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: 
     ####
 
     def angle(axis: AxisConfig) -> AngleEstimate:
-        if envelope and axis.misalignment_std == 0:
+        if (envelope or white_only) and axis.misalignment_std == 0:
             return AngleEstimate(unit=AngleUnit.RADIAN, distribution=Unknown(), evidence=missing)
         ####
         return AngleEstimate(unit=AngleUnit.RADIAN, distribution=Fixed(value=axis.misalignment_std), evidence=estimate)
@@ -280,12 +337,12 @@ def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: 
         identity=profile.model_name, revision=profile.metadata.revision, description=spec.description, provenance=profile.metadata,
         baseline=profile.config, shared_scale=envelope is not None, shared_correlation=envelope is not None,
         accelerometer=AccelerometerCharacterization(
-            thermal=ThermalParameters.from_axis(a, missing if envelope else estimate),
+            thermal=ThermalParameters.from_axis(a, missing if envelope or white_only else estimate),
             white_noise_density=envelope.accel_noise if envelope else AccelerationNoiseEstimate(
                 unit=AccelerationNoiseUnit.SI, distribution=Fixed(value=a.white_noise_density)
                 if a.noise_covariance is None else Unknown(), evidence=noise if a.noise_covariance is None else missing),
             turn_on_bias_std=envelope.accel_start if envelope else (
-                accel(a.turn_on_bias_std) if isinstance(a.turn_on_bias_std, float) else None),
+                accel(a.turn_on_bias_std) if not white_only and isinstance(a.turn_on_bias_std, float) else None),
             bias_std=envelope.accel_bias if envelope else (
                 accel(a.bias_std) if isinstance(a.bias_std, float) and a.bias_correlation_time else None),
             bias_correlation_time=duration(a), scale_factor=scale(a), nonlinear_factor=fraction(a.nonlinear_factor),
@@ -295,12 +352,12 @@ def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: 
             AccelerationEstimate(unit=AccelerationUnit.SI, distribution=Unknown(), evidence=missing) if envelope else None,
         ),
         gyroscope=GyroscopeCharacterization(
-            thermal=ThermalParameters.from_axis(g, missing if envelope else estimate),
+            thermal=ThermalParameters.from_axis(g, missing if envelope or white_only else estimate),
             white_noise_density=envelope.gyro_noise if envelope else AngularRateNoiseEstimate(
                 unit=AngularRateNoiseUnit.SI, distribution=Fixed(value=g.white_noise_density)
                 if g.noise_covariance is None else Unknown(), evidence=noise if g.noise_covariance is None else missing),
             turn_on_bias_std=envelope.gyro_start if envelope else (
-                gyro(g.turn_on_bias_std) if isinstance(g.turn_on_bias_std, float) else None),
+                gyro(g.turn_on_bias_std) if not white_only and isinstance(g.turn_on_bias_std, float) else None),
             bias_std=envelope.gyro_bias if envelope else (
                 gyro(g.bias_std) if isinstance(g.bias_std, float) and g.bias_correlation_time else None),
             bias_correlation_time=duration(g), scale_factor=scale(g), nonlinear_factor=fraction(g.nonlinear_factor),

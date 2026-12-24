@@ -8,7 +8,7 @@ model_name: ADIS16470
 sample_period_s: 0.0005
 
 metadata:
-  family: adis16470
+  family: adis1647x
   vendor: "Analog Devices"
   grade: industrial
   revision: RevC

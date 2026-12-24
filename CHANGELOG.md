@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Discover device families, compare named estimates and construct seeded
+  device populations through the public catalog. Add an optional ADIS16470
+  noise estimate and a Trimble sensitivity study with an offline explorer.
+  Default packaged configurations and hardware selections are unchanged.
+
 - Add SI decoding for both output multipliers and use it throughout the
   examples. Ship inline typing information, trajectory test vectors and
   behavioral checks for alternate IMU implementations.

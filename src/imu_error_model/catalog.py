@@ -3,12 +3,12 @@
 import json
 from collections.abc import Mapping
 from importlib.resources import files
-from typing import Literal
+from typing import Literal, Self
 
 from numpy.random import default_rng
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .config import ImuConfig
+from .config import AxisConfig, ImuConfig
 from .example_profiles import list_example_profiles, load_example_profile
 from .profiles import LoadedProfile
 
@@ -22,8 +22,25 @@ class ScenarioParameter(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
     field: str
     unit: str
-    si_factor: float
+    description: str = ""
+    evidence: str = "assumed"
+    distribution: Literal["triangular"] = "triangular"
+    scale: Literal["linear", "log"] = "linear"
+    si_factor: float = Field(gt=0)
     anchors: tuple[float, float, float]
+
+    @model_validator(mode="after")
+    def check_anchors(self) -> Self:
+        low, mode, high = self.anchors
+        if not low <= mode <= high or low == high or (self.scale == "log" and low <= 0):
+            raise ValueError("expected ordered anchors and a nonempty slider range")
+        ####
+        axis, _, field = self.field.partition(".")
+        if axis not in ("accelerometer", "gyroscope", "both") or field not in AxisConfig.model_fields:
+            raise ValueError(f"unknown channel field {self.field}")
+        ####
+        return self
+    ####
 ####
 
 
@@ -60,6 +77,15 @@ def profile_scenario(
     """
     profile = load_example_profile(name)
     controls = scenario_parameters(profile.metadata.family)
+    return realize_scenario(profile, controls, preset, seed, values)
+####
+
+
+def realize_scenario(
+        profile: LoadedProfile, controls: Mapping[str, ScenarioParameter], preset: str,
+        seed: int | None, values: Mapping[str, float] | None,
+) -> LoadedProfile:
+    """Apply an advertised envelope to a validated base, including provider-owned profiles."""
     if not controls:
         raise ValueError(f"no sensitivity envelope for {profile.metadata.family}")
     ####
@@ -78,7 +104,7 @@ def profile_scenario(
         low, mode, high = spec.anchors
         draw = rng.triangular(low, mode, high) if rng is not None else spec.anchors[index]
         value = overrides.get(key, draw)
-        if not low <= value <= high:
+        if isinstance(value, bool) or not low <= value <= high:
             raise ValueError(f"{key} must be between {low} and {high} {spec.unit}")
         ####
         channel, field = spec.field.split(".")

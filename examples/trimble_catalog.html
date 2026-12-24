@@ -24,7 +24,7 @@ output,.number{font:600 15px monospace;color:#006f60}.pair{margin:14px 0}.pair s
 <div class="bar"><div class="bar" id="presets"><button>Optimistic</button><button>Nominal</button><button>Pessimistic</button><button>Draw device</button></div><span id="scenario" aria-live="polite"></span></div>
 <div class="grid">
 <section><h2>Device assumptions</h2><p class="note">Adjust one value or draw a seeded scenario. The same settings follow you across models.</p><div id="controls"></div></section>
-<section><small>White noise only · 100 Hz</small><h2>Predicted rate variation</h2>
+<section><small>White noise only · <span id="rate"></span></small><h2>Predicted rate variation</h2>
 <div class="pair"><span>Acceleration σ</span><b class="number" id="acc"></b></div>
 <div class="pair"><span>Angular rate σ</span><b class="number" id="gyro"></b></div>
 <hr><h2>Gyro Allan deviation</h2>
@@ -45,7 +45,6 @@ output,.number{font:600 15px monospace;color:#006f60}.pair{margin:14px 0}.pair s
 <script>
 const data=/*CATALOG*/;
 const el=id=>document.getElementById(id), specs=Object.values(data.controls);
-const titles=['Accelerometer noise','Gyroscope noise','Accelerometer in-run bias σ','Gyroscope in-run bias σ','Accelerometer startup σ','Gyroscope startup σ','Scale error','Bias correlation time'];
 const buttons=[...el('presets').children], model=el('model');
 data.profiles.forEach((p,i)=>model.add(new Option(p.model_name.slice(8),i)));
 model.selectedIndex=data.profiles.findIndex(p=>p.model_name==='TRIMBLE_GS520');
@@ -53,7 +52,7 @@ let values=[], mode=1, seed=-1, doc;
 const fmt=n=>Number(n.toPrecision(5));
 const sliders=specs.map((spec,i)=>{
   const box=document.createElement('div');
-  box.innerHTML='<label for="p'+i+'">'+titles[i]+'<output id="v'+i+'"></output></label><input type="range" id="p'+i+'" min="'+spec.anchors[0]+'" max="'+spec.anchors[2]+'" step="any">';
+  box.innerHTML='<label for="p'+i+'">'+spec.description+'<output id="v'+i+'"></output></label><input type="range" id="p'+i+'" min="'+spec.anchors[0]+'" max="'+spec.anchors[2]+'" step="any">';
   el('controls').append(box);
   const slider=el('p'+i);
   slider.oninput=()=>{mode=-1;values[i]=Number(slider.value);render()};
@@ -61,12 +60,8 @@ const sliders=specs.map((spec,i)=>{
 });
 function render(){
   doc=structuredClone(data.profiles[model.selectedIndex]);
-  const name=doc.model_name.slice(8);
-  el('basis').textContent=({
-    GS520:'GS520 · Published ±20 g and ±250°/s. Reported 100 Hz output. Clipping enabled.',
-    GS510:'GS510 · Unverified GS520 proxy for range, timing and errors. Clipping disabled.',
-    EC520:'EC520 · Integrated IMU. GS520 timing and ranges assumed. Filtering unknown. Clipping disabled.'
-  })[name]+' All noise and bias values are estimates.';
+  el('basis').textContent=data.descriptions[model.selectedIndex]+' All noise and bias values are estimates.';
+  el('rate').textContent=fmt(1/doc.sample_period_s)+' Hz';
   buttons.forEach((b,i)=>b.classList.toggle('active',i===mode));
   const label=mode===3?'sample-'+seed:mode<0?'custom':buttons[mode].textContent.toLowerCase();
   el('scenario').textContent=mode===3?'Device seed '+seed:label;
@@ -77,9 +72,10 @@ function render(){
     const [axis,field]=s.field.split('.');
     for(const a of axis==='both'?['accelerometer','gyroscope']:[axis]) doc[a][field]=values[i]*s.si_factor;
   });
-  const n=values[1], a=doc.accelerometer.white_noise_density;
-  el('acc').textContent=fmt(a*10)+' m/s²';
-  el('gyro').textContent=fmt(n*10)+' °/s';
+  const n=doc.gyroscope.white_noise_density*180/Math.PI, a=doc.accelerometer.white_noise_density;
+  const rateFactor=1/Math.sqrt(doc.sample_period_s);
+  el('acc').textContent=fmt(a*rateFactor)+' m/s²';
+  el('gyro').textContent=fmt(n*rateFactor)+' °/s';
   el('arw').textContent=fmt(n*60)+' °/√h';
   el('vrw').textContent=fmt(a*60)+' m/s/√h';
   const pair=(x,y)=>fmt(x)+' m/s² · '+fmt(y*180/Math.PI)+' °/s';
@@ -97,7 +93,7 @@ function render(){
     chart+='<path stroke="#dde5e2" d="M60 '+h+'H356M'+x+' 12V156"/><g font-size="12" fill="#48645d"><text text-anchor="end" x="54" y="'+(h+4)+'">'+(10**-i).toFixed(i)+'</text><text text-anchor="middle" x="'+x+'" y="178">'+fmt(10**(i-2))+'</text></g>';
   }
   const line=k=>'M60 '+y(k*10)+'L356 '+y(k/10);
-  el('plot').innerHTML=chart+'<path stroke="#05796a" stroke-width="3" d="'+line(n)+'"/><path stroke="#cb8828" stroke-width="2" stroke-dasharray="5 5" d="'+line(.01)+'"/>';
+  el('plot').innerHTML=chart+'<path stroke="#05796a" stroke-width="3" d="'+line(n)+'"/><path stroke="#cb8828" stroke-width="2" stroke-dasharray="5 5" d="'+line(data.controls.gyro_noise.anchors[1])+'"/>';
   el('sources').replaceChildren(...doc.metadata.sources.map(s=>{let a=document.createElement('a');a.href=s.url;a.textContent=new URL(s.url).hostname;return a}));
 }
 buttons.forEach((b,i)=>b.onclick=()=>{mode=i;values=i===3?[...data.draws[seed=(seed+1)%data.draws.length]]:specs.map(s=>s.anchors[i]);render()});

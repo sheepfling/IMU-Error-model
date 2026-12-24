@@ -48,7 +48,20 @@ estimator integration and checking an alternative implementation.
 
 ## Explore sensor families
 
-Use `profile_families()` to discover related models. The
+The [device catalog](docs/catalog.md) supports search, comparison and
+third-party profile providers. From this checkout try the following.
+
+```python
+from imu_error_model import catalog
+
+print(catalog.search(vendor="Trimble"))
+print(catalog["ADIS16470"].compare_profiles())
+device = catalog["trimble_gs520"]
+print(device.parameters["gyro_noise"])
+model = device.create("nominal", gyro_noise=0.015)
+```
+
+The
 [Trimble Earthworks study](examples/imu_profiles/trimble.md) includes
 the GS510, GS520 and EC520, an offline slider page, seeded parameter
 sampling and reproducible stationary measurements. These opt-in candidates

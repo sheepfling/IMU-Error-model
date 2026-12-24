@@ -138,6 +138,20 @@ are compiled into cached read-only NumPy arrays for reuse on the sampling hot
 path; temperature-dependent states and timestep-dependent transitions remain
 dynamic.
 
+For either channel, `nonlinear_factor` is the fractional gain error at
+full scale. The model multiplies the scaled rate by
+`1 + nonlinear_factor * ||input / measurement_range||²`. A nonzero
+coefficient requires a positive range, even with `apply_clipping=False`.
+The gain is shared across axes. For example, inputs `(3, 4, 0)` and
+`(5, 0, 0)` have the same gain. A full-scale percentage alone does not
+establish a per-axis response curve or a bound for mixed-axis inputs.
+At 1 g on the ±40 g ADIS16470 estimate, this term adds 9.375 ppm.
+
+Clipping acts on individual rate components before quantization. Rounding
+can therefore exceed a limit by up to half a step. Both increments and
+their rate properties retain the product of channel and global output
+scales. Divide by that product to recover SI values.
+
 Configuration loading accepts plain mappings, streams, and extension-selected
 files:
 

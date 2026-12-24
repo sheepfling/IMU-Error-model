@@ -18,8 +18,20 @@ metadata:
     - url: "https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20260310200635/https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit"
         - "https://web.archive.org/web/*/https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit"
         - "https://archive.is/?run=1&url=https%3A%2F%2Faerospace.honeywell.com%2Fus%2Fen%2Fproducts-and-services%2Fproducts%2Fnavigation-and-sensors%2Finertial-measurement-units%2Fhg5700-inertial-measurement-unit"
+    - url: "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20260310204958/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false"
+        - "https://web.archive.org/web/*/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false"
+    - url: "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/*/https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf"
   tags: [ candidate, gyro_technology_rlg, accel_technology_quartz_vba ]
   active: false
 

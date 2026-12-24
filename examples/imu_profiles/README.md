@@ -78,20 +78,22 @@ validated `metadata` containing:
 - searchable `tags` and an `active` flag
 - one or more `sources`
 
-Each source records its public `url`, review `date`, and optional backup links
-in `archive_urls`:
+Each source records its public URL and review date. Use a full UTC timestamp
+for a dated capture. A wildcard opens the archive index.
 
 ```yaml
 sources:
-  - url: "https://example.com/datasheet.pdf"
-    date: "2026-07-26"
+  - url: "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf"
+    date: "2026-02-23"
+    role: datasheet
     archive_urls:
-      - "https://web.archive.org/web/20260726/https://example.com/datasheet.pdf"
+      - "https://web.archive.org/web/20250917104040/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf"
+      - "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf"
 ```
 
-These dates record provenance review dates, not asserted publication dates.
-The source links are stored as structured profile data; nearby comments explain
-assumptions but are not parsed as provenance.
+The default role is `reference`. Reserve `datasheet`, `specification` and
+`part_listing` for evidence about the device itself. A proxy keeps its
+borrowed sheet as a reference. See the [catalog review workflow](../../docs/catalog.md#review-hardware-sources).
 
 ## Loading a profile
 

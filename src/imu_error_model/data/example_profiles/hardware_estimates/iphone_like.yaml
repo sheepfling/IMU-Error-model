@@ -21,6 +21,7 @@ metadata:
     - url: "https://support.apple.com/en-us/111829"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20260219161740/https://support.apple.com/en-us/111829"
         - "https://web.archive.org/web/*/https://support.apple.com/en-us/111829"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fsupport.apple.com%2Fen-us%2F111829"
     - url: "https://www.ifixit.com/Guide/iPhone%2B15%2BPro%2BMax%2BChip%2BID/165320"
@@ -31,6 +32,7 @@ metadata:
     - url: "https://www.mdpi.com/1424-8220/23/17/7609"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20260201121332/https://www.mdpi.com/1424-8220/23/17/7609"
         - "https://web.archive.org/web/*/https://www.mdpi.com/1424-8220/23/17/7609"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fwww.mdpi.com%2F1424-8220%2F23%2F17%2F7609"
   tags: [ candidate, benchmark, gyro_technology_mems_vibratory, accel_technology_mems ]

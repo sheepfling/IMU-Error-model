@@ -34,7 +34,7 @@ def test_all_hardware_examples_load_with_provenance(
         assert sources
         assert all(source.url.scheme in {"http", "https"} for source in sources)
         assert all(len(source.date.isoformat()) == 10 for source in sources)
-        assert all(source.archive_urls is not None for source in sources)
+        assert all(source.archive_urls for source in sources)
         assert all(
             archive_url.scheme in {"http", "https"}
             for source in sources

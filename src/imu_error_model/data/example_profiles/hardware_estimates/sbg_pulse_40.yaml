@@ -18,12 +18,15 @@ metadata:
         - "https://archive.is/?run=1&url=https%3A%2F%2Fwww.sbg-systems.com%2Fimu%2Fpulse-40%2F"
     - url: "https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications"
       date: "2025-05-01"
+      role: specification
       archive_urls:
         - "https://web.archive.org/web/*/https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fsupport.sbg-systems.com%2Fsc%2Fimu%2Flatest%2Flegacy-pulse-40-v1%2Fperformance-specifications"
     - url: "https://www.sbg-systems.com/wp-content/uploads/Pulse-40_IMU-Leaflet.pdf"
       date: "2025-05-01"
+      role: datasheet
       archive_urls:
+        - "https://web.archive.org/web/20220204161653/https://www.sbg-systems.com/wp-content/uploads/Pulse-40_IMU-Leaflet.pdf"
         - "https://web.archive.org/web/*/https://www.sbg-systems.com/wp-content/uploads/Pulse-40_IMU-Leaflet.pdf"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fwww.sbg-systems.com%2Fwp-content%2Fuploads%2FPulse-40_IMU-Leaflet.pdf"
   tags: [ "baseline", "gyro_technology_mems_vibratory", "accel_technology_mems", "temperature_dependent" ]

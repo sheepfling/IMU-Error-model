@@ -329,7 +329,8 @@ class PublishedPerformance(Specification):
         if self.source is None:
             raise ValueError("isolated walk requires a performance reference")
         ####
-        source = ProfileSource(url=self.source.url, date=self.source.date)
+        source = ProfileSource(url=self.source.url, date=self.source.date, archive_urls=self.source.archive_urls,
+                               role=self.source.role)
         label = f"-{self.original.condition.value}" if self.original else ""
         return LoadedProfile(
             model_name=base.model_name, source_path=base.source_path, sample_period_s=base.sample_period_s,

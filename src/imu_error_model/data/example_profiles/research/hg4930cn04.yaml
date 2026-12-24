@@ -12,8 +12,12 @@ metadata:
   active: false
   tags: [candidate, white_noise_only, gyro_technology_mems_vibratory, accel_technology_mems]
   sources:
-    - url: "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false"
+    - url: "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf"
       date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20261005040859/https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf"
+        - "https://web.archive.org/web/*/https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf"
 accelerometer:
   measurement_range: 196.13299999999998
   apply_clipping: false

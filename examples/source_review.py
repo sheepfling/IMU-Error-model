@@ -1,0 +1,86 @@
+"""Generate an offline index of public hardware references and dated captures."""
+
+from html import escape
+from pathlib import Path
+
+from pydantic import BaseModel, Field, TypeAdapter
+
+from imu_error_model import DeviceKind, catalog
+
+
+class PublicCheck(BaseModel, extra="forbid"):
+    checked_on: str
+    result: str
+####
+
+
+class Inspection(BaseModel, extra="forbid"):
+    edition: str
+    inspected_on: str
+    sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    warning: str
+####
+
+
+def link(url: str, label: str) -> str:
+    return f'<a href="{escape(url)}" target="_blank" rel="noreferrer">{escape(label)}</a>'
+####
+
+
+def render() -> str:
+    register = Path(__file__).with_name("imu_profiles") / "archive_checks.json"
+    checks = TypeAdapter(dict[str, Inspection]).validate_json(register.read_bytes())
+    public_checks = TypeAdapter(dict[str, PublicCheck]).validate_json(
+        register.with_name("public_checks.json").read_bytes()
+    )
+    devices = catalog.search(kind=DeviceKind.HARDWARE)
+    rows = []
+    for device in devices:
+        references = []
+        for source in device.documentation:
+            public = link(str(source.url), source.role.value.replace("_", " "))
+            result = public_checks.get(str(source.url))
+            if result:
+                public += f" ({escape(result.result)}, {escape(result.checked_on)})"
+            ####
+            history = link(source.wayback_history, "History")
+            capture = "No dated capture"
+            info = ""
+            if source.snapshot_url and source.snapshot_time:
+                url = str(source.snapshot_url)
+                capture = link(url, source.snapshot_time.strftime("%Y-%m-%d %H:%M:%S UTC"))
+                check = checks.get(url)
+                info = "Indexed only"
+                if check:
+                    info = (f"{escape(check.edition)} <strong>{escape(check.warning)}</strong>"
+                            f"<details><summary>Inspected {escape(check.inspected_on)}</summary>"
+                            f"SHA-256 <code>{check.sha256}</code></details>")
+                ####
+            ####
+            references.append(f"<p>{public} · {history} · {capture}<br>{info}</p>")
+        ####
+        rows.append(f"<tr><th>{escape(device.name)}</th><td>{''.join(references)}</td></tr>")
+    ####
+    return f"""<!doctype html><html lang="en"><meta charset="utf-8">
+<title>IMU source review</title>
+<style>
+body{{max-width:960px;margin:3em auto;font:16px/1.5 system-ui;color:#183448;padding:1em}}
+table{{width:100%;border-collapse:collapse}} th,td{{text-align:left;border-top:1px solid #adc;padding:1em}}
+a{{color:#065c95}} strong{{color:#a43806}} summary{{cursor:pointer}} code{{overflow-wrap:anywhere}}
+p{{margin:.4em 0}} @media print{{tr{{break-inside:avoid}}}}
+</style>
+<h1>IMU source review</h1><p>{len(devices)} hardware entries including inactive estimates.
+Public links show the last direct HTTP check. Access may vary by client.
+History opens a search. Timestamps open archived copies. Inspection identifies the file only.
+Check each grade and condition before accepting parameters. Part listings establish identity only.</p>
+<table><thead><tr><th>Model</th><th>Public link · Archive · Edition</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table></html>"""
+####
+
+
+if __name__ == "__main__":
+    output = Path("artifacts/source-review.html")
+    output.parent.mkdir(exist_ok=True)
+    output.write_text(render(), encoding="utf-8")
+    print(output.resolve())
+####

@@ -14,6 +14,15 @@ metadata:
   sources:
     - url: "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf"
       date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20240529213139/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf"
+        - "https://web.archive.org/web/*/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf"
+    - url: "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/*/https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf"
 accelerometer:
   measurement_range: 156.9064
   apply_clipping: false

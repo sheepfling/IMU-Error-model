@@ -19,7 +19,7 @@ from .quantities import (
     AccelerationNoiseUnit, AccelerationUnit, AngularRateNoiseUnit, AngularRateUnit, DurationUnit, EngineeringUnit,
     EvidenceKind, FractionUnit, ParameterEstimate, Specification,
 )
-from .config import ImuConfig, ProfileSource
+from .config import ImuConfig, ProfileSource, SourceRole
 from .discovery import (
     Company, CompanyLink, DeviceKind, DeviceRelationship, PartNumber, Product, SensorTechnology, normalized,
 )
@@ -376,6 +376,12 @@ class Device:
         presets = ("optimistic", "pessimistic") if envelope and envelope.sliders() else ()
         draws = ("stochastic",) if self.supports_sampling else ()
         return (*self.estimates, *presets, *draws)
+    ####
+
+    @property
+    def documentation(self) -> tuple[ProfileSource, ...]:
+        """Public documentation for this assembly, excluding borrowed proxy references."""
+        return tuple(s for s in self.sources() if s.role != SourceRole.REFERENCE)
     ####
 
     def sources(self, profile: str = "nominal") -> tuple[ProfileSource, ...]:

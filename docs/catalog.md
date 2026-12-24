@@ -26,6 +26,46 @@ for name, params in chip.compare_profiles().items():
 print(chip.sources("band_density"))
 ```
 
+## Review hardware sources
+
+```python
+from imu_error_model import DeviceKind, catalog
+
+for device in catalog.search(kind=DeviceKind.HARDWARE):
+    for source in device.documentation:
+        print(device.name, source.role, source.url, source.date)
+        print(source.snapshot_time, source.snapshot_url or source.wayback_history)
+```
+
+Run `python examples/source_review.py` from the checkout and open
+`artifacts/source-review.html`. This includes inactive variants. The ideal,
+human and iPhone-like examples have no physical part to confirm. Use
+`device.sources()` for all references, including proxy assumptions.
+
+The review date records when a contributor consulted a source. A Wayback
+timestamp identifies a capture of that URL in UTC. A history link only
+searches the index. No network requests occur during catalog lookup.
+A missing capture means none has been recorded here.
+
+For each model, compare the public and archived editions, order code,
+test conditions, units and relevant table rows. Check the replay timestamp
+after redirects. To reproduce a file hash, insert `id_` immediately after
+the timestamp in the replay URL and hash the downloaded PDF with SHA-256.
+Record the edition, inspection date, digest and any warning in
+[archive checks](../examples/imu_profiles/archive_checks.json).
+Record the date and result of a direct GET for each public link in
+[public checks](../examples/imu_profiles/public_checks.json).
+A failed request may reflect site access restrictions or a moved file.
+File inspection leaves numerical confirmation open.
+
+As of 2026-12-24, five Cat assemblies and the GS510 have parts listings
+only. Pulse-20 still needs a dated datasheet. The HG1120 landing page PDF
+is from March 2018. Use the October 2019 capture for the catalog estimates.
+The Pulse-40 leaflet link now redirects to V2. Use the archived leaflet
+and legacy performance page for V1. The archived MK012EN describes V1,
+the Pulse-80 sheet is preliminary and the ADIS16575/76/77 sheet is Rev 0.
+Check newer editions separately.
+
 ## Work with physical quantities
 
 Use `catalog.family("trimble_earthworks")` for typed membership and the

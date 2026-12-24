@@ -14,6 +14,10 @@ metadata:
   sources:
     - url: "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf"
       date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20261027101820/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf"
+        - "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf"
 accelerometer:
   measurement_range: 78.4532
   apply_clipping: false

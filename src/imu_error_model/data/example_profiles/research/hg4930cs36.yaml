@@ -14,6 +14,15 @@ metadata:
   sources:
     - url: "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false"
       date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20260310055546/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false"
+        - "https://web.archive.org/web/*/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false"
+    - url: "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-v1-en.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/*/https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-v1-en.pdf"
 accelerometer:
   measurement_range: 196.13299999999998
   apply_clipping: false

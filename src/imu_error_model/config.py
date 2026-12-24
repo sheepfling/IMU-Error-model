@@ -1,4 +1,6 @@
-from datetime import date
+from datetime import date, datetime, timezone
+from enum import StrEnum
+import re
 from typing import Annotated, Self
 
 from numpy import all as all_values, allclose, asarray, isfinite, linalg
@@ -296,15 +298,60 @@ class ImuConfig(BaseModel):
 ####
 
 
+class SourceRole(StrEnum):
+    REFERENCE = "reference"
+    DATASHEET = "datasheet"
+    SPECIFICATION = "specification"
+    PART_LISTING = "part_listing"
+####
+
+
 class ProfileSource(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    role: SourceRole = SourceRole.REFERENCE
     url: Annotated[HttpUrl, Field(description="Canonical public URL for the referenced page or file.")]
     date: Annotated[date, Field(description="Date on which the source was reviewed for this profile.")]
     archive_urls: Annotated[
         tuple[HttpUrl, ...],
         Field(description="Optional archive.org, archive.is, or other backup URLs for this source."),
     ] = ()
+
+    @property
+    def wayback_history(self) -> str:
+        """Search captures of the document, ignoring page anchors."""
+        return "https://web.archive.org/web/*/" + str(self.url).split("#")[0]
+    ####
+
+    @property
+    def snapshot_url(self) -> HttpUrl | None:
+        """First exact Wayback capture listed for this resource. Content may differ by edition."""
+        return next((link for link in self.archive_urls if self._capture_time(link)), None)
+    ####
+
+    @property
+    def snapshot_time(self) -> datetime | None:
+        """Capture timestamp in UTC, independent of publication and review dates."""
+        for link in self.archive_urls:
+            timestamp = self._capture_time(link)
+            if timestamp:
+                return timestamp
+            ####
+        ####
+        return None
+    ####
+
+    def _capture_time(self, link: HttpUrl) -> datetime | None:
+        match = re.fullmatch(r"https?://web\.archive\.org/web/([0-9]{14})(?:id_)?/(https?://.+)", str(link))
+        if not match or match[2].split("#")[0] != str(self.url).split("#")[0]:
+            return None
+        ####
+        try:
+            return datetime.strptime(match[1], "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+        except ValueError:
+            return None
+        ####
+    ####
 ####
 
 

@@ -1,0 +1,134 @@
+{
+  "https://web.archive.org/web/20220204161653/https://www.sbg-systems.com/wp-content/uploads/Pulse-40_IMU-Leaflet.pdf": {
+    "edition": "Pulse-40 v1.0 Feb 2022",
+    "inspected_on": "2026-12-24",
+    "sha256": "6e35b307b944bfe1e3329589a1e902a726dc798e6b1e998f23fc2235a7f1fa38",
+    "warning": "Legacy V1. Live link redirects to V2. Use the V1 performance page."
+  },
+  "https://web.archive.org/web/20240409024922/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf": {
+    "edition": "ADIS16507 Rev A",
+    "inspected_on": "2026-12-24",
+    "sha256": "52500b70664ba64eba57783c3f3dc4c93d9506b94e1ae0238d8ad4c8c8be40fc",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20240416050624/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf": {
+    "edition": "ADIS16477 Rev E",
+    "inspected_on": "2026-12-24",
+    "sha256": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20240529213139/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf": {
+    "edition": "N61-1524-000-005 Oct 2019",
+    "inspected_on": "2026-12-24",
+    "sha256": "64cf6906255cc6d2d8f3aeae5f662b73a78c0c70080d8128884ce6ecf48ff012",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20240720122026/https://www.sitechnorcal.com/sites/default/files/2022-08/SpecSheet-GS520_Sensor.pdf": {
+    "edition": "GS520 2017",
+    "inspected_on": "2026-12-24",
+    "sha256": "b54c8887a4670bd919b414be4325c16376a85d48f4bbfd21426e91b9940ce14b",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20240911211342/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf": {
+    "edition": "ADIS16505 Rev C",
+    "inspected_on": "2026-12-24",
+    "sha256": "08ec4726d0b99939a168380d4c6e1387e66012908a3105665acd0fbd5a23c477",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20250316063854/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf": {
+    "edition": "MK012EN preliminary Feb 2022",
+    "inspected_on": "2026-12-24",
+    "sha256": "ef1a2d6f9cd2c900375becfb1d9216ec774bb97488fabe237b5119ce17bdfb5b",
+    "warning": "V1 hardware. The live URL now serves V2."
+  },
+  "https://web.archive.org/web/20250322004700/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf": {
+    "edition": "ADIS16575/76/77 Rev 0",
+    "inspected_on": "2026-12-24",
+    "sha256": "c934ac2e06737a7a6537dcf85338e0460a0fc87c08b3878b32ec4c0fd3a8e5cc",
+    "warning": "Earlier than Rev A."
+  },
+  "https://web.archive.org/web/20250425082837/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf": {
+    "edition": "MK062EN preliminary v1.2 Mar 2025",
+    "inspected_on": "2026-12-24",
+    "sha256": "c3516f048a042c42f914769eed77d632601e81f52396bd489a1c026a728875b2",
+    "warning": "Earlier than v2.1 Oct 2026."
+  },
+  "https://web.archive.org/web/20250809230818/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16501.pdf": {
+    "edition": "ADIS16501 Rev B",
+    "inspected_on": "2026-12-24",
+    "sha256": "ca279538663f8d237cea64467465f7e6b40f9ee53e972d028b0a03fe661e9fee",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20250819035030/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16500.pdf": {
+    "edition": "ADIS16500 Rev A",
+    "inspected_on": "2026-12-24",
+    "sha256": "e928fd4d3cb466daeca98e675b670ae8b124ffc10f3fd57b143c3c42128c6a2d",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20250909134043/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf": {
+    "edition": "N61-1637-001-002 Dec 2018",
+    "inspected_on": "2026-12-24",
+    "sha256": "418085cdabc6701f9b7595a32a6a19399fba43f4e369387aa0ebfac0b2a834e8",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20250917104040/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf": {
+    "edition": "ADIS16470 Rev C",
+    "inspected_on": "2026-12-24",
+    "sha256": "9dfd66104949ab8a8ec69612d2adde25ee9a8d1293e3331db0bffafa22d93523",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20251007122640/https://www.sitech-japan.com/stj/file/solutions/Spec_Sheet-EC520.pdf": {
+    "edition": "EC520 2017",
+    "inspected_on": "2026-12-24",
+    "sha256": "c1bb71db09b4f940291e30996501e574316489d6d74ed1e0b3605a3c55b75458",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260123092034/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit/documents/hon-aero-n61-1638-000-000-hg9900-inertial-measurement-unit-brochure-en.pdf?download=false": {
+    "edition": "N61-1638-001-002 Dec 2018",
+    "inspected_on": "2026-12-24",
+    "sha256": "e8e9522904f3c23efd44efbbbb9c337e33ee76b40afbb65e238d3b7b5fabf925",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260310055546/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false": {
+    "edition": "N61-2067-000-012 Oct 2019",
+    "inspected_on": "2026-12-24",
+    "sha256": "8d796404f40ef3b0aa8bda6b8988d51f5c24f595aac17c49e3fd0ab077664bb3",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260310204958/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false": {
+    "edition": "N61-2474-000-001 Jun 2021",
+    "inspected_on": "2026-12-24",
+    "sha256": "a3b0ca56b2d7ddef148dcb793a933f8f6609b9ea1e12b42e01425b663b0fcf84",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260312111232/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false": {
+    "edition": "N61-2427-000-001 Mar 2021",
+    "inspected_on": "2026-12-24",
+    "sha256": "e3ad31c49e071415ae1f1da67bf426995d7c31d7706ebbfc5b11df3475e466a4",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260313193946/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf?download=false": {
+    "edition": "N61-1619-000-002 Feb 2022",
+    "inspected_on": "2026-12-24",
+    "sha256": "47a2bad4ca08d86788fa3aa9afcd1f85def8397f74a10162e1a8b5f7ee2120e9",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260318060517/https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf": {
+    "edition": "DS-000347 Rev 1.8",
+    "inspected_on": "2026-12-24",
+    "sha256": "7f904aec7d6b0b4a68b5038da1c29ee2919d895c07a1fd2c697346159e5d3fc9",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261005040859/https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf": {
+    "edition": "N61-3380-000-000 Dec 2025",
+    "inspected_on": "2026-12-24",
+    "sha256": "dd24621f24f22b3c3bdc1d8d551e30f8400c907595ad15618d64f80135400298",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261027101820/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf": {
+    "edition": "ADIS16475 Rev D",
+    "inspected_on": "2026-12-24",
+    "sha256": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+    "warning": ""
+  }
+}

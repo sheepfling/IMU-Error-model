@@ -13,6 +13,8 @@ metadata:
   sources:
     - url: "https://github.com/sheepfling/IMU-Error-model"
       date: "2026-07-26"
+      archive_urls:
+        - "https://web.archive.org/web/*/https://github.com/sheepfling/IMU-Error-model"
 
 accelerometer:
   white_noise_density: 0.0

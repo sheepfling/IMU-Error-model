@@ -12,8 +12,12 @@ metadata:
   active: false
   tags: [candidate, white_noise_only, gyro_technology_mems_vibratory, accel_technology_mems]
   sources:
-    - url: "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16507.pdf"
+    - url: "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf"
       date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20240409024922/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf"
+        - "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf"
 accelerometer:
   measurement_range: 392
   apply_clipping: false

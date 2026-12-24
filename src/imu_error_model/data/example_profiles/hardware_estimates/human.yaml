@@ -22,16 +22,19 @@ metadata:
     - url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC6444911/"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20250401195854/https://pmc.ncbi.nlm.nih.gov/articles/PMC6444911/"
         - "https://web.archive.org/web/*/https://pmc.ncbi.nlm.nih.gov/articles/PMC6444911/"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC6444911%2F"
     - url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC1182363/"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20250301081416/https://pmc.ncbi.nlm.nih.gov/articles/PMC1182363/"
         - "https://web.archive.org/web/*/https://pmc.ncbi.nlm.nih.gov/articles/PMC1182363/"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC1182363%2F"
     - url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2934934/"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20250912161357/https://pmc.ncbi.nlm.nih.gov/articles/PMC2934934/"
         - "https://web.archive.org/web/*/https://pmc.ncbi.nlm.nih.gov/articles/PMC2934934/"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC2934934%2F"
     - url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2939372/"

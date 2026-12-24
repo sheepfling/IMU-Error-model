@@ -18,7 +18,9 @@ metadata:
   sources:
     - url: "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf"
       date: "2026-02-23"
+      role: datasheet
       archive_urls:
+        - "https://web.archive.org/web/20250917104040/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf"
         - "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fwww.analog.com%2Fmedia%2Fen%2Ftechnical-documentation%2Fdata-sheets%2Fadis16470.pdf"
 accelerometer:

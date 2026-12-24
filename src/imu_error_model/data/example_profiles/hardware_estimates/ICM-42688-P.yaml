@@ -18,13 +18,21 @@ metadata:
     - url: "https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20260213082552/https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/"
         - "https://web.archive.org/web/*/https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/"
         - "https://archive.is/?run=1&url=https%3A%2F%2Finvensense.tdk.com%2Fproducts%2Fmotion-tracking%2F6-axis%2Ficm-42688-p%2F"
     - url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8309765/"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20250316052023/https://pmc.ncbi.nlm.nih.gov/articles/PMC8309765/"
         - "https://web.archive.org/web/*/https://pmc.ncbi.nlm.nih.gov/articles/PMC8309765/"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC8309765%2F"
+    - url: "https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20260318060517/https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf"
+        - "https://web.archive.org/web/*/https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf"
   tags: [ candidate, gyro_technology_mems_vibratory, accel_technology_mems ]
   active: false
 

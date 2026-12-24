@@ -18,11 +18,14 @@ metadata:
     - url: "https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20260520070639/https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit"
         - "https://web.archive.org/web/*/https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit"
         - "https://archive.is/?run=1&url=https%3A%2F%2Faerospace.honeywell.com%2Fus%2Fen%2Fproducts-and-services%2Fproducts%2Fnavigation-and-sensors%2Finertial-measurement-units%2Fhg9900-inertial-measurement-unit"
     - url: "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit/documents/hon-aero-n61-1638-000-000-hg9900-inertial-measurement-unit-brochure-en.pdf?download=false"
       date: "2026-02-23"
+      role: datasheet
       archive_urls:
+        - "https://web.archive.org/web/20260123092034/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit/documents/hon-aero-n61-1638-000-000-hg9900-inertial-measurement-unit-brochure-en.pdf?download=false"
         - "https://web.archive.org/web/*/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit/documents/hon-aero-n61-1638-000-000-hg9900-inertial-measurement-unit-brochure-en.pdf?download=false"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fprod-edam.honeywell.com%2Fcontent%2Fdam%2Fhoneywell-edam%2Faero%2Fen-us%2Fproducts%2Fnavigation-and-sensors%2Finertial-measurement-units%2Fhg9900-inertial-measurement-unit%2Fdocuments%2Fhon-aero-n61-1638-000-000-hg9900-inertial-measurement-unit-brochure-en.pdf%3Fdownload%3Dfalse"
   tags: [ baseline,candidate,gyro_technology_rlg,accel_technology_quartz_qa ]

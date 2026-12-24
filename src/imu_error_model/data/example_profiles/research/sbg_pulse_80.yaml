@@ -14,8 +14,15 @@ metadata:
   sources:
     - url: "https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications"
       date: "2026-12-24"
+      role: specification
+      archive_urls:
+        - "https://web.archive.org/web/*/https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications"
     - url: "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
       date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20250425082837/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
+        - "https://web.archive.org/web/*/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
 accelerometer:
   measurement_range: 392.266
   apply_clipping: false

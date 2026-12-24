@@ -10,7 +10,7 @@ from .characterization import (
 )
 from .checkpoint import ImuModelCheckpoint
 from .checkpoint_codecs import CheckpointCodecProtocol, PydanticJsonCheckpointCodec
-from .config import DEFAULT_REFERENCE_TEMPERATURE_C, AxisConfig, ImuConfig, ProfileMetadata, ProfileSource
+from .config import DEFAULT_REFERENCE_TEMPERATURE_C, AxisConfig, ImuConfig, ProfileMetadata, ProfileSource, SourceRole
 from .discovery import (
     Company, CompanyLink, CompanyRole, DeviceKind, DeviceRelationship, PartNumber, Product, RelationshipKind,
     SensorTechnology,
@@ -173,5 +173,5 @@ __all__ = [
     "LoadedProfile", "load_profile_document", "load_profile_document_stream",
     "list_example_profiles", "load_example_profile", "load_noiseless_profile", "read_example_profile",
     "list_example_profile_categories",
-    "ProfileMetadata", "ProfileSource",
+    "ProfileMetadata", "ProfileSource", "SourceRole",
 ]

@@ -6,14 +6,14 @@ from examples.allan_variance import allan_deviation
 from imu_error_model import Device, catalog
 
 
-def check_walks(device: Device, seed: int, count: int = 8192) -> float:
+def check_walks(device: Device, seed: int, count: int = 8192, *, profile: str = "nominal") -> float:
     """Return the largest relative error across six axes and three averaging times."""
     spec = device.published
-    if spec is None or "white_noise_only" not in device.resolve().metadata.tags:
+    if spec is None or "white_noise_only" not in device.resolve(profile).metadata.tags:
         raise ValueError("expected a white-noise-only profile with published walk coefficients")
     ####
-    dt = device.resolve().sample_period_s
-    model = device.create(rng=np.random.default_rng(seed))
+    dt = device.resolve(profile).sample_period_s
+    model = device.create(profile, rng=np.random.default_rng(seed))
     velocity, rotation = np.zeros(3), np.eye(3)
     model.measure(0, velocity, rotation)
     samples = np.empty((count, 6))

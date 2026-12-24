@@ -269,3 +269,7 @@ for part lookup, shared slider assumptions and reported cross-references.
 The [Analog Devices comparison](../examples/imu_profiles/analog-devices.md)
 shows how to discover ordering suffixes and compare axis-specific
 `device.published` values with the simulated noise estimates.
+
+The [SBG Pulse study](../examples/imu_profiles/pulse.md) compares five
+configurations, including separate bias instability and long-term
+repeatability figures, source revisions and package dimensions.

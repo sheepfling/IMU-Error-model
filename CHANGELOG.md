@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Group five SBG configurations under sbg_pulse. Preserve the Pulse-40 V1
+  baseline and expose separate instability and repeatability data,
+  document revisions and isolated white-noise estimates.
+
 - Group ADIS16470 under adis1647x and add 19 inactive Analog Devices
   variants with per-axis random walks and typed published performance.
   The ADIS16470 key and its numerical configuration remain unchanged.

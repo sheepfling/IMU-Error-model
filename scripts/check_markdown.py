@@ -18,6 +18,8 @@ except ModuleNotFoundError:
 
 ROOT = Path(__file__).resolve().parents[1]
 TOP_LEVEL_ALLOWLIST = {Path("README.md"), Path("CHANGELOG.md")}
+# Public documentation URLs may contain the word "manual" in their paths.
+PUBLIC_GUIDE = re.compile(r"https://support\.sbg-systems\.com/sc/imu/[\w.-]+/[\w-]+-user-manual(?=/|\")")
 FORBIDDEN = re.compile(r"INBOX/|research/sources/|manual|source document", re.IGNORECASE)
 LINK = re.compile(r"(?<!!)\[[^]]*]\(([^)]+)\)")
 MALFORMED_LINK = re.compile(r"(?<!!)\[[^]\n]+]\([^)\n]*$")
@@ -133,7 +135,7 @@ def check() -> list[str]:
         path = ROOT / relative
         text = path.read_text(encoding="utf-8")
         for line_number, line in enumerate(text.splitlines(), start=1):
-            if FORBIDDEN.search(line):
+            if FORBIDDEN.search(PUBLIC_GUIDE.sub("", line)):
                 errors.append(f"{relative}:{line_number}: forbidden ignored-source or document reference")
             ####
         ####

@@ -5,7 +5,7 @@ schema_version: 1
 model_name: SBG_PULSE_40
 sample_period_s: 0.0005
 metadata:
-  family: "pulse40"
+  family: "sbg_pulse"
   vendor: "SBG Systems"
   grade: "tactical"
   revision: "May2025"

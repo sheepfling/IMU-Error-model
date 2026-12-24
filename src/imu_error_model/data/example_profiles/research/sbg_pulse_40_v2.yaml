@@ -1,0 +1,26 @@
+# Notional white noise only. Independent axes. No bandwidth filter or bias process.
+# N = random walk in SI / 60. Timing uses the maximum configured output rate.
+schema_version: 1
+model_name: SBG_PULSE_40_V2
+sample_period_s: 0.0005
+metadata:
+  family: sbg_pulse
+  vendor: SBG Systems
+  grade: tactical
+  revision: "2026-10-05-walk-v1"
+  source_date: "2026-12-24"
+  active: false
+  tags: [candidate, white_noise_only, gyro_technology_mems_vibratory, accel_technology_mems, magnetometer]
+  sources:
+    - url: "https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications"
+      date: "2026-12-24"
+    - url: "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf"
+      date: "2026-12-24"
+accelerometer:
+  measurement_range: 392.266
+  apply_clipping: false
+  white_noise_density: 0.0003333333333333333
+gyroscope:
+  measurement_range: 8.709192967451704
+  apply_clipping: false
+  white_noise_density: 2.327105669325773e-05

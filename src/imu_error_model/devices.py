@@ -528,9 +528,22 @@ class PackagedProfiles:
                                             noise_evidence=EvidenceKind.ASSUMED)
             ####
             published = spec.published
-            if published and published.gyro_density_deg_s_sqrt_hz and "band_density" not in estimates:
+            reference = profile
+            if spec.isolate_walk:
+                if published is None:
+                    raise ValueError(f"{name} needs published walk coefficients")
+                ####
+                reference = published.isolated_walk(profile)
+                estimates["random_walk"] = Estimate(
+                    reference, "Isolated white noise from published random walks.",
+                    range_evidence=spec.range_evidence, rate_evidence=spec.rate_evidence,
+                    noise_evidence=EvidenceKind.DERIVED,
+                )
+            ####
+            if (published and published.gyro_density_deg_s_sqrt_hz and published.accel_density_ug_sqrt_hz
+                    and "band_density" not in estimates):
                 estimates["band_density"] = Estimate(
-                    published.band_density(profile), "Direct density substitution. Spectral conventions may differ.",
+                    published.band_density(reference), "Direct density substitution. Spectral conventions may differ.",
                     range_evidence=spec.range_evidence, rate_evidence=spec.rate_evidence,
                     noise_evidence=EvidenceKind.ASSUMED,
                 )

@@ -7,13 +7,13 @@ from functools import lru_cache
 from importlib.resources import files
 from typing import Literal, Self
 
-from pydantic import PositiveFloat, Field, StrictFloat, model_validator
+from pydantic import HttpUrl, PositiveFloat, Field, StrictFloat, model_validator
 
 from .characterizations import (
     AccelerometerCharacterization, AccelerometerOverrides, Characterization, GyroscopeCharacterization,
     GyroscopeOverrides, ImuOverrides, ThermalParameters,
 )
-from .config import AxisConfig, ImuConfig, ProfileMetadata
+from .config import AxisConfig, ImuConfig, ProfileMetadata, ProfileSource
 from .discovery import Directory
 from .example_profiles import list_example_profiles, load_example_profile
 from .profiles import LoadedProfile
@@ -24,7 +24,7 @@ from .quantities import (
     Evidence, EvidenceKind, Fixed, Fraction, FractionEstimate, FractionUnit, Specification, Unknown,
 )
 
-__all__ = ["PublishedPerformance", "CatalogManifest", "FamilyEnvelope", "ScenarioParameter", "profile_families", "scenario_parameters",
+__all__ = ["SpecificationSource", "PackageSpecification", "PublishedPerformance", "CatalogManifest", "FamilyEnvelope", "ScenarioParameter", "profile_families", "scenario_parameters",
            "profile_scenario"]
 
 
@@ -187,26 +187,105 @@ class Alternative(Specification):
 AxisTriplet = tuple[PositiveFloat, PositiveFloat, PositiveFloat]
 
 
+class SpecificationSource(ProfileSource):
+    """Edition or revision history entry, independent of the access date."""
+
+    revision: str = Field(min_length=1)
+    history_url: HttpUrl | None = None
+    preliminary: bool = False
+####
+
+
+class PackageSpecification(Specification):
+    source: SpecificationSource
+    dimensions_mm: AxisTriplet
+    mass_g: PositiveFloat
+    power_w: PositiveFloat
+    power_upper_bound: bool
+    interface: str = Field(min_length=1)
+
+    @property
+    def volume_cm3(self) -> float:
+        """Bounding box, excluding connectors and mounting clearance."""
+        x, y, z = self.dimensions_mm
+        return x * y * z / 1000
+    ####
+####
+
+
 class PublishedPerformance(Specification):
     """Typical datasheet metrics, in X/Y/Z order. Temperature errors are magnitudes."""
 
+    source: SpecificationSource | None = None
+    package: PackageSpecification | None = None
+    gyro_ranges_deg_s: tuple[PositiveFloat, ...] = ()
+    max_output_hz: PositiveFloat | None = None
+    gyro_sampling_hz: PositiveFloat | None = None
+    accel_sampling_hz: PositiveFloat | None = None
+    gyro_scale_error_ppm: PositiveFloat | None = None
+    accel_scale_error_ppm: PositiveFloat | None = None
+    gyro_nonlinearity_ppm_fs: PositiveFloat | None = None
+    accel_nonlinearity_ppm_fs: PositiveFloat | None = None
+    misalignment_mrad: PositiveFloat | None = None
+    orthogonality_mrad: PositiveFloat | None = None
     arw_deg_sqrt_h: AxisTriplet
     vrw_m_s_sqrt_h: AxisTriplet
     gyro_stability_deg_h: AxisTriplet
     accel_stability_ug: AxisTriplet
     gyro_repeatability_deg_s: AxisTriplet | None = None
     accel_repeatability_mg: PositiveFloat | None = None
-    gyro_temp_error_deg_s: AxisTriplet
-    accel_temp_error_mg: PositiveFloat
+    gyro_temp_error_deg_s: AxisTriplet | None = None
+    accel_temp_error_mg: PositiveFloat | None = None
     gyro_bandwidth_hz: AxisTriplet
     accel_bandwidth_hz: PositiveFloat
     gyro_density_deg_s_sqrt_hz: AxisTriplet | None = None
-    accel_density_ug_sqrt_hz: AxisTriplet
+    accel_density_ug_sqrt_hz: AxisTriplet | None = None
+
+    @property
+    def gyro_repeatability_deg_h(self) -> AxisTriplet | None:
+        """Long-term bias repeatability in the same units as gyro stability."""
+        if self.gyro_repeatability_deg_s is None:
+            return None
+        ####
+        x, y, z = self.gyro_repeatability_deg_s
+        return x * 3600, y * 3600, z * 3600
+    ####
+
+    @property
+    def accel_repeatability_ug(self) -> float | None:
+        """Long-term bias repeatability in the same units as accelerometer stability."""
+        return None if self.accel_repeatability_mg is None else self.accel_repeatability_mg * 1000
+    ####
+
+    def isolated_walk(self, base: LoadedProfile) -> LoadedProfile:
+        """Build an independent white-noise comparison for a legacy scalar profile."""
+        if len(set(self.arw_deg_sqrt_h)) != 1 or len(set(self.vrw_m_s_sqrt_h)) != 1:
+            raise ValueError("isolated scalar walk requires matching axes")
+        ####
+        if self.source is None:
+            raise ValueError("isolated walk requires a performance reference")
+        ####
+        source = ProfileSource(url=self.source.url, date=self.source.date)
+        return LoadedProfile(
+            model_name=base.model_name, source_path=base.source_path, sample_period_s=base.sample_period_s,
+            metadata=ProfileMetadata.model_validate(base.metadata.model_dump() | dict(
+                active=False, revision=self.source.revision + "-walk-v1", source_date=source.date,
+                sources=(source,), tags=tuple(t for t in base.metadata.tags if t not in
+                                              ("baseline", "temperature_dependent")) + ("white_noise_only",),
+            )),
+            config=ImuConfig(
+                accelerometer=AxisConfig(measurement_range=base.config.accelerometer.measurement_range,
+                                         apply_clipping=False, white_noise_density=self.vrw_m_s_sqrt_h[0] / 60),
+                gyroscope=AxisConfig(measurement_range=base.config.gyroscope.measurement_range,
+                                     apply_clipping=False, white_noise_density=radians(self.arw_deg_sqrt_h[0]) / 60),
+            ),
+        )
+    ####
 
     def band_density(self, base: LoadedProfile) -> LoadedProfile:
         """Substitute data sheet densities for both channels, preserving directional differences."""
-        if self.gyro_density_deg_s_sqrt_hz is None:
-            raise ValueError("incomplete gyro density data")
+        if self.gyro_density_deg_s_sqrt_hz is None or self.accel_density_ug_sqrt_hz is None:
+            raise ValueError("incomplete density data")
         ####
 
         def channel(axis: AxisConfig, densities: AxisTriplet, factor: float) -> AxisConfig:
@@ -236,6 +315,7 @@ class PublishedPerformance(Specification):
 
 
 class DeviceSpec(Specification):
+    isolate_walk: bool = False
     published: PublishedPerformance | None = None
     description: str
     range_evidence: EvidenceKind = EvidenceKind.ESTIMATE

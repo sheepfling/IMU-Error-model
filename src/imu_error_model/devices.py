@@ -6,6 +6,7 @@ from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 from math import degrees
+from pathlib import Path
 from types import MappingProxyType
 from typing import Literal, Protocol, runtime_checkable
 
@@ -19,13 +20,16 @@ from .quantities import (
     EvidenceKind, FractionUnit, ParameterEstimate, Specification,
 )
 from .config import ImuConfig, ProfileSource
+from .discovery import (
+    Company, CompanyLink, DeviceKind, DeviceRelationship, PartNumber, Product, SensorTechnology, normalized,
+)
 from .example_profiles import list_example_profiles, load_example_profile
 from .interfaces import ImuModelProtocol
 from .model import ImuModel
 from .profiles import LoadedProfile
 
 __all__ = [
-    "DeviceIdentity", "HardwareSpecification", "OperatingMode", "Capabilities", "ImuFamily",
+    "CompanyProviderProtocol", "Manufacturer", "DeviceIdentity", "HardwareSpecification", "OperatingMode", "Capabilities", "ImuFamily",
     "Catalog", "Device", "Estimate", "Parameter", "catalog", "ImuProfileProviderProtocol",
     "ImuModelDescriptorProtocol", "ImuParameterDescriptorProtocol", "ImuModelFactoryProtocol", "ImuPopulationProtocol",
 ]
@@ -214,13 +218,12 @@ class DeviceIdentity(Specification):
     model_name: str
     vendor: str
     family: str
-####
-
-
-class ImuFamily(Specification):
-    name: str
-    devices: tuple[DeviceIdentity, ...]
-    envelope: FamilyEnvelope | None = None
+    manufacturer: str | None = None
+    kind: DeviceKind = DeviceKind.HARDWARE
+    aliases: tuple[str, ...] = ()
+    part_numbers: tuple[PartNumber, ...] = ()
+    relationships: tuple[DeviceRelationship, ...] = ()
+    technologies: tuple[SensorTechnology, ...] = ()
 ####
 
 
@@ -247,6 +250,40 @@ class Capabilities(Specification):
 ####
 
 
+class ImuFamily(Specification):
+    name: str
+    devices: tuple[DeviceIdentity, ...]
+    envelope: FamilyEnvelope | None = None
+    characterizations: tuple[Characterization, ...] = ()
+    capabilities: tuple[Capabilities, ...] = ()
+####
+
+
+class Manufacturer(Specification):
+    """Direct products and separately attributed OEM part references."""
+
+    name: str
+    aliases: tuple[str, ...]
+    relationships: tuple[CompanyLink, ...]
+    families: tuple[ImuFamily, ...] = ()
+    oem_devices: tuple[DeviceIdentity, ...] = ()
+
+    @property
+    def devices(self) -> tuple[DeviceIdentity, ...]:
+        return tuple(device for family in self.families for device in family.devices)
+    ####
+
+    def family(self, name: str) -> ImuFamily:
+        for family in self.families:
+            if family.name.casefold() == name.casefold():
+                return family
+            ####
+        ####
+        raise KeyError(name)
+    ####
+####
+
+
 @dataclass(frozen=True)
 class Device:
     """Provider-owned named estimates. The nominal estimate is always the default."""
@@ -254,6 +291,7 @@ class Device:
     name: str
     estimates: Mapping[str, Estimate]
     factory: Callable[[ImuConfig, Generator | None], ImuModelProtocol] = ImuModel
+    product: Product | None = None
 
     def __post_init__(self) -> None:
         if not self.name or "nominal" not in self.estimates:
@@ -269,11 +307,20 @@ class Device:
         return f"Device({self.name!r}, profiles={self.profiles!r})"
     ####
 
-    @property
+    @cached_property
     def identity(self) -> DeviceIdentity:
         base = self.resolve()
-        return DeviceIdentity(name=self.name, model_name=base.model_name, vendor=base.metadata.vendor,
-                              family=base.metadata.family)
+        product = self.product or Product(
+            kind=DeviceKind.SYNTHETIC if "synthetic" in base.metadata.tags else DeviceKind.HARDWARE,
+        )
+        technologies = set(product.technologies)
+        technologies.update(t for t in SensorTechnology if t.value in base.metadata.tags)
+        return DeviceIdentity(
+            name=self.name, model_name=base.model_name, vendor=base.metadata.vendor, family=base.metadata.family,
+            manufacturer=product.manufacturer, kind=product.kind, aliases=product.aliases,
+            part_numbers=product.part_numbers, relationships=product.relationships,
+            technologies=tuple(sorted(technologies)),
+        )
     ####
 
     @property
@@ -429,10 +476,28 @@ class Device:
 ####
 
 
+@runtime_checkable
+class CompanyProviderProtocol(Protocol):
+    """Optional extension for providers advertising company names and aliases."""
+
+    @property
+    def companies(self) -> tuple[Company, ...]: ...
+####
+
+
 class PackagedProfiles:
+    @property
+    def companies(self) -> tuple[Company, ...]:
+        return packaged_manifest().directory.companies
+    ####
+
     def devices(self) -> Iterator[Device]:
         manifest = packaged_manifest()
-        for path in list_example_profiles(None):
+        paths = list_example_profiles(None)
+        if {Path(path).stem for path in paths} != set(manifest.directory.products):
+            raise ValueError("product directory must cover all packaged profiles exactly")
+        ####
+        for path in paths:
             profile = load_example_profile(path)
             name = profile.source_path.stem
             spec = manifest.devices.get(name, DeviceSpec(description=profile.model_name))
@@ -445,7 +510,7 @@ class PackagedProfiles:
                 estimates[label] = Estimate(variant.apply(profile, label), variant.description,
                                             noise_evidence=EvidenceKind.ASSUMED)
             ####
-            yield Device(name, estimates)
+            yield Device(name, estimates, product=manifest.directory.products[name])
         ####
     ####
 ####
@@ -489,8 +554,23 @@ class Catalog(Mapping[str, Device]):
         return Catalog(*self._providers, provider)
     ####
 
+    def devices(self) -> tuple[Device, ...]:
+        return tuple(self.values())
+    ####
+
     def families(self) -> tuple[str, ...]:
-        return tuple(sorted({d.resolve().metadata.family for d in self.values()}))
+        return tuple(sorted({d.identity.family for d in self.values()}))
+    ####
+
+    @staticmethod
+    def _family(members: tuple[Device, ...]) -> ImuFamily:
+        first = members[0].estimates["nominal"].controls
+        shared = first if all(d.estimates["nominal"].controls == first for d in members) else None
+        return ImuFamily(
+            name=members[0].identity.family, devices=tuple(d.identity for d in members), envelope=shared,
+            characterizations=tuple(c for d in members for c in d.characterizations),
+            capabilities=tuple(d.capabilities for d in members),
+        )
     ####
 
     def family(self, name: str) -> ImuFamily:
@@ -498,16 +578,122 @@ class Catalog(Mapping[str, Device]):
         if not name or not members:
             raise KeyError(name)
         ####
-        first = members[0].estimates["nominal"].controls
-        shared = first if all(d.estimates["nominal"].controls == first for d in members) else None
-        return ImuFamily(name=members[0].identity.family, devices=tuple(d.identity for d in members), envelope=shared)
+        return self._family(members)
+    ####
+
+    def grades(self) -> tuple[str, ...]:
+        return tuple(sorted({d.resolve().metadata.grade for d in self.values()}))
+    ####
+
+    def tags(self) -> tuple[str, ...]:
+        return tuple(sorted({tag for d in self.values() for tag in d.resolve().metadata.tags}))
+    ####
+
+    def technologies(self) -> tuple[SensorTechnology, ...]:
+        return tuple(sorted({t for d in self.values() for t in d.identity.technologies}))
+    ####
+
+    def manufacturers(self) -> tuple[str, ...]:
+        """Names of companies directly associated with hardware offerings."""
+        return tuple(sorted({d.identity.manufacturer for d in self.values() if d.identity.manufacturer}))
+    ####
+
+    @cached_property
+    def _companies(self) -> dict[str, Company]:
+        index: dict[str, Company] = {}
+        for provider in self._providers:
+            if isinstance(provider, CompanyProviderProtocol):
+                for company in provider.companies:
+                    for alias in (company.name, *company.aliases):
+                        key = normalized(alias)
+                        if not key or index.setdefault(key, company) != company:
+                            raise ValueError(f"ambiguous or empty company alias {alias!r}")
+                        ####
+                    ####
+                ####
+            ####
+        ####
+        issuers = {p.issuer for d in self.values() for p in d.identity.part_numbers}
+        for name in issuers.union(self.manufacturers()):
+            if index.setdefault(normalized(name), Company(name=name)).name != name:
+                raise ValueError(f"expected canonical company name for {name!r}")
+            ####
+        ####
+        return index
+    ####
+
+    def companies(self) -> tuple[str, ...]:
+        """Include OEM part issuers, parents and joint ventures."""
+        return tuple(sorted({company.name for company in self._companies.values()}))
+    ####
+
+    def _company(self, name: str) -> Company:
+        try:
+            return self._companies[normalized(name)]
+        except KeyError:
+            raise KeyError(name) from None
+        ####
+    ####
+
+    def manufacturer(self, name: str) -> Manufacturer:
+        company = self._company(name)
+        direct = self.search(manufacturer=company.name)
+        families = tuple(self._family(tuple(d for d in direct if d.identity.family == family))
+                         for family in sorted({d.identity.family for d in direct}))
+        oem = tuple(d.identity for d in self.search(issuer=company.name)
+                    if d.identity.manufacturer != company.name)
+        return Manufacturer(name=company.name, aliases=company.aliases, relationships=company.relationships,
+                            families=families, oem_devices=oem)
+    ####
+
+    def find(self, *, model: str | None = None, part_number: str | None = None,
+             issuer: str | None = None, manufacturer: str | None = None) -> Device:
+        """Resolve one exact identifier. Require disambiguation on collisions."""
+        if not (model or part_number) or (issuer is not None and not part_number):
+            raise ValueError("provide a model or part number, and use issuer only with a part number")
+        ####
+        matches = self.search(model=model, part_number=part_number, issuer=issuer, manufacturer=manufacturer)
+        if not matches:
+            raise KeyError((model, part_number, issuer, manufacturer))
+        ####
+        if len(matches) > 1:
+            raise ValueError(f"ambiguous identifier: {[d.name for d in matches]}")
+        ####
+        return next(iter(matches))
     ####
 
     def search(self, *, vendor: str = "", family: str = "", grade: str = "",
-               active: bool | None = None, tag: str = "") -> tuple[Device, ...]:
+               active: bool | None = None, tag: str = "", manufacturer: str | None = None,
+               technology: SensorTechnology | None = None, kind: DeviceKind | None = None,
+               model: str | None = None, part_number: str | None = None,
+               issuer: str | None = None) -> tuple[Device, ...]:
+        """Combine filters. Manufacturer and part issuer are independent constraints."""
+        maker = self._company(manufacturer).name if manufacturer is not None else None
+        owner = self._company(issuer).name if issuer is not None else None
         matches: list[Device] = []
         for device in self.values():
+            identity = device.identity
             meta = device.resolve().metadata
+            if maker is not None and identity.manufacturer != maker:
+                continue
+            ####
+            if kind is not None and kind != identity.kind:
+                continue
+            ####
+            if technology is not None and technology not in identity.technologies:
+                continue
+            ####
+            if model is not None and not any(normalized(model) == normalized(key) for key in
+                                             (identity.name, identity.model_name, *identity.aliases)):
+                continue
+            ####
+            if part_number is not None or owner is not None:
+                if not any((owner is None or p.issuer == owner) and
+                           (part_number is None or normalized(p.number) == normalized(part_number))
+                           for p in identity.part_numbers):
+                    continue
+                ####
+            ####
             if (vendor.casefold() in meta.vendor.casefold()
                     and (not family or family.casefold() == meta.family.casefold())
                     and (not grade or grade.casefold() == meta.grade.casefold())

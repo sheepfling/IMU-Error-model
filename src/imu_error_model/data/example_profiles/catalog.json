@@ -190,5 +190,386 @@
         }
       }
     }
+  },
+  "directory": {
+    "companies": [
+      {
+        "name": "Honeywell",
+        "aliases": [
+          "Honeywell Aerospace"
+        ]
+      },
+      {
+        "name": "Analog Devices",
+        "aliases": [
+          "ADI"
+        ]
+      },
+      {
+        "name": "TDK InvenSense",
+        "aliases": [
+          "InvenSense"
+        ],
+        "relationships": [
+          {
+            "role": "parent",
+            "company": "TDK",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://www.invensense.tdk.com/en-us/news-media/press/tdk-completes-acquisition-invensense"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "TDK",
+        "aliases": [
+          "TDK Corporation"
+        ]
+      },
+      {
+        "name": "SBG Systems",
+        "aliases": [
+          "SBG"
+        ]
+      },
+      {
+        "name": "Trimble",
+        "relationships": [
+          {
+            "role": "joint_venture",
+            "company": "CTCT",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://news.trimble.com/2024-10-02-Caterpillar-and-Trimble-Extend-Long-Standing-Joint-Venture-to-Accelerate-Grade-Control-Innovation-and-Customer-Adoption-Across-the-Construction-Sector"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "Caterpillar",
+        "aliases": [
+          "Cat"
+        ],
+        "relationships": [
+          {
+            "role": "joint_venture",
+            "company": "CTCT",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://news.trimble.com/2024-10-02-Caterpillar-and-Trimble-Extend-Long-Standing-Joint-Venture-to-Accelerate-Grade-Control-Innovation-and-Customer-Adoption-Across-the-Construction-Sector"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "CTCT",
+        "aliases": [
+          "Caterpillar Trimble Control Technologies"
+        ]
+      }
+    ],
+    "products": {
+      "ideal": {
+        "kind": "synthetic"
+      },
+      "ADIS16470": {
+        "manufacturer": "Analog Devices",
+        "part_numbers": [
+          {
+            "issuer": "Analog Devices",
+            "number": "ADIS16470AMLZ",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://www.analog.com/en/products/adis16470.html"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ICM-42688-P": {
+        "manufacturer": "TDK InvenSense",
+        "part_numbers": [
+          {
+            "issuer": "TDK InvenSense",
+            "number": "ICM-42688-P",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf#page=57"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg1700ag58": {
+        "manufacturer": "Honeywell"
+      },
+      "hg1700ag59": {
+        "manufacturer": "Honeywell"
+      },
+      "hg1700ag60": {
+        "manufacturer": "Honeywell"
+      },
+      "hg1700ag61": {
+        "manufacturer": "Honeywell"
+      },
+      "hg1700ag71": {
+        "manufacturer": "Honeywell"
+      },
+      "hg5700aa01": {
+        "manufacturer": "Honeywell",
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "68905700-AA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "HG5700AA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg5700ba01": {
+        "manufacturer": "Honeywell",
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "68905700-BA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "HG5700BA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg5700ca01": {
+        "manufacturer": "Honeywell",
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "68905700-CA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "HG5700CA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg9900": {
+        "manufacturer": "Honeywell"
+      },
+      "human": {
+        "kind": "biological"
+      },
+      "iphone_like": {
+        "kind": "system_proxy"
+      },
+      "sbg_pulse_40": {
+        "manufacturer": "SBG Systems",
+        "aliases": [
+          "Pulse-40"
+        ]
+      },
+      "trimble_ec520": {
+        "manufacturer": "Trimble",
+        "aliases": [
+          "EC520"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Caterpillar",
+            "number": "554-8938",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://s7d2.scene7.com/is/content/Caterpillar/CM20210611-94f33-bd548"
+                }
+              ]
+            },
+            "variant": "EC520-W"
+          }
+        ],
+        "relationships": [
+          {
+            "kind": "uses_estimate",
+            "target": "trimble_gs520",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Study assumes GS520 numerical settings with clipping disabled. Hardware equivalence is unverified."
+            }
+          },
+          {
+            "kind": "integrates",
+            "target": "trimble_gs520",
+            "evidence": {
+              "kind": "reported",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://sitech.dk/produkter/maskinstyring/trimble-maskinstyring-dozer"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "trimble_gs510": {
+        "manufacturer": "Trimble",
+        "aliases": [
+          "GS510"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Caterpillar",
+            "number": "552-6116",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://parts.cat.com/en/catcorp/product/552-6116"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Trimble",
+            "number": "205510-11",
+            "evidence": {
+              "kind": "reported",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf#page=14"
+                }
+              ]
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "kind": "uses_estimate",
+            "target": "trimble_gs520",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Study assumes GS520 numerical settings with clipping disabled. Hardware equivalence is unverified."
+            }
+          }
+        ]
+      },
+      "trimble_gs520": {
+        "manufacturer": "Trimble",
+        "aliases": [
+          "GS520"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Caterpillar",
+            "number": "470-4959",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://parts.cat.com/en/catcorp/product/470-4959"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Trimble",
+            "number": "95520-10",
+            "evidence": {
+              "kind": "reported",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://shop.sitech.de/products/gyro-sensor-gs520"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
   }
 }

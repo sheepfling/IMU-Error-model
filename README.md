@@ -54,7 +54,8 @@ third-party profile providers. From this checkout try the following.
 ```python
 from imu_error_model import catalog
 
-print(catalog.search(vendor="Trimble"))
+print(catalog.manufacturers())
+print([f.name for f in catalog.manufacturer("Honeywell").families])
 print(catalog["ADIS16470"].compare_profiles())
 device = catalog["trimble_gs520"]
 noise = device.default_characterization.gyroscope.white_noise_density

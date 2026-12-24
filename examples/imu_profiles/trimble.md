@@ -43,7 +43,8 @@ The three device identities remain distinct.
 | [GS510](../../src/imu_error_model/data/example_profiles/research/trimble_gs510.yaml) | Cat 552-6116 identifies the sensor. No independent inertial performance data established here. | All numerical values are GS520 proxies. Disable clipping. |
 | [EC520](../../src/imu_error_model/data/example_profiles/research/trimble_ec520.yaml) | EC520 sheet p. 1 confirms an integrated six-axis IMU. SITECH describes GS520 integration. | Assume GS520 parameters and disable clipping. Controller timing, filtering and revision equivalence remain unverified. |
 
-Use Cat 554-8938 as an EC520 identification lead only. Verify serial-specific
+Cat identifies 554-8938 as EC520-W. The generic EC520 estimate remains
+a proxy for this variant. See the [part references](../../src/imu_error_model/data/example_profiles/catalog.json). Verify serial-specific
 Cat 320 applicability, installation position and firmware before assigning
 a machine configuration. No MEMS part has been identified. Treat heating
 as a research lead. Warm-up times alone do not determine heater setpoint,

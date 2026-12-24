@@ -182,6 +182,7 @@ class Lab:
 
 local = catalog.with_provider(Lab())
 verify_imu_model(local["lab_reference"].create)
+assert local.manufacturers() == catalog.manufacturers()
 assert "lab_reference" not in catalog
 ```
 
@@ -214,3 +215,48 @@ units. A `both.` field shares a single draw across channels. Controls must
 match the nominal value and produce valid configurations at both endpoints.
 See the [catalog declarations](../src/imu_error_model/data/example_profiles/catalog.json)
 and [offline explorer](../examples/trimble_catalog.py) for a working example.
+
+## Browse manufacturers and part numbers
+
+Start with `catalog.manufacturers()` to populate a manufacturer selector.
+Each manufacturer exposes families, each family lists device identities,
+and each identity has a stable name for retrieving the runnable device.
+
+```python
+from imu_error_model import DeviceKind, SensorTechnology, catalog
+
+for name in catalog.manufacturers():
+    for family in catalog.manufacturer(name).families:
+        print(name, family.name, [item.model_name for item in family.devices])
+
+device = catalog.find(model="HG1700-AG58")
+print(device.list_profiles())
+print(catalog.find(part_number="68905700-AA01").name)
+print(catalog.find(part_number="470-4959", issuer="Cat").identity.part_numbers)
+for device in catalog.search(kind=DeviceKind.HARDWARE, technology=SensorTechnology.GYRO_MEMS):
+    print(device.name)
+```
+
+Use `grades()`, `tags()` and `technologies()` on the catalog to discover
+filter values. Technology describes the profile. Unknown technologies
+stay out of technology filters. Use `kind` to select the phone system
+proxy, biological benchmark or synthetic baseline separately.
+
+`companies()` also lists parent organizations, joint ventures and part
+issuers. Inspect `catalog.manufacturer("Cat").oem_devices` for Caterpillar
+references to Trimble products. Company links never expand a manufacturer
+filter automatically. The existing `vendor` filter searches profile text.
+
+Model names, aliases, company names and part numbers match exactly after
+ignoring case, spaces, hyphens, underscores and slashes. Revision suffixes
+matter. Use `search` to see all matches. Use `find` for one device, which
+raises `KeyError` for no match and `ValueError` for ambiguous matches.
+Use the canonical company name or an advertised alias for the issuer.
+Some products have only a model name. Check each part's `variant` and
+`evidence` before applying an estimate to specific hardware.
+
+The [catalog manifest](../src/imu_error_model/data/example_profiles/catalog.json)
+records part sources and distinguishes reported hardware integration from
+reuse of numerical estimates. Providers can supply a typed `Product` on
+each `Device` and advertise a tuple of `Company` records through the
+optional `CompanyProviderProtocol`. Use canonical company names on products.

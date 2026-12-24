@@ -13,6 +13,7 @@ from .characterizations import (
     GyroscopeOverrides, ImuOverrides, ThermalParameters,
 )
 from .config import AxisConfig, ImuConfig, ProfileMetadata
+from .discovery import Directory
 from .example_profiles import list_example_profiles, load_example_profile
 from .profiles import LoadedProfile
 from .quantities import (
@@ -203,6 +204,7 @@ class CatalogManifest(Specification):
     categories: dict[str, Category]
     envelopes: dict[str, FamilyEnvelope]
     devices: dict[str, DeviceSpec]
+    directory: Directory = Field(default_factory=Directory)
 ####
 
 

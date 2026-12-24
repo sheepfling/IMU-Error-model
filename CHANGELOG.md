@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Browse manufacturers, families and sensor technologies across the catalog.
+  Resolve model aliases and sourced part numbers with issuer and variant details.
+
 - Validate catalog manifests, dimension-specific estimates, evidence,
   distributions and overrides with Pydantic. Keep device parameter draws
   separate from adjustable slider limits and from measurement noise.

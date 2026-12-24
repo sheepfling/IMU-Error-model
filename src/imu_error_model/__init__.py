@@ -10,13 +10,19 @@ from .characterization import (
 from .checkpoint import ImuModelCheckpoint
 from .checkpoint_codecs import CheckpointCodecProtocol, PydanticJsonCheckpointCodec
 from .config import DEFAULT_REFERENCE_TEMPERATURE_C, AxisConfig, ImuConfig, ProfileMetadata, ProfileSource
+from .discovery import (
+    Company, CompanyLink, CompanyRole, DeviceKind, DeviceRelationship, PartNumber, Product, RelationshipKind,
+    SensorTechnology,
+)
 from .devices import (
+    Manufacturer,
     DeviceIdentity, HardwareSpecification, OperatingMode, Capabilities, ImuFamily,
     Catalog,
     Device,
     Estimate,
     Parameter,
     catalog,
+    CompanyProviderProtocol,
     ImuProfileProviderProtocol,
     ImuModelDescriptorProtocol,
     ImuParameterDescriptorProtocol,
@@ -93,6 +99,8 @@ from .thermal import LinearThermalModel, ThermalModel, ThermalState
 
 
 __all__ = [
+    "Manufacturer", "Company", "CompanyLink", "CompanyRole", "DeviceKind", "DeviceRelationship",
+    "PartNumber", "Product", "RelationshipKind", "SensorTechnology",
     "Acceleration",
     "AccelerationUnit",
     "AccelerationEstimate",
@@ -145,6 +153,7 @@ __all__ = [
     "Estimate",
     "Parameter",
     "catalog",
+    "CompanyProviderProtocol",
     "ImuProfileProviderProtocol",
     "ImuModelDescriptorProtocol",
     "ImuParameterDescriptorProtocol",

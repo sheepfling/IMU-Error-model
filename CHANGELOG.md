@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-Future changes will be listed here.
+- Normalize radial accelerometer and gyro nonlinearity by measurement range.
+  Nonzero coefficients now require a range. Keep fractional full-scale
+  values unchanged. To reproduce an old inverse-square coefficient, multiply
+  it by the squared range in the original units. Disable clipping if adding
+  a range to a previously unlimited channel.
 
 ## 0.1.3 — 2026-07-27
 

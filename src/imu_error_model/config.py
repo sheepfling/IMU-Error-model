@@ -24,7 +24,7 @@ class AxisConfig(BaseModel):
         Field(
             ge=0.0,
             allow_inf_nan=False,
-            description="White-noise amplitude spectral density in sensor units per square root second; must be non-negative.",
+            description="White-noise density N in sensor units per square root hertz. For dt in seconds, rate standard deviation is N / sqrt(dt).",
         ),
     ] = 0.0
     turn_on_bias_std: Annotated[
@@ -88,7 +88,7 @@ class AxisConfig(BaseModel):
         float,
         Field(
             allow_inf_nan=False,
-            description="Dimensionless quadratic nonlinearity coefficient applied to the squared signal magnitude.",
+            description="Dimensionless fractional gain error at a signal norm of measurement_range. Nonzero values require measurement_range even when clipping is disabled.",
         ),
     ] = 0.0
     misalignment_std: Annotated[
@@ -239,6 +239,9 @@ class AxisConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_relationships(self) -> Self:
+        if self.nonlinear_factor and self.measurement_range is None:
+            raise ValueError("measurement_range is required when nonlinear_factor is non-zero")
+        ####
         if self.flicker_bias_std > 0:
             if self.flicker_min_correlation_time is None or self.flicker_max_correlation_time is None:
                 raise ValueError("flicker correlation-time bounds are required when flicker_bias_std is non-zero")

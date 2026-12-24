@@ -29,7 +29,8 @@ from imu_error_model.processes import (
         {"bias_std": (-0.1, 0.0, 0.1)},
         {"scale_factor": nan},
         {"scale_factor": (0.0, inf, 0.0)},
-        {"nonlinear_factor": inf},
+        {"nonlinear_factor": inf, "measurement_range": 1.0},
+        {"nonlinear_factor": 0.01, "apply_clipping": False},
         {"reference_temperature_celsius": nan},
         {"noise_covariance": ((nan, 0, 0), (0, 1, 0), (0, 0, 1))},
         {"misalignment_covariance": ((1, 2, 0), (2, 1, 0), (0, 0, 1))},
@@ -38,6 +39,14 @@ from imu_error_model.processes import (
 def test_axis_configuration_rejects_invalid_values(kwargs: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
         AxisConfig(**kwargs)
+    ####
+####
+
+def test_model_revalidates_copied_configuration_before_sampling() -> None:
+    axis = AxisConfig().model_copy(update={"nonlinear_factor": 0.01})
+    config = ImuConfig().model_copy(update={"accelerometer": axis})
+    with pytest.raises(ValueError, match="measurement_range is required"):
+        ImuModel(config)
     ####
 ####
 

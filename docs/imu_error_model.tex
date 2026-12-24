@@ -581,17 +581,20 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
 
 
     \section{Scale factor and radial nonlinearity}
-    The implemented deterministic channel map is
+    With identity sensitivity, zero sensitivity drift and zero fixed bias, the deterministic channel map is
     \begin{equation}
         \vect d_s(\vect u_{s,k},T_k)=
         \vect u_{s,k}\Had
         \left(\vect 1+\vect s_s+\vect\kappa_{T,s,k}\right)
-        \Had\left(\vect 1+n_s\lVert\vect u_{s,k}\rVert_2^2\vect 1\right)
+        \Had\left(\vect 1+n_s\lVert\vect u_{s,k}/L_s\rVert_2^2\vect 1\right)
         +\vect\beta_{T,s,k}.
         \label{eq:deterministic-map}
     \end{equation}
     Here \( \vect s_s \) is the fixed three-axis scale-factor coefficient and
-    \(n_s\) is a radial nonlinearity coefficient. A scalar scale factor is
+    \(n_s\) is the dimensionless fractional gain error at input norm
+    \(L_s\), the positive measurement range. For zero coefficient the gain
+    is unity and no range is required. Disabling clipping leaves this
+    normalization unchanged. A scalar scale factor is
     broadcast to all axes. The radial form preserves the direction-dependent axis
     scaling while making the nonlinear gain depend on the total input magnitude.
 
@@ -599,7 +602,7 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
     \begin{equation}
         \mat A_{s,k}=\diag\!\left(\vect1+\vect s_s+\vect\kappa_{T,s,k}\right),
         \qquad
-        h_s(\vect u)=1+n_s\vect u^\transpose\vect u,
+        h_s(\vect u)=1+n_s\vect u^\transpose\vect u/L_s^2,
     \end{equation}
     so that
     \begin{equation}
@@ -612,7 +615,7 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
         \frac{\partial\vect d_s}{\partial\vect u}
         =\mat A_{s,k}
         \left[
-            h_s(\vect u)\mat I+2n_s\vect u\vect u^\transpose
+            h_s(\vect u)\mat I+2n_s\vect u\vect u^\transpose/L_s^2
         \right].
         \label{eq:deterministic-jacobian}
     \end{equation}
@@ -1439,7 +1442,8 @@ Rate and bias & \si{\meter\per\second\squared} & \si{\radian\per\second} \\
 White-noise density & \(\si{\meter\per\second\squared}/\sqrt{\si{\hertz}}\) & \(\si{\radian\per\second}/\sqrt{\si{\hertz}}\) \\
 Continuous covariance & $(\si{\meter\per\second\squared})^2\!\cdot\si{\second}$ & $(\si{\radian\per\second})^2\!\cdot\si{\second}$ \\
 Random-walk drive & \(\si{\meter\per\second\squared}/\sqrt{\si{\second}}\) & \(\si{\radian\per\second}/\sqrt{\si{\second}}\) \\
-Scale factor / nonlinearity gain & dimensionless / inverse rate squared & dimensionless / inverse rate squared; scale factor may be three-axis \\
+Scale factor & \multicolumn{2}{l}{Dimensionless, scalar or per axis} \\
+Radial nonlinearity & \multicolumn{2}{l}{Dimensionless gain error at full scale} \\
 Misalignment & \si{\radian} or radians squared covariance & \si{\radian} or radians squared covariance \\
 Range and quantization & \si{\meter\per\second\squared} & \si{\radian\per\second}; quantization may be three-axis \\
 Thermal bias coefficient & \si{\meter\per\second\squared\per\degreeCelsius} & \si{\radian\per\second\per\degreeCelsius} \\
@@ -2678,7 +2682,7 @@ Realized current bias & It depends on reset draws, process history, and filter o
         \begin{align*}
             \vect d_s
             &=\vect u_s\Had(\vect1+\vect s_s+\vect\kappa_{T,s})
-            \Had(\vect1+n_s\lVert\vect u_s\rVert^2\vect1)+\vect\beta_{T,s},\\
+            \Had(\vect1+n_s\lVert\vect u_s/L_s\rVert^2\vect1)+\vect\beta_{T,s},\\
             \mat M_s&=\Exp(\skewmat{\vect\epsilon_s}),\\
             \vect r_{s,k}
             &=\mat M_s\vect d_s+\vect b_{\mathrm{on},s}

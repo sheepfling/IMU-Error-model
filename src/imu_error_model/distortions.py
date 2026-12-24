@@ -18,7 +18,8 @@ def apply_distortions(
             1.0 + scale_factor + asarray(thermal.scale_factor_offset)
     )
     if cfg.nonlinear_factor:
-        out = out * (1.0 + cfg.nonlinear_factor * norm(signal) ** 2)
+        relative_magnitude = norm(signal / cfg.measurement_range)
+        out = out * (1.0 + cfg.nonlinear_factor * relative_magnitude ** 2)
     ####
     return out + thermal.bias_offset
 ####

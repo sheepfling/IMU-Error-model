@@ -14,6 +14,60 @@ datasheets or other published sources; none is authoritative. The `baseline`
 tag identifies a project simulation baseline; it does not indicate a vendor
 baseline or validated hardware configuration.
 
+## Convert a datasheet estimate
+
+This example assumes a ±16 g accelerometer, 500 ppm gain error, 0.1%
+radial gain error at full scale and a gyro angle random walk of 0.3°/√h.
+Treat these as modeling choices. A vendor's maximum error or best-fit-line
+deviation alone cannot identify a signed response curve or a one-sigma bias.
+
+```python
+from math import radians
+import numpy as np
+from imu_error_model import AxisConfig, ImuConfig, ImuModel
+
+g = 9.80665
+config = ImuConfig(
+    accelerometer=AxisConfig(
+        measurement_range=16 * g,
+        scale_factor=500e-6,
+        nonlinear_factor=0.1 / 100,
+    ),
+    gyroscope=AxisConfig(
+        measurement_range=radians(2000),
+        white_noise_density=radians(0.3) / 60,
+    ),
+)
+model = ImuModel(config, rng=np.random.default_rng(42))
+model.measure(0, np.zeros(3), np.eye(3))
+sample = model.measure(0.01, np.array([0, 0, g * 0.01]), np.eye(3)).to_si(config)
+expected = g * (1 + 500e-6) * (1 + 0.001 / 16**2)
+np.testing.assert_allclose(sample.acceleration[2], expected)
+```
+
+### Check the units before tuning
+
+Use m/s² for accelerometer rates and rad/s for gyro rates. Convert degrees
+to radians before squaring a standard deviation to obtain a variance.
+
+| Input | Model convention |
+|---|---|
+| Range and quantization | Positive one-sided rate limit and rate per step. Clipping precedes rounding. |
+| Scale and nonlinearity | Fractional gains. A single-axis half-range input sees one quarter of the nonlinear gain. |
+| White noise | Rate per √Hz with sample standard deviation `N / sqrt(dt)`. For random walk quoted per √hour, divide by 60 after converting the numerator to SI. |
+| Noise covariance | Rate²·s matrix replacing the independent density. Sample covariance is `C / dt`. |
+| Turn-on bias | Rate standard deviation drawn at reset. |
+| In-run bias | With correlation time in seconds, `bias_std` is stationary rate deviation. Without it, use a random-walk drive in rate per √s. |
+| Flicker | Target Allan deviation in rate units near the geometric center of the configured time band in seconds. |
+| Misalignment | Rotation-vector deviation in radians or covariance in radians². |
+| Thermal coefficients | Bias in rate/°C, fractional gain and noise slopes per °C relative to the reference temperature. |
+| Output scaling | Encoding multiplies increments by both channel and global factors. Decode once before comparison. |
+
+If a noise plot changes with frequency, compare Allan deviation at equal
+averaging times in seconds. Check the vendor's bandwidth and spectral
+density convention before equating a quoted noise floor with the model's
+random-walk coefficient.
+
 ## Profile structure
 
 Hardware profiles use the canonical `ProfileDocument` shape. Each profile has

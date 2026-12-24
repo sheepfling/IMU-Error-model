@@ -88,10 +88,10 @@ def collect_profile_rates(profile: LoadedProfile, duration: float, seed: int) ->
     accelerometer: list[float] = []
     gyroscope: list[float] = []
     for index in range(count + 1):
-        output = model.measure(index * dt, zeros(3), eye(3))
+        output = model.measure(index * dt, zeros(3), eye(3)).to_si(model.config)
         if output.dt:
-            accelerometer.append(float(output.acceleration[0] / profile.config.accelerometer.output_scale))
-            gyroscope.append(float(output.angular_rate[0] / profile.config.gyroscope.output_scale))
+            accelerometer.append(float(output.acceleration[0]))
+            gyroscope.append(float(output.angular_rate[0]))
         ####
     ####
     return profile.model_name, dt, asarray(accelerometer), asarray(gyroscope)
@@ -101,7 +101,7 @@ def collect_config_rate(config: ImuConfig, dt: float, duration: float, seed: int
     model = ImuModel(config, rng=default_rng(seed))
     samples: list[float] = []
     for index in range(int(duration / dt) + 1):
-        output = model.measure(index * dt, zeros(3), eye(3))
+        output = model.measure(index * dt, zeros(3), eye(3)).to_si(model.config)
         if output.dt:
             samples.append(float(output.acceleration[0]))
         ####
@@ -209,11 +209,11 @@ def reconstruction_series(profile: LoadedProfile, duration: float, seed: int) ->
     for time, velocity, orientation, true_position, true_orientation in zip(
             times, truth_velocity, truth_orientation, truth_position, truth_orientation
     ):
-        output = model.measure(float(time), velocity, orientation)
+        output = model.measure(float(time), velocity, orientation).to_si(model.config)
         if output.dt:
             step_dt = time - previous_time
-            delta_v_body = output.delta_v / profile.config.accelerometer.output_scale
-            delta_theta_body = output.delta_theta / profile.config.gyroscope.output_scale
+            delta_v_body = output.delta_v
+            delta_theta_body = output.delta_theta
             delta_v_world = estimated_orientation @ delta_v_body
             estimated_position += estimated_velocity * step_dt + 0.5 * delta_v_world * step_dt
             estimated_velocity += delta_v_world
@@ -268,10 +268,10 @@ def plot_measurement_time_series(output_dir: Path, duration: float = 8.0) -> str
     measured_acceleration: list[float] = []
     measured_gyro: list[float] = []
     for time, velocity, angle in zip(times, truth_velocity, truth_angle):
-        output = model.measure(float(time), velocity, rotation_matrix(array([0.0, 0.0, angle])))
+        output = model.measure(float(time), velocity, rotation_matrix(array([0.0, 0.0, angle]))).to_si(model.config)
         if output.dt:
-            measured_acceleration.append(float(output.acceleration[0] / profile.config.accelerometer.output_scale))
-            measured_gyro.append(float(output.angular_rate[2] / profile.config.gyroscope.output_scale))
+            measured_acceleration.append(float(output.acceleration[0]))
+            measured_gyro.append(float(output.angular_rate[2]))
         ####
     ####
     measured_accel = asarray(measured_acceleration)
@@ -346,7 +346,7 @@ def plot_temperature(output_dir: Path, points: int) -> str:
             [sin(angular_rate * time) / angular_rate, (1.0 - cos(angular_rate * time)) / angular_rate, 0.0]
         )
         orientation = rotation_matrix(array([0.0, 0.0, angular_rate * time]))
-        output = model.measure(time, velocity, orientation, temperature_celsius=temperature)
+        output = model.measure(time, velocity, orientation, temperature_celsius=temperature).to_si(model.config)
         accel_error.append(float((output.acceleration[0] - 1.0) * 1000.0 / 9.80665))
         gyro_error.append(float(rad2deg(output.angular_rate[2] - 0.1) * 3600.0))
     ####

@@ -1,6 +1,6 @@
 from numpy import ones, testing
 
-from examples.allan_variance import allan_deviation, cluster_sizes_for_scale
+from examples.allan_variance import allan_deviation, cluster_sizes_for_scale, collect_profile_rates
 from examples.dead_reckoning import run_case
 from imu_error_model import LoadedProfile
 
@@ -22,4 +22,15 @@ def test_allan_cluster_scale_is_configurable() -> None:
     assert clusters[0] >= 10
     assert clusters[-1] <= 100 // 4 / .01
     assert len(clusters) <= 12
+####
+
+
+def test_global_encoding_preserves_allan_inputs(hg9900_profile: LoadedProfile) -> None:
+    config = hg9900_profile.config.model_copy(update={"output_scale_accelerometer": 4.0, "output_scale_gyroscope": 8.0})
+    encoded = hg9900_profile.model_copy(update={"config": config})
+    _, accel, gyro, _, _ = collect_profile_rates(hg9900_profile, 0.1, 42)
+    _, scaled_accel, scaled_gyro, _, _ = collect_profile_rates(encoded, 0.1, 42)
+    assert accel.size > 0
+    testing.assert_allclose(scaled_accel, accel)
+    testing.assert_allclose(scaled_gyro, gyro)
 ####

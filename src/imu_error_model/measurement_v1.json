@@ -1,0 +1,20 @@
+[
+  {
+    "start_time": 5, "end_time": 5, "temperature_celsius": null,
+    "velocity_without_gravity": [2, 1, 0],
+    "orientation_world_from_body": [[0,-1,0],[1,0,0],[0,0,1]],
+    "delta_v": [0,0,0], "delta_theta": [0,0,0]
+  },
+  {
+    "start_time": 5, "end_time": 5.25, "temperature_celsius": 18,
+    "velocity_without_gravity": [3, 3, -3],
+    "orientation_world_from_body": [[0,0,1],[1,0,0],[0,1,0]],
+    "delta_v": [2,-1,-3], "delta_theta": [1.5707963267948966,0,0]
+  },
+  {
+    "start_time": 5.25, "end_time": 5.75, "temperature_celsius": null,
+    "velocity_without_gravity": [3, 3, -3],
+    "orientation_world_from_body": [[0,-1,0],[1,0,0],[0,0,1]],
+    "delta_v": [0,0,0], "delta_theta": [-1.5707963267948966,0,0]
+  }
+]

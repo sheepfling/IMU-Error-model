@@ -107,15 +107,13 @@ def collect_profile_rates(
     ####
     count = int(duration / dt)
     model = ImuModel(config, rng=random.default_rng(seed))
-    accel_scale = config.accelerometer.output_scale
-    gyro_scale = config.gyroscope.output_scale
     accelerometer: list[float] = []
     gyroscope: list[float] = []
     for index in range(count + 1):
-        output = model.measure(index * dt, zeros(3), eye(3))
+        output = model.measure(index * dt, zeros(3), eye(3)).to_si(model.config)
         if output.dt:
-            accelerometer.append(float(output.delta_v[0]) / output.dt / accel_scale)
-            gyroscope.append(float(output.delta_theta[0]) / output.dt / gyro_scale)
+            accelerometer.append(float(output.acceleration[0]))
+            gyroscope.append(float(output.angular_rate[0]))
         ####
     ####
     parameters = {

@@ -16,14 +16,44 @@ interval. The orientation input is `R_world_from_body`, a proper 3x3 rotation
 matrix. The model does not calculate gravity, dynamics, reconstruction, or
 state estimation.
 
+## First measurement
+
+From this checkout install with `python -m pip install -e .` to use the
+new SI decoder and contract checks. These additions are absent in 0.1.3.
+
+For a stationary, level sensor in a Z-up world, the input velocity
+excludes gravity. Integrate the upward specific force for 10 ms.
+
+```python
+import numpy as np
+from imu_error_model import ImuModel
+
+model = ImuModel()  # No errors by default.
+model.measure(0.0, np.zeros(3), np.eye(3))  # Establish the baseline.
+raw = model.measure(0.01, np.array([0.0, 0.0, 0.0980665]), np.eye(3))
+sample = raw.to_si(model.config)
+np.testing.assert_allclose(sample.acceleration, [0, 0, 9.80665])
+np.testing.assert_allclose(sample.angular_rate, [0, 0, 0])
+```
+
+For simulated hardware, construct `ImuModel(load_example_profile("ADIS16470").config)`
+after importing `load_example_profile` from `imu_error_model`. Use the profile's
+`sample_period_s` for native timing. Decode each raw output exactly once.
+The decoder removes both output multipliers and preserves physical sensor
+errors. For a new trajectory call `model.reset()`.
+
+Use the [datasheet conversion example](examples/imu_profiles/README.md#convert-a-datasheet-estimate)
+to check gain, noise and full-scale units. See [measurement contract v1](docs/measurement-v1.md) for moving inputs,
+estimator integration and checking an alternative implementation.
+
 ## Extension contract
 
 Alternate implementations satisfy `ImuModelProtocol` through structural typing.
-They implement `reset()` and:
+They implement `reset()` and the following signature.
 
-```python
+```text
 measure(timestamp, velocity_without_gravity, orientation_world_from_body,
-temperature_celsius=None) -> ImuOutput
+        temperature_celsius=None) -> ImuOutput
 ```
 
 `ImuModelProtocol` is also runtime-checkable with `isinstance`; that check only
@@ -42,7 +72,7 @@ m/s²/sqrt(Hz), gyroscope values use rad/s/sqrt(Hz). If supplied,
 `noise_covariance` is the 3x3 covariance of the corresponding continuous-time
 rate noise and must be positive semidefinite.
 
-`ImuOutput.delta_v` is a body-frame velocity increment in m/s, and
+After decoding, `ImuOutput.delta_v` is a body-frame velocity increment in m/s, and
 `ImuOutput.delta_theta` is a body-frame rotation vector in radians. Both use
 the body axes at `start_time`; neither is expressed in world axes. To convert
 an increment to world axes, multiply it by the supplied

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add SI decoding for both output multipliers and use it throughout the
+  examples. Ship inline typing information, trajectory test vectors and
+  behavioral checks for alternate IMU implementations.
+
 - Normalize radial accelerometer and gyro nonlinearity by measurement range.
   Nonzero coefficients now require a range. Keep fractional full-scale
   values unchanged. To reproduce an old inverse-square coefficient, multiply

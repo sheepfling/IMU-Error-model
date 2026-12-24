@@ -3,7 +3,7 @@
 from numpy import array, eye, sqrt, zeros
 from numpy.random import default_rng
 
-from examples.allan_variance import allan_deviation
+from imu_error_model.analysis import allan_deviation
 from imu_error_model import ImuModel, LoadedProfile, profile_families, profile_scenario
 
 

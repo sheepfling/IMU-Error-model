@@ -10,8 +10,9 @@ import os
 from pathlib import Path
 
 import matplotlib
-from numpy import asarray, diff, eye, geomspace, mean, ndarray, random, sqrt, unique, zeros
+from numpy import asarray, eye, geomspace, ndarray, random, unique, zeros
 
+from imu_error_model.analysis import allan_deviation
 from imu_error_model import (
     ImuModel,
     LoadedProfile,
@@ -24,39 +25,6 @@ from imu_error_model import (
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
-
-def allan_deviation(
-        samples: ndarray, sample_period: float, cluster_sizes: ndarray | None = None
-) -> tuple[ndarray, ndarray]:
-    """Compute non-overlapping Allan deviation for a scalar rate sequence."""
-    samples = asarray(samples, dtype=float)
-    if samples.ndim != 1 or samples.size < 4:
-        raise ValueError("samples must be a one-dimensional sequence with at least four values")
-    ####
-    if sample_period <= 0:
-        raise ValueError("sample_period must be positive")
-    ####
-    if cluster_sizes is None:
-        maximum = samples.size // 4
-        cluster_sizes = unique(geomspace(1, maximum, num=24).astype(int))
-    ####
-    taus: list[float] = []
-    deviations: list[float] = []
-    for cluster_size in cluster_sizes:
-        if cluster_size < 1 or 2 * cluster_size > samples.size:
-            continue
-        ####
-        count = samples.size // cluster_size
-        means = samples[: count * cluster_size].reshape(count, cluster_size).mean(axis=1)
-        if means.size < 2:
-            continue
-        ####
-        taus.append(cluster_size * sample_period)
-        deviations.append(float(sqrt(0.5 * mean(diff(means) ** 2))))
-    ####
-    return asarray(taus), asarray(deviations)
-####
 
 
 def cluster_sizes_for_scale(

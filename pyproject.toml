@@ -27,6 +27,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+plot = ["matplotlib>=3.8"]
 dev = [
     "build>=1.2",
     "coverage[toml]>=7",

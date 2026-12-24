@@ -69,6 +69,59 @@ the GS510, GS520 and EC520, an offline slider page, seeded parameter
 sampling and reproducible stationary measurements. These opt-in candidates
 are in the `research` category.
 
+## Analyze a stationary recording
+
+The numerical API uses NumPy. Install the optional plotting extra from
+this checkout to visualize recorded or simulated data.
+
+```bash
+python -m pip install -e ".[plot]"
+python examples/rate_analysis.py
+```
+
+The example saves a simulated three-axis GS520 chart to
+`artifacts/gs520-gyro.png`. For your own uniformly sampled record, pass
+rates shaped `(N,)` or `(N, channels)` and the period in seconds. Keep
+accelerometer and gyro units separate. For model output, skip the initial
+zero-duration sample and use `output.to_si(model.config).angular_rate`
+or `.acceleration`. Check for gaps before analyzing logged data.
+
+```python
+import numpy as np
+from imu_error_model.analysis import analyze_rates
+from imu_error_model.plot import plot_analysis
+
+# Replace these 100 Hz synthetic rates with your own N x 3 array in rad/s.
+gyro = np.random.default_rng(42).normal(0, 0.002, (32768, 3))
+result = analyze_rates(gyro, sample_period=0.01, overlapping=True)
+print(result.mean, result.std, result.rms)
+print(result.tau_s, result.pair_count)
+print(result.allan_variance, result.allan_deviation)
+print(np.rad2deg(result.random_walk_per_sqrt_hour))  # degrees/√h
+fig = plot_analysis(result, unit="rad/s", title="Gyroscope")
+fig.savefig("gyro.png", bbox_inches="tight")
+```
+
+For Allan curves alone, `allan_variance` and `allan_deviation` from
+`imu_error_model.analysis` return `(tau_s, values)`. Set `cluster_sizes=[1, 10, 100]`
+to request specific averaging lengths in samples. By default, pairs advance
+one cluster. Set `overlapping=True` for a one-sample stride. Pair counts
+are useful at long averaging times where data is scarce. Overlapping pairs
+share samples and cannot be counted as independent observations.
+
+- `white_noise_density` estimates deviation times √τ at each τ. Interpret
+  it and the corresponding ARW or VRW only where deviation has slope −½
+  on log-log axes. A curve minimum alone cannot establish bias instability.
+
+- `frequency_hz` and `psd` contain a one-sided Welch spectrum in squared
+  rate units per Hz. The default segment length is the smaller of 1024 and
+  the record length. Each segment is demeaned and Hann-windowed with
+  half overlap. For ideal white noise the interior PSD is twice the square
+  of the package density. The log plot omits DC.
+
+- The returned Matplotlib figure belongs to the caller. Use `plt.show()`
+  interactively or `plt.close(fig)` after saving in a batch.
+
 ## Extension contract
 
 Alternate implementations satisfy `ImuModelProtocol` through structural typing.

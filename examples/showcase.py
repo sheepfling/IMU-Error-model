@@ -7,11 +7,12 @@ import os
 from pathlib import Path
 
 import matplotlib
-from numpy import arange, array, asarray, column_stack, cos, cumsum, diff, eye, geomspace, linspace, maximum, mean, \
-    ndarray, pi, rad2deg, sin, sqrt, unique, zeros
+from numpy import arange, array, asarray, column_stack, cos, cumsum, eye, geomspace, linspace, maximum, \
+    ndarray, pi, rad2deg, sin, unique, zeros
 from numpy.linalg import norm
 from numpy.random import default_rng
 
+from imu_error_model.analysis import allan_deviation
 from imu_error_model import (
     AxisConfig,
     ImuConfig,
@@ -53,26 +54,6 @@ def save_figure(figure, output_dir: Path, stem: str) -> None:
     figure.savefig(output_dir / f"{stem}.png", dpi=220, bbox_inches="tight")
     figure.savefig(output_dir / f"{stem}.svg", bbox_inches="tight")
     plt.close(figure)
-####
-
-def allan_deviation(samples: ndarray, sample_period: float, cluster_sizes: ndarray) -> tuple[
-    ndarray, ndarray]:
-    values = asarray(samples, dtype=float)
-    taus: list[float] = []
-    deviations: list[float] = []
-    for cluster_size in cluster_sizes:
-        if cluster_size < 1 or 2 * cluster_size > values.size:
-            continue
-        ####
-        count = values.size // cluster_size
-        means = values[: count * cluster_size].reshape(count, cluster_size).mean(axis=1)
-        if means.size < 2:
-            continue
-        ####
-        taus.append(cluster_size * sample_period)
-        deviations.append(float(sqrt(0.5 * mean(diff(means) ** 2))))
-    ####
-    return asarray(taus), asarray(deviations)
 ####
 
 def calc_cluster_sizes(sample_period: float, duration: float, points: int = 28) -> ndarray:

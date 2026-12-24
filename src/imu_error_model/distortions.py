@@ -18,7 +18,6 @@ def apply_distortions(
             1.0 + scale_factor + asarray(thermal.scale_factor_offset)
     )
     if cfg.nonlinear_factor:
-        assert cfg.measurement_range is not None  # Guaranteed by AxisConfig.validate_relationships.
         relative_magnitude = norm(signal / cfg.measurement_range)
         out = out * (1.0 + cfg.nonlinear_factor * relative_magnitude ** 2)
     ####

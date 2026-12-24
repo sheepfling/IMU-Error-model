@@ -24,7 +24,7 @@ class AxisConfig(BaseModel):
         Field(
             ge=0.0,
             allow_inf_nan=False,
-            description="White-noise density in sensor units per square root hertz; must be non-negative.",
+            description="White-noise density N in sensor units per square root hertz. For dt in seconds, rate standard deviation is N / sqrt(dt).",
         ),
     ] = 0.0
     turn_on_bias_std: Annotated[

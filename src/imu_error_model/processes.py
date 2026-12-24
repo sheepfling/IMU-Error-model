@@ -9,7 +9,8 @@ def white_noise(density: float | ndarray, dt: float, rng: random.Generator,
     """Sample continuous-time white rate noise over an interval.
 
     `density` is an amplitude spectral density in sensor units per square
-    root second. The sampled standard deviation scales as `1/sqrt(dt)`.
+    root hertz (sensor units times the square root of a second).
+    The sampled standard deviation scales as `1/sqrt(dt)`.
     """
     if dt <= 0:
         return zeros(3)

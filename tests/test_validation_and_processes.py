@@ -42,6 +42,14 @@ def test_axis_configuration_rejects_invalid_values(kwargs: dict[str, Any]) -> No
     ####
 ####
 
+def test_model_revalidates_copied_configuration_before_sampling() -> None:
+    axis = AxisConfig().model_copy(update={"nonlinear_factor": 0.01})
+    config = ImuConfig().model_copy(update={"accelerometer": axis})
+    with pytest.raises(ValueError, match="measurement_range is required"):
+        ImuModel(config)
+    ####
+####
+
 def test_configuration_rejects_bad_covariance_and_scale() -> None:
     with pytest.raises(ValueError):
         AxisConfig(noise_covariance=((1, 2, 0), (0, 1, 0), (0, 0, 1)))

@@ -5,6 +5,8 @@
 # NOTIONAL EXAMPLE ONLY: all values below are approximate modeling estimates,
 # not official manufacturer settings, specifications, certification data, or
 # performance guarantees. The references provide provenance, not authority.
+# The brochure combines bias stability and repeatability. Applying that budget
+# independently to startup and drift inflates the combined standard deviation by sqrt(2).
 schema_version: 1
 model_name: HG1700AG61
 sample_period_s: 0.0016666667

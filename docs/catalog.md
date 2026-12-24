@@ -26,6 +26,11 @@ for name, params in chip.compare_profiles().items():
 print(chip.sources("band_density"))
 ```
 
+## Reproduce numerical qualification
+
+See the [model results and source exceptions](../examples/imu_profiles/qualification.md)
+for the per-mode campaign, unit checks and unresolved ordering details.
+
 ## Review hardware sources
 
 ```python

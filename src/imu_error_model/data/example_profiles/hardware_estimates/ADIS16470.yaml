@@ -32,7 +32,7 @@ accelerometer:
   nonlinear_factor: 15000e-6
   # Allan-curve anchor: VRW 0.037 m/s/sqrt(Hr) -> 0.000616667 m/s^2/sqrt(Hz).
   # The datasheet also lists 100 ug/sqrt(Hz); this profile selects the VRW
-  # conversion because it reproduces the published Allan curve.
+  # conversion for the white-noise region only.
   white_noise_density: 6.166666666666666e-4 # m/s^2/sqrt(Hz)
   # Use ±4 mg (1 sigma over temp) as a conservative "turn-on / environment" bias term
   turn_on_bias_std: 3.92266e-2            # m/s^2
@@ -62,7 +62,7 @@ gyroscope:
   nonlinear_factor: 2500e-6
   # Allan-curve anchor: ARW 0.34 deg/sqrt(Hr) -> 9.8902e-5 rad/s/sqrt(Hz).
   # The datasheet also lists 0.008 deg/s/sqrt(Hz); this profile selects the
-  # ARW conversion because it reproduces the published Allan curve.
+  # ARW conversion for the white-noise region only.
   white_noise_density: 9.890199094634536e-5  # rad/s/sqrt(Hz)
   # Use 0.2 deg/s (1 sigma over temp) as a conservative "turn-on / environment" bias term
   turn_on_bias_std: 3.490658503988659e-3  # rad/s

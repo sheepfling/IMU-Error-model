@@ -4,6 +4,8 @@
 # NOTIONAL EXAMPLE ONLY: all values below are approximate modeling estimates,
 # not official manufacturer settings, specifications, certification data, or
 # performance guarantees. The references provide provenance, not authority.
+# The product page supports both walks. The 2018 brochure has a stricter ARW limit.
+# Historical drift sigmas exceed product-page stability. Gyro drift reuses repeatability.
 schema_version: 1
 model_name: HG9900
 sample_period_s: 0.0033333333

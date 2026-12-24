@@ -4,6 +4,8 @@
 # NOTIONAL EXAMPLE ONLY: all values below are approximate modeling estimates,
 # not official manufacturer settings, specifications, certification data, or
 # performance guarantees. The references provide provenance, not authority.
+# Rev 1.8 lists 65, 65 and 70 ug/sqrt(Hz) at 10 Hz. This estimate uses 70 on all axes.
+# Initial tolerances are used as startup sigmas by assumption.
 schema_version: 1
 model_name: ICM-42688-P
 sample_period_s: 0.001

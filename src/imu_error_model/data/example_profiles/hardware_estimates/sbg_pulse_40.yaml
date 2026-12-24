@@ -42,17 +42,17 @@ accelerometer:
   # 40 ug/sqrt(Hz) = 3.92266e-4 m/s^1.5
   white_noise_density: 0.000392266
   # Long-term bias / bias repeatability
-  # midpoint (1500 + 1250) / 2 = 1375 ug
+  # Historical 1375 ug assumption. The V1 support table is ambiguous.
   # 1375e-6 * g
   turn_on_bias_std: 0.01348414375
   # In-run bias instability
   # 6 ug = 5.88399e-5 m/s^2
   bias_std: 0.0000588399
-  # From Allan variance chart
+  # Assumed correlation time. A chart minimum cannot identify it uniquely.
   bias_correlation_time: 250.0
   apply_clipping: false
   misalignment_std: 0.0
-  # Scaling: 1048576 LSB per 1 m/s^2
+  # Numerical multiplier on delta velocity in m/s.
   output_scale: 1048576.0
   reference_temperature_celsius: 25.0
   thermal_bias_coefficient: [ 5.0e-4, 5.0e-4, 5.0e-4 ]
@@ -81,7 +81,7 @@ gyroscope:
   bias_correlation_time: 300.0
   apply_clipping: false
   misalignment_std: 0.0
-  # Scaling: 67108864 LSB per 1 rad/s
+  # Numerical multiplier on delta angle in radians.
   output_scale: 67108864.0
   reference_temperature_celsius: 25.0
   thermal_bias_coefficient: [ 1.0e-4, 1.0e-4, 1.0e-4 ]

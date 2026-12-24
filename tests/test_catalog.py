@@ -4,7 +4,7 @@ import pytest
 
 from examples.trimble_catalog import build_page
 from imu_error_model import (
-    list_example_profiles, load_example_profile, profile_families, profile_scenario, scenario_parameters,
+    catalog, list_example_profiles, load_example_profile, profile_families, profile_scenario, scenario_parameters,
 )
 
 
@@ -76,4 +76,40 @@ def test_explorer_embeds_validated_family() -> None:
     page = build_page()
     assert "/*CATALOG*/" not in page
     assert all(load_example_profile(name).model_name in page for name in profile_families()["trimble_earthworks"])
+####
+
+
+@pytest.mark.parametrize("part", ["563-0598", "596-7347", "670-0535", "333-8538", "433-6936"])
+def test_cat_sensitivity_study(part: str) -> None:
+    device = catalog.find(part_number=part, issuer="Cat")
+    base = device.resolve()
+    assert base.metadata.family == device.name == "cat_" + part.replace("-", "")
+    assert device.identity.manufacturer is None
+    assert not base.metadata.active and "proxy_estimate" in base.metadata.tags
+    assert device.name + ".yaml" not in list_example_profiles()
+    assert device.hardware.output_rate.evidence == "proxy"
+    assert device.parameters["gyro_noise"].evidence == "assumed"
+    assert device.parameters["bandwidth"].default is None
+    assert device.identity.relationships[0].target == "trimble_gs520"
+    assert scenario_parameters(device.name) == scenario_parameters("trimble_earthworks")
+    assert base.model_name in build_page()
+    for preset in ("optimistic", "nominal", "pessimistic", "stochastic"):
+        seed = 17 if preset == "stochastic" else None
+        scenario = device.resolve(preset, seed=seed)
+        assert scenario.config == catalog["trimble_gs510"].resolve(preset, seed=seed).config
+        assert not scenario.metadata.active
+        for axis in (scenario.config.accelerometer, scenario.config.gyroscope):
+            assert not axis.apply_clipping and axis.quantization_step is None
+        ####
+    ####
+    assert profile_scenario(device.name, preset="sample", seed=17).config == device.resolve("stochastic", seed=17).config
+####
+
+
+def test_cross_reference_and_debug_browsing() -> None:
+    sensor = catalog.find(model="GS420")
+    assert sensor is catalog.find(part_number="433-6936", issuer="Cat")
+    assert sensor is catalog.find(part_number="84420-10-625", issuer="Trimble")
+    assert sensor.identity.part_numbers[1].evidence.kind == "reported"
+    assert {device.name for device in catalog.debug_devices()} == {"ideal", "human", "iphone_like"}
 ####

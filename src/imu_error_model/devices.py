@@ -502,7 +502,7 @@ class PackagedProfiles:
             name = profile.source_path.stem
             spec = manifest.devices.get(name, DeviceSpec(description=profile.model_name))
             base = Estimate(
-                profile, spec.description, manifest.envelopes.get(profile.metadata.family),
+                profile, spec.description, manifest.envelope_for(profile.metadata.family),
                 spec.range_evidence, spec.rate_evidence, spec.noise_evidence, spec.unknown_bandwidth,
             )
             estimates = {"nominal": base}
@@ -556,6 +556,11 @@ class Catalog(Mapping[str, Device]):
 
     def devices(self) -> tuple[Device, ...]:
         return tuple(self.values())
+    ####
+
+    def debug_devices(self) -> tuple[Device, ...]:
+        """Return synthetic, biological and system references outside hardware discovery."""
+        return tuple(d for d in self.values() if d.identity.kind != DeviceKind.HARDWARE)
     ####
 
     def families(self) -> tuple[str, ...]:

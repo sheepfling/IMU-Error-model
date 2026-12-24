@@ -1,0 +1,54 @@
+# Cat 670-0535. All inertial values and timing are unverified GS520 proxies.
+# Notional, approximate modeling estimates, not official performance data.
+# Noise, bias, gain and nonlinearity are assumptions. No chipset identified.
+# Zero thermal and alignment terms indicate missing characterization.
+# Output multipliers encode increments. No physical quantization is assumed.
+# Grade control sensor. Cat lists D6 XE. Supersession unknown.
+schema_version: 1
+model_name: CAT_6700535
+sample_period_s: 0.01
+metadata:
+  family: cat_6700535
+  vendor: Caterpillar
+  grade: industrial
+  revision: gs520-proxy-v1
+  source_date: "2026-12-24"
+  active: false
+  tags: [candidate, heavy_equipment, proxy_estimate]
+  sources:
+    - url: "https://parts.cat.com/en/catcorp/product/670-0535"
+      date: "2026-12-24"
+    - url: "https://parts.cat.com/es/catcorp/product/670-0535"
+      date: "2026-12-24"
+    - url: "https://www.sitechnorcal.com/sites/default/files/2022-08/SpecSheet-GS520_Sensor.pdf"
+      date: "2026-12-24"
+
+accelerometer:
+  measurement_range: 196.133
+  apply_clipping: false
+  scale_factor: 0.001
+  nonlinear_factor: 0.001
+  white_noise_density: 0.0014709975
+  turn_on_bias_std: 0.0980665
+  bias_std: 0.0009806650000000001
+  bias_correlation_time: 300.0
+  misalignment_std: 0.0
+  output_scale: 1048576.0
+  reference_temperature_celsius: 25.0
+  thermal_bias_coefficient: [0.0, 0.0, 0.0]
+  thermal_scale_factor_coefficient: [0.0, 0.0, 0.0]
+
+gyroscope:
+  measurement_range: 4.363323129985824
+  apply_clipping: false
+  scale_factor: 0.001
+  nonlinear_factor: 0.001
+  white_noise_density: 0.00017453292519943296
+  turn_on_bias_std: 0.0017453292519943296
+  bias_std: 9.69627362219072e-05
+  bias_correlation_time: 300.0
+  misalignment_std: 0.0
+  output_scale: 1048576.0
+  reference_temperature_celsius: 25.0
+  thermal_bias_coefficient: [0.0, 0.0, 0.0]
+  thermal_scale_factor_coefficient: [0.0, 0.0, 0.0]

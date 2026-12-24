@@ -260,3 +260,8 @@ records part sources and distinguishes reported hardware integration from
 reuse of numerical estimates. Providers can supply a typed `Product` on
 each `Device` and advertise a tuple of `Company` records through the
 optional `CompanyProviderProtocol`. Use canonical company names on products.
+
+Use `catalog.debug_devices()` for the ideal baseline, human benchmark
+and phone proxy. Hardware with an unknown manufacturer remains available
+by issuer. See the [Caterpillar assembly study](../examples/imu_profiles/caterpillar.md)
+for part lookup, shared slider assumptions and reported cross-references.

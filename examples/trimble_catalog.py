@@ -3,14 +3,18 @@
 import json
 from pathlib import Path
 
-from imu_error_model import catalog
+from imu_error_model import RelationshipKind, catalog
 from imu_error_model.config import ProfileDocument
 
 
 def build_page() -> str:
     """Use device descriptions, validated profile documents and seeded draws."""
-    devices = catalog.search(family="trimble_earthworks")
-    reference = devices[0]
+    reference = catalog["trimble_gs520"]
+    devices = [reference] + [
+        device for device in catalog.devices()
+        if any(link.target == reference.name and link.kind == RelationshipKind.USES_ESTIMATE
+               for link in device.identity.relationships)
+    ]
     controls = reference.estimates["nominal"].controls
     if controls is None:
         raise ValueError("expected a paired sensitivity envelope")

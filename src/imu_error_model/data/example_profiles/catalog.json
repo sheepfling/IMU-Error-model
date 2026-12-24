@@ -189,6 +189,36 @@
           }
         }
       }
+    },
+    "cat_5630598": {
+      "description": "Cat 563-0598 · Cat lists 320 fitment and PWM output. No PWM encoding simulated. GS520 proxy for all values. Clipping disabled.",
+      "range_evidence": "proxy",
+      "rate_evidence": "proxy",
+      "unknown_bandwidth": true
+    },
+    "cat_5967347": {
+      "description": "Cat 596-7347 · Smart blade kit IMU. Magnetic sensing mentioned. Only acceleration and rate simulated. GS520 proxy for all values. Clipping disabled.",
+      "range_evidence": "proxy",
+      "rate_evidence": "proxy",
+      "unknown_bandwidth": true
+    },
+    "cat_6700535": {
+      "description": "Cat 670-0535 · Grade control sensor. Cat lists D6 XE. Supersession unknown. GS520 proxy for all values. Clipping disabled.",
+      "range_evidence": "proxy",
+      "rate_evidence": "proxy",
+      "unknown_bandwidth": true
+    },
+    "cat_3338538": {
+      "description": "Cat 333-8538 · CAN sensor. Frame format and sensor generation unknown. GS520 proxy for all values. Clipping disabled.",
+      "range_evidence": "proxy",
+      "rate_evidence": "proxy",
+      "unknown_bandwidth": true
+    },
+    "cat_4336936": {
+      "description": "Cat 433-6936 · Six degrees of freedom. GS420 cross-reference reported only. GS520 proxy for all values. Clipping disabled.",
+      "range_evidence": "proxy",
+      "rate_evidence": "proxy",
+      "unknown_bandwidth": true
     }
   },
   "directory": {
@@ -569,7 +599,172 @@
             }
           }
         ]
+      },
+      "cat_5630598": {
+        "part_numbers": [
+          {
+            "issuer": "Caterpillar",
+            "number": "563-0598",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://parts.cat.com/en/catcorp/product/563-0598"
+                }
+              ]
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "kind": "uses_estimate",
+            "target": "trimble_gs520",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Shared sensitivity study only. No common hardware, bandwidth, timing or noise performance established."
+            }
+          }
+        ]
+      },
+      "cat_5967347": {
+        "part_numbers": [
+          {
+            "issuer": "Caterpillar",
+            "number": "596-7347",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://parts.cat.com/en/catcorp/product/596-7347"
+                }
+              ]
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "kind": "uses_estimate",
+            "target": "trimble_gs520",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Shared sensitivity study only. No common hardware, bandwidth, timing or noise performance established."
+            }
+          }
+        ]
+      },
+      "cat_6700535": {
+        "part_numbers": [
+          {
+            "issuer": "Caterpillar",
+            "number": "670-0535",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://parts.cat.com/en/catcorp/product/670-0535"
+                }
+              ]
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "kind": "uses_estimate",
+            "target": "trimble_gs520",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Shared sensitivity study only. No common hardware, bandwidth, timing or noise performance established."
+            }
+          }
+        ]
+      },
+      "cat_3338538": {
+        "part_numbers": [
+          {
+            "issuer": "Caterpillar",
+            "number": "333-8538",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://parts.cat.com/en/catcorp/product/333-8538"
+                }
+              ]
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "kind": "uses_estimate",
+            "target": "trimble_gs520",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Shared sensitivity study only. No common hardware, bandwidth, timing or noise performance established."
+            }
+          }
+        ]
+      },
+      "cat_4336936": {
+        "part_numbers": [
+          {
+            "issuer": "Caterpillar",
+            "number": "433-6936",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://parts.cat.com/en/catcorp/product/433-6936"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Trimble",
+            "number": "84420-10-625",
+            "variant": "GS420",
+            "evidence": {
+              "kind": "reported",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/GCS%20Parts%204-12-25.pdf#page=4"
+                },
+                {
+                  "date": "2026-12-24",
+                  "url": "https://fr.scribd.com/document/818093833/5031-Technologie-Embarquees-Des-Tracteurs-Sur-Chaines"
+                }
+              ],
+              "rationale": "Third-party cross-reference only. Confirm assembly and revision before use."
+            }
+          }
+        ],
+        "relationships": [
+          {
+            "kind": "uses_estimate",
+            "target": "trimble_gs520",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Shared sensitivity study only. No common hardware, bandwidth, timing or noise performance established."
+            }
+          }
+        ],
+        "aliases": [
+          "GS420",
+          "Trimble GS420"
+        ]
       }
     }
+  },
+  "envelope_refs": {
+    "cat_5630598": "trimble_earthworks",
+    "cat_5967347": "trimble_earthworks",
+    "cat_6700535": "trimble_earthworks",
+    "cat_3338538": "trimble_earthworks",
+    "cat_4336936": "trimble_earthworks"
   }
 }

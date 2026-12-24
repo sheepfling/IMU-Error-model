@@ -14,7 +14,7 @@ from imu_error_model.discovery import Directory
 
 def test_discover_all_products() -> None:
     assert catalog.manufacturers() == ("Analog Devices", "Honeywell", "SBG Systems", "TDK InvenSense", "Trimble")
-    assert len(catalog.devices()) == 18
+    assert len(catalog.devices()) == 23
     for device in catalog.devices():
         identity = device.identity
         assert catalog.find(model=identity.model_name) is device
@@ -24,7 +24,7 @@ def test_discover_all_products() -> None:
             assert device.capabilities in family.capabilities
             assert all(c in family.characterizations for c in device.characterizations)
         else:
-            assert identity.kind != DeviceKind.HARDWARE
+            assert identity.kind != DeviceKind.HARDWARE or identity.part_numbers
         ####
         for part in identity.part_numbers:
             assert part.evidence.sources

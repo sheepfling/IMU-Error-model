@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Trimble Earthworks · IMU sensitivity</title>
+<title>Trimble and Cat · IMU sensitivity</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef1ee;color:#183430;font:15px/1.5 system-ui}
 main{max-width:1090px;margin:auto;padding:30px 20px}header,.bar,label,.pair{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -18,7 +18,7 @@ output,.number{font:600 15px monospace;color:#006f60}.pair{margin:14px 0}.pair s
 @media(max-width:780px){.grid{grid-template-columns:1fr}main{padding:16px 12px}section{padding:14px}}
 </style>
 <main>
-<header><div><small>IMU catalog / Research estimates</small><h1>Trimble Earthworks</h1></div>
+<header><div><small>IMU catalog / Research estimates</small><h1>Trimble and Cat</h1></div>
 <select id="model" aria-label="Device"></select></header>
 <p id="basis"></p>
 <div class="bar"><div class="bar" id="presets"><button>Optimistic</button><button>Nominal</button><button>Pessimistic</button><button>Draw device</button></div><span id="scenario" aria-live="polite"></span></div>
@@ -46,7 +46,7 @@ output,.number{font:600 15px monospace;color:#006f60}.pair{margin:14px 0}.pair s
 const data=/*CATALOG*/;
 const el=id=>document.getElementById(id), specs=Object.values(data.controls);
 const buttons=[...el('presets').children], model=el('model');
-data.profiles.forEach((p,i)=>model.add(new Option(p.model_name.slice(8),i)));
+data.profiles.forEach((p,i)=>model.add(new Option(p.model_name.replace('TRIMBLE_', '').replace(/^CAT_(...)(....)$/, 'Cat $1-$2'),i)));
 model.selectedIndex=data.profiles.findIndex(p=>p.model_name==='TRIMBLE_GS520');
 let values=[], mode=1, seed=-1, doc;
 const fmt=n=>Number(n.toPrecision(5));

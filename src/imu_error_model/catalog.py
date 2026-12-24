@@ -205,6 +205,22 @@ class CatalogManifest(Specification):
     envelopes: dict[str, FamilyEnvelope]
     devices: dict[str, DeviceSpec]
     directory: Directory = Field(default_factory=Directory)
+    envelope_refs: dict[str, str] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def validate_envelope_refs(self) -> Self:
+        for family, target in self.envelope_refs.items():
+            if family in self.envelopes or target not in self.envelopes:
+                raise ValueError(f"invalid envelope reference {family} -> {target}")
+            ####
+        ####
+        return self
+    ####
+
+    def envelope_for(self, family: str) -> FamilyEnvelope | None:
+        """Share sensitivity controls without merging hardware families."""
+        return self.envelopes.get(self.envelope_refs.get(family, family))
+    ####
 ####
 
 
@@ -218,7 +234,7 @@ def packaged_manifest() -> CatalogManifest:
 def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: DeviceSpec) -> Characterization:
     """Promote fixed SI settings and shared estimates without changing the source profile."""
     a, g = profile.config.accelerometer, profile.config.gyroscope
-    estimate = Evidence(kind=EvidenceKind.ESTIMATE)
+    estimate = Evidence(kind=EvidenceKind.ASSUMED if envelope else EvidenceKind.ESTIMATE)
     ranges = Evidence(kind=spec.range_evidence, sources=profile.metadata.sources)
     noise = Evidence(kind=spec.noise_evidence, sources=profile.metadata.sources)
     missing = Evidence(kind=EvidenceKind.UNKNOWN, rationale="Uncharacterized. Retain simulator baseline.")
@@ -314,7 +330,7 @@ def profile_families() -> dict[str, tuple[str, ...]]:
 
 def scenario_parameters(family: str) -> dict[str, ScenarioParameter]:
     """Return only documented controls. Families without an envelope return an empty mapping."""
-    envelope = packaged_manifest().envelopes.get(family)
+    envelope = packaged_manifest().envelope_for(family)
     return envelope.sliders() if envelope else {}
 ####
 
@@ -333,7 +349,7 @@ def profile_scenario(
     """
     profile = load_example_profile(name)
     manifest = packaged_manifest()
-    envelope = manifest.envelopes.get(profile.metadata.family)
+    envelope = manifest.envelope_for(profile.metadata.family)
     spec = manifest.devices.get(profile.source_path.stem, DeviceSpec(description=profile.model_name))
     return realize_scenario(profile, envelope, preset, seed, values, spec)
 ####

@@ -26,6 +26,94 @@ for name, params in chip.compare_profiles().items():
 print(chip.sources("band_density"))
 ```
 
+## Work with physical quantities
+
+Use `catalog.family("trimble_earthworks")` for typed membership and the
+shared envelope. A device exposes `identity`, `hardware`, `operating_modes`,
+`capabilities` and `characterizations`. The configured operating mode
+records the simulator period and clipping choices. It makes no claim about
+other hardware modes or internal bandwidth.
+
+```python
+from numpy.random import default_rng
+from imu_error_model import (
+    AngularRateNoise, AngularRateNoiseUnit, GyroscopeOverrides,
+    ImuModel, ImuOverrides, catalog,
+)
+
+device = catalog["trimble_gs520"]
+estimate = device.default_characterization
+noise = estimate.gyroscope.white_noise_density
+print(noise.unit, noise.distribution, noise.evidence.kind, noise.exploration)
+
+overrides = ImuOverrides(
+    gyroscope=GyroscopeOverrides(
+        white_noise_density=AngularRateNoise(
+            value=0.015, unit=AngularRateNoiseUnit.DEG_PER_SEC_ROOT_HZ,
+        ),
+    ),
+)
+config = estimate.realize(overrides=overrides)
+model = ImuModel(config, rng=default_rng(42))
+assert config == device.resolve(gyro_noise=0.015).config
+assert estimate.nominal() == device.resolve().config
+population = estimate.population(count=10, seed=7)
+```
+
+The physical types validate units before converting to SI. The equivalent
+gyro input in rad/s/√Hz uses `AngularRateNoiseUnit.SI`. Acceleration density
+has its own type. For the built-in factory, `device.create(overrides=overrides)`
+constructs the simulator directly. Use either typed overrides or the earlier
+display-unit keywords per call. Shared Trimble scale and correlation settings
+require matching typed overrides on both channels.
+
+`Characterization.nominal()`, `realize()` and `sample(seed=...)` return
+validated `ImuConfig` objects. `population()` returns a tuple of configs.
+The device-level `resolve()` and `sample()` retain profile metadata and
+timing. The simulator consumes only the resolved configuration.
+
+### Evidence and uncertainty
+
+A `ParameterEstimate` includes a dimension-specific unit, a discriminated
+distribution, evidence, description and optional exploration bounds.
+Use `EvidenceKind` to distinguish published, reported, measured, derived,
+assumed, proxy and unknown values. The generic estimate classification
+covers older profiles without per-field provenance.
+
+| Declaration | Nominal value | Random realization |
+|---|---|---|
+| `Fixed` | Specified value | Same value |
+| `Uniform` | Midpoint | Uniform between endpoints |
+| `Triangular` | Mode | Triangular with the specified mode |
+| `Gaussian` | Mean | Unbounded normal, suitable for signed errors |
+| `Unknown` | None | Keep the documented baseline fallback |
+
+Only `exploration` authorizes a slider override. Its limits never clip a
+random draw. Positive quantities such as correlation time reject zero or
+negative support. Nonnegative quantities reject unbounded normal laws.
+The same device seed preserves the draw order when a parameter is overridden.
+
+For unknown Trimble misalignment the estimate has no value and the numerical
+fallback is zero. Unknown quantization leaves rounding disabled. Inspect
+`estimate.gyroscope.thermal.evidence` for the status of thermal coefficients.
+Three-axis settings and covariance matrices remain typed in `baseline`
+when no scalar estimate applies. A random-walk drive uses the existing
+baseline convention and is separate from the stationary bias estimate.
+
+### Exchange and extend characterizations
+
+Use `Characterization.model_dump_json()` on an instance and
+`Characterization.model_validate_json(text)` to reload it. Generate schemas
+with `Characterization.model_json_schema()`, `ImuOverrides.model_json_schema()`
+and `CatalogManifest.model_json_schema()`. The catalog manifest is version 2.
+Packaged device profile documents keep their version 1 format.
+
+For a custom provider, `Estimate.from_characterization(profile, characterization)`
+uses the supplied characterization for device parameters and the original
+profile for timing and origin. Use a matching model identity and revision
+in the characterization and its provenance. The catalog indexes extensible
+device and estimate names. Physical quantities are explicit model fields.
+
 ## Decide what to vary
 
 | Question | API |
@@ -118,8 +206,8 @@ For per-axis vectors, matrices and other detailed settings inspect
 do not validate every parameter. Empty parameter sources are intentional
 for assumptions. ARW and VRW list the noise inputs they depend on.
 
-Use the keys of `device.estimates["nominal"].controls` to generate
-sliders. Each `ScenarioParameter` specifies a configuration field, display
+For paired devices use `catalog.family("trimble_earthworks").envelope.sliders()`
+to generate controls after checking the envelope is available. Each `ScenarioParameter` specifies a configuration field, display
 unit, SI multiplier, low/mode/high anchors, evidence, description and
 presentation scale. Sampling uses independent triangular draws in display
 units. A `both.` field shares a single draw across channels. Controls must

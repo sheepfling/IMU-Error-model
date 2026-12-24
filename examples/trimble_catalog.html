@@ -69,8 +69,19 @@ function render(){
   specs.forEach((s,i)=>{
     sliders[i].value=values[i];
     el('v'+i).textContent=fmt(values[i])+' '+s.unit;
-    const [axis,field]=s.field.split('.');
-    for(const a of axis==='both'?['accelerometer','gyroscope']:[axis]) doc[a][field]=values[i]*s.si_factor;
+    const value=values[i]*s.si_factor;
+    const a=doc.accelerometer, g=doc.gyroscope;
+    switch(Object.keys(data.controls)[i]){
+      case 'accel_noise': a.white_noise_density=value; break;
+      case 'gyro_noise': g.white_noise_density=value; break;
+      case 'accel_bias': a.bias_std=value; break;
+      case 'gyro_bias': g.bias_std=value; break;
+      case 'accel_start': a.turn_on_bias_std=value; break;
+      case 'gyro_start': g.turn_on_bias_std=value; break;
+      case 'scale': a.scale_factor=g.scale_factor=value; break;
+      case 'correlation': a.bias_correlation_time=g.bias_correlation_time=value; break;
+      default: throw new Error('Unknown control');
+    }
   });
   const n=doc.gyroscope.white_noise_density*180/Math.PI, a=doc.accelerometer.white_noise_density;
   const rateFactor=1/Math.sqrt(doc.sample_period_s);

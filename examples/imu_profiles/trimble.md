@@ -52,7 +52,7 @@ time constant or drift. Zero thermal and alignment coefficients omit these effec
 ## Scenario controls
 
 The [catalog](../../src/imu_error_model/data/example_profiles/catalog.json)
-stores display units, SI factors and anchors. The three presets use whole
+stores typed display units, distributions and exploration bounds. Unit types supply the SI factors. The three presets use whole
 columns. The sample option draws each row independently from a triangular
 distribution with the nominal mode and the two endpoints. This deliberately
 bounded sensitivity model has no measured probabilities or confidence levels.

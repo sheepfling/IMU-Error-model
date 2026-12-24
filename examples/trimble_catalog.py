@@ -12,6 +12,9 @@ def build_page() -> str:
     devices = catalog.search(family="trimble_earthworks")
     reference = devices[0]
     controls = reference.estimates["nominal"].controls
+    if controls is None:
+        raise ValueError("expected a paired sensitivity envelope")
+    ####
     documents = []
     descriptions = []
     for device in devices:
@@ -27,19 +30,9 @@ def build_page() -> str:
         documents.append(document.model_dump(mode="json"))
         descriptions.append(estimate.description)
     ####
-    draws: list[list[float]] = []
-    for seed in range(64):
-        config = reference.resolve("stochastic", seed=seed).config
-        values: list[float] = []
-        for control in controls.values():
-            axis, field = control.field.split(".")
-            channel = getattr(config, "accelerometer" if axis == "both" else axis)
-            values.append(getattr(channel, field) / control.si_factor)
-        ####
-        draws.append(values)
-    ####
+    draws = [controls.display_values(reference.default_characterization.sample(seed)) for seed in range(64)]
     data = dict(profiles=documents, descriptions=descriptions,
-                controls={k: v.model_dump() for k, v in controls.items()}, draws=draws)
+                controls={k: v.model_dump() for k, v in controls.sliders().items()}, draws=draws)
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     return template.replace("/*CATALOG*/", json.dumps(data).replace("<", "\\u003c"))
 ####

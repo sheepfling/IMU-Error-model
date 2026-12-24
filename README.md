@@ -57,7 +57,8 @@ from imu_error_model import catalog
 print(catalog.search(vendor="Trimble"))
 print(catalog["ADIS16470"].compare_profiles())
 device = catalog["trimble_gs520"]
-print(device.parameters["gyro_noise"])
+noise = device.default_characterization.gyroscope.white_noise_density
+print(noise.unit, noise.distribution, noise.evidence.kind)
 model = device.create("nominal", gyro_noise=0.015)
 ```
 

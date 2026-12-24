@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "categories": {
     "hardware_estimates": {
       "description": "Notional hardware and biological reference-system estimates.",
@@ -17,116 +17,140 @@
   "envelopes": {
     "trimble_earthworks": {
       "accel_noise": {
-        "field": "accelerometer.white_noise_density",
-        "unit": "µg/√Hz",
-        "si_factor": 9.80665e-06,
-        "anchors": [
-          50,
-          150,
-          500
-        ],
         "description": "Accelerometer noise",
-        "evidence": "assumed",
-        "distribution": "triangular",
-        "scale": "linear"
+        "unit": "µg/√Hz",
+        "evidence": {
+          "kind": "assumed"
+        },
+        "distribution": {
+          "kind": "triangular",
+          "minimum": 50,
+          "mode": 150,
+          "maximum": 500
+        },
+        "exploration": {
+          "minimum": 50,
+          "maximum": 500
+        }
       },
       "gyro_noise": {
-        "field": "gyroscope.white_noise_density",
-        "unit": "°/s/√Hz",
-        "si_factor": 0.017453292519943295,
-        "anchors": [
-          0.003,
-          0.01,
-          0.03
-        ],
         "description": "Gyroscope noise",
-        "evidence": "assumed",
-        "distribution": "triangular",
-        "scale": "linear"
+        "unit": "°/s/√Hz",
+        "evidence": {
+          "kind": "assumed"
+        },
+        "distribution": {
+          "kind": "triangular",
+          "minimum": 0.003,
+          "mode": 0.01,
+          "maximum": 0.03
+        },
+        "exploration": {
+          "minimum": 0.003,
+          "maximum": 0.03
+        }
       },
       "accel_bias": {
-        "field": "accelerometer.bias_std",
-        "unit": "µg",
-        "si_factor": 9.80665e-06,
-        "anchors": [
-          20,
-          100,
-          500
-        ],
         "description": "Accelerometer in-run bias σ",
-        "evidence": "assumed",
-        "distribution": "triangular",
-        "scale": "linear"
+        "unit": "µg",
+        "evidence": {
+          "kind": "assumed"
+        },
+        "distribution": {
+          "kind": "triangular",
+          "minimum": 20,
+          "mode": 100,
+          "maximum": 500
+        },
+        "exploration": {
+          "minimum": 20,
+          "maximum": 500
+        }
       },
       "gyro_bias": {
-        "field": "gyroscope.bias_std",
-        "unit": "°/h",
-        "si_factor": 4.84813681109536e-06,
-        "anchors": [
-          5,
-          20,
-          100
-        ],
         "description": "Gyroscope in-run bias σ",
-        "evidence": "assumed",
-        "distribution": "triangular",
-        "scale": "linear"
+        "unit": "°/h",
+        "evidence": {
+          "kind": "assumed"
+        },
+        "distribution": {
+          "kind": "triangular",
+          "minimum": 5,
+          "mode": 20,
+          "maximum": 100
+        },
+        "exploration": {
+          "minimum": 5,
+          "maximum": 100
+        }
       },
       "accel_start": {
-        "field": "accelerometer.turn_on_bias_std",
-        "unit": "mg",
-        "si_factor": 0.00980665,
-        "anchors": [
-          1,
-          10,
-          30
-        ],
         "description": "Accelerometer startup σ",
-        "evidence": "assumed",
-        "distribution": "triangular",
-        "scale": "linear"
+        "unit": "mg",
+        "evidence": {
+          "kind": "assumed"
+        },
+        "distribution": {
+          "kind": "triangular",
+          "minimum": 1,
+          "mode": 10,
+          "maximum": 30
+        },
+        "exploration": {
+          "minimum": 1,
+          "maximum": 30
+        }
       },
       "gyro_start": {
-        "field": "gyroscope.turn_on_bias_std",
-        "unit": "°/s",
-        "si_factor": 0.017453292519943295,
-        "anchors": [
-          0.02,
-          0.1,
-          0.5
-        ],
         "description": "Gyroscope startup σ",
-        "evidence": "assumed",
-        "distribution": "triangular",
-        "scale": "linear"
+        "unit": "°/s",
+        "evidence": {
+          "kind": "assumed"
+        },
+        "distribution": {
+          "kind": "triangular",
+          "minimum": 0.02,
+          "mode": 0.1,
+          "maximum": 0.5
+        },
+        "exploration": {
+          "minimum": 0.02,
+          "maximum": 0.5
+        }
       },
       "scale": {
-        "field": "both.scale_factor",
-        "unit": "ppm",
-        "si_factor": 1e-06,
-        "anchors": [
-          200,
-          1000,
-          5000
-        ],
         "description": "Scale error",
-        "evidence": "assumed",
-        "distribution": "triangular",
-        "scale": "linear"
+        "unit": "ppm",
+        "evidence": {
+          "kind": "assumed"
+        },
+        "distribution": {
+          "kind": "triangular",
+          "minimum": 200,
+          "mode": 1000,
+          "maximum": 5000
+        },
+        "exploration": {
+          "minimum": 200,
+          "maximum": 5000
+        }
       },
       "correlation": {
-        "field": "both.bias_correlation_time",
-        "unit": "s",
-        "si_factor": 1,
-        "anchors": [
-          30,
-          300,
-          1000
-        ],
         "description": "Bias correlation time",
-        "evidence": "assumed",
-        "distribution": "triangular",
-        "scale": "linear"
+        "unit": "s",
+        "evidence": {
+          "kind": "assumed"
+        },
+        "distribution": {
+          "kind": "triangular",
+          "minimum": 30,
+          "mode": 300,
+          "maximum": 1000
+        },
+        "exploration": {
+          "minimum": 30,
+          "maximum": 1000
+        }
       }
     }
   },
@@ -155,9 +179,13 @@
       "alternatives": {
         "band_density": {
           "description": "Direct substitution of 10–40 Hz densities (100 µg/√Hz and 0.008 °/s/√Hz). Sensitivity study only. Spectral conventions may differ.",
-          "fields": {
-            "accelerometer.white_noise_density": 0.000980665,
-            "gyroscope.white_noise_density": 0.00013962634015954637
+          "accelerometer_noise": {
+            "value": 100,
+            "unit": "µg/√Hz"
+          },
+          "gyroscope_noise": {
+            "value": 0.008,
+            "unit": "°/s/√Hz"
           }
         }
       }

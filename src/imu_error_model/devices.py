@@ -2,18 +2,22 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from functools import cached_property
-from importlib.resources import files
-from math import degrees, isclose
+from math import degrees
 from types import MappingProxyType
-from typing import Protocol, runtime_checkable
+from typing import Literal, Protocol, runtime_checkable
 
 from numpy.random import Generator, SeedSequence
+from pydantic.dataclasses import dataclass as validated_dataclass
 
-from .catalog import ScenarioParameter, realize_scenario, scenario_parameters
+from .catalog import DeviceSpec, FamilyEnvelope, characterize, packaged_manifest, realize_scenario
+from .characterizations import Characterization, ImuOverrides
+from .quantities import (
+    AccelerationNoiseUnit, AccelerationUnit, AngularRateNoiseUnit, AngularRateUnit, DurationUnit, EngineeringUnit,
+    EvidenceKind, FractionUnit, ParameterEstimate, Specification,
+)
 from .config import ImuConfig, ProfileSource
 from .example_profiles import list_example_profiles, load_example_profile
 from .interfaces import ImuModelProtocol
@@ -21,6 +25,7 @@ from .model import ImuModel
 from .profiles import LoadedProfile
 
 __all__ = [
+    "DeviceIdentity", "HardwareSpecification", "OperatingMode", "Capabilities", "ImuFamily",
     "Catalog", "Device", "Estimate", "Parameter", "catalog", "ImuProfileProviderProtocol",
     "ImuModelDescriptorProtocol", "ImuParameterDescriptorProtocol", "ImuModelFactoryProtocol", "ImuPopulationProtocol",
 ]
@@ -52,7 +57,7 @@ class ImuModelDescriptorProtocol(Protocol):
 @runtime_checkable
 class ImuModelFactoryProtocol(Protocol):
     def create(self, profile: str = "nominal", *, rng: Generator | None = None,
-               seed: int | None = None, **values: float) -> ImuModelProtocol: ...
+               seed: int | None = None, overrides: ImuOverrides | None = None, **values: float) -> ImuModelProtocol: ...
 ####
 
 
@@ -71,20 +76,43 @@ class ImuProfileProviderProtocol(Protocol):
 ####
 
 
-@dataclass(frozen=True)
+@validated_dataclass(config=Specification.model_config)
 class Parameter:
     """A displayed quantity with explicit evidence and optional slider bounds."""
 
     description: str
     unit: str
     default: float | None
-    evidence: str
+    evidence: EvidenceKind
     minimum: float | None = None
     maximum: float | None = None
-    distribution: str | None = None
-    scale: str | None = None
+    distribution: Literal["fixed", "uniform", "triangular", "gaussian", "unknown"] | None = None
+    scale: Literal["linear", "log"] | None = None
     sources: tuple[ProfileSource, ...] = field(default=(), repr=False)
     dependencies: tuple[str, ...] = ()
+
+    @classmethod
+    def from_estimate(cls, parameter: ParameterEstimate | None, label: str, unit: EngineeringUnit,
+                      *, dependencies: tuple[str, ...] = ()) -> Parameter:
+        """Convert a typed scalar to common comparison units and preserve its provenance."""
+        if parameter is None:
+            return cls(label, unit.value, None, EvidenceKind.UNSPECIFIED)
+        ####
+        if type(parameter.unit) is not type(unit):
+            raise ValueError("incompatible display unit")
+        ####
+        multiplier = parameter.unit.si_factor / unit.si_factor
+        bounds = parameter.exploration
+        value = parameter.nominal
+        return cls(
+            description=parameter.description or label, unit=unit.value,
+            default=None if value is None else value * multiplier,
+            evidence=parameter.evidence.kind, sources=parameter.evidence.sources,
+            minimum=bounds.minimum * multiplier if bounds else None,
+            maximum=bounds.maximum * multiplier if bounds else None,
+            distribution=parameter.distribution.kind, scale="linear" if bounds else None, dependencies=dependencies,
+        )
+    ####
 
     @property
     def adjustable(self) -> bool:
@@ -99,95 +127,123 @@ class Estimate:
 
     profile: LoadedProfile
     description: str
-    controls: Mapping[str, ScenarioParameter] = field(default_factory=dict)
-    range_evidence: str = "estimate"
-    rate_evidence: str = "estimate"
-    noise_evidence: str = "estimate"
+    controls: FamilyEnvelope | None = None
+    range_evidence: EvidenceKind = EvidenceKind.ESTIMATE
+    rate_evidence: EvidenceKind = EvidenceKind.ESTIMATE
+    noise_evidence: EvidenceKind = EvidenceKind.ESTIMATE
     unknown_bandwidth: bool = False
+    characterization: Characterization = field(init=False, repr=False)
+    supplied: Characterization | None = field(default=None, repr=False)
+
+    @classmethod
+    def from_characterization(cls, profile: LoadedProfile, characterization: Characterization) -> Estimate:
+        """Publish independent typed estimates using an existing profile for timing and origin."""
+        if profile.model_name != characterization.identity:
+            raise ValueError("characterization identity must match the device")
+        ####
+        resolved = LoadedProfile(
+            model_name=profile.model_name, sample_period_s=profile.sample_period_s,
+            source_path=profile.source_path, metadata=characterization.provenance, config=characterization.nominal(),
+        )
+        return cls(resolved, characterization.description, supplied=characterization)
+    ####
+
+
+    @property
+    def specification(self) -> DeviceSpec:
+        return DeviceSpec(description=self.description, range_evidence=self.range_evidence,
+                          rate_evidence=self.rate_evidence, noise_evidence=self.noise_evidence,
+                          unknown_bandwidth=self.unknown_bandwidth)
+    ####
 
     def __post_init__(self) -> None:
-        covered: set[tuple[str, str]] = set()
-        for key, spec in self.controls.items():
-            if key in ("profile", "seed", "rng", "self"):
-                raise ValueError(f"reserved control name: {key}")
-            ####
-            channel, target = spec.field.split(".")
-            for axis in (("accelerometer", "gyroscope") if channel == "both" else (channel,)):
-                if (axis, target) in covered:
-                    raise ValueError(f"duplicate control for {axis}.{target}")
-                ####
-                covered.add((axis, target))
-                base = getattr(getattr(self.profile.config, axis), target)
-                if not isinstance(base, float) or not isclose(base, spec.anchors[1] * spec.si_factor):
-                    raise ValueError(f"{key} nominal must match {axis}.{target}")
-                ####
-            ####
+        if self.supplied and self.controls:
+            raise ValueError("provide either a characterization or a family envelope")
         ####
-        if self.controls:
-            for boundary in ("optimistic", "pessimistic"):
-                realize_scenario(self.profile, self.controls, boundary, None, None)
-            ####
+        model = self.supplied or characterize(self.profile, self.controls, self.specification)
+        if self.supplied and (model.nominal() != self.profile.config or model.identity != self.profile.model_name):
+            raise ValueError("supplied characterization must match the resolved profile")
         ####
-        object.__setattr__(self, "controls", MappingProxyType(dict(self.controls)))
+        object.__setattr__(self, "characterization", model)
     ####
 
-    def describe(self, config: ImuConfig | None = None) -> dict[str, Parameter]:
-        """Describe scalar model settings, optionally using a realized configuration."""
-        config = self.profile.config if config is None else config
+    def describe(self) -> dict[str, Parameter]:
+        """Project physical fields into a UI index using common comparison units."""
         result = {
-            "output_rate": Parameter("Output frequency", "Hz", 1 / self.profile.sample_period_s, self.rate_evidence),
+            "output_rate": Parameter("Output frequency", "Hz", 1 / self.profile.sample_period_s, self.rate_evidence,
+                                     sources=self.profile.metadata.sources),
         }
         if self.unknown_bandwidth:
-            result["bandwidth"] = Parameter("Internal bandwidth", "Hz", None, "unknown")
+            result["bandwidth"] = Parameter("Internal bandwidth", "Hz", None, EvidenceKind.UNKNOWN)
         ####
-        for key, axis, title, unit, convert in (
-                ("accel", config.accelerometer, "Accelerometer", "g", lambda x: x / 9.80665),
-                ("gyro", config.gyroscope, "Gyroscope", "°/s", degrees),
+        for key, axis, title, limit, noise, startup, bias in (
+            ("accel", self.characterization.accelerometer, "Accelerometer", AccelerationUnit.G,
+             AccelerationNoiseUnit.UG_ROOT_HZ, AccelerationUnit.MG, AccelerationUnit.UG),
+            ("gyro", self.characterization.gyroscope, "Gyroscope", AngularRateUnit.DEG_PER_SEC,
+             AngularRateNoiseUnit.DEG_PER_SEC_ROOT_HZ, AngularRateUnit.DEG_PER_SEC, AngularRateUnit.DEG_PER_HOUR),
         ):
-            if isinstance(axis.turn_on_bias_std, float):
-                result[key + "_start"] = Parameter(
-                    title + " startup σ", "mg" if key == "accel" else "°/s",
-                    convert(axis.turn_on_bias_std) * (1000 if key == "accel" else 1), "estimate",
-                )
+            result[key + "_range"] = Parameter.from_estimate(axis.measurement_range, title + " range", limit)
+            result[key + "_noise"] = Parameter.from_estimate(axis.white_noise_density, title + " noise", noise)
+            if axis.turn_on_bias_std is not None:
+                result[key + "_start"] = Parameter.from_estimate(axis.turn_on_bias_std, title + " startup σ", startup)
             ####
-            if isinstance(axis.bias_std, float) and axis.bias_correlation_time is not None:
-                result[key + "_bias"] = Parameter(
-                    title + " in-run bias σ", "µg" if key == "accel" else "°/h",
-                    convert(axis.bias_std) * (1e6 if key == "accel" else 3600), "estimate",
-                )
+            if axis.bias_std is not None:
+                result[key + "_bias"] = Parameter.from_estimate(axis.bias_std, title + " in-run bias σ", bias)
             ####
-            if "correlation" not in self.controls and axis.bias_correlation_time is not None:
-                result[key + "_correlation"] = Parameter(
-                    title + " bias correlation time", "s", axis.bias_correlation_time, "estimate",
-                )
+            if axis.bias_correlation_time is not None:
+                name = "correlation" if self.characterization.shared_correlation else key + "_correlation"
+                result[name] = Parameter.from_estimate(axis.bias_correlation_time, title + " bias correlation time",
+                                                       DurationUnit.SECOND)
             ####
-            if "scale" not in self.controls and isinstance(axis.scale_factor, float):
-                result[key + "_scale"] = Parameter(title + " scale error", "ppm", axis.scale_factor * 1e6, "estimate")
+            if axis.scale_factor is not None:
+                name = "scale" if self.characterization.shared_scale else key + "_scale"
+                result[name] = Parameter.from_estimate(axis.scale_factor, title + " scale error", FractionUnit.PPM)
             ####
-            result[key + "_nonlinearity"] = Parameter(
-                title + " full-scale gain error", "%", axis.nonlinear_factor * 100, "estimate",
-                dependencies=(key + "_range",) if axis.nonlinear_factor else (),
+            result[key + "_nonlinearity"] = Parameter.from_estimate(
+                axis.nonlinear_factor, title + " full-scale gain error", FractionUnit.PERCENT,
+                dependencies=(key + "_range",),
             )
-            limit = axis.measurement_range
-            result[key + "_range"] = Parameter(
-                title + " range", unit, None if limit is None else convert(limit),
-                "unspecified" if limit is None else self.range_evidence,
-            )
-            if axis.noise_covariance is None:
-                result[key + "_noise"] = Parameter(
-                    title + " noise", "µg/√Hz" if key == "accel" else "°/s/√Hz",
-                    convert(axis.white_noise_density) * (1e6 if key == "accel" else 1), self.noise_evidence,
-                )
-            ####
         ####
-        for key, spec in self.controls.items():
-            low, mode, high = spec.anchors
-            result[key] = Parameter(spec.description or key, spec.unit, mode, spec.evidence,
-                                    low, high, spec.distribution, spec.scale)
-        ####
-        return {key: replace(p, sources=self.profile.metadata.sources)
-                if p.evidence in ("published", "reported", "derived", "proxy") else p for key, p in result.items()}
+        return result
     ####
+####
+
+
+class DeviceIdentity(Specification):
+    name: str
+    model_name: str
+    vendor: str
+    family: str
+####
+
+
+class ImuFamily(Specification):
+    name: str
+    devices: tuple[DeviceIdentity, ...]
+    envelope: FamilyEnvelope | None = None
+####
+
+
+class OperatingMode(Specification):
+    name: str
+    sample_period_s: float
+    accel_clipping: bool
+    gyro_clipping: bool
+####
+
+
+class HardwareSpecification(Specification):
+    accelerometer_range: Parameter
+    gyroscope_range: Parameter
+    output_rate: Parameter
+    bandwidth: Parameter | None = None
+####
+
+
+class Capabilities(Specification):
+    profiles: tuple[str, ...]
+    sampling: bool
+    adjustable: tuple[str, ...]
 ####
 
 
@@ -214,6 +270,44 @@ class Device:
     ####
 
     @property
+    def identity(self) -> DeviceIdentity:
+        base = self.resolve()
+        return DeviceIdentity(name=self.name, model_name=base.model_name, vendor=base.metadata.vendor,
+                              family=base.metadata.family)
+    ####
+
+    @property
+    def hardware(self) -> HardwareSpecification:
+        params = self.parameters
+        return HardwareSpecification(accelerometer_range=params["accel_range"], gyroscope_range=params["gyro_range"],
+                                     output_rate=params["output_rate"], bandwidth=params.get("bandwidth"))
+    ####
+
+    @property
+    def operating_modes(self) -> tuple[OperatingMode, ...]:
+        p = self.resolve()
+        return (OperatingMode(name="configured", sample_period_s=p.sample_period_s,
+                              accel_clipping=p.config.accelerometer.apply_clipping,
+                              gyro_clipping=p.config.gyroscope.apply_clipping),)
+    ####
+
+    @property
+    def capabilities(self) -> Capabilities:
+        return Capabilities(profiles=self.profiles, sampling=self.supports_sampling,
+                            adjustable=tuple(key for key, p in self.parameters.items() if p.adjustable))
+    ####
+
+    @property
+    def characterizations(self) -> tuple[Characterization, ...]:
+        return tuple(estimate.characterization for estimate in self.estimates.values())
+    ####
+
+    @property
+    def default_characterization(self) -> Characterization:
+        return self.estimates["nominal"].characterization
+    ####
+
+    @property
     def profiles(self) -> tuple[str, ...]:
         return self.list_profiles()
     ####
@@ -225,12 +319,14 @@ class Device:
 
     @property
     def supports_sampling(self) -> bool:
-        return bool(self.estimates["nominal"].controls)
+        return self.default_characterization.supports_sampling
     ####
 
     def list_profiles(self) -> tuple[str, ...]:
-        presets = ("optimistic", "pessimistic", "stochastic") if self.supports_sampling else ()
-        return (*self.estimates, *presets)
+        envelope = self.estimates["nominal"].controls
+        presets = ("optimistic", "pessimistic") if envelope and envelope.sliders() else ()
+        draws = ("stochastic",) if self.supports_sampling else ()
+        return (*self.estimates, *presets, *draws)
     ####
 
     def sources(self, profile: str = "nominal") -> tuple[ProfileSource, ...]:
@@ -248,10 +344,13 @@ class Device:
         """Return display values and bounds. Stochastic defaults represent modal inputs."""
         estimate = self._estimate(profile)
         config = self.resolve(profile).config if profile != "stochastic" else estimate.profile.config
-        result = estimate.describe(config)
+        result = estimate.describe()
         if profile in ("optimistic", "pessimistic"):
-            for key, control in estimate.controls.items():
-                result[key] = replace(result[key], default=control.anchors[0 if profile == "optimistic" else 2])
+            for key, parameter in result.items():
+                if parameter.adjustable:
+                    value = parameter.minimum if profile == "optimistic" else parameter.maximum
+                    result[key] = replace(parameter, default=value)
+                ####
             ####
         ####
         for key, channel, description, unit, coefficient in (
@@ -261,7 +360,7 @@ class Device:
             if channel.noise_covariance is None:
                 dependency = "gyro_noise" if key == "arw" else "accel_noise"
                 result[key] = Parameter(description, unit, channel.white_noise_density * coefficient,
-                                        "derived", dependencies=(dependency,))
+                                        EvidenceKind.DERIVED, dependencies=(dependency,))
             ####
         ####
         return result
@@ -294,13 +393,25 @@ class Device:
         else:
             preset = profile
         ####
-        return realize_scenario(estimate.profile, estimate.controls, preset, seed, values)
+        return realize_scenario(estimate.profile, estimate.controls, preset, seed, values, estimate.specification,
+                                model=estimate.characterization)
     ####
 
     def create(self, profile: str = "nominal", *, rng: Generator | None = None,
-               seed: int | None = None, **values: float) -> ImuModelProtocol:
+               seed: int | None = None, overrides: ImuOverrides | None = None, **values: float) -> ImuModelProtocol:
         """Use seed for device parameters and rng for the measurement process."""
-        return self.factory(self.resolve(profile, seed=seed, **values).config, rng)
+        if overrides is None:
+            return self.factory(self.resolve(profile, seed=seed, **values).config, rng)
+        ####
+        if values:
+            raise ValueError("choose typed overrides or display values")
+        ####
+        estimate = self._estimate(profile)
+        if (profile == "stochastic") != (seed is not None):
+            raise ValueError("provide a seed exactly for a stochastic profile")
+        ####
+        boundary = -1 if profile == "optimistic" else 1 if profile == "pessimistic" else 0
+        return self.factory(estimate.characterization.realize(seed=seed, overrides=overrides, boundary=boundary), rng)
     ####
 
     def sample(self, count: int, *, seed: int) -> tuple[LoadedProfile, ...]:
@@ -320,28 +431,19 @@ class Device:
 
 class PackagedProfiles:
     def devices(self) -> Iterator[Device]:
-        resource = files("imu_error_model.data.example_profiles").joinpath("catalog.json")
-        details = json.loads(resource.read_text(encoding="utf-8"))["devices"]
+        manifest = packaged_manifest()
         for path in list_example_profiles(None):
             profile = load_example_profile(path)
-            name = path.rsplit("/", 1)[-1].rsplit(".", 1)[0]
-            spec = details.get(name, {})
+            name = profile.source_path.stem
+            spec = manifest.devices.get(name, DeviceSpec(description=profile.model_name))
             base = Estimate(
-                profile, spec.get("description", profile.model_name), scenario_parameters(profile.metadata.family),
-                spec.get("range_evidence", "estimate"), spec.get("rate_evidence", "estimate"),
-                spec.get("noise_evidence", "estimate"), spec.get("unknown_bandwidth", False),
+                profile, spec.description, manifest.envelopes.get(profile.metadata.family),
+                spec.range_evidence, spec.rate_evidence, spec.noise_evidence, spec.unknown_bandwidth,
             )
             estimates = {"nominal": base}
-            for label, variant in spec.get("alternatives", {}).items():
-                data = profile.model_dump()
-                for key, value in variant["fields"].items():
-                    channel, field_name = key.split(".")
-                    data["config"][channel][field_name] = value
-                ####
-                data["metadata"]["revision"] += "-" + label
-                data["metadata"]["active"] = False
-                estimates[label] = Estimate(LoadedProfile.model_validate(data), variant["description"],
-                                            noise_evidence="assumed")
+            for label, variant in spec.alternatives.items():
+                estimates[label] = Estimate(variant.apply(profile, label), variant.description,
+                                            noise_evidence=EvidenceKind.ASSUMED)
             ####
             yield Device(name, estimates)
         ####
@@ -389,6 +491,16 @@ class Catalog(Mapping[str, Device]):
 
     def families(self) -> tuple[str, ...]:
         return tuple(sorted({d.resolve().metadata.family for d in self.values()}))
+    ####
+
+    def family(self, name: str) -> ImuFamily:
+        members = self.search(family=name)
+        if not name or not members:
+            raise KeyError(name)
+        ####
+        first = members[0].estimates["nominal"].controls
+        shared = first if all(d.estimates["nominal"].controls == first for d in members) else None
+        return ImuFamily(name=members[0].identity.family, devices=tuple(d.identity for d in members), envelope=shared)
     ####
 
     def search(self, *, vendor: str = "", family: str = "", grade: str = "",

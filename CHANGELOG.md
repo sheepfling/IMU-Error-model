@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Validate catalog manifests, dimension-specific estimates, evidence,
+  distributions and overrides with Pydantic. Keep device parameter draws
+  separate from adjustable slider limits and from measurement noise.
+
 - Discover device families, compare named estimates and construct seeded
   device populations through the public catalog. Add an optional ADIS16470
   noise estimate and a Trimble sensitivity study with an offline explorer.

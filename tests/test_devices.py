@@ -160,6 +160,6 @@ def test_local_estimates_and_control_validation() -> None:
         Estimate(device.resolve(), "mismatch", controls=catalog["trimble_gs520"].estimates["nominal"].controls)
     ####
     with pytest.raises(ValueError, match="ordered anchors"):
-        ScenarioParameter(field="both.scale_factor", unit="ppm", si_factor=1e-6, anchors=(4, 2, 1))
+        ScenarioParameter.model_validate(dict(field="both.scale_factor", unit="ppm", si_factor=1e-6, anchors=(4, 2, 1)))
     ####
 ####

@@ -7,3 +7,4 @@ include docs/*.bib
 recursive-include examples *.py *.md
 recursive-include src/imu_error_model/data/example_profiles *.json *.yaml
 include docs/measurement-v1.md
+include examples/trimble_catalog.html

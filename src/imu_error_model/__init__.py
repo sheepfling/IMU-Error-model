@@ -1,5 +1,6 @@
 """Composable stochastic and parametric error models for IMU increments."""
 
+from .catalog import ScenarioParameter, profile_families, profile_scenario, scenario_parameters
 from .characterization import (
     ImuChannelErrorProcessEstimate,
     ImuErrorProcessEstimate,
@@ -36,6 +37,7 @@ from .thermal import LinearThermalModel, ThermalModel, ThermalState
 
 
 __all__ = [
+    "ScenarioParameter", "profile_families", "profile_scenario", "scenario_parameters",
     "AxisConfig", "ImuConfig", "ImuModel", "ImuOutput", "DEFAULT_REFERENCE_TEMPERATURE_C",
     "ImuModelProtocol", "CheckpointableImuModelProtocol", "ImuModelCheckpoint",
     "SerializableCheckpointableImuModelProtocol",

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trimble Earthworks · IMU sensitivity</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1ee;color:#183430;font:15px/1.5 system-ui}
+main{max-width:1090px;margin:auto;padding:30px 20px}header,.bar,label,.pair{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,36px);letter-spacing:-1px}h2{font-size:19px}
+small,.k{font:600 12px monospace;letter-spacing:1px;text-transform:uppercase;color:#476661}
+select,button{padding:9px 13px;color:inherit;font:600 14px system-ui;background:white;border:1px solid #b4c4bf;border-radius:6px;cursor:pointer}
+button:hover,select:hover{border-color:#027b69}button.active,#save{color:white;background:#056e62;border-color:#056e62}
+#basis{background:#fdf1d7;border-left:4px solid #c68830;margin:16px 0;padding:12px 16px;color:#68450d}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin:16px 0}
+section{background:white;border-radius:12px;padding:22px;border:1px solid #dbe3df}
+#controls>div{margin-top:13px}input{width:100%;accent-color:#05796a;margin:6px 0 0;cursor:pointer}
+output,.number{font:600 15px monospace;color:#006f60}.pair{margin:14px 0}.pair span{font-size:14px}
+.number{font-size:19px}svg{width:100%;display:block;margin:8px 0}hr{border:0;border-top:1px solid #e2e8e6;margin:17px 0}
+.note{font-size:13px;color:#4e6863}a{color:#03685d;margin-right:12px}#scenario{font:600 13px monospace}
+@media(max-width:780px){.grid{grid-template-columns:1fr}main{padding:16px 12px}section{padding:14px}}
+</style>
+<main>
+<header><div><small>IMU catalog / Research estimates</small><h1>Trimble Earthworks</h1></div>
+<select id="model" aria-label="Device"></select></header>
+<p id="basis"></p>
+<div class="bar"><div class="bar" id="presets"><button>Optimistic</button><button>Nominal</button><button>Pessimistic</button><button>Draw device</button></div><span id="scenario" aria-live="polite"></span></div>
+<div class="grid">
+<section><h2>Device assumptions</h2><p class="note">Adjust one value or draw a seeded scenario. The same settings follow you across models.</p><div id="controls"></div></section>
+<section><small>White noise only · 100 Hz</small><h2>Predicted rate variation</h2>
+<div class="pair"><span>Acceleration σ</span><b class="number" id="acc"></b></div>
+<div class="pair"><span>Angular rate σ</span><b class="number" id="gyro"></b></div>
+<hr><h2>Gyro Allan deviation</h2>
+<p class="note">°/s vs averaging time in seconds · logarithmic axes</p>
+<svg viewBox="0 0 380 196" role="img" aria-label="Gyro white noise Allan deviation, selected versus nominal" id="plot"></svg>
+<p class="note">Solid teal shows the selection. Dashed amber shows nominal. Bias and filtering are excluded.</p><hr>
+<div class="pair"><span>Angle random walk</span><b id="arw"></b></div>
+<div class="pair"><span>Velocity random walk</span><b id="vrw"></b></div>
+<hr><small>Bias and gain · single axis</small>
+<div class="pair"><span>Startup σ</span><b id="startup"></b></div>
+<div class="pair"><span>60 s bias change σ</span><b id="change"></b></div>
+<div class="pair"><span>Gain error at +1 g</span><b id="gain"></b></div>
+<button id="save">Download profile JSON</button>
+<p class="note" style="margin-top:10px">Load with load_profile_document(). Scale and correlation time apply to both channels.</p></section></div>
+<p class="note">Sensitivity scenarios only. Draws use independent triangular distributions with nominal modes. The bounds are assumptions. Thermal effects and physical quantization remain uncharacterized.</p>
+<p id="sources"></p>
+</main>
+<script>
+const data=/*CATALOG*/;
+const el=id=>document.getElementById(id), specs=Object.values(data.controls);
+const titles=['Accelerometer noise','Gyroscope noise','Accelerometer in-run bias σ','Gyroscope in-run bias σ','Accelerometer startup σ','Gyroscope startup σ','Scale error','Bias correlation time'];
+const buttons=[...el('presets').children], model=el('model');
+data.profiles.forEach((p,i)=>model.add(new Option(p.model_name.slice(8),i)));
+model.selectedIndex=data.profiles.findIndex(p=>p.model_name==='TRIMBLE_GS520');
+let values=[], mode=1, seed=-1, doc;
+const fmt=n=>Number(n.toPrecision(5));
+const sliders=specs.map((spec,i)=>{
+  const box=document.createElement('div');
+  box.innerHTML='<label for="p'+i+'">'+titles[i]+'<output id="v'+i+'"></output></label><input type="range" id="p'+i+'" min="'+spec.anchors[0]+'" max="'+spec.anchors[2]+'" step="any">';
+  el('controls').append(box);
+  const slider=el('p'+i);
+  slider.oninput=()=>{mode=-1;values[i]=Number(slider.value);render()};
+  return slider;
+});
+function render(){
+  doc=structuredClone(data.profiles[model.selectedIndex]);
+  const name=doc.model_name.slice(8);
+  el('basis').textContent=({
+    GS520:'GS520 · Published ±20 g and ±250°/s. Reported 100 Hz output. Clipping enabled.',
+    GS510:'GS510 · Unverified GS520 proxy for range, timing and errors. Clipping disabled.',
+    EC520:'EC520 · Integrated IMU. GS520 timing and ranges assumed. Filtering unknown. Clipping disabled.'
+  })[name]+' All noise and bias values are estimates.';
+  buttons.forEach((b,i)=>b.classList.toggle('active',i===mode));
+  const label=mode===3?'sample-'+seed:mode<0?'custom':buttons[mode].textContent.toLowerCase();
+  el('scenario').textContent=mode===3?'Device seed '+seed:label;
+  doc.metadata.revision+='-scenario-'+label;
+  specs.forEach((s,i)=>{
+    sliders[i].value=values[i];
+    el('v'+i).textContent=fmt(values[i])+' '+s.unit;
+    const [axis,field]=s.field.split('.');
+    for(const a of axis==='both'?['accelerometer','gyroscope']:[axis]) doc[a][field]=values[i]*s.si_factor;
+  });
+  const n=values[1], a=doc.accelerometer.white_noise_density;
+  el('acc').textContent=fmt(a*10)+' m/s²';
+  el('gyro').textContent=fmt(n*10)+' °/s';
+  el('arw').textContent=fmt(n*60)+' °/√h';
+  el('vrw').textContent=fmt(a*60)+' m/s/√h';
+  const pair=(x,y)=>fmt(x)+' m/s² · '+fmt(y*180/Math.PI)+' °/s';
+  const accel=doc.accelerometer, gyro=doc.gyroscope;
+  el('startup').textContent=pair(accel.turn_on_bias_std,gyro.turn_on_bias_std);
+  const change=axis=>axis.bias_std*Math.sqrt(-2*Math.expm1(-60/axis.bias_correlation_time));
+  el('change').textContent=pair(change(accel),change(gyro));
+  const g=9.80665;
+  const gain=(1+accel.scale_factor)*(1+accel.nonlinear_factor*(g/accel.measurement_range)**2);
+  el('gain').textContent=fmt(g*(gain-1))+' m/s²';
+  const y=v=>12-36*Math.log10(v);
+  let chart='';
+  for(let i=0;i<=4;i++){
+    const x=60+i*74, h=12+i*36;
+    chart+='<path stroke="#dde5e2" d="M60 '+h+'H356M'+x+' 12V156"/><g font-size="12" fill="#48645d"><text text-anchor="end" x="54" y="'+(h+4)+'">'+(10**-i).toFixed(i)+'</text><text text-anchor="middle" x="'+x+'" y="178">'+fmt(10**(i-2))+'</text></g>';
+  }
+  const line=k=>'M60 '+y(k*10)+'L356 '+y(k/10);
+  el('plot').innerHTML=chart+'<path stroke="#05796a" stroke-width="3" d="'+line(n)+'"/><path stroke="#cb8828" stroke-width="2" stroke-dasharray="5 5" d="'+line(.01)+'"/>';
+  el('sources').replaceChildren(...doc.metadata.sources.map(s=>{let a=document.createElement('a');a.href=s.url;a.textContent=new URL(s.url).hostname;return a}));
+}
+buttons.forEach((b,i)=>b.onclick=()=>{mode=i;values=i===3?[...data.draws[seed=(seed+1)%data.draws.length]]:specs.map(s=>s.anchors[i]);render()});
+model.onchange=render;
+el('save').onclick=()=>{
+ const link=document.createElement('a');
+ link.download=doc.model_name+'-'+doc.metadata.revision+'.json';
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}));
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+buttons[1].click();
+</script></html>

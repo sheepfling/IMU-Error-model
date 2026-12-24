@@ -46,6 +46,14 @@ Use the [datasheet conversion example](examples/imu_profiles/README.md#convert-a
 to check gain, noise and full-scale units. See [measurement contract v1](docs/measurement-v1.md) for moving inputs,
 estimator integration and checking an alternative implementation.
 
+## Explore sensor families
+
+Use `profile_families()` to discover related models. The
+[Trimble Earthworks study](examples/imu_profiles/trimble.md) includes
+the GS510, GS520 and EC520, an offline slider page, seeded parameter
+sampling and reproducible stationary measurements. These opt-in candidates
+are in the `research` category.
+
 ## Extension contract
 
 Alternate implementations satisfy `ImuModelProtocol` through structural typing.

@@ -8,6 +8,94 @@
     "baselines": {
       "description": "Deterministic synthetic baselines for tests and demonstrations.",
       "format": "yaml"
+    },
+    "research": {
+      "description": "Opt-in estimates and proxies for sensitivity studies.",
+      "format": "yaml"
+    }
+  },
+  "envelopes": {
+    "trimble_earthworks": {
+      "accel_noise": {
+        "field": "accelerometer.white_noise_density",
+        "unit": "µg/√Hz",
+        "si_factor": 9.80665e-06,
+        "anchors": [
+          50,
+          150,
+          500
+        ]
+      },
+      "gyro_noise": {
+        "field": "gyroscope.white_noise_density",
+        "unit": "°/s/√Hz",
+        "si_factor": 0.017453292519943295,
+        "anchors": [
+          0.003,
+          0.01,
+          0.03
+        ]
+      },
+      "accel_bias": {
+        "field": "accelerometer.bias_std",
+        "unit": "µg",
+        "si_factor": 9.80665e-06,
+        "anchors": [
+          20,
+          100,
+          500
+        ]
+      },
+      "gyro_bias": {
+        "field": "gyroscope.bias_std",
+        "unit": "°/h",
+        "si_factor": 4.84813681109536e-06,
+        "anchors": [
+          5,
+          20,
+          100
+        ]
+      },
+      "accel_start": {
+        "field": "accelerometer.turn_on_bias_std",
+        "unit": "mg",
+        "si_factor": 0.00980665,
+        "anchors": [
+          1,
+          10,
+          30
+        ]
+      },
+      "gyro_start": {
+        "field": "gyroscope.turn_on_bias_std",
+        "unit": "°/s",
+        "si_factor": 0.017453292519943295,
+        "anchors": [
+          0.02,
+          0.1,
+          0.5
+        ]
+      },
+      "scale": {
+        "field": "both.scale_factor",
+        "unit": "ppm",
+        "si_factor": 1e-06,
+        "anchors": [
+          200,
+          1000,
+          5000
+        ]
+      },
+      "correlation": {
+        "field": "both.bias_correlation_time",
+        "unit": "s",
+        "si_factor": 1,
+        "anchors": [
+          30,
+          300,
+          1000
+        ]
+      }
     }
   }
 }

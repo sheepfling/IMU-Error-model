@@ -1,0 +1,24 @@
+# Notional white-noise study. Independent axes, no drift or hardware filters.
+# N61-2427-000-001 (2021-03), p. 1, full_temperature. Bias specifications are comparison data only.
+schema_version: 1
+model_name: HG1125BA01
+sample_period_s: 0.01
+metadata:
+  family: hg1125
+  vendor: Honeywell
+  grade: industrial
+  revision: "N61-2427-000-001 (2021-03)-walk-v1"
+  source_date: "2026-12-24"
+  active: false
+  tags: [candidate, white_noise_only, gyro_technology_mems_vibratory, accel_technology_mems]
+  sources:
+    - url: "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false"
+      date: "2026-12-24"
+accelerometer:
+  measurement_range: 941.4384
+  apply_clipping: false
+  white_noise_density: 0.0012192
+gyroscope:
+  measurement_range: 69.81317007977319
+  apply_clipping: false
+  white_noise_density: 0.00011635528346628864

@@ -273,3 +273,7 @@ shows how to discover ordering suffixes and compare axis-specific
 The [SBG Pulse study](../examples/imu_profiles/pulse.md) compares five
 configurations, including separate bias instability and long-term
 repeatability figures, source revisions and package dimensions.
+
+The [Honeywell MEMS guide](../examples/imu_profiles/honeywell.md) covers
+lookup by grade and ordering number. Use `estimate.published.original`
+to inspect original units and conditions before comparing normalized data.

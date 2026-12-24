@@ -138,6 +138,7 @@ class Estimate:
     unknown_bandwidth: bool = False
     characterization: Characterization = field(init=False, repr=False)
     supplied: Characterization | None = field(default=None, repr=False)
+    published: PublishedPerformance | None = field(default=None, repr=False)
 
     @classmethod
     def from_characterization(cls, profile: LoadedProfile, characterization: Characterization) -> Estimate:
@@ -517,9 +518,11 @@ class PackagedProfiles:
             profile = load_example_profile(path)
             name = profile.source_path.stem
             spec = manifest.devices.get(name, DeviceSpec(description=profile.model_name))
+            table = spec.reported
+            published = table.normalized(table.nominal) if table else spec.published
             base = Estimate(
                 profile, spec.description, manifest.envelope_for(profile.metadata.family),
-                spec.range_evidence, spec.rate_evidence, spec.noise_evidence, spec.unknown_bandwidth,
+                spec.range_evidence, spec.rate_evidence, spec.noise_evidence, spec.unknown_bandwidth, published=published,
             )
             estimates = {"nominal": base}
             for label, variant in spec.alternatives.items():
@@ -527,7 +530,19 @@ class PackagedProfiles:
                                             range_evidence=spec.range_evidence, rate_evidence=spec.rate_evidence,
                                             noise_evidence=EvidenceKind.ASSUMED)
             ####
-            published = spec.published
+            if table and table.alternative:
+                row = table.alternative
+                other = table.normalized(row)
+                label = row.condition.value
+                if label in estimates:
+                    raise ValueError(f"duplicate estimate {label} on {name}")
+                ####
+                estimates[label] = Estimate(
+                    other.isolated_walk(profile), f"White noise from the {label} table.",
+                    range_evidence=spec.range_evidence, rate_evidence=spec.rate_evidence,
+                    noise_evidence=EvidenceKind.DERIVED, published=other,
+                )
+            ####
             reference = profile
             if spec.isolate_walk:
                 if published is None:

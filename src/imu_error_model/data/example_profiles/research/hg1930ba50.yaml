@@ -1,0 +1,22 @@
+# Notional white-noise study. Independent axes, no drift or hardware filters.
+# N61-1637-001-002 (2018-12), p. 2, full_temperature. Bias specifications are comparison data only.
+schema_version: 1
+model_name: HG1930BA50
+sample_period_s: 0.01
+metadata:
+  family: hg1930
+  vendor: Honeywell
+  grade: tactical
+  revision: "N61-1637-001-002 (2018-12)-walk-v1"
+  source_date: "2026-12-24"
+  active: false
+  tags: [candidate, white_noise_only, gyro_technology_mems_vibratory, accel_technology_mems]
+  sources:
+    - url: "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf"
+      date: "2026-12-24"
+accelerometer:
+  apply_clipping: false
+  white_noise_density: 0.0007620000000000001
+gyroscope:
+  apply_clipping: false
+  white_noise_density: 2.0362174606600513e-05

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add 21 inactive Honeywell MEMS variants with source-unit performance
+  tables and separate temperature, lifetime and standard estimates.
+
 - Group five SBG configurations under sbg_pulse. Preserve the Pulse-40 V1
   baseline and expose separate instability and repeatability data,
   document revisions and isolated white-noise estimates.

@@ -856,6 +856,1254 @@
         "gyro_density_deg_s_sqrt_hz": [0.00019444444444444443, 0.00019444444444444443, 0.00019444444444444443],
         "accel_density_ug_sqrt_hz": [45, 45, 45]
       }
+    },
+    "hg1120aa50": {
+      "description": "Independent white noise from room temperature walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+          "date": "2026-12-24",
+          "revision": "N61-1524-000-005 (2019-10)"
+        },
+        "nominal": {
+          "condition": "room_temperature",
+          "gyro_repeatability_deg_h": 780,
+          "gyro_stability_deg_h": 48,
+          "arw_deg_sqrt_h": 0.5,
+          "accel_repeatability_mg": 15,
+          "accel_stability_mg": 0.08,
+          "vrw": 0.1,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table."
+        },
+        "alternative": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 1080,
+          "gyro_stability_deg_h": 120,
+          "arw_deg_sqrt_h": 1.3,
+          "accel_repeatability_mg": 24,
+          "accel_stability_mg": 0.2,
+          "vrw": 0.15,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table.",
+          "temperature_bounds_c": [
+            -40,
+            85
+          ]
+        },
+        "package": {
+          "dimensions_mm": [47, 43.9, 14.1],
+          "mass_g": 54,
+          "mass_upper_bound": false,
+          "power_w": 0.4,
+          "power_upper_bound": true,
+          "interface": "RS-422, CAN, SPI",
+          "source": {
+            "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+            "date": "2026-12-24",
+            "revision": "N61-1524-000-005 (2019-10)"
+          }
+        }
+      }
+    },
+    "hg1125aa01": {
+      "description": "Independent white noise from full temperature walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-2427-000-001 (2021-03)"
+        },
+        "nominal": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 360,
+          "gyro_stability_deg_h": 20,
+          "arw_deg_sqrt_h": 0.5,
+          "accel_repeatability_mg": 3,
+          "accel_stability_mg": 0.05,
+          "vrw": 0.3,
+          "vrw_unit": "ft/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table.",
+          "temperature_bounds_c": [
+            -40,
+            71
+          ]
+        },
+        "package": {
+          "dimensions_mm": [31, 31, 11.7],
+          "mass_g": 24,
+          "mass_upper_bound": true,
+          "power_w": 0.5,
+          "power_upper_bound": true,
+          "interface": "LVDS asynchronous",
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-2427-000-001 (2021-03)"
+          }
+        }
+      }
+    },
+    "hg1930aa50": {
+      "description": "Independent white noise from full temperature walk limits.",
+      "range_evidence": "unknown",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf",
+          "date": "2026-12-24",
+          "revision": "N61-1637-001-002 (2018-12)"
+        },
+        "nominal": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 20,
+          "gyro_stability_deg_h": 0.4,
+          "arw_deg_sqrt_h": 0.08,
+          "accel_repeatability_mg": 1.5,
+          "accel_stability_mg": 0.04,
+          "vrw": 0.2,
+          "vrw_unit": "ft/s/√h",
+          "walk_statistic": "maximum",
+          "bias_statistic": "1σ",
+          "method": "Allan coefficients for stability and walk. Repeatability combines thermal model and tumble residuals (RMS).",
+          "temperature_bounds_c": [
+            -54,
+            85
+          ]
+        },
+        "alternative": {
+          "condition": "standard",
+          "gyro_repeatability_deg_h": 60,
+          "gyro_stability_deg_h": 1.5,
+          "arw_deg_sqrt_h": 0.175,
+          "accel_repeatability_mg": 10,
+          "accel_stability_mg": 0.5,
+          "vrw": 0.4,
+          "vrw_unit": "ft/s/√h",
+          "walk_statistic": "maximum",
+          "bias_statistic": "1σ",
+          "method": "Allan coefficients for stability and walk. Repeatability combines thermal model and tumble residuals (RMS)."
+        }
+      }
+    },
+    "hg4930aa51": {
+      "description": "Independent white noise from factory fresh walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-3380-000-000 (2025-12)"
+        },
+        "nominal": {
+          "condition": "factory_fresh",
+          "gyro_repeatability_deg_h": 20,
+          "gyro_stability_deg_h": 0.45,
+          "arw_deg_sqrt_h": 0.06,
+          "accel_repeatability_mg": 3,
+          "accel_stability_mg": 0.075,
+          "vrw": 0.06,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 300,
+            "accel_scale_accuracy_ppm": 120,
+            "gyro_linearity_ppm": 250,
+            "accel_nonlinearity_ppm": 200,
+            "gyro_misalignment_urad": 375,
+            "accel_misalignment_urad": 375,
+            "gyro_vibration_rectification_deg_h": 10,
+            "accel_vibration_rectification_mg": 5
+          },
+          "performance_grade": "A"
+        },
+        "alternative": {
+          "condition": "ten_year",
+          "gyro_repeatability_deg_h": 60,
+          "gyro_stability_deg_h": 2,
+          "arw_deg_sqrt_h": 0.175,
+          "accel_repeatability_mg": 10,
+          "accel_stability_mg": 0.075,
+          "vrw": 0.12,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 1000,
+            "accel_scale_accuracy_ppm": 1000,
+            "gyro_linearity_ppm": 500,
+            "accel_nonlinearity_ppm": 200,
+            "gyro_misalignment_urad": 750,
+            "accel_misalignment_urad": 750,
+            "gyro_vibration_rectification_deg_h": 40,
+            "accel_vibration_rectification_mg": 25
+          },
+          "performance_grade": "A"
+        },
+        "gyro_bandwidth_hz": 180,
+        "accel_bandwidth_hz": 180,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": "asynchronous",
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-3380-000-000 (2025-12)"
+          }
+        }
+      }
+    },
+    "hg4930as36": {
+      "description": "Independent white noise from full temperature walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-2067-000-012 (2019-10)"
+        },
+        "nominal": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 20,
+          "gyro_stability_deg_h": 0.45,
+          "arw_deg_sqrt_h": 0.06,
+          "accel_repeatability_mg": 3,
+          "accel_stability_mg": 0.075,
+          "vrw": 0.06,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table.",
+          "temperature_bounds_c": [
+            -54,
+            85
+          ],
+          "performance_grade": "A"
+        },
+        "gyro_bandwidth_hz": 470,
+        "accel_bandwidth_hz": 225,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": null,
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-2067-000-012 (2019-10)"
+          }
+        }
+      }
+    },
+    "hg1120ba50": {
+      "description": "Independent white noise from room temperature walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+          "date": "2026-12-24",
+          "revision": "N61-1524-000-005 (2019-10)"
+        },
+        "nominal": {
+          "condition": "room_temperature",
+          "gyro_repeatability_deg_h": 520,
+          "gyro_stability_deg_h": 24,
+          "arw_deg_sqrt_h": 0.4,
+          "accel_repeatability_mg": 10,
+          "accel_stability_mg": 0.05,
+          "vrw": 0.06,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table."
+        },
+        "alternative": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 720,
+          "gyro_stability_deg_h": 65,
+          "arw_deg_sqrt_h": 0.7,
+          "accel_repeatability_mg": 16,
+          "accel_stability_mg": 0.15,
+          "vrw": 0.09,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table.",
+          "temperature_bounds_c": [
+            -40,
+            85
+          ]
+        },
+        "package": {
+          "dimensions_mm": [47, 43.9, 14.1],
+          "mass_g": 54,
+          "mass_upper_bound": false,
+          "power_w": 0.4,
+          "power_upper_bound": true,
+          "interface": "RS-422, CAN, SPI",
+          "source": {
+            "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+            "date": "2026-12-24",
+            "revision": "N61-1524-000-005 (2019-10)"
+          }
+        }
+      }
+    },
+    "hg1125ba01": {
+      "description": "Independent white noise from full temperature walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-2427-000-001 (2021-03)"
+        },
+        "nominal": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 240,
+          "gyro_stability_deg_h": 10,
+          "arw_deg_sqrt_h": 0.4,
+          "accel_repeatability_mg": 2,
+          "accel_stability_mg": 0.04,
+          "vrw": 0.24,
+          "vrw_unit": "ft/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table.",
+          "temperature_bounds_c": [
+            -40,
+            71
+          ]
+        },
+        "package": {
+          "dimensions_mm": [31, 31, 11.7],
+          "mass_g": 24,
+          "mass_upper_bound": true,
+          "power_w": 0.5,
+          "power_upper_bound": true,
+          "interface": "LVDS asynchronous",
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-2427-000-001 (2021-03)"
+          }
+        }
+      }
+    },
+    "hg1930ba50": {
+      "description": "Independent white noise from full temperature walk limits.",
+      "range_evidence": "unknown",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf",
+          "date": "2026-12-24",
+          "revision": "N61-1637-001-002 (2018-12)"
+        },
+        "nominal": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 10,
+          "gyro_stability_deg_h": 0.35,
+          "arw_deg_sqrt_h": 0.07,
+          "accel_repeatability_mg": 1,
+          "accel_stability_mg": 0.03,
+          "vrw": 0.15,
+          "vrw_unit": "ft/s/√h",
+          "walk_statistic": "maximum",
+          "bias_statistic": "1σ",
+          "method": "Allan coefficients for stability and walk. Repeatability combines thermal model and tumble residuals (RMS).",
+          "temperature_bounds_c": [
+            -54,
+            85
+          ]
+        },
+        "alternative": {
+          "condition": "standard",
+          "gyro_repeatability_deg_h": 40,
+          "gyro_stability_deg_h": 1.5,
+          "arw_deg_sqrt_h": [0.125, 0.09, 0.09],
+          "accel_repeatability_mg": 10,
+          "accel_stability_mg": 0.5,
+          "vrw": 0.3,
+          "vrw_unit": "ft/s/√h",
+          "walk_statistic": "maximum",
+          "bias_statistic": "1σ",
+          "method": "Allan coefficients for stability and walk. Repeatability combines thermal model and tumble residuals (RMS)."
+        }
+      }
+    },
+    "hg4930ba51": {
+      "description": "Independent white noise from factory fresh walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-3380-000-000 (2025-12)"
+        },
+        "nominal": {
+          "condition": "factory_fresh",
+          "gyro_repeatability_deg_h": 10,
+          "gyro_stability_deg_h": 0.35,
+          "arw_deg_sqrt_h": 0.05,
+          "accel_repeatability_mg": 2,
+          "accel_stability_mg": 0.05,
+          "vrw": 0.04,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 200,
+            "accel_scale_accuracy_ppm": 90,
+            "gyro_linearity_ppm": 200,
+            "accel_nonlinearity_ppm": 150,
+            "gyro_misalignment_urad": 375,
+            "accel_misalignment_urad": 375,
+            "gyro_vibration_rectification_deg_h": 8,
+            "accel_vibration_rectification_mg": 3
+          },
+          "performance_grade": "B"
+        },
+        "alternative": {
+          "condition": "ten_year",
+          "gyro_repeatability_deg_h": 40,
+          "gyro_stability_deg_h": 1.5,
+          "arw_deg_sqrt_h": 0.125,
+          "accel_repeatability_mg": 10,
+          "accel_stability_mg": 0.05,
+          "vrw": 0.09,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 800,
+            "accel_scale_accuracy_ppm": 800,
+            "gyro_linearity_ppm": 500,
+            "accel_nonlinearity_ppm": 150,
+            "gyro_misalignment_urad": 750,
+            "accel_misalignment_urad": 750,
+            "gyro_vibration_rectification_deg_h": 30,
+            "accel_vibration_rectification_mg": 20
+          },
+          "performance_grade": "B"
+        },
+        "gyro_bandwidth_hz": 180,
+        "accel_bandwidth_hz": 180,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": "asynchronous",
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-3380-000-000 (2025-12)"
+          }
+        }
+      }
+    },
+    "hg4930bs36": {
+      "description": "Independent white noise from full temperature walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-2067-000-012 (2019-10)"
+        },
+        "nominal": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 10,
+          "gyro_stability_deg_h": 0.35,
+          "arw_deg_sqrt_h": 0.05,
+          "accel_repeatability_mg": 2,
+          "accel_stability_mg": 0.05,
+          "vrw": 0.04,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table.",
+          "temperature_bounds_c": [
+            -54,
+            85
+          ],
+          "performance_grade": "B"
+        },
+        "gyro_bandwidth_hz": 470,
+        "accel_bandwidth_hz": 225,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": null,
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-2067-000-012 (2019-10)"
+          }
+        }
+      }
+    },
+    "hg1120ca50": {
+      "description": "Independent white noise from room temperature walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+          "date": "2026-12-24",
+          "revision": "N61-1524-000-005 (2019-10)"
+        },
+        "nominal": {
+          "condition": "room_temperature",
+          "gyro_repeatability_deg_h": 260,
+          "gyro_stability_deg_h": 10,
+          "arw_deg_sqrt_h": 0.3,
+          "accel_repeatability_mg": 5,
+          "accel_stability_mg": 0.03,
+          "vrw": 0.04,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table."
+        },
+        "alternative": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 500,
+          "gyro_stability_deg_h": 38,
+          "arw_deg_sqrt_h": 0.6,
+          "accel_repeatability_mg": 8,
+          "accel_stability_mg": 0.11,
+          "vrw": 0.06,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table.",
+          "temperature_bounds_c": [
+            -40,
+            85
+          ]
+        },
+        "package": {
+          "dimensions_mm": [47, 43.9, 14.1],
+          "mass_g": 54,
+          "mass_upper_bound": false,
+          "power_w": 0.4,
+          "power_upper_bound": true,
+          "interface": "RS-422, CAN, SPI",
+          "source": {
+            "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+            "date": "2026-12-24",
+            "revision": "N61-1524-000-005 (2019-10)"
+          }
+        }
+      }
+    },
+    "hg1125ca01": {
+      "description": "Independent white noise from full temperature walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-2427-000-001 (2021-03)"
+        },
+        "nominal": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 120,
+          "gyro_stability_deg_h": 7,
+          "arw_deg_sqrt_h": 0.3,
+          "accel_repeatability_mg": 1.5,
+          "accel_stability_mg": 0.035,
+          "vrw": 0.18,
+          "vrw_unit": "ft/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table.",
+          "temperature_bounds_c": [
+            -40,
+            71
+          ]
+        },
+        "package": {
+          "dimensions_mm": [31, 31, 11.7],
+          "mass_g": 24,
+          "mass_upper_bound": true,
+          "power_w": 0.5,
+          "power_upper_bound": true,
+          "interface": "LVDS asynchronous",
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-2427-000-001 (2021-03)"
+          }
+        }
+      }
+    },
+    "hg1930ca50": {
+      "description": "Independent white noise from full temperature walk limits.",
+      "range_evidence": "unknown",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf",
+          "date": "2026-12-24",
+          "revision": "N61-1637-001-002 (2018-12)"
+        },
+        "nominal": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 7,
+          "gyro_stability_deg_h": 0.25,
+          "arw_deg_sqrt_h": 0.06,
+          "accel_repeatability_mg": 0.5,
+          "accel_stability_mg": 0.02,
+          "vrw": 0.1,
+          "vrw_unit": "ft/s/√h",
+          "walk_statistic": "maximum",
+          "bias_statistic": "1σ",
+          "method": "Allan coefficients for stability and walk. Repeatability combines thermal model and tumble residuals (RMS).",
+          "temperature_bounds_c": [
+            -54,
+            85
+          ]
+        },
+        "alternative": {
+          "condition": "standard",
+          "gyro_repeatability_deg_h": 20,
+          "gyro_stability_deg_h": 1,
+          "arw_deg_sqrt_h": [0.125, 0.09, 0.09],
+          "accel_repeatability_mg": 5,
+          "accel_stability_mg": 0.3,
+          "vrw": 0.3,
+          "vrw_unit": "ft/s/√h",
+          "walk_statistic": "maximum",
+          "bias_statistic": "1σ",
+          "method": "Allan coefficients for stability and walk. Repeatability combines thermal model and tumble residuals (RMS)."
+        }
+      }
+    },
+    "hg4930ca51": {
+      "description": "Independent white noise from factory fresh walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-3380-000-000 (2025-12)"
+        },
+        "nominal": {
+          "condition": "factory_fresh",
+          "gyro_repeatability_deg_h": 7,
+          "gyro_stability_deg_h": 0.25,
+          "arw_deg_sqrt_h": 0.04,
+          "accel_repeatability_mg": 1.7,
+          "accel_stability_mg": 0.025,
+          "vrw": 0.03,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 100,
+            "accel_scale_accuracy_ppm": 70,
+            "gyro_linearity_ppm": 100,
+            "accel_nonlinearity_ppm": 100,
+            "gyro_misalignment_urad": 375,
+            "accel_misalignment_urad": 375,
+            "gyro_vibration_rectification_deg_h": 5,
+            "accel_vibration_rectification_mg": 2
+          },
+          "performance_grade": "C"
+        },
+        "alternative": {
+          "condition": "ten_year",
+          "gyro_repeatability_deg_h": 20,
+          "gyro_stability_deg_h": 1,
+          "arw_deg_sqrt_h": 0.09,
+          "accel_repeatability_mg": 5,
+          "accel_stability_mg": 0.025,
+          "vrw": 0.09,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 600,
+            "accel_scale_accuracy_ppm": 600,
+            "gyro_linearity_ppm": 500,
+            "accel_nonlinearity_ppm": 100,
+            "gyro_misalignment_urad": 500,
+            "accel_misalignment_urad": 750,
+            "gyro_vibration_rectification_deg_h": 30,
+            "accel_vibration_rectification_mg": 15
+          },
+          "performance_grade": "C"
+        },
+        "gyro_bandwidth_hz": 180,
+        "accel_bandwidth_hz": 180,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": "asynchronous",
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-3380-000-000 (2025-12)"
+          }
+        }
+      }
+    },
+    "hg4930cs36": {
+      "description": "Independent white noise from full temperature walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-2067-000-012 (2019-10)"
+        },
+        "nominal": {
+          "condition": "full_temperature",
+          "gyro_repeatability_deg_h": 7,
+          "gyro_stability_deg_h": 0.25,
+          "arw_deg_sqrt_h": 0.04,
+          "accel_repeatability_mg": 1.7,
+          "accel_stability_mg": 0.025,
+          "vrw": 0.03,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "typical",
+          "bias_statistic": "1σ",
+          "method": "Not specified in table.",
+          "temperature_bounds_c": [
+            -54,
+            85
+          ],
+          "performance_grade": "C"
+        },
+        "gyro_bandwidth_hz": 470,
+        "accel_bandwidth_hz": 225,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": null,
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-2067-000-012 (2019-10)"
+          }
+        }
+      }
+    },
+    "hg4930cb50": {
+      "description": "Independent white noise from factory fresh walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-3380-000-000 (2025-12)"
+        },
+        "nominal": {
+          "condition": "factory_fresh",
+          "gyro_repeatability_deg_h": 7,
+          "gyro_stability_deg_h": 0.25,
+          "arw_deg_sqrt_h": 0.04,
+          "accel_repeatability_mg": 1.7,
+          "accel_stability_mg": 0.025,
+          "vrw": 0.03,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 100,
+            "accel_scale_accuracy_ppm": 70,
+            "gyro_linearity_ppm": 100,
+            "accel_nonlinearity_ppm": 100,
+            "gyro_misalignment_urad": 375,
+            "accel_misalignment_urad": 375,
+            "gyro_vibration_rectification_deg_h": 5,
+            "accel_vibration_rectification_mg": 2
+          },
+          "performance_grade": "C"
+        },
+        "alternative": {
+          "condition": "ten_year",
+          "gyro_repeatability_deg_h": 20,
+          "gyro_stability_deg_h": 1,
+          "arw_deg_sqrt_h": 0.09,
+          "accel_repeatability_mg": 5,
+          "accel_stability_mg": 0.025,
+          "vrw": 0.09,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 600,
+            "accel_scale_accuracy_ppm": 600,
+            "gyro_linearity_ppm": 500,
+            "accel_nonlinearity_ppm": 100,
+            "gyro_misalignment_urad": 500,
+            "accel_misalignment_urad": 750,
+            "gyro_vibration_rectification_deg_h": 30,
+            "accel_vibration_rectification_mg": 15
+          },
+          "performance_grade": "C"
+        },
+        "gyro_bandwidth_hz": 180,
+        "accel_bandwidth_hz": 180,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": "SDLC",
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-3380-000-000 (2025-12)"
+          }
+        }
+      }
+    },
+    "hg4930ab50": {
+      "description": "Independent white noise from factory fresh walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-3380-000-000 (2025-12)"
+        },
+        "nominal": {
+          "condition": "factory_fresh",
+          "gyro_repeatability_deg_h": 20,
+          "gyro_stability_deg_h": 0.45,
+          "arw_deg_sqrt_h": 0.06,
+          "accel_repeatability_mg": 3,
+          "accel_stability_mg": 0.075,
+          "vrw": 0.06,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 300,
+            "accel_scale_accuracy_ppm": 120,
+            "gyro_linearity_ppm": 250,
+            "accel_nonlinearity_ppm": 200,
+            "gyro_misalignment_urad": 375,
+            "accel_misalignment_urad": 375,
+            "gyro_vibration_rectification_deg_h": 10,
+            "accel_vibration_rectification_mg": 5
+          },
+          "performance_grade": "A"
+        },
+        "alternative": {
+          "condition": "ten_year",
+          "gyro_repeatability_deg_h": 60,
+          "gyro_stability_deg_h": 2,
+          "arw_deg_sqrt_h": 0.175,
+          "accel_repeatability_mg": 10,
+          "accel_stability_mg": 0.075,
+          "vrw": 0.12,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 1000,
+            "accel_scale_accuracy_ppm": 1000,
+            "gyro_linearity_ppm": 500,
+            "accel_nonlinearity_ppm": 200,
+            "gyro_misalignment_urad": 750,
+            "accel_misalignment_urad": 750,
+            "gyro_vibration_rectification_deg_h": 40,
+            "accel_vibration_rectification_mg": 25
+          },
+          "performance_grade": "A"
+        },
+        "gyro_bandwidth_hz": 180,
+        "accel_bandwidth_hz": 180,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": "SDLC",
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-3380-000-000 (2025-12)"
+          }
+        }
+      }
+    },
+    "hg4930an01": {
+      "description": "Independent white noise from factory fresh walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-3380-000-000 (2025-12)"
+        },
+        "nominal": {
+          "condition": "factory_fresh",
+          "gyro_repeatability_deg_h": 20,
+          "gyro_stability_deg_h": 0.45,
+          "arw_deg_sqrt_h": 0.06,
+          "accel_repeatability_mg": 3,
+          "accel_stability_mg": 0.075,
+          "vrw": 0.06,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 300,
+            "accel_scale_accuracy_ppm": 120,
+            "gyro_linearity_ppm": 250,
+            "accel_nonlinearity_ppm": 200,
+            "gyro_misalignment_urad": 375,
+            "accel_misalignment_urad": 375,
+            "gyro_vibration_rectification_deg_h": 10,
+            "accel_vibration_rectification_mg": 5
+          },
+          "performance_grade": "A"
+        },
+        "alternative": {
+          "condition": "ten_year",
+          "gyro_repeatability_deg_h": 60,
+          "gyro_stability_deg_h": 2,
+          "arw_deg_sqrt_h": 0.175,
+          "accel_repeatability_mg": 10,
+          "accel_stability_mg": 0.075,
+          "vrw": 0.12,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 1000,
+            "accel_scale_accuracy_ppm": 1000,
+            "gyro_linearity_ppm": 500,
+            "accel_nonlinearity_ppm": 200,
+            "gyro_misalignment_urad": 750,
+            "accel_misalignment_urad": 750,
+            "gyro_vibration_rectification_deg_h": 40,
+            "accel_vibration_rectification_mg": 25
+          },
+          "performance_grade": "A"
+        },
+        "gyro_bandwidth_hz": 180,
+        "accel_bandwidth_hz": 180,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": "NovAtel SPAN",
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-3380-000-000 (2025-12)"
+          }
+        }
+      }
+    },
+    "hg4930an04": {
+      "description": "Independent white noise from factory fresh walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-3380-000-000 (2025-12)"
+        },
+        "nominal": {
+          "condition": "factory_fresh",
+          "gyro_repeatability_deg_h": 20,
+          "gyro_stability_deg_h": 0.45,
+          "arw_deg_sqrt_h": 0.06,
+          "accel_repeatability_mg": 3,
+          "accel_stability_mg": 0.075,
+          "vrw": 0.06,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 300,
+            "accel_scale_accuracy_ppm": 120,
+            "gyro_linearity_ppm": 250,
+            "accel_nonlinearity_ppm": 200,
+            "gyro_misalignment_urad": 375,
+            "accel_misalignment_urad": 375,
+            "gyro_vibration_rectification_deg_h": 10,
+            "accel_vibration_rectification_mg": 5
+          },
+          "performance_grade": "A"
+        },
+        "alternative": {
+          "condition": "ten_year",
+          "gyro_repeatability_deg_h": 60,
+          "gyro_stability_deg_h": 2,
+          "arw_deg_sqrt_h": 0.175,
+          "accel_repeatability_mg": 10,
+          "accel_stability_mg": 0.075,
+          "vrw": 0.12,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 1000,
+            "accel_scale_accuracy_ppm": 1000,
+            "gyro_linearity_ppm": 500,
+            "accel_nonlinearity_ppm": 200,
+            "gyro_misalignment_urad": 750,
+            "accel_misalignment_urad": 750,
+            "gyro_vibration_rectification_deg_h": 40,
+            "accel_vibration_rectification_mg": 25
+          },
+          "performance_grade": "A"
+        },
+        "gyro_bandwidth_hz": 180,
+        "accel_bandwidth_hz": 180,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": "NovAtel SPAN",
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-3380-000-000 (2025-12)"
+          }
+        }
+      }
+    },
+    "hg4930cn01": {
+      "description": "Independent white noise from factory fresh walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-3380-000-000 (2025-12)"
+        },
+        "nominal": {
+          "condition": "factory_fresh",
+          "gyro_repeatability_deg_h": 7,
+          "gyro_stability_deg_h": 0.25,
+          "arw_deg_sqrt_h": 0.04,
+          "accel_repeatability_mg": 1.7,
+          "accel_stability_mg": 0.025,
+          "vrw": 0.03,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 100,
+            "accel_scale_accuracy_ppm": 70,
+            "gyro_linearity_ppm": 100,
+            "accel_nonlinearity_ppm": 100,
+            "gyro_misalignment_urad": 375,
+            "accel_misalignment_urad": 375,
+            "gyro_vibration_rectification_deg_h": 5,
+            "accel_vibration_rectification_mg": 2
+          },
+          "performance_grade": "C"
+        },
+        "alternative": {
+          "condition": "ten_year",
+          "gyro_repeatability_deg_h": 20,
+          "gyro_stability_deg_h": 1,
+          "arw_deg_sqrt_h": 0.09,
+          "accel_repeatability_mg": 5,
+          "accel_stability_mg": 0.025,
+          "vrw": 0.09,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 600,
+            "accel_scale_accuracy_ppm": 600,
+            "gyro_linearity_ppm": 500,
+            "accel_nonlinearity_ppm": 100,
+            "gyro_misalignment_urad": 500,
+            "accel_misalignment_urad": 750,
+            "gyro_vibration_rectification_deg_h": 30,
+            "accel_vibration_rectification_mg": 15
+          },
+          "performance_grade": "C"
+        },
+        "gyro_bandwidth_hz": 180,
+        "accel_bandwidth_hz": 180,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": null,
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-3380-000-000 (2025-12)"
+          }
+        }
+      }
+    },
+    "hg4930cn04": {
+      "description": "Independent white noise from factory fresh walk coefficients.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "reported": {
+        "source": {
+          "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+          "date": "2026-12-24",
+          "revision": "N61-3380-000-000 (2025-12)"
+        },
+        "nominal": {
+          "condition": "factory_fresh",
+          "gyro_repeatability_deg_h": 7,
+          "gyro_stability_deg_h": 0.25,
+          "arw_deg_sqrt_h": 0.04,
+          "accel_repeatability_mg": 1.7,
+          "accel_stability_mg": 0.025,
+          "vrw": 0.03,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 100,
+            "accel_scale_accuracy_ppm": 70,
+            "gyro_linearity_ppm": 100,
+            "accel_nonlinearity_ppm": 100,
+            "gyro_misalignment_urad": 375,
+            "accel_misalignment_urad": 375,
+            "gyro_vibration_rectification_deg_h": 5,
+            "accel_vibration_rectification_mg": 2
+          },
+          "performance_grade": "C"
+        },
+        "alternative": {
+          "condition": "ten_year",
+          "gyro_repeatability_deg_h": 20,
+          "gyro_stability_deg_h": 1,
+          "arw_deg_sqrt_h": 0.09,
+          "accel_repeatability_mg": 5,
+          "accel_stability_mg": 0.025,
+          "vrw": 0.09,
+          "vrw_unit": "m/s/√h",
+          "walk_statistic": "grade_table",
+          "bias_statistic": "1σ",
+          "method": "Grade table. RMS bias stability and turn-on repeatability. Stability exceeds 0.5 °/h over one month.",
+          "calibration": {
+            "gyro_scale_repeatability_ppm": 600,
+            "accel_scale_accuracy_ppm": 600,
+            "gyro_linearity_ppm": 500,
+            "accel_nonlinearity_ppm": 100,
+            "gyro_misalignment_urad": 500,
+            "accel_misalignment_urad": 750,
+            "gyro_vibration_rectification_deg_h": 30,
+            "accel_vibration_rectification_mg": 15
+          },
+          "performance_grade": "C"
+        },
+        "gyro_bandwidth_hz": 180,
+        "accel_bandwidth_hz": 180,
+        "package": {
+          "dimensions_mm": [65, 51, 35.5],
+          "mass_g": 140,
+          "mass_upper_bound": false,
+          "power_w": 3,
+          "power_upper_bound": true,
+          "interface": null,
+          "source": {
+            "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+            "date": "2026-12-24",
+            "revision": "N61-3380-000-000 (2025-12)"
+          }
+        }
+      }
     }
   },
   "directory": {
@@ -1820,6 +3068,684 @@
           "Pulse-80",
           "Pulse-80 Box",
           "Pulse-80 enclosed"
+        ]
+      },
+      "hg1120aa50": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG1120"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG1120AA50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68901120-AA50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg1125aa01": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG1125"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG1125AA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68901125-AA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg1930aa50": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG1930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG1930AA50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930aa51": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930AA51",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-AA51",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930as36": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930",
+          "HG4930 S-Class"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930AS36",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-AS36",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg1120ba50": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG1120"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG1120BA50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68901120-BA50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg1125ba01": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG1125"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG1125BA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68901125-BA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg1930ba50": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG1930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG1930BA50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930ba51": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930BA51",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-BA51",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930bs36": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930",
+          "HG4930 S-Class"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930BS36",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-BS36",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg1120ca50": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG1120"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG1120CA50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68901120-CA50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg1125ca01": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG1125"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG1125CA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68901125-CA01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg1930ca50": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG1930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG1930CA50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930ca51": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930CA51",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-CA51",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930cs36": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930",
+          "HG4930 S-Class"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930CS36",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-CS36",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930cb50": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930CB50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-CB50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930ab50": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930AB50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-AB50",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930an01": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930AN01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-AN01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930an04": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930AN04",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-AN04",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930cn01": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930CN01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-CN01",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "hg4930cn04": {
+        "manufacturer": "Honeywell",
+        "aliases": [
+          "HG4930"
+        ],
+        "part_numbers": [
+          {
+            "issuer": "Honeywell",
+            "number": "HG4930CN04",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Honeywell",
+            "number": "68904930-CN04",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false",
+                  "date": "2026-12-24"
+                }
+              ]
+            }
+          }
         ]
       }
     }

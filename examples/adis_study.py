@@ -8,7 +8,7 @@ from imu_error_model import Device, catalog
 
 def check_walks(device: Device, seed: int, count: int = 8192, *, profile: str = "nominal") -> float:
     """Return the largest relative error across six axes and three averaging times."""
-    spec = device.published
+    spec = device.estimates[profile].published or device.published
     if spec is None or "white_noise_only" not in device.resolve(profile).metadata.tags:
         raise ValueError("expected a white-noise-only profile with published walk coefficients")
     ####

@@ -1,0 +1,24 @@
+# Notional white-noise study. Independent axes, no drift or hardware filters.
+# N61-3380-000-000 (2025-12), p. 2, factory_fresh. Bias specifications are comparison data only.
+schema_version: 1
+model_name: HG4930CB50
+sample_period_s: 0.01
+metadata:
+  family: hg4930
+  vendor: Honeywell
+  grade: tactical
+  revision: "N61-3380-000-000 (2025-12)-walk-v1"
+  source_date: "2026-12-24"
+  active: false
+  tags: [candidate, white_noise_only, gyro_technology_mems_vibratory, accel_technology_mems]
+  sources:
+    - url: "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf?download=false"
+      date: "2026-12-24"
+accelerometer:
+  measurement_range: 196.13299999999998
+  apply_clipping: false
+  white_noise_density: 0.0005
+gyroscope:
+  measurement_range: 6.981317007977318
+  apply_clipping: false
+  white_noise_density: 1.1635528346628864e-05

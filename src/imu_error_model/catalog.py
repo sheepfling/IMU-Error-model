@@ -24,7 +24,8 @@ from .quantities import (
     Evidence, EvidenceKind, Fixed, Fraction, FractionEstimate, FractionUnit, Specification, Unknown,
 )
 
-__all__ = ["SpecificationSource", "PackageSpecification", "PublishedPerformance", "CatalogManifest", "FamilyEnvelope", "ScenarioParameter", "profile_families", "scenario_parameters",
+__all__ = ["CalibrationPerformance", "PerformanceCondition", "ReportedPerformance", "PerformanceTable",
+           "SpecificationSource", "PackageSpecification", "PublishedPerformance", "CatalogManifest", "FamilyEnvelope", "ScenarioParameter", "profile_families", "scenario_parameters",
            "profile_scenario"]
 
 
@@ -199,10 +200,11 @@ class SpecificationSource(ProfileSource):
 class PackageSpecification(Specification):
     source: SpecificationSource
     dimensions_mm: AxisTriplet
+    mass_upper_bound: bool = False
     mass_g: PositiveFloat
     power_w: PositiveFloat
     power_upper_bound: bool
-    interface: str = Field(min_length=1)
+    interface: str | None = Field(default=None, min_length=1)
 
     @property
     def volume_cm3(self) -> float:
@@ -213,9 +215,74 @@ class PackageSpecification(Specification):
 ####
 
 
+class PerformanceCondition(StrEnum):
+    ROOM_TEMPERATURE = "room_temperature"
+    FULL_TEMPERATURE = "full_temperature"
+    STANDARD = "standard"
+    FACTORY_FRESH = "factory_fresh"
+    TEN_YEAR = "ten_year"
+####
+
+
+class CalibrationPerformance(Specification):
+    """Published 1σ calibration errors and vibration test results in original units."""
+
+    gyro_scale_repeatability_ppm: PositiveFloat
+    accel_scale_accuracy_ppm: PositiveFloat
+    gyro_linearity_ppm: PositiveFloat
+    accel_nonlinearity_ppm: PositiveFloat
+    gyro_misalignment_urad: PositiveFloat
+    accel_misalignment_urad: PositiveFloat
+    gyro_vibration_rectification_deg_h: PositiveFloat
+    accel_vibration_rectification_mg: PositiveFloat
+####
+
+
+class ReportedPerformance(Specification):
+    """One source row, with its original units and statistical qualifications."""
+
+    condition: PerformanceCondition
+    temperature_bounds_c: tuple[float, float] | None = None
+    performance_grade: Literal["A", "B", "C"] | None = None
+    gyro_repeatability_deg_h: PositiveFloat
+    gyro_stability_deg_h: PositiveFloat
+    accel_repeatability_mg: PositiveFloat
+    accel_stability_mg: PositiveFloat
+    arw_deg_sqrt_h: PositiveFloat | AxisTriplet
+    vrw: PositiveFloat
+    vrw_unit: Literal["ft/s/√h", "m/s/√h"]
+    walk_statistic: Literal["maximum", "typical", "grade_table"]
+    bias_statistic: Literal["1σ"]
+    method: str = Field(min_length=1)
+    calibration: CalibrationPerformance | None = None
+
+    @model_validator(mode="after")
+    def check_conditions(self) -> Self:
+        if self.temperature_bounds_c is not None:
+            low, high = self.temperature_bounds_c
+            if low >= high or self.condition != PerformanceCondition.FULL_TEMPERATURE:
+                raise ValueError("temperature bounds require an ordered full-temperature interval")
+            ####
+        ####
+        return self
+    ####
+####
+
+
+def _noise_channel(axis: AxisConfig, densities: AxisTriplet, factor: float) -> AxisConfig:
+    x, y, z = (v * factor for v in densities)
+    scalar = x == y == z
+    covariance = None if scalar else ((x*x, 0, 0), (0, y*y, 0), (0, 0, z*z))
+    return AxisConfig.model_validate(axis.model_dump() | dict(
+        white_noise_density=x if scalar else 0.0, noise_covariance=covariance,
+    ))
+####
+
+
 class PublishedPerformance(Specification):
     """Typical datasheet metrics, in X/Y/Z order. Temperature errors are magnitudes."""
 
+    original: ReportedPerformance | None = None
     source: SpecificationSource | None = None
     package: PackageSpecification | None = None
     gyro_ranges_deg_s: tuple[PositiveFloat, ...] = ()
@@ -236,8 +303,8 @@ class PublishedPerformance(Specification):
     accel_repeatability_mg: PositiveFloat | None = None
     gyro_temp_error_deg_s: AxisTriplet | None = None
     accel_temp_error_mg: PositiveFloat | None = None
-    gyro_bandwidth_hz: AxisTriplet
-    accel_bandwidth_hz: PositiveFloat
+    gyro_bandwidth_hz: AxisTriplet | None = None
+    accel_bandwidth_hz: PositiveFloat | None = None
     gyro_density_deg_s_sqrt_hz: AxisTriplet | None = None
     accel_density_ug_sqrt_hz: AxisTriplet | None = None
 
@@ -258,26 +325,26 @@ class PublishedPerformance(Specification):
     ####
 
     def isolated_walk(self, base: LoadedProfile) -> LoadedProfile:
-        """Build an independent white-noise comparison for a legacy scalar profile."""
-        if len(set(self.arw_deg_sqrt_h)) != 1 or len(set(self.vrw_m_s_sqrt_h)) != 1:
-            raise ValueError("isolated scalar walk requires matching axes")
-        ####
+        """Build an independent white-noise comparison from the published walks."""
         if self.source is None:
             raise ValueError("isolated walk requires a performance reference")
         ####
         source = ProfileSource(url=self.source.url, date=self.source.date)
+        label = f"-{self.original.condition.value}" if self.original else ""
         return LoadedProfile(
             model_name=base.model_name, source_path=base.source_path, sample_period_s=base.sample_period_s,
             metadata=ProfileMetadata.model_validate(base.metadata.model_dump() | dict(
-                active=False, revision=self.source.revision + "-walk-v1", source_date=source.date,
+                active=False, revision=self.source.revision + label + "-walk-v1", source_date=source.date,
                 sources=(source,), tags=tuple(t for t in base.metadata.tags if t not in
-                                              ("baseline", "temperature_dependent")) + ("white_noise_only",),
+                                              ("baseline", "temperature_dependent", "white_noise_only")) + ("white_noise_only",),
             )),
             config=ImuConfig(
-                accelerometer=AxisConfig(measurement_range=base.config.accelerometer.measurement_range,
-                                         apply_clipping=False, white_noise_density=self.vrw_m_s_sqrt_h[0] / 60),
-                gyroscope=AxisConfig(measurement_range=base.config.gyroscope.measurement_range,
-                                     apply_clipping=False, white_noise_density=radians(self.arw_deg_sqrt_h[0]) / 60),
+                accelerometer=_noise_channel(
+                    AxisConfig(measurement_range=base.config.accelerometer.measurement_range, apply_clipping=False),
+                    self.vrw_m_s_sqrt_h, 1 / 60),
+                gyroscope=_noise_channel(
+                    AxisConfig(measurement_range=base.config.gyroscope.measurement_range, apply_clipping=False),
+                    self.arw_deg_sqrt_h, radians(1) / 60),
             ),
         )
     ####
@@ -288,15 +355,6 @@ class PublishedPerformance(Specification):
             raise ValueError("incomplete density data")
         ####
 
-        def channel(axis: AxisConfig, densities: AxisTriplet, factor: float) -> AxisConfig:
-            x, y, z = (v * factor for v in densities)
-            scalar = x == y == z
-            covariance = None if scalar else ((x*x, 0, 0), (0, y*y, 0), (0, 0, z*z))
-            return AxisConfig.model_validate(axis.model_dump() | dict(
-                white_noise_density=x if scalar else 0.0, noise_covariance=covariance,
-            ))
-        ####
-
         config = base.config
         return LoadedProfile(
             model_name=base.model_name, source_path=base.source_path, sample_period_s=base.sample_period_s,
@@ -304,8 +362,8 @@ class PublishedPerformance(Specification):
                 active=False, revision=base.metadata.revision + "-band_density",
             )),
             config=ImuConfig(
-                accelerometer=channel(config.accelerometer, self.accel_density_ug_sqrt_hz, 9.80665e-6),
-                gyroscope=channel(config.gyroscope, self.gyro_density_deg_s_sqrt_hz, radians(1)),
+                accelerometer=_noise_channel(config.accelerometer, self.accel_density_ug_sqrt_hz, 9.80665e-6),
+                gyroscope=_noise_channel(config.gyroscope, self.gyro_density_deg_s_sqrt_hz, radians(1)),
                 output_scale_accelerometer=config.output_scale_accelerometer,
                 output_scale_gyroscope=config.output_scale_gyroscope,
             ),
@@ -314,7 +372,50 @@ class PublishedPerformance(Specification):
 ####
 
 
+class PerformanceTable(Specification):
+    """Conditions share a document edition and the same hardware."""
+
+    source: SpecificationSource
+    nominal: ReportedPerformance
+    alternative: ReportedPerformance | None = None
+    package: PackageSpecification | None = None
+    gyro_bandwidth_hz: PositiveFloat | None = None
+    accel_bandwidth_hz: PositiveFloat | None = None
+
+    @model_validator(mode="after")
+    def distinct_conditions(self) -> Self:
+        if self.alternative and self.alternative.condition == self.nominal.condition:
+            raise ValueError("duplicate performance condition")
+        ####
+        return self
+    ####
+
+    def normalized(self, row: ReportedPerformance) -> PublishedPerformance:
+        if row not in (self.nominal, self.alternative):
+            raise ValueError("performance row must belong to this source")
+        ####
+
+        def xyz(value: float) -> AxisTriplet:
+            return value, value, value
+        ####
+
+        vrw = row.vrw * (0.3048 if row.vrw_unit == "ft/s/√h" else 1.0)
+        return PublishedPerformance(
+            source=self.source, package=self.package, original=row,
+            arw_deg_sqrt_h=row.arw_deg_sqrt_h if isinstance(row.arw_deg_sqrt_h, tuple) else xyz(row.arw_deg_sqrt_h),
+            vrw_m_s_sqrt_h=xyz(vrw), gyro_stability_deg_h=xyz(row.gyro_stability_deg_h),
+            gyro_repeatability_deg_s=xyz(row.gyro_repeatability_deg_h / 3600),
+            accel_stability_ug=xyz(row.accel_stability_mg * 1000),
+            accel_repeatability_mg=row.accel_repeatability_mg,
+            gyro_bandwidth_hz=xyz(self.gyro_bandwidth_hz) if self.gyro_bandwidth_hz else None,
+            accel_bandwidth_hz=self.accel_bandwidth_hz,
+        )
+    ####
+####
+
+
 class DeviceSpec(Specification):
+    reported: PerformanceTable | None = None
     isolate_walk: bool = False
     published: PublishedPerformance | None = None
     description: str
@@ -323,6 +424,14 @@ class DeviceSpec(Specification):
     noise_evidence: EvidenceKind = EvidenceKind.ESTIMATE
     unknown_bandwidth: bool = False
     alternatives: dict[str, Alternative] = Field(default_factory=dict)
+
+    @model_validator(mode="after")
+    def check_performance(self) -> Self:
+        if self.reported and self.published:
+            raise ValueError("choose a reported table or normalized performance")
+        ####
+        return self
+    ####
 ####
 
 

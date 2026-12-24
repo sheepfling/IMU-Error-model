@@ -14,7 +14,7 @@ from imu_error_model.discovery import Directory
 
 def test_discover_all_products() -> None:
     assert catalog.manufacturers() == ("Analog Devices", "Honeywell", "SBG Systems", "TDK InvenSense", "Trimble")
-    assert len(catalog.devices()) == 46
+    assert len(catalog.devices()) == 67
     for device in catalog.devices():
         identity = device.identity
         assert catalog.find(model=identity.model_name) is device

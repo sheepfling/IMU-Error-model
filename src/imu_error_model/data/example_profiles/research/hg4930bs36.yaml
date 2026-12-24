@@ -1,0 +1,24 @@
+# Notional white-noise study. Independent axes, no drift or hardware filters.
+# N61-2067-000-012 (2019-10), p. 2, full_temperature. Bias specifications are comparison data only.
+schema_version: 1
+model_name: HG4930BS36
+sample_period_s: 0.0002777777777777778
+metadata:
+  family: hg4930
+  vendor: Honeywell
+  grade: tactical
+  revision: "N61-2067-000-012 (2019-10)-walk-v1"
+  source_date: "2026-12-24"
+  active: false
+  tags: [candidate, white_noise_only, gyro_technology_mems_vibratory, accel_technology_mems, stabilization]
+  sources:
+    - url: "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false"
+      date: "2026-12-24"
+accelerometer:
+  measurement_range: 196.13299999999998
+  apply_clipping: false
+  white_noise_density: 0.0006666666666666666
+gyroscope:
+  measurement_range: 6.981317007977318
+  apply_clipping: false
+  white_noise_density: 1.454441043328608e-05

@@ -1,5 +1,6 @@
 """Composable stochastic and parametric error models for IMU increments."""
 
+from .catalog import CalibrationPerformance, PerformanceCondition, PerformanceTable, ReportedPerformance
 from .catalog import PackageSpecification, SpecificationSource, PublishedPerformance, CatalogManifest, FamilyEnvelope, ScenarioParameter, profile_families, profile_scenario, scenario_parameters
 from .characterization import (
     ImuChannelErrorProcessEstimate,
@@ -145,6 +146,7 @@ __all__ = [
     "OperatingMode",
     "Capabilities",
     "ImuFamily",
+    "CalibrationPerformance", "PerformanceCondition", "PerformanceTable", "ReportedPerformance",
     "PackageSpecification", "SpecificationSource", "PublishedPerformance", "CatalogManifest",
     "FamilyEnvelope",
 

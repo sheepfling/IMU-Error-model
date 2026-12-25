@@ -665,7 +665,14 @@ on baselines passing the study screen. Use **Error contributions and reference d
 for the stationary alternative and candidate components. **Download figure study**
 includes both configurations, scores and simulation quantiles.
 Downloads of experimental profiles are separate from catalog exports.
-The homepage compares only the white contribution for all three devices.
+The homepage compares X-axis analytical predictions for ADIS16470,
+the original Pulse-40 and HG5700BA01. All three baselines include white
+noise and stationary drift. ADIS16470 also includes finite-band flicker.
+The original Pulse-40 uses assumed noise inputs. Pulse-40 V2 and Pulse-80
+omit bias dynamics in their baselines. The plotted time ranges describe
+the models, not verified hardware performance. **Compare these sensors**
+opens the same profiles and sensor channel. The synthetic example remains
+in Methodology.
 
 ### Reading the multiscale Allan plots
 

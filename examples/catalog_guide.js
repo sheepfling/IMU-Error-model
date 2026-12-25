@@ -1,15 +1,14 @@
 // Each control selects an exact Python result, including the caption and units.
 let guideData;
 const guideLink=(box,title,id)=>anchor(box,title,'#/methodology/'+id);
-function experiment(parent,id,preview=false){
+function experiment(parent,id){
  const figure=node(parent,'figure','','experiment');
- figure.id=preview?'stochastic-preview':id;
+ figure.id=id;
  const controls=node(figure,'div','','controls');
  const legend=node(figure,'div','','axes');
  const panel=node(figure,'div','','figures');
  const caption=node(figure,'figcaption','');
- if(id==='analysis')expandControl(controls,figure,preview?'Gyroscope Allan deviation':'Allan deviation and spectrum');
- if(preview)figure.append(legend,caption,controls);
+ if(id==='analysis')expandControl(controls,figure,'Allan deviation and spectrum');
  caption.setAttribute('aria-live','polite');
  const meta=fold(figure,'Figure data and controls');
  const info=node(meta,'small','');
@@ -24,14 +23,13 @@ function experiment(parent,id,preview=false){
  activeCharts.set(figure,()=>observer.disconnect());
  function initialize(options){
   let current=options[0],charts=[];
-  const keys=preview?[]:[...new Set(options.flatMap(o=>Object.keys(o.settings)))];
+  const keys=[...new Set(options.flatMap(o=>Object.keys(o.settings)))];
   const selects=keys.map(key=>selectControl(controls,key,[...new Set(options.map(o=>o.settings[key]).filter(Boolean))],current.settings[key],value=>{
    const desired={...current.settings,[key]:value};
    current=options.find(o=>Object.entries(desired).every(([k,v])=>!(k in o.settings)||o.settings[k]===v));
    draw();
   }));
   const reset=node(controls,'button',id==='transfer'?'Ideal response':'Reset');
-  reset.hidden=preview;
   reset.onclick=()=>{current=id==='transfer'?options.find(o=>Object.values(o.settings).every(v=>parseFloat(v)===0)):options[0];draw()};
   if(id==='analysis')node(meta,'button','Download synthetic IMU config').onclick=()=>download(current.reference_config,'synthetic-imu-config.json');
   node(meta,'button','Download figure JSON').onclick=()=>download(current,id+'.json');
@@ -39,9 +37,9 @@ function experiment(parent,id,preview=false){
   zoom.onclick=()=>charts.forEach(c=>c.dispatchAction({type:'dataZoom',start:0,end:100}));
   function draw(){
    const {settings,seed,samples,dt}=current;
-   const plots=preview?current.plots.slice(0,1):current.plots;
+   const plots=current.plots;
    selects.forEach((s,i)=>{s.parentNode.hidden=!(keys[i] in settings);s.value=settings[keys[i]]||''});
-   caption.textContent=preview?'One 4,096 s run at 16 Hz. Only four blocks remain at 1,024 s, so the tail varies between runs.':current.caption;
+   caption.textContent=current.caption;
    info.textContent='Paper §'+current.paper+(seed!=null?' · '+('Seed '+seed)+' · '+samples+' samples · Δt '+dt+' s':'')+' · Ctrl + wheel to zoom, drag to pan.';
    panel.querySelectorAll('.chartHost').forEach(h=>{activeCharts.get(h)();activeCharts.delete(h)});
    panel.replaceChildren();legend.replaceChildren();
@@ -51,11 +49,11 @@ function experiment(parent,id,preview=false){
    charts=plots.map((p,index)=>{
     const slot=node(panel,'div','');
     const title=id==='analysis'?(index?settings.Spectrum==='PSD'?'Power spectral density':'Amplitude spectral density':'Allan deviation'):'';
-    if(title&&!preview)node(slot,'h3',title);
+    if(title)node(slot,'h3',title);
     const raw=p.unit==='Allan deviation (rad/s)'?'rad/s':p.unit;
     const yDisplay=title||['°/s','rad/s','m/s²'].includes(raw)?ordinate(title,raw,raw==='m/s²'?'Accel':'Gyro'):
      {label:raw==='rad'?'Angle (rad)':raw,unit:raw};
-    const host=node(slot,'div','',preview?'chartHost previewChart':'chartHost');
+    const host=node(slot,'div','','chartHost');
     host.setAttribute('role','img');host.setAttribute('aria-label',joinLabel(title,yDisplay.label)+' versus '+p.xlabel+' · '+Object.keys(p.lines).join(', '));
     const chart=chartInstance(host);
     const vector=id==='frames',fixed=vector||p.scatter;
@@ -84,7 +82,6 @@ function experiment(parent,id,preview=false){
    if(charts.length===2&&id!=='analysis'&&settings.Process!=='Gauss–Markov'){
     charts.forEach(c=>c.group='guide-'+id);echarts.connect('guide-'+id);
    }
-   if(preview)names.sort((a,b)=>Number(component(a))-Number(component(b)));
    for(const name of names){
     const label=id==='analysis'?({Walk:'Rate random walk',Combined:'Analytical prediction',White:'White noise'}[name]||name):name;
     const b=node(legend,'button',(component(name)?'··· ':plots.some(p=>p.references.includes(name))||name==='Ideal'?'┄ ':'━ ')+label);

@@ -438,17 +438,31 @@ function searchDirectory(box){
   const query=new URLSearchParams();
   for(const [k,v] of [['q',q.value],['vendor',vendor.value],['family',group.value]])if(v)query.set(k,v);
   if(byMaker)query.set('groups','1');
+  if(plotView!=='Gyro X')query.set('view',plotView);
   history.replaceState(null,'','#/catalog'+(query.size?'?'+query:''));
   show();
  };
  show();
 }
 function feature(box){
- const fig=node(box,'div','');
- node(fig,'h3','Why averaging stops helping');
- node(fig,'small','Synthetic gyroscope · Allan deviation. White noise falls, flicker levels off and a wandering bias takes over.');
- experiment(fig,'analysis',true);
- anchor(fig,'Explore the model and its assumptions →','#/methodology/allan');
+ const rows=featured.map(id=>baseline(records.get(id)));
+ const panel=node(box,'div','','showcase'),head=node(panel,'div','','showcaseHead');
+ const heading=node(head,'div',''),title=node(heading,'h3','');
+ node(heading,'small','Representative catalog devices · X axis');
+ const sensor=selectControl(head,'Sensor',['Gyroscope','Accelerometer'],plotView.startsWith('Accel')?'Accelerometer':'Gyroscope',draw,{compact:true});
+ const fig=node(panel,'figure','');
+ function draw(){
+  const host=fig.querySelector('.previewChart');
+  if(host){activeCharts.get(host)();activeCharts.delete(host)}
+  fig.replaceChildren();
+  title.textContent=sensor.value+' Allan deviation';
+  plotView=sensor.value==='Gyroscope'?'Gyro X':'Accel X';
+  const params=queryState();
+  if(plotView==='Gyro X')params.delete('view');else params.set('view',plotView);
+  if(host)history.replaceState(null,'','#/catalog'+(params.size?'?'+params:''));
+  previewChart(fig,rows,plotView);
+ }
+ draw();
 }
 function walkRanges(box,rows,individual){
  const grid=node(box,'div','','grid');

@@ -168,11 +168,14 @@ footer{padding:25px 0;margin-top:20px;border-top:1px solid var(--line);font-size
 .reader section:first-child{padding-top:24px}
 .reader .links{margin-top:16px}
 .reader .prose{margin:0}
-#stochastic-preview{margin:8px 0;min-height:0}
-#stochastic-preview .figures{display:block}
-#stochastic-preview .controls{float:right;padding:0;background:none}
-#stochastic-preview figcaption{border:none;padding:0;font-size:13px;color:var(--muted)}
-#stochastic-preview .axes button{font-size:12px}
+.showcase{min-width:0}
+.showcaseHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.showcaseHead select{font-size:13px}
+.showcase .previewActions>button{min-width:30px;font-size:16px}
+.showcase .previewActions details[open]{flex-basis:80%}
+.showcase .previewActions>a{padding:5px 0}
+.showcase .previewLegend button{background:transparent}
+
 .experiment{margin:20px 0;min-height:415px}
 .experiment .controls{background:var(--pale);padding:12px;justify-content:flex-start;font-size:14px}
 .experiment [hidden]{display:none}
@@ -307,7 +310,7 @@ IMU Error Model Catalog</a>
 async function start(){
 const bytes=Uint8Array.from(atob('/*DATA*/'),c=>c.charCodeAt(0));
 const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-const {phones,biasStudies,thermalStudies,traces,ffiRuns,calibrations,research,studies,devices,assemblies,gs520,local,editions,alternatePages,datasetDir,familyWalk}=await new Response(stream).json();
+const {featured,phones,biasStudies,thermalStudies,traces,ffiRuns,calibrations,research,studies,devices,assemblies,gs520,local,editions,alternatePages,datasetDir,familyWalk}=await new Response(stream).json();
 const el=id=>document.getElementById(id);
 const records=new Map(devices.map(d=>[d.identity.name,d]));
 const record=r=>records.get(r.identity.name);

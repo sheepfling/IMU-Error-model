@@ -10,6 +10,7 @@ from zlib import crc32
 import numpy as np
 
 from imu_error_model import ImuConfig, catalog, load_profile_document_stream
+from examples.catalog_allan import predictions
 from examples.catalog_data import simulate
 from examples.catalog_experiments import stochastic_reference
 
@@ -35,23 +36,38 @@ def check(path: Path, channel: str | None) -> None:
         ]
         page.wait_for_selector(".hero svg")
         assert page.evaluate("echarts.version") == "6.0.0"
-        page.locator(".previewChart").evaluate("""e=>echarts.getInstanceByDom(e).dispatchAction(
-            {type:'showTip',seriesIndex:0,dataIndex:0})""")
-        preview = page.locator(".previewChart").evaluate("e=>echarts.getInstanceByDom(e).getOption().series")
-        assert "Angular rate (rad/s)" in page.locator(".previewChart svg text").all_text_contents()
-        traces = {line["name"]: line["data"] for line in preview}
-        assert set(traces) == {"Combined", "Simulation", "White", "Gauss–Markov", "Flicker", "Walk"}
-        for key in ("Combined", "Simulation"):
-            values = [y for x, y in traces[key]]
-            assert traces[key][-1][0] == 1024
-            assert min(values) < min(values[0], values[-1])
+        read = "e=>echarts.getInstanceByDom(e).getOption()"
+        hero = page.locator(".hero .previewChart")
+        featured_ids = ["ADIS16470", "sbg_pulse_40", "hg5700ba01"]
+        selector = page.locator(".hero select")
+        assert selector.input_value() == "Gyroscope"
+        for sensor, axis, unit in [("Gyroscope", "Gyro X", "°/s"), ("Accelerometer", "Accel X", "m/s²")]:
+            selector.select_option(sensor)
+            assert page.locator(".hero h3").inner_text() == sensor + " Allan deviation"
+            assert f"Allan deviation ({unit})" in hero.locator("svg text").all_text_contents()
+            for name, line in zip(featured_ids, hero.evaluate(read)["series"], strict=True):
+                profile = catalog[name].resolve("nominal")
+                expected, _ = predictions(profile.config, profile.sample_period_s)
+                assert "Analytical prediction" in line["name"]
+                np.testing.assert_array_equal(line["data"], np.column_stack((expected.tau, expected.values[axis])))
+            ####
+            toggle = page.locator(".previewLegend button").first
+            toggle.click()
+            assert len(hero.evaluate(read)["series"]) == 2
+            toggle.click()
+            assert len(hero.evaluate(read)["series"]) == 3
         ####
-        assert "0.00" not in page.locator(".previewChart svg text").all_text_contents()
-        page.locator("#stochastic-preview summary").click()
-        with page.expect_download() as synthetic:
-            page.get_by_text("Download synthetic IMU config", exact=True).click()
-        ####
-        assert ImuConfig.model_validate_json(synthetic.value.path().read_bytes()).gyroscope == stochastic_reference()
+        page.locator(".hero .previewActions>a").click()
+        page.wait_for_selector(".compareTable")
+        assert "#/compare/" + "/".join(name + "~nominal" for name in featured_ids) in page.url
+        assert "view=Accel" in page.url
+        page.go_back()
+        page.wait_for_selector(".hero svg")
+        assert selector.input_value() == "Accelerometer"
+        selector.select_option("Gyroscope")
+        # Start the default comparison workflow without the previous selection.
+        page.reload()
+        page.wait_for_selector("#query")
         headers = page.locator(".list thead th")
         for column in [4, 2, 3, 5]:
             header = headers.nth(column)
@@ -89,7 +105,6 @@ def check(path: Path, channel: str | None) -> None:
         chart = page.locator(".plot").first
         chart.scroll_into_view_if_needed()
         host = chart.locator(".chartHost")
-        read = "e=>echarts.getInstanceByDom(e).getOption()"
         assert page.locator('#model select').last.input_value() == "X"
         page.get_by_text("Chart options", exact=True).click()
         page.locator('#model select').last.select_option("All axes")
@@ -315,6 +330,21 @@ def check(path: Path, channel: str | None) -> None:
         page.get_by_text("Ideal response",exact=True).click()
         assert "residual is +0" in page.locator("#transfer figcaption").inner_text()
         page.locator("#analysis").scroll_into_view_if_needed()
+        page.wait_for_selector("#analysis .chartHost svg")
+        preview = page.locator("#analysis .chartHost").first.evaluate(read)["series"]
+        assert "Angular rate (rad/s)" in page.locator("#analysis svg text").all_text_contents()
+        traces = {line["name"]: line["data"] for line in preview}
+        assert set(traces) == {"Combined", "Simulation", "White", "Gauss–Markov", "Flicker", "Walk"}
+        for key in ("Combined", "Simulation"):
+            values = [y for x, y in traces[key]]
+            assert traces[key][-1][0] == 1024
+            assert min(values) < min(values[0], values[-1])
+        ####
+        page.locator("#analysis summary").click()
+        with page.expect_download() as synthetic:
+            page.get_by_text("Download synthetic IMU config", exact=True).click()
+        ####
+        assert ImuConfig.model_validate_json(synthetic.value.path().read_bytes()).gyroscope == stochastic_reference()
         page.locator("#analysis select").first.select_option("512 s")
         page.locator("#analysis select").last.select_option("ASD")
         assert "128 s" in page.locator("#analysis figcaption").inner_text()

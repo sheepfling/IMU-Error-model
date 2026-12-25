@@ -24,8 +24,8 @@ The following 20 also have turn-on bias and stationary Gauss–Markov drift.
 The other 44 have only white noise among these five mechanisms.
 None of the 64 enables a free bias walk. The ideal reference has none
 of the five. The phone-like and human references both have white noise,
-startup spread and stationary drift. The synthetic gyro in the homepage
-and paper guide enables all five and is separate from catalog hardware.
+startup spread and stationary drift. The synthetic gyro in the
+Methodology guide enables all five and is separate from catalog hardware.
 Its configuration is available under **Figure data and controls**.
 
 The iPhone XR reference isolates the reported per-axis white coefficients

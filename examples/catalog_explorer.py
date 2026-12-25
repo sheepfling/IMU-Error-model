@@ -173,6 +173,9 @@ class DrawSummary(Specification):
 ####
 
 
+FEATURED_DEVICES = ("ADIS16470", "sbg_pulse_40", "hg5700ba01")
+
+
 class Entry(Specification):
     draws: dict[str, DrawSummary]
     parameters: dict[str, Parameter]
@@ -182,6 +185,7 @@ class Entry(Specification):
     preview_signature: str
     preview_x: list[float]
     preview_y: list[float]
+    featured_accel_y: list[float]
     native_x: list[float]
     native_y: list[float]
     median_x: list[float]
@@ -269,6 +273,8 @@ def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0
                             median_x=runs.tau if runs else [],
                             median_y=runs.deviation["Gyro X"][1] if runs and "Gyro X" in runs.deviation else [],
                             preview_y=prediction.values.get("Gyro X", []) if prediction else [],
+                            featured_accel_y=prediction.values["Accel X"] if prediction and row.profile == "nominal"
+                            and row.device in FEATURED_DEVICES else [],
                             chart_index=len(result), chart_blob=blob,
                             identity=device.identity, offering=row, document=document, seed=seed,
                             citations=citations(row, checks, public, index),
@@ -510,6 +516,7 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
         "traces": traces,
         "ffiRuns": runs,
         "familyWalk": family_walk,
+        "featured": FEATURED_DEVICES,
         "editions": supplemental("pdf_editions"),
         "alternatePages": supplemental("alternate_pages"),
         "studies": figure_studies(),

@@ -3,8 +3,8 @@
 const channels=['Gyro X','Gyro Y','Gyro Z','Accel X','Accel Y','Accel Z'];
 const colors=['#006958','#974819','#2659b0','#893b86','#7a6011','#256a85'];
 let plotView='Gyro X';
-function selectControl(parent,label,items,current,onChange){
- const select=node(node(parent,'label',label),'select','');
+function selectControl(parent,label,items,current,onChange,{compact=false}={}){
+ const select=node(compact?parent:node(parent,'label',label),'select','');
  for(const item of items)select.add(new Option(item,item));
  select.setAttribute('aria-label',label);
  select.value=current;
@@ -116,18 +116,25 @@ function expandControl(parent,box,title){
   dialog.showModal();button.focus();
  };
 }
-function previewChart(fig,rows){
+function previewChart(fig,rows,featuredChannel){
+ const channel=featuredChannel||'Gyro X',gyro=channel==='Gyro X';
+ const unit=gyro?'°/s':'m/s²',title=(gyro?'Gyroscope':'Accelerometer')+' Allan deviation';
  const host=node(fig,'div','','previewChart');
- host.setAttribute('role','img');host.setAttribute('aria-label','Gyro X Allan deviation in degrees per second versus averaging time in seconds');
+ host.setAttribute('role','img');host.setAttribute('aria-label',channelName(channel)+' Allan deviation ('+unit+') versus averaging time in seconds');
  const chart=chartInstance(host);
- const kinds=[['preview','Analytical prediction'],['native','Native simulation'],['median','Simulation median']];
- const sets=groups(rows,r=>JSON.stringify([r.preview_signature,r.preview_x,r.preview_y]));
+ const kinds=[['preview','Analytical prediction']];
+ if(!featuredChannel)kinds.push(['native','Native simulation'],['median','Simulation median']);
+ const sets=featuredChannel?rows.map(r=>[r]):groups(rows,r=>JSON.stringify([r.preview_signature,r.preview_x,r.preview_y]));
  const series=[],lines=[];
  const legend=node(fig,'figcaption','','axes previewLegend');
  const hidden=new Set();
  const controls=node(fig,'div','','links previewActions');
- expandControl(controls,fig,'Gyroscope Allan deviation');
+ expandControl(controls,fig,title);
  const menu=fold(controls,'Figure data');
+ if(featuredChannel){
+  anchor(controls,'Compare these sensors →',withView('#/compare/'+rows.map(selectionId).join('/')));
+  node(menu,'small','Each baseline combines independent white noise and stationary drift. ADIS16470 also includes finite-band flicker. The intervals below are model evaluation ranges. No measured or simulated samples are plotted.');
+ }
  const tools=node(menu,'div','','links');
  sets.forEach((members,i)=>{
   const color=colors[i]||'hsl('+((i*137)%360)+',65%,33%)';
@@ -145,30 +152,34 @@ function previewChart(fig,rows){
   for(const r of members){
    const owner=displayName(r);
    const entry=node(tools,'div','');
-   anchor(entry,owner+' · '+labelFor(r),deviceUrl(r));
-   node(entry,'small',coverageLabel(r)+' · '+human(r.offering.noise_evidence));
+   anchor(entry,owner+' · '+labelFor(r),featuredChannel?withView(deviceUrl(r)):deviceUrl(r));
+   node(entry,'small',coverageLabel(r)+' · '+human(r.offering.noise_evidence)+' noise inputs');
    for(const [kind,label] of kinds){
-    const x=r[kind+'_x'],y=r[kind+'_y'];
+    const x=r[kind+'_x'],y=gyro?r[kind+'_y']:r.featured_accel_y;
     if(!y.length)continue;
-    lines.push({label:owner,profile:key(r),channel:'Gyro X',name:label,x,y});
+    lines.push({label:owner,profile:key(r),channel,color,name:label,x,y});
     node(entry,'small',label+' · '+numberLabel(x[0])+'–'+numberLabel(x.at(-1))+' s');
     if(kind==='preview'&&r!==members[0])continue;
     const data=y.map((v,j)=>[x[j],v]).filter(([t,v])=>t>0&&v>0);
-    series.push({owner,name:(kind==='preview'?names:owner)+' · '+label,type:kind==='median'?'scatter':'line',color,
+    const name=featuredChannel?owner+' · '+labelFor(r)+'\n'+label+' · '+human(r.offering.noise_evidence).toLowerCase()+' noise':
+     (kind==='preview'?names:owner)+' · '+label;
+    series.push({owner,name,type:kind==='median'?'scatter':'line',color,
      symbolSize:3,showSymbol:false,lineStyle:{type:kind==='preview'?'dashed':'solid',width:1.6},data});
    }
   }
  });
  chart.setOption({animation:false,grid:{left:70,right:24,top:16,bottom:50},
-  tooltip:{trigger:'axis',confine:true,renderMode:'richText',
-   formatter:items=>items.map(p=>p.seriesName+' · '+numberLabel(p.value[0])+' s · '+numberLabel(p.value[1])+' °/s').join('\n'),
+  tooltip:{trigger:'axis',confine:true,renderMode:'richText',textStyle:{fontSize:12},
+   formatter:items=>items.map(p=>featuredChannel?
+    p.seriesName+'\n'+p.value[0]+' s\n'+p.value[1]+' '+unit:
+    p.seriesName+' · '+numberLabel(p.value[0])+' s · '+numberLabel(p.value[1])+' °/s').join('\n'),
    axisPointer:crosshair()},
-  xAxis:axisOptions('Averaging time (s)','log','x'),yAxis:axisOptions(ordinate('Allan deviation','°/s','Gyro').label,'log','y'),series});
- const detail=node(fig,'small',rows.some(r=>r.median_y.length)?
+  xAxis:axisOptions('Averaging time (s)','log','x'),yAxis:axisOptions(featuredChannel?'Allan deviation ('+unit+')':ordinate('Allan deviation',unit,channel).label,'log','y'),series});
+ const detail=node(fig,'small',featuredChannel?'Analytical predictions · Baseline models use assumed bias time scales.':rows.some(r=>r.median_y.length)?
   'Dashed · analytical prediction. Solid · native simulation. Dots · median of 21 simulated runs per scale, before clipping and rounding.':
   'Dashed · analytical prediction only.');
  controls.before(detail);
- saveChart(node(menu,'div','','links'),chart,{chart:'Allan deviation',channel:'Gyro X',context:'Baseline · Gyroscope X',xlabel:'Averaging time (s)',ylabel:'°/s',lines},hidden);
+ saveChart(node(menu,'div','','links'),chart,{chart:'Allan deviation',channel,context:'Baseline · '+channelName(channel),xlabel:'Averaging time (s)',ylabel:unit,lines},hidden);
 }
 function tracesFor(rows,datasets,title,view,extended){
  const identity=plotIdentity(rows,view);

@@ -713,13 +713,36 @@ function sourceNotes(box,id){
   id.startsWith('ADIS16505-')?'The gyro noise density rows on page 4 of Rev C do not align clearly with the ordering suffixes. The catalog therefore uses the published random walks and omits a direct density profile.':'');
  if(text)node(box,'p',text,'explain');
 }
+function thermalProfiles(panel,id,study){
+ const paired=study.trials.length===2;
+ node(panel,'h4','Experimental '+study.sensor.toLowerCase()+' gain');
+ node(panel,'p','Dashed lines show the exported response from −20 to +60 °C. Each export starts from the nominal profile, applies the mean gain equally to X, Y and Z and leaves other errors unchanged. Without a temperature input the 25 °C gain still applies.');
+ if(paired)node(panel,'p','Choose one direction for the entire run. The fitted curves share a slope and differ by '+Math.round(study.sweep_offset_ppm)+' ppm. The figures do not establish how the sensor responds to reversals or holds.');
+ const fits=node(panel,'div','','figures');
+ for(const trial of study.trials){
+  const item=node(fits,'div','','explain');
+  const header=node(item,'div','','controls');
+  node(header,'strong',trial.label);
+  node(item,'div',trial.gain_ppm_at_25.toFixed(1)+' ppm at 25 °C · '+trial.slope_ppm_per_c.toFixed(2)+' ppm/°C');
+  node(item,'small','RMS residual '+trial.rms_ppm.toFixed(1)+' ppm');
+  const button=node(header,'button','Export JSON');
+  button.setAttribute('aria-label','Export experimental gain · '+trial.label);
+  button.onclick=()=>download(trial.document,id+'-thermal-'+trial.label.toLowerCase().replaceAll(' ','-')+'.json');
+ }
+ if(paired)node(panel,'p','At each temperature, the midpoint of the two traces gives the best single prediction for both directions. Even that curve leaves '+study.single_value_floor_ppm.toFixed(1)+' ppm RMS error across the sampled points.');
+ const scores=study.blocked_rms_ppm['4'];
+ const comparison=paired?'One line '+scores.pooled.toFixed(1)+' ppm · shared slope and two offsets '+scores.parallel.toFixed(1)+' ppm · two independent lines '+scores.separate.toFixed(1)+' ppm.':'Linear fit '+scores.pooled.toFixed(1)+' ppm.';
+ const validation=fold(panel,'How the fit was checked');
+ node(validation,'p','Prediction RMS with four temperature blocks held out in turn. '+comparison+' This checks interpolation and extrapolation on the same artwork. Independent hardware validation is still needed.');
+ node(validation,'p','Fit samples are spaced every 5 °C. Half a printed stroke corresponds to about '+(study.sensor==='Gyroscope'?'43':'17')+' ppm. Extra digits in the JSON preserve reproducibility.');
+}
 function characterizationEvidence(box,id){
  const records=traces.filter(t=>t.device===id||id.startsWith(t.device+'-')||
   (t.device==='hg1930'&&['hg1930aa50','hg1930ba50','hg1930ca50'].includes(id)));
  if(!records.length)return;
  const family=records[0].device==='hg1930';
  const panel=fold(box,family?'HG1930 family study · power cycles and Allan deviation':'Sensitivity error versus temperature');
- const runs=family?ffiRuns:null;
+ const runs=family?ffiRuns:null,study=thermalStudies[id];
  if(runs){
   node(panel,'p','FFI tested a single HG1930. The report cites an AA90 document and does not establish the tested suffix. These measurements cannot qualify the AA50, BA50 or CA50 profiles.');
   node(panel,'h4','Five power-ons at the same orientation');
@@ -754,9 +777,15 @@ function characterizationEvidence(box,id){
    const series=group.flatMap(t=>Object.entries(t.series).map(([label,data])=>({
     name:t.sweep||label,type:'line',showSymbol:false,data,lineStyle:{width:2}
    })));
+   if(study?.sensor===sensor){
+    study.trials.forEach((trial,i)=>series.push({
+     name:trial.label+' fit',type:'line',data:trial.curve,showSymbol:false,color:colors[i],
+     lineStyle:{type:'dashed',width:1.7}
+    }));
+   }
    const scale=family?'log':'linear';
    chartInstance(host).setOption({animation:false,color:colors,grid:{left:76,right:22,top:35,bottom:52},
-    legend:{show:series.length>1,top:0,bottom:"auto"},series,
+    legend:{type:"scroll",show:series.length>1,top:0,bottom:"auto"},series,
     xAxis:axisOptions(family?'Averaging time ('+first.x_unit+')':first.temperature+' (°C)',scale,'x'),
     yAxis:axisOptions(first.unit,scale,'y'),tooltip:{trigger:'axis',renderMode:'richText',confine:true,axisPointer:crosshair(),
      formatter:items=>items.map(a=>a.seriesName+' · '+numberLabel(a.value[0])+' '+first.x_unit+' → '+numberLabel(a.value[1])+' '+first.unit).join('\n')}});
@@ -765,13 +794,15 @@ function characterizationEvidence(box,id){
    const line=node(slot,'p','');
    link(line,t.url,t.edition+' · Fig. '+t.figure+' ↗');
    if(local.includes(t.sha256))link(line,'source-pdfs/'+t.sha256+'.pdf#page='+t.pdf_page,' · Local PDF');
-   const fit=t.linear_fit;
-   if(fit)node(slot,'small',(t.sweep?t.sweep+' · ':'')+'Linear fit '+fit.slope_ppm_per_c.toFixed(1)+' ppm/°C · RMS residual '+Math.round(fit.rms_residual_ppm)+' ppm.');
+
   }
   if(first.unit==='°/s')node(slot,'small','The plot gives rate error without a reference rate. A fractional gain cannot be recovered.');
  }
- if(!family)node(panel,'p','For percent curves, a straight line fitted every 5 °C from −20 to +60 °C tests the linear approximation. Heating and cooling are separate. Slopes are descriptive and do not change the profile. Half a printed stroke corresponds to about 43 ppm on the gyro percent plots and 17 ppm on the accelerometer plots.');
- node(panel,'button','Export characterization data').onclick=()=>download({records,runs},id+'-characterization.json');
+ if(study){
+  thermalProfiles(panel,id,study);
+
+ }
+ node(panel,'button','Export characterization data').onclick=()=>download({records,runs,study},id+'-characterization.json');
 }
 function calibrationEvidence(box,r){
  const id=r.identity.name,profile=r.offering.profile;

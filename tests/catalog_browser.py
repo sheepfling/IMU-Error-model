@@ -295,6 +295,16 @@ def check(path: Path, channel: str | None) -> None:
             data = json.loads(traces_download.value.path().read_text())
             assert bool(data["runs"]) == device_id.startswith("hg")
             assert data["records"][0]["device"] in device_id
+            if not device_id.startswith("hg"):
+                for trial in data["study"]["trials"]:
+                    with page.expect_download() as fitted:
+                        panel.get_by_role("button", name="Export experimental gain · " + trial["label"]).click()
+                    ####
+                    document = json.loads(fitted.value.path().read_text())
+                    assert document == trial["document"]
+                    assert not load_profile_document_stream(StringIO(json.dumps(document))).metadata.active
+                ####
+            ####
         ####
         paths = [f"/device/{d.name}/{name}" for d in devices for name in d.profiles]
         result = page.evaluate(

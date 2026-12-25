@@ -20,6 +20,7 @@ from imu_error_model.quantities import Specification
 
 
 if __package__:
+    from .thermal_study import studies as thermal_studies
     from .calibration import qualification as calibration_checks
     from .catalog_experiments import experiments
     from .catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
@@ -27,6 +28,7 @@ if __package__:
     from .qualify_catalog import OUTPUT, Run
     from .source_review import Inspection, PublicCheck, registers
 else:
+    from thermal_study import studies as thermal_studies
     from calibration import qualification as calibration_checks
     from catalog_experiments import experiments
     from catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
@@ -420,6 +422,7 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
     traces = json.loads((evidence_dir / "traces.json").read_text(encoding="utf-8"))
     runs = json.loads((evidence_dir / "hg1930_runs.json").read_text(encoding="utf-8"))
     payload = json.dumps({
+        "thermalStudies": thermal_studies(traces),
         "traces": traces,
         "ffiRuns": runs,
         "familyWalk": family_walk,

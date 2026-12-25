@@ -186,6 +186,14 @@ Three-axis settings and covariance matrices remain typed in `baseline`
 when no scalar estimate applies. A random-walk drive uses the existing
 baseline convention and is separate from the stationary bias estimate.
 
+### Experimental thermal profiles
+
+For ADIS16475/77 and ADIS16500/01/05/07 open **Detailed specifications →
+Sensitivity error versus temperature**. Export one fitted profile or run
+`python -m examples.thermal_study` to generate the complete study ZIP.
+The [thermal study](../research/evidence/thermal.md) covers the supported
+temperature interval, model comparison and limits on sweep direction.
+
 ### Exchange and extend characterizations
 
 Use `Characterization.model_dump_json()` on an instance and

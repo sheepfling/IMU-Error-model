@@ -82,9 +82,14 @@ claiming each row changed that day. Reviewed 2026-12-24.
   stays confined to the original simulation.
 
 - Pulse-40 V2 uses the performance page and MK012EN v2.1 for ARW 0.08.
-  The product comparison also shows 0.18. The October 2026 history
-  reports qualification, while the performance page still says
-  preliminary. The catalog retains the warning.
+  The current Pulse-40 OEM product comparison agrees. The previous
+  note about 0.18 could not be reproduced. Pulse-20 specifies 0.18.
+  V2 debuted on 16 June 2026. The August sheet predates the 5 October
+  performance update. The revision history removes preliminary status
+  while the table retains it. The December figure attachment timestamps
+  do not establish test dates. No revision-specific change in angular
+  random walk has been verified. The published XYZ mean traces differ
+  despite a shared typical specification.
 
 - Both Pulse-80 support tables and MK062EN v2.1 agree on 0.010 ARW and
   100 Hz on both channels. The series overview reports 0.012 ARW.

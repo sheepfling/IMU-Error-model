@@ -702,7 +702,7 @@ function sourceNotes(box,id){
   hg1700ag58:'This configuration follows NovAtel D10152 v15, page 2 (±37 g, ±1074 °/s, 100 Hz). The general listing gives ±50 g and ±1000 °/s. The baseline uses the sheet’s velocity random walk of 0.020 m/s/√h. Random walk uses Honeywell’s maximum of 0.065 ft/s/√h (0.019812 m/s/√h).',
   sbg_pulse_20:'The August 2026 performance table gives velocity random walk of 0.03 m/s/√h and gyro and accelerometer bandwidths of 125 and 203 Hz. The preliminary MK072EN v1.1 lists 0.02 m/s/√h and 133 and 390 Hz. The catalog follows the support table.',
   sbg_pulse_40:'For V1, the catalog uses the firmware 3.x support table’s 250 Hz gyro bandwidth. The support table gives 25 ppm full-scale nonlinearity for both sensors. The older leaflet lists 480 Hz and 50 ppm. The model uses the support-table magnitudes as positive radial coefficients, an assumed curve shape. Its live link can redirect to V2, so use the archived leaflet for the original hardware.',
-  sbg_pulse_40_v2:'The V2 performance table and MK012EN v2.1 give angular random walk of 0.08 °/√h, which the catalog uses. The product comparison lists 0.18 °/√h. The performance page still marks the figures preliminary. The archived 2022 leaflet shows V1 hardware.',
+  sbg_pulse_40_v2:'SBG released V2 in June 2026. The August sheet MK012EN v2.1 and the current table both give 0.08 °/√h for all axes. The October revision history says preliminary status was removed, though the table still carries it. The figure has no test date tying it to a particular revision.',
  };
  const text=notes[id]||(id.startsWith('sbg_pulse_80')?'The catalog uses 0.010 °/√h angular random walk and 100 Hz bandwidth on both channels from the support tables and MK062EN v2.1. The series overview gives 0.012 °/√h. The family brochure MK062EN v1.2 (March 2025) lists 0.012 °/√h and 0.05 °/h. The selected support table gives 0.010 °/√h and 0.1 °/h. The revisions cannot be combined to infer a drift process.':
   id.startsWith('ADIS16505-')?'The gyro noise density rows on page 4 of Rev C do not align clearly with the ordering suffixes. The catalog therefore uses the published random walks and omits a direct density profile.':'');
@@ -1038,7 +1038,7 @@ function scrollGuide(id){
  if(!matchMedia('(min-width: 960px)').matches)main.querySelector('.contents').open=false;
  target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView();
 }
-let lastRoute;
+let lastRoute,lastDevice;
 function render(){
  const [route,...parts]=(location.hash||'#'+document.documentElement.dataset.start).split('?')[0].replace(/^#\/?/,'').split('/').map(decodeURIComponent);
  if(route==='methodology'&&lastRoute===route){
@@ -1046,7 +1046,8 @@ function render(){
   return;
  }
  disposePlots();
- if(route!==lastRoute)plotView='Gyro X';
+ if(route!==lastRoute||(route==='device'&&lastDevice!==parts[0]))plotView='Gyro X';
+ if(route==='device')lastDevice=parts[0];
  lastRoute=route;
  const active=['compare','methodology'].includes(route)?route:'catalog';
  for(const a of document.querySelectorAll('nav a')){

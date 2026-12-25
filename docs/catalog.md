@@ -487,7 +487,9 @@ The homepage compares only the white contribution for all three devices.
 
 ### Reading the multiscale Allan plots
 
-Choose a profile, sensor and axis. The default shows X-axis gyroscope
+When axis inputs agree, one axis represents the model. Use **Chart options**
+to inspect separate draws and original figure points. If specifications or
+model inputs vary, the axis selector stays visible. The default shows X-axis gyroscope
 Allan deviation. **All axes** keeps separate simulations and consolidates
 identical predictions within each profile. **Chart options** lets you switch
 to Allan variance in squared rate units or isolate the native simulation.

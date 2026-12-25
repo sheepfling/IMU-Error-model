@@ -386,6 +386,21 @@ function renderFigure(box,model,visibility){
  paint();
  saveChart(tools,chart,model,hidden);
 }
+// Compare the selected profile and the published triplets separately. A
+// different simulated draw or digitized observation is not a specification.
+function axisSummary(r,sensor){
+ const gyro=sensor==='Gyro',config=r.document[gyro?'gyroscope':'accelerometer'];
+ const varies=v=>Array.isArray(v)&&v.length===3&&new Set(v).size>1;
+ const configured=Object.values(config).some(v=>Array.isArray(v)&&
+  (Array.isArray(v[0])?varies(v.map((row,i)=>row[i])):varies(v)));
+ const fields=gyro?{
+  arw_deg_sqrt_h:'angular random walk',gyro_stability_deg_h:'bias stability',
+  gyro_density_deg_s_sqrt_hz:'noise density',gyro_repeatability_deg_s:'bias repeatability',
+  gyro_temp_error_deg_s:'temperature error',gyro_bandwidth_hz:'bandwidth'
+ }:{vrw_m_s_sqrt_h:'velocity random walk',accel_stability_ug:'bias stability',accel_density_ug_sqrt_hz:'noise density'};
+ const different=Object.keys(fields).filter(k=>varies(r.published?.[k])).map(k=>fields[k]);
+ return {configured,different};
+}
 function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
  const simulated=rows.every(r=>r.curves);
  const coverage=new Set(rows.map(coverageLabel));
@@ -403,10 +418,32 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
  selectControl(controls,'Sensor',['Gyroscope','Accelerometer'],sensor==='Gyro'?'Gyroscope':'Accelerometer',v=>{
   plotView=(v==='Gyroscope'?'Gyro':'Accel')+' '+plotView.split(' ')[1];redraw();
  });
- selectControl(controls,'Axis',['X','Y','Z','All axes'],axis==='XYZ'?'All axes':axis,v=>{
+ const axisSelect=selectControl(controls,'Axis',['X','Y','Z','All axes'],axis==='XYZ'?'All axes':axis,v=>{
   plotView=plotView.split(' ')[0]+' '+(v==='All axes'?'XYZ':v);redraw();
  });
  const options=fold(controls,'Chart options');
+ const axisNote=node(parent,'small','','axisNote');
+ grid.before(axisNote);
+ function describeAxes(){
+  const [sensor,axis]=plotView.split(' ');
+  const summaries=rows.map(r=>axisSummary(r,sensor));
+  const shared=summaries.every(s=>!s.configured&&!s.different.length);
+  const label=axisSelect.parentElement;
+  if(shared)options.querySelector('summary').after(label);
+  else controls.insertBefore(label,options);
+  axisNote.replaceChildren();
+  summaries.forEach(({configured,different},i)=>{
+   if(shared&&i)return;
+   const prefix=rows.length>1&&!shared?displayName(rows[i])+' · ':'';
+   const spec=different.length?'Published values vary by axis for '+different.join(', ')+'. ':'';
+   const model=configured?'The selected model uses axis-specific parameters.':shared&&rows.length>1?'Each model uses the same parameters across its axes.':'The model uses the same parameters for X, Y and Z.';
+   node(axisNote,'span',prefix+spec+model+' ');
+  });
+  if(shared)node(axisNote,'span',axis==='XYZ'?'Separate simulation draws can differ.':'Showing '+axis+' as a representative axis. See Chart options for other axes.');
+  const figure=rows.length===1&&studies[rows[0].identity.name]?.fits[sensor==='Gyro'?'gyro':'accel']?.figure;
+  if(figure&&!figure.values.unspecified)node(axisNote,'span',' Diamonds show the manufacturer’s observations for each selected axis.');
+ }
+
  function option(label,callback){
   const input=node(node(options,'label',label),'input','');
   input.type='checkbox';
@@ -427,6 +464,7 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
   }
  },{rootMargin:'160px'});
  function redraw(){
+  describeAxes();
   disposePlots();
   activeCharts.set(grid,()=>observer.disconnect());
   visibility={hidden:new Set(),listeners:[]};

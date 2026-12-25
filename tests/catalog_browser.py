@@ -85,6 +85,7 @@ def check(path: Path, channel: str | None) -> None:
         host = chart.locator(".chartHost")
         read = "e=>echarts.getInstanceByDom(e).getOption()"
         assert page.locator('#model select').last.input_value() == "X"
+        page.get_by_text("Chart options", exact=True).click()
         page.locator('#model select').last.select_option("All axes")
         page.wait_for_function("document.querySelector('.plot .axes') !== null")
         initial = host.evaluate(read)["series"][0]["data"]
@@ -162,6 +163,17 @@ def check(path: Path, channel: str | None) -> None:
         page.locator("#model select").first.select_option("Band density")
         page.wait_for_url("**/band_density?model")
         assert "300 s bias" not in page.locator("#model").inner_text()
+        page.goto(path.resolve().as_uri() + "#/device/sbg_pulse_40_v2")
+        page.wait_for_selector("#model .axisNote")
+        axis = page.get_by_label("Axis", exact=True)
+        assert not axis.is_visible()
+        assert "same parameters" in page.locator(".axisNote").inner_text()
+        page.get_by_text("Chart options", exact=True).click()
+        assert axis.is_visible()
+        page.goto(path.resolve().as_uri() + "#/device/ADIS16505-1")
+        page.wait_for_selector("#model .axisNote")
+        assert axis.is_visible()
+        assert "angular random walk" in page.locator(".axisNote").inner_text()
         page.goto(path.resolve().as_uri() + "#/device/hg9900")
         page.wait_for_selector(".refs .explain")
         assert "0.0021 °/√h" in page.locator(".refs .explain").inner_text()

@@ -267,6 +267,116 @@ establish a second physical operating mode or a broadband white spectrum.
 Compare filtered measurements before choosing it for a hardware study.
 The third row removes drift and other error sources for a white-only comparison.
 
+## Extend the catalog
+
+Use a data package for new sensors that run on the standard simulator.
+Use a Python provider for programmatic estimates or a custom model factory.
+Both produce an isolated catalog. Neither changes the shared index.
+
+### Try a data package
+
+The [teaching example](../examples/catalog_plugin/lab_imu/catalog.yaml)
+contains two illustrative profiles. The first isolates white noise. The
+second also includes gyro bias diffusion. Its paper reference explains
+the analysis method. All coefficients are assumptions.
+
+```sh
+python -m scripts.ci catalog --include examples/catalog_plugin/lab_imu --validate
+python -m scripts.ci catalog --include examples/catalog_plugin/lab_imu
+```
+
+Open `artifacts/catalog.html#/device/lab_demo`. Switch to **Diffusion**,
+compare the profiles and export either configuration as JSON. A plain
+`python -m scripts.ci catalog` rebuilds the standard site. Repeat
+`--include` to combine packages. You can also pass a manifest filename.
+
+```python
+from imu_error_model import catalog
+from imu_error_model.plugins import validate_catalog
+
+local = catalog.with_package("examples/catalog_plugin/lab_imu")
+validate_catalog(local, website=True)
+profile = local["lab_demo"].resolve("diffusion")
+assert profile.config.gyroscope.bias_random_walk_density == 1e-6
+assert "lab_demo" not in catalog
+```
+
+To add hardware, copy the example directory and edit its manifest and
+profile documents. Remove the example Python file for a data-only package.
+
+1. Keep `schema_version: 1`. Give each device a stable unique name.
+   Use letters, digits, underscores, dots and hyphens, starting with a
+   letter or digit. The same naming rules apply to website profile IDs.
+
+2. Set `product.kind` to `hardware`. Identify the manufacturer, aliases,
+   part numbers with evidence, technologies and relationships as available.
+   The optional `companies` list records company names and aliases.
+
+3. Give each device a `nominal` profile and list only supported alternatives.
+   Paths must resolve inside the package. Each JSON or YAML profile carries
+   its own model name, family, vendor, revision, sample period and sources.
+   Keep the model name, family and vendor consistent between profiles.
+   Use distinct family identifiers across manufacturers.
+
+4. Declare `noise_evidence`, `rate_evidence` and `range_evidence` separately.
+   Their defaults are unknown, assumed and unknown respectively. Include
+   limitations in `caveats`. The optional profile field `published` uses
+   the existing PublishedPerformance schema for independent source values.
+   Omit it when the required XYZ values are unavailable. Never substitute
+   zero for missing measurements.
+
+5. Run validation before building charts. Use the command below to inspect
+   the complete manifest schema, including product and evidence fields.
+
+```sh
+python -m imu_error_model.plugins schema
+```
+
+### Install a trusted provider
+
+The [example project](../examples/catalog_plugin/pyproject.toml) packages
+the same records for installation. Its entry point is a zero-argument
+factory returning a provider with a `devices()` method. The group name
+selects version 1 of this contract.
+
+```toml
+[project.entry-points."imu_error_model.providers.v1"]
+lab = "lab_imu:provider"
+```
+
+```sh
+python -m pip install ./examples/catalog_plugin
+python -m imu_error_model.plugins list
+python -m imu_error_model.plugins validate lab --website
+python -m scripts.ci catalog --plugin lab
+```
+
+Listing reads package metadata. Loading a named plugin runs its Python
+code. Only load trusted packages. Use `catalog.with_plugins("lab")` in
+Python and repeat `--plugin` on the command line for additional providers.
+Do not include the same records through both paths.
+
+Validation checks name collisions, companies, related devices, profile
+identity and reproducible parameter draws. Website validation also checks
+profile serialization and simulator compatibility. The static builder
+uses the standard ImuModel for analytical and simulated plots. A custom
+factory is supported through Python only. Test its behavior against the
+[measurement contract](measurement-v1.md) before using it.
+
+### Audit an extended catalog
+
+Run the audit from the repository with the package installed. Use a
+separate output file so local additions cannot overwrite the published
+coverage register. The audit accepts both `--include` and `--plugin`.
+
+```sh
+python -m research.allan.audit --include examples/catalog_plugin/lab_imu --output local-coverage.csv
+```
+
+Each row describes a configured channel. A missing-dynamics flag requires
+a known nonzero stability value. An unflagged row can still lack hardware
+evidence. Passing structural validation does not establish calibration.
+
 ## Advertise an estimate or a third-party device
 
 To add a local estimate to one device, load your validated profile document

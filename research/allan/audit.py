@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 from pydantic import BaseModel
-from imu_error_model import AxisConfig, catalog
+from imu_error_model import AxisConfig, Catalog, catalog
 
 HERE = Path(__file__).parent
 # Honeywell N61-2474-000-001 p. 1 prints one-sigma values for each grade.
@@ -90,14 +90,14 @@ def terms(axis: AxisConfig, sensor: str, params: dict[str, Any], noise: str) -> 
 
 
 
-def audit() -> list[Coverage]:
+def audit(index: Catalog = catalog) -> list[Coverage]:
     sheets = {
         name: "Rev. " + f["revision"] for f in json.loads((HERE / "points.json").read_text()) for name in f["devices"]
     }
     rows = []
-    for offering in catalog.offerings():
+    for offering in index.offerings():
         name, profile = offering.device, offering.profile
-        device = catalog[name]
+        device = index[name]
         seed = 117 if offering.requires_seed else None
         p = device.resolve(profile, seed=seed)
         spec = device.estimates.get(profile, device.estimates["nominal"]).published or device.published
@@ -159,9 +159,9 @@ def audit() -> list[Coverage]:
 
 
 
-def write():
-    rows = audit()
-    with (HERE / "coverage.csv").open("w", newline="") as stream:
+def write(index: Catalog = catalog, output: Path = HERE / "coverage.csv") -> None:
+    rows = audit(index)
+    with output.open("w", newline="", encoding="utf-8") as stream:
         writer = None
         for r in rows:
             data = r.model_dump(exclude={"terms", "inputs", "sources"}) | r.terms
@@ -185,5 +185,24 @@ def write():
 
 
 if __name__ == "__main__":
-    write()
+    import argparse
+    from imu_error_model.plugins import validate_catalog
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--include", action="append", type=Path, default=[])
+    parser.add_argument("--plugin", action="append", default=[])
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    selected = catalog
+    for package in args.include:
+        selected = selected.with_package(package)
+    ####
+    selected = selected.with_plugins(*args.plugin)
+    validate_catalog(selected)
+    if args.include or args.plugin:
+        if not args.output or args.output.resolve() == (HERE / "coverage.csv").resolve():
+            parser.error("Specify a separate --output file for an extended catalog")
+        ####
+    ####
+    write(selected, args.output or HERE / "coverage.csv")
 ####

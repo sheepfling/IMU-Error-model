@@ -14,8 +14,9 @@ import numpy as np
 
 from pydantic import ValidationError
 
-from imu_error_model import DeviceKind, DeviceIdentity, LoadedProfile, Parameter, ProfileOffering, ProfileSource, PublishedPerformance, ScenarioParameter, SourceRole, catalog
-from imu_error_model.config import ProfileDocument
+from imu_error_model import Catalog, DeviceKind, DeviceIdentity, LoadedProfile, Parameter, ProfileOffering, ProfileSource, PublishedPerformance, ScenarioParameter, SourceRole, catalog
+from imu_error_model.config import AxisConfig, ProfileDocument
+from imu_error_model.plugins import validate_catalog
 from imu_error_model.quantities import Specification
 
 
@@ -52,8 +53,8 @@ class Citation(Specification):
 
 
 def citations(row: ProfileOffering, checks: dict[str, Inspection],
-              public: dict[str, PublicCheck]) -> list[Citation]:
-    device = catalog[row.device]
+              public: dict[str, PublicCheck], index: Catalog = catalog) -> list[Citation]:
+    device = index[row.device]
     sources: dict[str, ProfileSource] = {}
     claims: dict[str, list[str]] = {}
 
@@ -68,12 +69,20 @@ def citations(row: ProfileOffering, checks: dict[str, Inspection],
         ####
     ####
 
-    if device.identity.kind == DeviceKind.SYNTHETIC:
+    if device.identity.kind == DeviceKind.SYNTHETIC and device.name in catalog:
         return []
     ####
     for source in row.sources:
         add(source, "Profile reference" if source.role == SourceRole.REFERENCE else
             "Assembly identity" if source.role == SourceRole.PART_LISTING else "Profile documentation")
+    ####
+    estimate = device.estimates.get(row.profile, device.estimates["nominal"])
+    published = estimate.published or device.published
+    if published and published.source:
+        add(published.source, "Published performance")
+    ####
+    if published and published.package:
+        add(published.package.source, "Physical package")
     ####
     for source in device.documentation:
         if str(source.url) not in sources:
@@ -168,20 +177,18 @@ class Entry(Specification):
 ####
 
 
-def entries(output: Path = OUTPUT, *, samples: int = 0, dataset_dir: Path | None = None) -> list[Entry]:
+def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0, dataset_dir: Path | None = None) -> list[Entry]:
+    validate_catalog(index, website=True)
     checks, public = registers()
     if dataset_dir:
         dataset_dir.mkdir(parents=True, exist_ok=True)
     ####
     result = []
-    for row in catalog.offerings():
-        device = catalog[row.device]
+    for row in index.offerings():
+        device = index[row.device]
         seed = 117 if row.requires_seed else None
         profile = device.resolve(row.profile, seed=seed)
         config = profile.config
-        if config.output_scale_accelerometer != 1 or config.output_scale_gyroscope != 1:
-            raise ValueError("Profile schema v1 cannot represent global output multipliers")
-        ####
         document = ProfileDocument(
             model_name=profile.model_name, sample_period_s=profile.sample_period_s, metadata=profile.metadata,
             accelerometer=config.accelerometer, gyroscope=config.gyroscope,
@@ -243,7 +250,7 @@ def entries(output: Path = OUTPUT, *, samples: int = 0, dataset_dir: Path | None
                             preview_y=prediction.values.get("Gyro X", []) if prediction else [],
                             chart_index=len(result), chart_blob=blob,
                             identity=device.identity, offering=row, document=document, seed=seed,
-                            citations=citations(row, checks, public),
+                            citations=citations(row, checks, public, index),
                             run=qualification(output / f"{row.device}-{row.profile}.json", row, profile)))
     ####
     return result
@@ -251,6 +258,7 @@ def entries(output: Path = OUTPUT, *, samples: int = 0, dataset_dir: Path | None
 
 
 class DeviceRecord(Specification):
+    external: bool = False
     identity: DeviceIdentity
     profiles: tuple[Entry, ...]
     controls: dict[str, ScenarioParameter]
@@ -259,14 +267,14 @@ class DeviceRecord(Specification):
 ####
 
 
-def device_records(rows: list[Entry]) -> list[DeviceRecord]:
+def device_records(rows: list[Entry], index: Catalog = catalog) -> list[DeviceRecord]:
     grouped: dict[str, list[Entry]] = {}
     for row in rows:
         grouped.setdefault(row.identity.name, []).append(row)
     ####
     records = []
     for name, profiles in grouped.items():
-        device = catalog[name]
+        device = index[name]
         base = device.estimates["nominal"]
         controls = base.controls
         seeds = ()
@@ -282,7 +290,7 @@ def device_records(rows: list[Entry]) -> list[DeviceRecord]:
             ####
             seeds = tuple(sample_si(seed) for seed in range(64))
         ####
-        records.append(DeviceRecord(identity=device.identity, profiles=tuple(profiles), seed_metrics=tuple(metrics),
+        records.append(DeviceRecord(external=name not in catalog, identity=device.identity, profiles=tuple(profiles), seed_metrics=tuple(metrics),
                                     controls=controls.sliders() if controls else {}, seeds_si=seeds))
     ####
     return records
@@ -300,7 +308,12 @@ def pack_device(device: DeviceRecord) -> dict:
         ####
         for axis in ("accelerometer", "gyroscope"):
             fields = profile["document"][axis]
-            profile["document"][axis] = {k: v for k, v in fields.items() if k not in base["document"][axis] or v != base["document"][axis][k]}
+            shared = base["document"][axis]
+            # Optional defaults are omitted by AxisConfig. Explicitly reset inherited fields.
+            for key in shared.keys() - fields.keys():
+                fields[key] = AxisConfig.model_fields[key].default
+            ####
+            profile["document"][axis] = {k: v for k, v in fields.items() if k not in shared or v != shared[k]}
         ####
     ####
     return data
@@ -405,9 +418,9 @@ def figure_studies() -> dict:
 ####
 
 
-def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
+def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path | None = None) -> str:
     """Compress repeated evidence and configurations once for offline use."""
-    rows = entries(samples=samples, dataset_dir=dataset_dir)
+    rows = entries(index=index, samples=samples, dataset_dir=dataset_dir)
     parts = {part.number for row in rows for part in row.identity.part_numbers if part.issuer == "Caterpillar"}
     if any(spec.part not in parts for spec in ASSEMBLIES):
         raise ValueError("Assembly facts must match catalog part numbers")
@@ -446,7 +459,7 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
         },
         "datasetDir": dataset_dir.name if dataset_dir else None,
         "local": local_pdfs(Path("artifacts/source-pdfs")) if dataset_dir else [],
-        "devices": [pack_device(device) for device in device_records(rows)],
+        "devices": [pack_device(device) for device in device_records(rows, index)],
         "assemblies": [spec.model_dump() for spec in ASSEMBLIES],
         "gs520": GS520Sheet().model_dump(),
     }, ensure_ascii=False, separators=(",", ":")).encode()
@@ -484,10 +497,27 @@ if __name__ == "__main__":
     modes.add_argument("--full", dest="samples", action="store_const", const=16384)
     parser.set_defaults(samples=2048)
     path = Path("artifacts/catalog.html")
-    path.parent.mkdir(parents=True, exist_ok=True)
     parser.add_argument("--standalone", action="store_true", help="Embed compressed records in a single HTML file")
+    parser.add_argument("--include", type=Path, action="append", default=[], help="Catalog package or manifest")
+    parser.add_argument("--plugin", action="append", default=[], help="Trusted installed v1 provider name")
+    parser.add_argument("--validate", action="store_true", help="Check the combined catalog without writing assets")
     args = parser.parse_args()
+    selected = catalog
+    try:
+        for package in args.include:
+            selected = selected.with_package(package)
+        ####
+        selected = selected.with_plugins(*args.plugin)
+        if args.validate:
+            validate_catalog(selected, website=True)
+            print(f"Validated {len(selected)} devices and references, {len(selected.offerings())} profiles")
+            raise SystemExit(0)
+        ####
+    except (TypeError, ValueError, ImportError) as error:
+        parser.error(str(error))
+    ####
+    path.parent.mkdir(parents=True, exist_ok=True)
     directory = path.with_name("catalog-data") if args.samples and not args.standalone else None
-    path.write_text(build_page(samples=args.samples, dataset_dir=directory), encoding="utf-8")
+    path.write_text(build_page(index=selected, samples=args.samples, dataset_dir=directory), encoding="utf-8")
     print(path.resolve())
 ####

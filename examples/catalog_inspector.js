@@ -7,7 +7,7 @@ function human(s){
  return s.charAt(0).toUpperCase()+s.slice(1).replaceAll('_',' ');
 }
 const assembly=r=>assemblies.find(a=>r.identity.part_numbers.some(p=>p.issuer==='Caterpillar'&&p.number===a.part));
-const displayName=r=>r.identity.name.startsWith('cat_')?human(r.identity.name):
+const displayName=r=>record(r).external?r.identity.model_name:r.identity.name.startsWith('cat_')?human(r.identity.name):
  r.identity.name==='human'?'Human vestibular model':r.identity.name==='iphone_like'?'iPhone-like model (legacy)':
  r.identity.name.startsWith('trimble_')?r.identity.aliases[0]:
  r.identity.model_name.startsWith('SBG_')?r.identity.aliases[0]:r.identity.model_name.replaceAll('_',' ');
@@ -29,9 +29,10 @@ function fields(r){
    sources:items.flatMap(p=>p.sources||[])};
   for(const id of ids)delete result[id];
  }
- if(r.identity.name==='iphone_xr'){
+ if(r.identity.name==='iphone_xr'||record(r).external){
   for(const [key,sensor,units] of [['gyro','gyroscope','(rad/s)/√s'],['accel','accelerometer','(m/s²)/√s']]){
-   add(key+'_walk_drive',human(sensor)+' bias walk K',r.document[sensor].bias_random_walk_density,units,r.document.metadata.sources[0].url,'reported');
+   const drive=r.document[sensor].bias_random_walk_density;
+   if(drive!=null)add(key+'_walk_drive',human(sensor)+' bias walk K',drive,units,r.document.metadata.sources[0].url,record(r).external?'configured':'reported');
   }
  }
  const a=assembly(r),spec=r.published,url=spec?.source?.url||direct(r).find(c=>c.source.role==='datasheet')?.source.url;
@@ -82,6 +83,11 @@ function valueText(p){
 }
 function pythonUsage(body,r){
  const code=node(body,'details','');node(code,'summary','Use in Python');
+ if(record(r).external){
+  node(code,'p','Save the profile JSON alongside your script.');
+  node(code,'pre','from imu_error_model import ImuModel, load_profile_document\nfrom numpy.random import default_rng\n\nprofile = load_profile_document('+JSON.stringify(r.identity.name+'-'+r.offering.profile+'.json')+')\nmodel = ImuModel(profile.config, rng=default_rng(42))');
+  return;
+ }
  node(code,'pre','from imu_error_model import catalog\nfrom numpy.random import default_rng\n\nmodel = catalog['+JSON.stringify(r.offering.device)+'].create(\n    '+JSON.stringify(r.offering.profile)+(r.offering.requires_seed?', seed='+r.seed:'')+', rng=default_rng(42)\n)');
 }
 function stochastic(parent,r){
@@ -132,7 +138,7 @@ function rangeVariants(body,r){
 }
 function methodGuide(body,r){
  const d=record(r),base=baseline(d);
- if(d.profiles.length<2||r.identity.name==='iphone_xr')return;
+ if(d.external||d.profiles.length<2||r.identity.name==='iphone_xr')return;
  const guide=node(body,'div','','methodGuide');
  if(d.seeds_si.length){
   node(guide,'div','One device estimate. Optimistic and pessimistic use the low and high assumptions. A draw samples parameters once per device. These bounds are engineering choices, not measured percentiles.');
@@ -219,7 +225,7 @@ const byName=(a,b)=>a.localeCompare(b,'en',{numeric:true});
 const catalog=devices.map(baseline).sort((a,b)=>byName(maker(a),maker(b))||byName(displayName(a),displayName(b)));
 const hardware=catalog.filter(r=>r.identity.kind==='hardware');
 const references=catalog.filter(r=>r.identity.kind!=='hardware');
-const isProxy=r=>r.parameters.accel_range.evidence==='proxy'||r.parameters.output_rate.evidence==='proxy';
+const isProxy=r=>['accel_range','gyro_range','output_rate'].some(k=>r.parameters[k].evidence==='proxy')||r.offering.noise_evidence==='proxy';
 const deviceUrl=r=>'#/device/'+enc(r.identity.name)+(r.offering.profile==='nominal'?'':'/'+enc(r.offering.profile));
 const makerUrl=r=>hardware.some(p=>maker(p)===maker(r)&&p!==baseline(record(r)))?'#/catalog/'+enc(maker(r)):deviceUrl(r);
 const singleton=r=>hardware.filter(p=>maker(p)===maker(r)&&family(p)===family(r)).length===1;
@@ -293,6 +299,10 @@ function crumbs(box,items){
 }
 function proxyNote(box,rows){
  if(!rows.some(isProxy))return;
+ if(rows.some(r=>record(r).external&&isProxy(r))){
+  node(box,'p','Proxy values come from other devices. See the profile sources for applicability.','warn');
+  return;
+ }
  node(box,'p',rows.length===1?
   'GS520 proxy · This device borrows the GS520 ranges and output rate. Its noise and bias values are engineering assumptions. No measurements establish equivalent performance.':
   'GS520 proxy · Devices marked Proxy borrow ranges and timing. Matching noise assumptions do not establish equivalent hardware.','warn');
@@ -561,7 +571,7 @@ function evidenceCell(td,r,k,p,numbered){
  const summary=node(details,'summary','');
  const assumptions=['arw','vrw'].includes(k)&&['assumed','estimate'].includes(r.offering.noise_evidence);
  badge(summary,p.evidence).textContent=human(p.evidence)+(assumptions?' from estimate':'');
- if(p.evidence==='proxy')node(details,'small','GS520 proxy. Device value unverified.');
+ if(p.evidence==='proxy')node(details,'small',record(r).external?'Borrowed value. Device value unverified.':'GS520 proxy. Device value unverified.');
  if(p.evidence==='estimate'||p.evidence==='assumed')node(details,'small','Engineering assumption. Sources provide context only.');
  if(k==='arw'||k==='vrw'){
   const source=fields(r)[k==='arw'?'arw_deg_sqrt_h':'vrw_m_s_sqrt_h'];
@@ -715,6 +725,7 @@ function visualReferences(bar,r){
  if(part?.source)link(bar,part.source,'Cat parts listing ↗');
 }
 function modelNotes(box,r){
+ if(record(r).external)return;
  const id=r.identity.name,baselineSelected=r.offering.profile==='nominal';
  function note(title,text){
   const p=node(box,'p','');
@@ -1025,6 +1036,10 @@ function devicePage(box,r){
  crumbs(intro,hardware.includes(base)?[[maker(r),makerUrl(r)===deviceUrl(base)?null:makerUrl(r)],...(singleton(r)?[]:[[familyName(r),familyUrl(r)]])]:[['Reference models']]);
  const grid=node(intro,'div','','identity'),about=node(grid,'div','');
  node(about,'h1',displayName(r));
+ if(d.external){
+  node(about,'p',r.offering.description);
+  for(const note of r.offering.caveats)node(about,'small',note);
+ }
  if(a)node(about,'p',a.application===displayName(r)?'Grade-control IMU · '+a.interface+' interface':a.application);
  else if(hardware.includes(base)){
   const tags=base.document.metadata.tags;
@@ -1050,7 +1065,7 @@ function devicePage(box,r){
   anchor(bar,'Compare variants →',familyUrl(r));
  }
  const actions=node(about,'div','','links visuals');
- if(family(r)==='hg5700'){
+ if(!d.external&&family(r)==='hg5700'){
   const photo=node(grid,'figure','','photo');
   const img=node(photo,'img','');img.src='data:image/jpeg;base64,/*PHOTO*/';img.alt='Honeywell HG5700 family IMU';
   const c=r.citations.find(c=>c.inspection?.edition==='N61-2474-000-001 Jun 2021');
@@ -1068,7 +1083,7 @@ function devicePage(box,r){
    parameterLabel(specs.lastChild.firstChild,k,name);
    const source=values[k==='arw'?'arw_deg_sqrt_h':'vrw_m_s_sqrt_h'];
    const matches=matchesPublishedWalk(source,p)&&!['estimate','assumed'].includes(r.offering.noise_evidence);
-   node(specs.lastChild,'small','Configured · '+(isProxy(r)?'GS520 proxy':matches?'matches published value':human(r.offering.noise_evidence).toLowerCase()));
+   node(specs.lastChild,'small','Configured · '+(isProxy(r)?(d.external?'Proxy':'GS520 proxy'):matches?'matches published value':human(r.offering.noise_evidence).toLowerCase()));
   }
  }
  proxyNote(intro,[r]);
@@ -1175,7 +1190,7 @@ function devicePage(box,r){
   node(more,'p',assemblyNotes[a.part]||a.note);
  }
  if(/^hg4930[abc]a51$/.test(i.name))node(more,'p','The baseline uses factory-fresh walk coefficients. The ten-year profile uses the full-life table. These are distinct operating conditions. The model does not simulate aging between them.');
- if(i.name.startsWith('hg1930')){
+ if(!d.external&&i.name.startsWith('hg1930')){
   const grade=i.name.slice(6,7).toUpperCase(),index='ABC'.indexOf(grade);
   node(more,'h3','HG1930 configuration evidence');
   node(more,'p','The 2015 family table lists ±30 g and ±1,000 °/s. Honeywell also offers configuration-dependent ranges. Both profiles leave clipping disabled. The catalog uses 100 Hz guidance output. A 600 Hz control mode is also documented.');
@@ -1302,7 +1317,7 @@ function collection(box,rows,isFamily){
   const modeled=rows.filter(r=>r.preview_y.some(y=>y>0));
   if(modeled.length>1){
    node(intro,'h3','Gyroscope Allan deviation');
-   node(intro,'small','X axis · baseline models. Shared predictions use identical analytical contributions. '+(rows.some(isProxy)?'Includes GS520 proxies.':''));
+   node(intro,'small','X axis · baseline models. Shared predictions use identical analytical contributions. '+(rows.some(isProxy)?'Includes proxy values.':''));
    if(new Set(modeled.map(coverageLabel)).size>1)node(intro,'small','Model coverage varies. A lower curve can reflect omitted bias dynamics.');
    else node(intro,'small',coverageLabel(modeled[0]));
    previewChart(node(intro,'figure',''),modeled);

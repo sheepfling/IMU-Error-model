@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Load local data packages and opt-in Python providers in isolated catalogs.
+  Validate extensions, build offline plots and audit channel coverage.
+  Reset omitted optional baseline terms when exporting alternate profiles.
+
 - Add an experimental iPhone XR reference with separate axis noise and
   an optional bias walk. Preserve the original iPhone-like benchmark.
 

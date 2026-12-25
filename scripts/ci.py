@@ -181,8 +181,8 @@ def package_smoke() -> None:
 ####
 
 
-def catalog(mode: str = "--plots") -> None:
-    run("examples/catalog_explorer.py", mode)
+def catalog(mode: str = "--plots", *options: str) -> None:
+    run("examples/catalog_explorer.py", mode, *options)
 ####
 
 
@@ -233,7 +233,11 @@ def main() -> int:
                  "analysis", "catalog", "all"):
         subparsers.add_parser(name)
     ####
-    modes = subparsers.choices["catalog"].add_mutually_exclusive_group()
+    builder = subparsers.choices["catalog"]
+    builder.add_argument("--include", action="append", default=[], type=Path, help="Add a data package or manifest")
+    builder.add_argument("--plugin", action="append", default=[], help="Load a trusted installed provider by name")
+    builder.add_argument("--validate", action="store_true", help="Validate without writing the website")
+    modes = builder.add_mutually_exclusive_group()
     for mode, help_text in (
         ("--light", "analytical plots only"),
         ("--plots", "include 2,048 simulated samples per profile (default)"),
@@ -303,7 +307,14 @@ def main() -> int:
     elif args.task == "package":
         package_smoke()
     elif args.task == "catalog":
-        catalog(args.mode or "--plots")
+        options = ["--validate"] if args.validate else []
+        for path in args.include:
+            options.extend(("--include", str(path.resolve())))
+        ####
+        for name in args.plugin:
+            options.extend(("--plugin", name))
+        ####
+        catalog(args.mode or "--plots", *options)
     elif args.task == "docs":
         docs(args.build)
     else:

@@ -74,6 +74,10 @@ Use `--light` for a quick analytical preview or
 `--full` for longer records. Rerun the command after extending the catalog. See [profile discovery](docs/catalog.md#find-a-runnable-profile)
 and [numerical qualification](examples/imu_profiles/qualification.md).
 
+[Extend the catalog](docs/catalog.md#extend-the-catalog) with local YAML or JSON
+packages and explicitly selected Python plugins. Try the data-only example
+with `python -m scripts.ci catalog --include examples/catalog_plugin/lab_imu`.
+
 The [Trimble Earthworks study](examples/imu_profiles/trimble.md) includes
 the GS510, GS520 and EC520, offline sensitivity controls, seeded parameter
 sampling and reproducible stationary measurements. These opt-in candidates

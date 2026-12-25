@@ -1,0 +1,145 @@
+"""The same provider works as local data and as an installed extension."""
+
+from dataclasses import replace
+from io import StringIO
+from pathlib import Path
+from shutil import copytree
+import sys
+
+import pytest
+
+from examples.catalog_explorer import entries
+from imu_error_model import Catalog, catalog, load_profile_document_stream
+from imu_error_model.plugins import installed_plugins, load_package, load_plugin, validate_catalog
+
+PACKAGE = Path(__file__).resolve().parents[1] / "examples/catalog_plugin/lab_imu"
+
+
+def test_package_isolation_and_offline_exports() -> None:
+    extended = catalog.with_package(PACKAGE)
+    validate_catalog(extended, website=True)
+    assert "lab_demo" not in catalog
+    demo = extended.find(model="Lab teaching example")
+    assert demo.profiles == ("nominal", "diffusion")
+    assert demo.resolve().config.gyroscope.bias_random_walk_density == 0
+    assert demo.resolve("diffusion").config.gyroscope.bias_random_walk_density == 1e-6
+    with pytest.raises(ValueError, match="duplicate device"):
+        validate_catalog(extended.with_package(PACKAGE))
+    ####
+    rows = entries(index=Catalog(load_package(PACKAGE)))
+    assert len(rows) == 2
+    for row in rows:
+        assert row.citations[0].source == row.offering.sources[0]
+        assert row.offering.noise_evidence == "assumed"
+        loaded = load_profile_document_stream(StringIO(row.document.model_dump_json()))
+        assert loaded.config == demo.resolve(row.offering.profile).config
+    ####
+####
+
+
+def test_package_hardware_discovery(tmp_path: Path) -> None:
+    root = copytree(PACKAGE, tmp_path / "data")
+    manifest = root / "catalog.yaml"
+    # Use a temporary, explicitly illustrative hardware identity for discovery.
+    text = manifest.read_text().replace("devices:", "companies: [{name: Test lab, aliases: [TL]}]\ndevices:")
+    text = text.replace("kind: synthetic", """kind: hardware
+      manufacturer: Test lab
+      part_numbers:
+        - issuer: Test lab
+          number: TEST-001
+          evidence: {kind: assumed}""")
+    manifest.write_text(text)
+    extended = catalog.with_package(manifest)
+    validate_catalog(extended, website=True)
+    assert extended.find(manufacturer="TL", part_number="TEST-001").name == "lab_demo"
+    assert extended.family("teaching").devices[0].name == "lab_demo"
+####
+
+
+@pytest.mark.parametrize(("before", "after", "reason"), [
+    ("schema_version: 1", "schema_version: 2", "schema_version"),
+    ("nominal:", "different:", "nominal"),
+    ("diffusion:", "nominal:", "Duplicate"),
+    ("diffusion:", "stochastic:", "reserved"),
+    ("white.yaml", "../outside.yaml", "inside"),
+    ("noise_evidence: assumed", "noise_evidence: fabricated", "noise_evidence"),
+])
+def test_reject_invalid_packages(tmp_path: Path, before: str, after: str, reason: str) -> None:
+    root = copytree(PACKAGE, tmp_path / "data")
+    manifest = root / "catalog.yaml"
+    (tmp_path / "outside.yaml").write_bytes((root / "white.yaml").read_bytes())
+    manifest.write_text(manifest.read_text().replace(before, after))
+    with pytest.raises(ValueError, match=reason):
+        load_package(root)
+    ####
+####
+
+
+def test_reject_inconsistent_profile(tmp_path: Path) -> None:
+    root = copytree(PACKAGE, tmp_path / "data")
+    profile = root / "diffusion.yaml"
+    profile.write_text(profile.read_text().replace("Teaching IMU", "Another device"))
+    with pytest.raises(ValueError, match="inconsistent"):
+        load_package(root)
+    ####
+####
+
+
+def test_installed_plugin_is_opt_in(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    info = tmp_path / "imu_lab-1.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text("Name: imu-lab\nVersion: 1\n")
+    (info / "entry_points.txt").write_text(
+        "[imu_error_model.providers.v1]\nfixture_lab = lab_imu:provider\nbroken_lab = lab_imu:Path\n"
+    )
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.syspath_prepend(str(PACKAGE.parent))
+    monkeypatch.delitem(sys.modules, "lab_imu", raising=False)
+    assert "fixture_lab" in installed_plugins()
+    assert "lab_imu" not in sys.modules
+    extended = catalog.with_plugins("fixture_lab")
+    assert extended["lab_demo"].offerings == catalog.with_package(PACKAGE)["lab_demo"].offerings
+    with pytest.raises(ValueError, match="found 0"):
+        load_plugin("missing_example_provider")
+    ####
+    with pytest.raises(TypeError, match="devices"):
+        load_plugin("broken_lab")
+    ####
+####
+
+
+def test_custom_factory_cannot_inherit_standard_predictions() -> None:
+    class OtherBackend:
+        def devices(self):
+            demo = catalog.with_package(PACKAGE)["lab_demo"]
+            yield replace(demo, factory=lambda config, rng: demo.factory(config, rng))
+        ####
+    ####
+
+    index = Catalog(OtherBackend())
+    validate_catalog(index)
+    with pytest.raises(ValueError, match="standard ImuModel"):
+        entries(index=index)
+    ####
+####
+
+
+def test_alternate_profile_clears_omitted_baseline_fields(tmp_path: Path) -> None:
+    from examples.catalog_explorer import device_records, pack_device
+    from research.allan.audit import audit
+
+    root = copytree(PACKAGE, tmp_path / "data")
+    manifest = root / "catalog.yaml"
+    manifest.write_text(manifest.read_text().replace("white.yaml", "tmp.yaml")
+                        .replace("diffusion.yaml", "white.yaml").replace("tmp.yaml", "diffusion.yaml"))
+    index = Catalog(load_package(root))
+    rows = entries(index=index)
+    packed = pack_device(device_records(rows, index)[0])
+    base, other = (row["document"]["gyroscope"] for row in packed["profiles"])
+    assert base["bias_random_walk_density"] == 1e-6
+    assert (base | other)["bias_random_walk_density"] == 0
+    gyro = [r for r in audit(index) if r.channel == "gyro"]
+    assert len(gyro) == 2
+    assert gyro[0].terms["rate_random_walk"] == "assumed"
+    assert gyro[1].terms["rate_random_walk"] == "disabled · zero"
+####

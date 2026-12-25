@@ -1,0 +1,21 @@
+schema_version: 1
+model_name: Teaching IMU
+sample_period_s: 0.01
+metadata:
+  vendor: Example lab
+  family: teaching
+  grade: demonstration
+  revision: diffusion-v1
+  source_date: "2026-12-25"
+  tags: [synthetic, illustrative]
+  active: false
+  sources:
+    - url: https://doi.org/10.1109/TIM.2007.908635
+      date: "2026-12-25"
+accelerometer:
+  white_noise_density: 0.001
+  apply_clipping: false
+gyroscope:
+  bias_random_walk_density: 0.000001
+  white_noise_density: 0.0001
+  apply_clipping: false

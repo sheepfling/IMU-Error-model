@@ -684,6 +684,20 @@ class Catalog(Mapping[str, Device]):
         return Catalog(*self._providers, provider)
     ####
 
+    def with_package(self, path: str | Path) -> Catalog:
+        """Add a versioned data-only catalog package."""
+        from .plugins import load_package
+
+        return self.with_provider(load_package(path))
+    ####
+
+    def with_plugins(self, *names: str) -> Catalog:
+        """Load only explicitly named trusted providers, in request order."""
+        from .plugins import load_plugin
+
+        return Catalog(*self._providers, *(load_plugin(name) for name in names))
+    ####
+
     def devices(self) -> tuple[Device, ...]:
         return tuple(self.values())
     ####

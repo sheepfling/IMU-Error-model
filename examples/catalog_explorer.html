@@ -5,48 +5,74 @@
 <title>IMU catalog • Profile comparison</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f5f7;color:#192e40;font:15px/1.5 system-ui,sans-serif}
-main{max-width:1450px;margin:auto;padding:3vw}
-header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-h1,h2,p{margin:0 0 10px}h1{font-size:32px;letter-spacing:-1px}h2{font-size:22px;overflow-wrap:anywhere}
-small,label{color:#4e6374;font-size:13px}strong{color:#006658}a{color:#145886}
-#filters{display:grid;grid-template-columns:1.6fr repeat(4,1fr) auto;gap:10px;align-items:end;margin:16px 0}
-input,select,button{font:inherit;padding:9px;border:1px solid #becbd4;background:white;color:inherit;border-radius:6px;cursor:pointer}
-input,select{display:block;min-width:0;width:100%;font-size:15px;margin-top:5px;height:42px}
-input{cursor:text}button:hover,button:focus-visible{border-color:#087a69}
-#layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:10px}
-section,aside{background:white;border:1px solid #d9e0e6;border-radius:10px;min-width:0}
-section{max-height:68vh;overflow:auto}aside{padding:20px}
-table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-th,td{padding:10px;text-align:left;border-bottom:1px solid #e5ebef;font-size:14px}
-th{color:#50687b;background:#eef3f6;font-size:12px}section th{position:sticky;top:0}
-td button{padding:0;border:none;background:transparent;font-weight:600;text-align:left;color:#0b5468}
-tr.selected{background:#def4ed}section tbody tr{cursor:pointer}section tbody tr:hover{background:#e7f2fa}
-.tag{font:12px ui-monospace,monospace;color:#315569;display:block}
-pre{padding:12px;color:#ebfaf6;background:#17364a;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
-aside table{margin:14px 0}aside td,aside th{padding:7px 4px}aside td:first-child{overflow-wrap:anywhere}
-.warn{padding:10px;background:#fff5df;border-left:3px solid #c98620;color:#734816;font-size:14px}
-#save{background:#006658;color:white;border-color:#006658}summary{cursor:pointer}footer{margin-top:15px}
-@media(max-width:950px){#filters{grid-template-columns:1fr 1fr}#layout{display:block}section{max-height:35vh}aside{margin-top:14px}}
-@media(max-width:540px){th,td{font-size:12px;padding:7px}aside{padding:12px}h1{font-size:26px}}
-.links{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin:10px 0}
-.links a,.links button,#review,.evidenceBtn{font:600 14px system-ui;color:#075e77;text-underline-offset:3px}
-.links button,.evidenceBtn{background:#e6f3f5;border:none;padding:7px 10px;border-radius:5px}
-#evidence{color:inherit;border:0;padding:0;width:min(700px,94vw);max-height:90vh;border-radius:12px}
-#evidence::backdrop{background:#10263699}
-#evidence header{position:sticky;top:0;padding:14px 20px;background:#f3f8fa;border-bottom:1px solid #d9e0e6}
-#evidence h2{margin:0;font-size:19px;flex:1;min-width:0}
-#evidenceBody{padding:18px 22px;overflow-wrap:anywhere}
-article{border-top:1px solid #d9e0e6;padding:15px 0}
-article:first-of-type{margin-top:12px}
-article summary{color:#395b72;font-size:13px;margin-top:5px}
-article code{display:block;margin-top:5px}
-.run{background:#ecf6f3;border-radius:6px;padding:12px;margin-top:14px}
-.run button{display:block;margin-top:8px;font-size:13px}
-#pinInfo button{margin-left:6px}
-@media(max-width:540px){.evidenceBtn{font-size:12px;padding:5px}section td{overflow-wrap:anywhere}section table{table-layout:fixed}section th:first-child{width:32%}section th:nth-child(3){width:15%}}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
-nav button[aria-pressed=true]{background:#006658;color:white;border-color:#006658}
+body{margin:0;color:#172d39;background:#f5f7fa;font:14px/1.45 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1880px;margin:auto;padding:0 20px}
+header,.row,.actions,.tabs,.links,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{height:68px;border-bottom:1px solid #d9e2e8;margin-bottom:14px}
+h1,h2,h3,p{margin:0 0 8px}h1{font-size:23px;letter-spacing:-.7px;margin:0}h2{font-size:25px;letter-spacing:-.5px}h3{font-size:16px;margin-top:18px}
+small,label,#total{font-size:12px;color:#526879}strong,a{color:#00695c}a{text-underline-offset:3px}
+input,button,select{border:1px solid #ced9e0;border-radius:6px;padding:7px 10px;background:white;font:inherit;color:inherit;cursor:pointer}
+input,select{display:block;min-width:0;width:100%;height:35px;font-size:13px}input{cursor:text}
+button{font-size:13px;font-weight:550}button:disabled{background:#e6f5f1;border-color:#00695c;color:#00695c;cursor:default}button:hover,button:focus-visible{border-color:#00695c;color:#00695c}
+nav button,.tabs button{background:transparent;border-color:transparent}
+nav button[aria-pressed=true],#save{background:#00695c;color:white}
+#layout{display:grid;grid-template-columns:minmax(340px,var(--left,35%)) 14px minmax(0,1fr);height:calc(100dvh - 98px)}
+section,aside{border:1px solid #dae3ea;border-radius:8px;background:white;min-width:0;overflow:auto;scrollbar-gutter:stable}
+section{display:flex;flex-direction:column;overflow:hidden}
+#results{overflow:auto;flex:1}
+#filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+#filters label{min-width:0}#filters label:first-child{grid-column:1/-1}
+#filters label span{position:absolute;clip-path:inset(100%)}
+#divider{cursor:col-resize;display:grid;place-items:center;touch-action:none}
+#divider:after{content:"";width:4px;height:40px;border-radius:8px;background:#bdcbd3}
+#divider:hover:after,#divider:focus:after{background:#00695c}
+#countbar{padding:0 12px 8px}#countbar button,.textBtn{border:none;color:#00695c;padding:3px;background:none}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:9px 10px;border-bottom:1px solid #e6edf1;vertical-align:middle}
+th{font-size:12px;background:#f1f5f8;color:#536b7b}section th{position:sticky;top:0}
+section td{font-size:13px;padding:6px 9px;overflow-wrap:anywhere}
+section tr.selected{background:#e6f5f1;box-shadow:inset 3px 0 #00695c}
+section tbody tr{cursor:pointer}section tbody tr:hover{background:#eff8f6}
+#list button{border:0;padding:0;text-align:left;background:transparent}
+section small,.tag{display:block;overflow-wrap:anywhere}
+code,.tag,pre{font:12px/1.5 'IBM Plex Mono',ui-monospace,monospace;color:#51677a}
+pre{background:#f1f5f8;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+#list input,.inline input{width:15px;height:15px;accent-color:#00695c;cursor:pointer}
+.inline{display:flex;align-items:center;gap:6px}
+#detail{overflow-wrap:anywhere}
+.identity{background:white;padding:18px 20px 0;position:sticky;top:0;z-index:2;border-bottom:1px solid #dce5e9}
+.identity .row{margin:4px 0 10px}.identity h2{margin:0}
+.tabs{gap:0}.tabs button{padding:10px 8px;color:#526879;border-radius:0}
+.tabs button[aria-pressed=true]{color:#00695c;box-shadow:inset 0 -3px #00695c}
+.content{padding:18px 20px}
+.badge,#list .badge{display:inline-block;font:600 11px/1.4 system-ui;color:#465968;background:#edf1f4;border:0;border-radius:5px;padding:3px 7px;text-transform:capitalize}
+.published,.measured,#list .published{color:#00695c;background:#def4ec}
+.derived,#list .derived{color:#1c55b4;background:#e6efff}
+.assumed,.estimate,#list .assumed,#list .estimate{color:#954606;background:#fff0d9}
+.proxy,.reported,#list .proxy,#list .reported{background:#f1eaff;color:#654197}
+.badge.edition{color:#ac3729;background:#ffeae6}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.tile{background:#f5f8fa;padding:13px;border-radius:8px}.tile b{display:block;font-size:18px;margin:3px 0}
+.links{margin:10px 0;gap:10px 16px;font-size:13px}
+summary{cursor:pointer;color:#175c70}details{margin:8px 0}
+.warn{padding:10px 14px;background:#fff6e7;border-left:3px solid #b45309;border-radius:4px;margin:12px 0}
+.warn summary{color:#93420c;font-weight:600}.warn p{margin:8px 0}
+.scroll{overflow:auto}.scroll table{font-size:13px}.scroll td{min-width:116px}.scroll td:first-child{min-width:145px}
+.scroll details{margin:3px 0}.scroll summary{list-style:none}.scroll summary:after{content:' ⌄';font-size:11px}
+.changed{background:#edf8f5}.scroll td details[open]{min-width:180px}
+article{border-top:1px solid #d9e0e6;padding:15px 0}article code{display:block}article summary{font-size:12px}
+.run{background:#ecf6f3;border-radius:6px;padding:12px;margin-top:14px}.run button{display:block;margin-top:8px}
+#pinInfo{color:#00695c}
+#detail.wide{position:fixed;inset:8px;z-index:5}
+#detail.wide .plot svg{max-height:65vh}
+@media(max-width:920px){
+ main{padding:0 10px}header{height:auto;padding:10px 0;gap:6px}nav{order:3;width:100%;gap:0}nav button{padding:7px}
+ #layout{display:block;height:auto}#divider{display:none}section{max-height:45dvh;margin-bottom:10px}#results{min-height:104px}
+ aside{overflow:visible}.identity{position:static;padding:12px 12px 0}.content{padding:12px}
+ #filters{gap:5px;padding:8px}.tabs button{padding:8px 6px}#detail.wide{overflow:auto}
+ .tile{padding:8px}.tile b{font-size:14px}.tiles{gap:5px}#total{font-size:11px}
+}
 iframe{border:0;width:100%;height:77vh;background:white;border-radius:10px}
 .facts{background:#f0f6fa;padding:12px;border-radius:6px;margin:10px 0;font-size:14px}
 .facts p{margin:5px 0}
@@ -67,32 +93,26 @@ iframe{border:0;width:100%;height:77vh;background:white;border-radius:10px}
 @media(max-width:720px){.groupRow{grid-template-columns:1fr;gap:9px}.plot{padding:8px}.controls label{min-width:105px}.controls select{padding:5px;font-size:14px}}
 </style>
 <main>
-<header><div><strong>IMU ERROR MODEL &nbsp; / &nbsp; OFFLINE REFERENCE</strong><h1>IMU catalog</h1></div><span id="total">Loading profiles…</span></header>
-<nav aria-label="Catalog views"><button id="compare" aria-pressed="true">Compare profiles</button><button id="collections">Families &amp; groups</button><button id="review">Hardware sources</button><button id="study">Cat &amp; Trimble sliders</button></nav>
+<header><h1>IMU catalog</h1>
+<nav aria-label="Catalog views"><button id="compare" aria-pressed="true">Catalog</button><button id="collections">Families</button><button id="review">Sources</button><button id="study">Simulation</button></nav>
+<span id="total">Loading profiles…</span></header>
 <iframe id="sourcesFrame" hidden title="Hardware sources"></iframe>
 <iframe id="studyFrame" hidden title="Cat and Trimble sliders"></iframe>
 <div id="groups" hidden></div>
 <div id="profiles">
-<p>Choose an estimate to inspect its assumptions and export a simulation input. Pin one to compare it with another.</p>
+<div id="layout"><section>
 <div id="filters">
-<label>Model or part number<input id="query" type="search" placeholder="Try AG58 or 470-4959"></label>
-<label>Manufacturer<select id="maker"><option value="">All manufacturers</option></select></label>
-<label>Family<select id="family"><option value="">All families</option></select></label>
-<label>Profile<select id="profile"><option value="">All profiles</option></select></label>
-<label>Show<select id="mode"><option value="">All entries</option><option value="hardware">Hardware</option><option value="debug">Debug references</option><option value="white">White noise only</option><option value="seed">Seeded draws</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
-<button id="clear">Reset</button>
+<label><span>Model or part number</span><input id="query" type="search" placeholder="Search model, ID or part number"></label>
+<label><span>Manufacturer</span><select id="maker"><option value="">All manufacturers</option></select></label>
+<label><span>Family</span><select id="family"><option value="">All families</option></select></label>
+<label><span>Profile</span><select id="profile"><option value="">All profiles</option></select></label>
+<label><span>Show</span><select id="mode"><option value="">All entries</option><option value="hardware">Hardware</option><option value="debug">Debug references</option><option value="white">White noise only</option><option value="seed">Seeded draws</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
 </div>
-<div class="row"><strong id="count" aria-live="polite"></strong><small id="pinInfo"></small></div>
-<div id="layout">
-<section><table><thead><tr><th>Device</th><th>Estimate</th><th>Hz</th><th>Noise evidence</th></tr></thead><tbody id="list"></tbody></table></section>
+<div class="row" id="countbar"><strong id="count" aria-live="polite"></strong><button id="pinInfo"></button><button id="clear">Reset</button></div>
+<div id="results"><table><thead><tr><th>Pin</th><th>Device / profile</th><th>Rate</th><th>Noise</th></tr></thead><tbody id="list"></tbody></table></div></section>
+<div id="divider" role="separator" aria-label="Catalog width" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="55" aria-valuenow="35" tabindex="0"></div>
 <aside id="detail"></aside>
-</div>
-<footer><small>XYZ values use the configured amplitudes. Stochastic entries show the realized device for seed 117. Downloads include provenance. No physical calibration is implied.</small></footer>
-</div></main>
-<dialog id="evidence" aria-labelledby="evidenceTitle">
-<header><h2 id="evidenceTitle"></h2><form method="dialog"><button autofocus>Close</button></form></header>
-<div id="evidenceBody"></div>
-</dialog>
+</div></div></main>
 <script>
 async function start(){
 const bytes=Uint8Array.from(atob('/*DATA*/'),c=>c.charCodeAt(0));
@@ -118,21 +138,11 @@ const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 const maker=r=>r.identity.manufacturer || (r.identity.kind==='hardware'?'Unknown':'Debug');
 const options=(id,values)=>[...new Set(values)].sort().forEach(v=>el(id).add(new Option(v,v)));
 options('maker',data.map(maker));options('family',data.map(r=>r.identity.family));options('profile',data.map(r=>r.offering.profile));
-el('total').textContent=new Set(data.map(r=>r.identity.name)).size+' devices  ·  '+data.length+' profiles';
-let selected=data.find(r=>r.published&&r.offering.profile==='nominal'),pinned=null;
+el('total').textContent=new Set(data.map(r=>r.identity.name)).size+' devices  ·  '+data.length+' profiles  ·  Offline';
+let selected=data.find(r=>r.published&&r.offering.profile==='nominal');
 /*CHARTS*/
 function node(parent,tag,text,cls=''){
  const child=document.createElement(tag);child.textContent=text;child.className=cls;parent.append(child);return child;
-}
-function metrics(r){
- const d=r.document,a=d.accelerometer,g=d.gyroscope;
- function xyz(c,f){
-  const vals=[0,1,2].map(i=>fmt(f*(c.noise_covariance?Math.sqrt(c.noise_covariance[i][i]):c.white_noise_density)));
-  return new Set(vals).size===1?vals[0]:vals.join(' / ');
- }
- return [fmt(1/d.sample_period_s),fmt(a.measurement_range===null?null:a.measurement_range/9.80665),
- fmt(g.measurement_range===null?null:g.measurement_range*180/Math.PI),xyz(a,1e6/9.80665),xyz(g,180/Math.PI),
- xyz(a,60),xyz(g,60*180/Math.PI),r.offering.white_noise_only?'Yes':'No',d.metadata.active?'Active':'Inactive'];
 }
 function link(parent,url,title){
  const a=node(parent,'a',title);a.href=url;a.target='_blank';a.rel='noreferrer';return a;
@@ -143,7 +153,7 @@ function direct(r){
 }
 function sourceLinks(bar,r){
  const docs=direct(r);
- const main=docs.find(c=>c.source.role==='datasheet'&&new URL(c.source.url).pathname.toLowerCase().endsWith('.pdf'))||docs.find(c=>c.source.role==='specification')||
+ const main=docs.find(c=>c.source.role==='specification')||docs.find(c=>c.source.role==='datasheet'&&new URL(c.source.url).pathname.toLowerCase().endsWith('.pdf'))||
             docs.find(c=>c.public_check?.result==='PDF')||docs[0];
  if(main)link(bar,main.source.url,role(main)+(new URL(main.source.url).pathname.toLowerCase().endsWith('.pdf')?' PDF':'')+' ↗');
  const archived=main?.capture?main:docs.find(c=>c.capture);
@@ -174,17 +184,8 @@ function assemblyFacts(box,r){
  }else node(card,'small','Device ranges and output rate unknown. Simulation uses GS520 proxies with clipping disabled.');
  return true;
 }
-function shortcuts(box,r){
- const bar=node(box,'div','','links');
- const archived=sourceLinks(bar,r);
- const button=node(bar,'button',r.citations.length?'Evidence ('+r.citations.length+')':'Numerical evidence');
- button.onclick=()=>showEvidence(r);
- if(archived?.inspection?.warning)node(box,'p',archived.inspection.warning,'warn');
-}
-function showEvidence(r){
- const dialog=el('evidence'),body=el('evidenceBody'),i=r.identity;
- el('evidenceTitle').textContent=key(r);
- body.replaceChildren();
+function evidence(body,r){
+ const i=r.identity;
  const nav=node(body,'div','','links');
  sourceLinks(nav,r);
  const jump=node(nav,'button','Qualification ↓');
@@ -201,7 +202,7 @@ function showEvidence(r){
   node(body,'div',rel.kind.replaceAll('_',' ')+' '+rel.target+' · '+rel.evidence.kind,'tag');
   if(rel.evidence.rationale)node(body,'p',rel.evidence.rationale);
  }
- for(const warning of r.offering.caveats)node(body,'p',warning,'warn');
+
  const report=document.createElement('div');report.className='run';report.tabIndex=-1;
  if(r.run){
   const run=r.run;
@@ -236,43 +237,13 @@ function showEvidence(r){
   node(meta,'code',c.source.url);
   if(c.inspection)node(meta,'code','Inspected '+c.inspection.inspected_on+' · SHA-256 '+c.inspection.sha256);
  }
- body.append(report);dialog.showModal();dialog.scrollTop=0;
+ body.append(report);
 }
 function download(obj,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
-function detail(){
- const box=el('detail');box.replaceChildren();
- el('pinInfo').textContent=pinned?'Pinned · '+key(pinned):'';
- if(pinned)node(el('pinInfo'),'button','Pinned evidence','evidenceBtn').onclick=()=>showEvidence(pinned);
- if(!selected){node(box,'p','No matches. Clear a filter or reset the catalog.');return;}
- const r=selected,o=r.offering,i=r.identity;
- node(box,'small',maker(r)+'  /  '+i.family+'  /  '+i.kind);
- node(box,'h2',key(r));
- shortcuts(box,r);
- if(!assemblyFacts(box,r))node(box,'p',o.description);
- const parts=i.part_numbers.map(p=>p.issuer+' '+p.number);
- if(parts.length)node(box,'p',parts.join('  ·  '),'tag');
- node(box,'small',[o.condition,r.document.metadata.revision].filter(Boolean).join(' · '));
- for(const warning of o.caveats)node(box,'p',warning,'warn');
- const table=node(box,'table',''),head=node(table,'tr','');
- const columns=pinned&&pinned!==r?[r,pinned]:[r];
- const plot=node(box,'div','');
- plotPanel(plot,columns);box.insertBefore(plot,table);
- node(head,'th','Parameter');columns.forEach(x=>node(head,'th',x===r?'Selected':'Pinned'));
- const vals=columns.map(metrics);
- ['Output Hz','Accel ±g','Gyro ±°/s','Accel µg/√Hz','Gyro °/s/√Hz','Implied VRW m/s/√h','Implied ARW °/√h','White noise only','Catalog status'].forEach((label,j)=>{
-  const tr=node(table,'tr','');node(tr,'td',label);vals.forEach(v=>node(tr,'td',v[j]));
- });
- const actions=node(box,'div','','row');
- node(actions,'button',pinned?'Unpin':'Pin for comparison').onclick=()=>{pinned=pinned?null:r;detail()};
- const save=node(actions,'button','Download JSON');save.id='save';
- save.onclick=()=>download(r.document,o.device+'-'+o.profile+'.json');
- box.insertBefore(actions,plot);
- node(box,'pre','from imu_error_model import catalog\nfrom numpy.random import default_rng\n\nmodel = catalog['+JSON.stringify(o.device)+'].create(\n    '+JSON.stringify(o.profile)+(o.requires_seed?', seed='+r.seed:'')+', rng=default_rng(42)\n)');
-
-}
+/*INSPECTOR*/
 function render(){
  const q=normalize(el('query').value),mode=el('mode').value;
  const visible=data.filter(r=>{
@@ -284,23 +255,23 @@ function render(){
    seed:o.requires_seed,active:o.active,inactive:!o.active})[mode]);
  });
  const list=el('list');list.replaceChildren();
- if(!visible.includes(selected))selected=visible[0];
- el('list').parentElement.parentElement.scrollTop=0;
+
+ el('results').scrollTop=0;
  el('count').textContent=visible.length+' matching profiles';
+ visible.sort((a,b)=>displayName(a).localeCompare(displayName(b),'en',{numeric:true}));
+ if(!visible.includes(selected))selected=visible[0];
  for(const r of visible){
   const tr=node(list,'tr','',selected===r?'selected':'');
-  const td=node(tr,'td','');node(td,'button',r.identity.name);node(td,'span',maker(r),'tag');
-  node(tr,'td',r.offering.profile);node(tr,'td',fmt(r.offering.output_hz));const proof=node(tr,'td','');
-  const button=node(proof,'button','Evidence','evidenceBtn');
-  button.setAttribute('aria-label','Evidence for '+key(r));
-  button.onclick=e=>{e.stopPropagation();showEvidence(r)};
-  node(proof,'span',r.offering.noise_evidence,'tag');
-  tr.onclick=()=>{selected=r;list.querySelector('.selected')?.classList.remove('selected');tr.classList.add('selected');detail();if(innerWidth<=950)el('detail').scrollIntoView()};
+  const check=node(node(tr,'td',''),'input','');check.type='checkbox';check.checked=pins.has(r);
+  check.setAttribute('aria-label','Pin '+key(r));check.onclick=e=>{e.stopPropagation();togglePin(r);};
+  const td=node(tr,'td','');node(td,'button',displayName(r)).title=r.identity.name;node(td,'small',human(r.offering.profile));
+  node(tr,'td',rate(r));badge(node(tr,'td',''),r.offering.noise_evidence);
+  tr.onclick=()=>{selected=r;list.querySelector('.selected')?.classList.remove('selected');tr.classList.add('selected');detail();if(innerWidth<=920)el('detail').scrollIntoView()};
  }
  detail();
 }
 document.querySelectorAll('#filters select,#filters input').forEach(x=>x.oninput=render);
-el('clear').onclick=()=>{document.querySelectorAll('#filters select,#filters input').forEach(x=>x.value='');selected=pinned=null;render()};
+el('clear').onclick=()=>{document.querySelectorAll('#filters select,#filters input').forEach(x=>x.value='');selected=null;pins.clear();tab='Overview';render()};
 render();navigate();
 }
 start().catch(error=>{

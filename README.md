@@ -66,8 +66,8 @@ model = device.create("nominal", gyro_noise=0.015)
 
 Run `python -m scripts.ci catalog` and open `artifacts/catalog.html`
 to search by part number, compare profiles and download a runnable JSON
-profile. Choose **Evidence** on any row for source links, archive dates
-and available qualification results. **Families & groups** compares configured
+profile. Choose **Evidence** in the inspector for source links, archive dates
+and available qualification results. **Families** compares configured
 random walk with documented figures. Pin one estimate and select another. Choose a channel to overlay
 their simulated curves. Use `--light` for a quick analytical preview or
 `--full` for longer records. Rerun the command after extending the catalog. See [profile discovery](docs/catalog.md#find-a-runnable-profile)

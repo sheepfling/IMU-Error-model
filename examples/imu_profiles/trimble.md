@@ -3,7 +3,7 @@
 ## Try the family
 
 From the checkout with the development dependencies installed, run
-`python -m scripts.ci catalog` and open **Cat & Trimble sliders** in `artifacts/catalog.html`.
+`python -m scripts.ci catalog` and open **Simulation** in `artifacts/catalog.html`.
 The page runs offline. Choose a device, move a slider, then switch devices
 to compare the same assumptions. The graph predicts white noise alone.
 Download the complete JSON and reload it with `load_profile_document(path)`.

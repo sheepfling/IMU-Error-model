@@ -19,7 +19,7 @@ python -m scripts.ci catalog
 Open `artifacts/qualification/results.csv` for one row per configuration.
 Each JSON file contains the SI values for acceleration XYZ followed by
 angular rate XYZ. The three deviation rows correspond to clusters of
-1, 4 and 16 samples. Open **Hardware sources** in `artifacts/catalog.html` for public links,
+1, 4 and 16 samples. Open **Sources** in `artifacts/catalog.html` for public links,
 capture dates and edition warnings. Compare the [inspection register](archive_checks.json)
 with the printed revision. A blank ordering field means no separate
 order code was established. A parts listing supports identification only.

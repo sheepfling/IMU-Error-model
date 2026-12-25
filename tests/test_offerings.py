@@ -173,3 +173,23 @@ def test_catalog_simulation_and_source_conditions() -> None:
         ####
     ####
 ####
+
+
+def test_inspector_draw_values_and_stationary_errors() -> None:
+    from examples.catalog_explorer import simulate
+    from examples.qualify_catalog import record
+
+    row = next(r for r in entries() if r.offering.device == "cat_3338538" and r.seed is not None)
+    assert row.parameters["output_rate"].evidence == "proxy"
+    assert row.parameters["bandwidth"].default is None
+    assert row.parameters["gyro_noise"].default == pytest.approx(
+        np.rad2deg(row.document.gyroscope.white_noise_density)
+    )
+    assert row.parameters["arw"].default == pytest.approx(60 * float(row.parameters["gyro_noise"].default or 0))
+    profile = catalog["cat_3338538"].resolve("stochastic", seed=row.seed)
+    curves = simulate(profile, 123, 2048)
+    error = record(profile.config, profile.sample_period_s, 123, 2048)
+    error[:, 2] -= 9.80665
+    np.testing.assert_allclose(curves.residual, error[:64], rtol=5e-5)
+    np.testing.assert_allclose(curves.drift, np.cumsum(error, axis=0)[31::32] * profile.sample_period_s, rtol=5e-5)
+####

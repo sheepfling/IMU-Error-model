@@ -42,7 +42,7 @@ for device in catalog.search(kind=DeviceKind.HARDWARE):
         print(source.snapshot_time, source.snapshot_url or source.wayback_history)
 ```
 
-Choose **Hardware sources** in the [offline catalog](#find-a-runnable-profile). This includes inactive variants. The ideal,
+Choose **Sources** in the [offline catalog](#find-a-runnable-profile). This includes inactive variants. The ideal,
 human and iPhone-like examples have no physical part to confirm. Use
 `device.sources()` for all references, including proxy assumptions.
 
@@ -356,14 +356,26 @@ draw. A fixed device can still generate a different noise sequence on
 every run. Use a separate measurement RNG for replay.
 
 Run `python -m scripts.ci catalog` to build `artifacts/catalog.html`.
-Each row has an **Evidence** button. It opens sources for that estimate,
+Select a row and open **Evidence** to inspect sources for that estimate,
 the ordering codes and reported hardware relationships. Original links
 are paired with archive history, dated captures and edition warnings
-where available. **Hardware sources** filters the index by
-device, ordering code or host. **Cat & Trimble sliders** opens the paired
+where available. **Sources** filters the index by
+device, ordering code or host. **Simulation** opens the paired
 sensitivity study. All views share one file. Use a current browser
 with gzip decompression support. No web server or JavaScript packages
 are needed.
+
+### Inspect a device
+
+Drag the divider or focus it and use the arrow keys. Double-click to
+restore the 35% catalog width. The inspector keeps its tabs visible while
+you scroll. **Parameters** shows engineering units and parameter-specific
+provenance. Expand a badge to inspect supporting links and dependencies.
+**Communication** lists documented interfaces and flags gaps in protocol
+coverage. **Stochastic** shows covariance and available distribution bounds.
+For profiles with adjustable controls, simulated builds include 256 seeded
+draws and approximate 95% confidence intervals on their means. These
+intervals describe sampling error under the chosen model only.
 
 ### Compare estimates and families
 
@@ -373,14 +385,24 @@ are needed.
 | `python -m scripts.ci catalog` | Also simulate 2,048 samples per profile. Explicit `--plots` selects this default. |
 | `python -m scripts.ci catalog --full` | Simulate 16,384 samples per profile |
 
-Choose **Families & groups** to browse by family, manufacturer, part
+Choose **Families** to browse by family, manufacturer, part
 issuer, grade, technology, profile type, tag or noise evidence. Select
 **Part issuer** and **Caterpillar** for Cat assemblies and cross-references.
 The bars show one axis at a time. Orange markers use published ARW or VRW
 where available. A dash means no matching published value. Check the
 source revision, statistical definition and temperature before ranking grades.
 
-Select a row, pin the profile and select another to overlay both estimates.
+Check rows to pin profiles across searches. **Plots** overlays the
+selection and pins. In **Compare**, use **Hardware** to match pinned
+devices to the selected scenario, **Scenarios** for every estimate of
+one device, or **Pinned profiles** to mix estimates. **Differences only**
+filters the matrix by displayed value. Missing matches are flagged.
+
+Use the chart cursor to inspect the nearest sample on each curve. Export
+SVG, PNG, CSV or JSON arrays of the displayed values. Rate error and
+single-sided FFT amplitude use the first 64 simulated residuals. Drift
+integrates the entire error record and shows 64 endpoints. These are
+single-axis integrals without attitude or navigation corrections.
 The Allan reference assumes white noise at the stated random walk.
 The simulation uses a stationary input at standard gravity, seed 117 for
 device draws and a fixed measurement seed per device. Overlapping cluster

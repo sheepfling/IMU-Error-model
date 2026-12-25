@@ -4,6 +4,8 @@ import argparse
 import base64
 import gzip
 import json
+from dataclasses import replace
+from math import degrees
 from pathlib import Path
 from zlib import crc32
 
@@ -11,7 +13,7 @@ import numpy as np
 
 from pydantic import TypeAdapter, ValidationError
 
-from imu_error_model import DeviceKind, DeviceIdentity, LoadedProfile, ProfileOffering, ProfileSource, PublishedPerformance, SourceRole, catalog
+from imu_error_model import DeviceKind, DeviceIdentity, LoadedProfile, Parameter, ProfileOffering, ProfileSource, PublishedPerformance, SourceRole, catalog
 from imu_error_model.analysis import analyze_rates
 from imu_error_model.config import ProfileDocument
 from imu_error_model.quantities import Specification
@@ -123,6 +125,8 @@ class Curves(Specification):
     deviation: list[list[float]]
     frequency: list[float]
     asd: list[list[float]]
+    residual: list[list[float]]
+    drift: list[list[float]]
 ####
 
 
@@ -139,13 +143,25 @@ def simulate(profile: LoadedProfile, seed: int, samples: int) -> Curves:
         return [[float(f"{v:.5g}") for v in row] for row in matrix]
     ####
 
-    return Curves(samples=samples, seed=seed, segment=segment, tau=result.tau_s.tolist(),
+    error = values - np.array([0, 0, 9.80665, 0, 0, 0])
+    stride = samples // 64
+    return Curves(residual=compact(error[:64]), drift=compact(np.cumsum(error, axis=0)[stride-1::stride] * dt),
+                  samples=samples, seed=seed, segment=segment, tau=result.tau_s.tolist(),
                   deviation=compact(result.allan_deviation), frequency=result.frequency_hz[bins].tolist(),
                   asd=compact(result.amplitude_spectral_density[bins]))
 ####
 
 
+class DrawSummary(Specification):
+    count: int
+    mean: float
+    half_width: float
+####
+
+
 class Entry(Specification):
+    draws: dict[str, DrawSummary]
+    parameters: dict[str, Parameter]
     published: PublishedPerformance | None
     curves: Curves | None
     identity: DeviceIdentity
@@ -175,7 +191,27 @@ def entries(output: Path = OUTPUT, *, samples: int = 0) -> list[Entry]:
         estimate = device.estimates.get(row.profile, device.estimates["nominal"])
         published = estimate.published or device.published
         curves = simulate(profile, crc32(row.device.encode()), samples) if samples else None
-        result.append(Entry(published=published, curves=curves, identity=device.identity, offering=row, document=document, seed=seed,
+        parameters = device.describe(row.profile)
+        draws: dict[str, DrawSummary] = {}
+        if row.requires_seed and estimate.controls:
+            # describe() exposes distribution modes. Show the actual exported draw.
+            controls = estimate.controls
+            if samples:
+                population = np.array([controls.display_values(estimate.characterization.sample(i)) for i in range(256)])
+                for name, column in zip(controls.sliders(), population.T, strict=True):
+                    draws[name] = DrawSummary(count=len(column), mean=float(column.mean()),
+                                              half_width=float(1.96 * column.std(ddof=1) / np.sqrt(len(column))))
+                ####
+            ####
+            values = dict(zip(controls.sliders(), controls.display_values(config), strict=True))
+            values["arw"] = degrees(60 * config.gyroscope.white_noise_density)
+            values["vrw"] = 60 * config.accelerometer.white_noise_density
+            for name, value in values.items():
+                parameters[name] = replace(parameters[name], default=value)
+            ####
+        ####
+        result.append(Entry(draws=draws, parameters=parameters, published=published, curves=curves,
+                            identity=device.identity, offering=row, document=document, seed=seed,
                             citations=citations(row, checks, public),
                             run=qualification(output / f"{row.device}-{row.profile}.json", row, profile)))
     ####
@@ -200,7 +236,8 @@ def build_page(*, samples: int = 0) -> str:
     packed = base64.b64encode(gzip.compress(payload, mtime=0)).decode("ascii")
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     charts = Path(__file__).with_name("catalog_charts.js").read_text(encoding="utf-8")
-    return template.replace("/*CHARTS*/", charts).replace("/*DATA*/", packed)
+    inspector = Path(__file__).with_name("catalog_inspector.js").read_text(encoding="utf-8")
+    return template.replace("/*CHARTS*/", charts).replace("/*INSPECTOR*/", inspector).replace("/*DATA*/", packed)
 ####
 
 

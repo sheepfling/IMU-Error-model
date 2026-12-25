@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Share device presentation across built-in and external catalogs.
+  Bind notes to reviewed profiles and drawings to inspected editions.
+
 - Load local data packages and opt-in Python providers in isolated catalogs.
   Validate extensions, build offline plots and audit channel coverage.
   Reset omitted optional baseline terms when exporting alternate profiles.

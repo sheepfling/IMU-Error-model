@@ -2,20 +2,27 @@ const countLabel=(n,label)=>n+' '+label+(n===1?'':'s');
 function human(s){
  if(!s)return 'Unknown';
  if(/^(adis|hg|icm)\d/.test(s))return s.replace(/^[a-z]+/,m=>m.toUpperCase());
- if(/^cat_\d{7}$/.test(s))return 'Cat '+s.slice(4,7)+'-'+s.slice(7);
- if(s==='sbg_pulse')return 'SBG Pulse';
  return s.charAt(0).toUpperCase()+s.slice(1).replaceAll('_',' ');
 }
-const assembly=r=>assemblies.find(a=>r.identity.part_numbers.some(p=>p.issuer==='Caterpillar'&&p.number===a.part));
-const displayName=r=>record(r).external?r.identity.model_name:r.identity.name.startsWith('cat_')?human(r.identity.name):
- r.identity.name==='human'?'Human vestibular model':r.identity.name==='iphone_like'?'iPhone-like model (legacy)':
- r.identity.name.startsWith('trimble_')?r.identity.aliases[0]:
- r.identity.model_name.startsWith('SBG_')?r.identity.aliases[0]:r.identity.model_name.replaceAll('_',' ');
+const presentation=r=>record(r).presentation;
+const assets=r=>record(r).research_links;
+const assembly=r=>assemblies.find(a=>a.part===assets(r).assembly_part);
+const displayName=r=>presentation(r).display_name||r.identity.model_name;
+function readerNotes(box,r,section){
+ for(const note of presentation(r).notes){
+  if(note.section!==section||note.profiles.length&&!note.profiles.includes(r.offering.profile))continue;
+  if(note.title&&section!=='model')node(box,'h3',note.title);
+  if(note.url){link(box,note.url,note.text);continue}
+  const p=node(box,section==='gyro_fit'?'small':'p','',section==='source'?'explain':'');
+  if(note.title&&section==='model')node(p,'strong',note.title+' · ');
+  p.append(note.text);
+ }
+}
 const rate=r=>r.offering.output_hz>=1000?fmt(r.offering.output_hz/1000)+' kHz':fmt(r.offering.output_hz)+' Hz';
 const badge=(box,kind)=>node(box,'span',human(kind),'badge '+kind);
 function fields(r){
  const result={...r.parameters};
- const honeywellPage=r.identity.name==='hg9900';
+ const converted=assets(r).converted_fields;
  function add(id,description,value,unit='',url=null,kind='published'){
   result[id]={description,unit,default:value,evidence:value==null?'unknown':kind,sources:url?[{url}]:[]};
  }
@@ -29,11 +36,9 @@ function fields(r){
    sources:items.flatMap(p=>p.sources||[])};
   for(const id of ids)delete result[id];
  }
- if(r.identity.name==='iphone_xr'||record(r).external){
-  for(const [key,sensor,units] of [['gyro','gyroscope','(rad/s)/√s'],['accel','accelerometer','(m/s²)/√s']]){
-   const drive=r.document[sensor].bias_random_walk_density;
-   if(drive!=null)add(key+'_walk_drive',human(sensor)+' bias walk K',drive,units,r.document.metadata.sources[0].url,record(r).external?'configured':'reported');
-  }
+ for(const [key,sensor,units] of [['gyro','gyroscope','(rad/s)/√s'],['accel','accelerometer','(m/s²)/√s']]){
+  const drive=r.document[sensor].bias_random_walk_density;
+  if(drive!=null)add(key+'_walk_drive',human(sensor)+' bias walk K',drive,units,r.document.metadata.sources[0].url,assets(r).coefficient_study?'reported':'configured');
  }
  const a=assembly(r),spec=r.published,url=spec?.source?.url||direct(r).find(c=>c.source.role==='datasheet')?.source.url;
  // Retain the source values independently of configured rates, ranges and noise.
@@ -47,7 +52,7 @@ function fields(r){
    ['accel_density_ug_sqrt_hz','Specified accel density','µg/√Hz'],['arw_deg_sqrt_h','Source angular random walk','°/√h'],
    ['vrw_m_s_sqrt_h','Source velocity random walk','m/s/√h']
   ]){
-   if(spec[id]!=null)add(id,title,spec[id],unit,url,id==='vrw_m_s_sqrt_h'&&(honeywellPage||spec.original?.vrw_unit==='ft/s/√h')?'derived':'published');
+   if(spec[id]!=null)add(id,title,spec[id],unit,url,id==='vrw_m_s_sqrt_h'&&(converted.includes('vrw_m_s_sqrt_h')||spec.original?.vrw_unit==='ft/s/√h')?'derived':'published');
   }
   if(spec.gyro_ranges_deg_s.length)add('gyro_modes','Documented gyro ranges',spec.gyro_ranges_deg_s.map(v=>'±'+fmt(v)).join(' or '),'°/s',url);
  }
@@ -59,8 +64,8 @@ function fields(r){
  const mass=a?.mass_kg!=null?a.mass_kg*1000:pkg?.mass_g;
  add('mass','Mass',mass==null?null:(pkg?.mass_upper_bound?'< ':'')+fmt(mass),'g',a?.source||pkg?.source?.url);
  add('power','Power',pkg?.power_w==null?null:(pkg.power_upper_bound?'< ':'')+fmt(pkg.power_w),'W',pkg?.source?.url);
- add('gyro_repeat','Gyro bias repeatability',spec?.gyro_repeatability_deg_s,'°/s',url,spec?.original||honeywellPage?'derived':'published');
- add('accel_repeat','Accel bias repeatability',spec?.accel_repeatability_mg,'mg',url,honeywellPage?'derived':'published');
+ add('gyro_repeat','Gyro bias repeatability',spec?.gyro_repeatability_deg_s,'°/s',url,spec?.original||converted.includes('gyro_repeat')?'derived':'published');
+ add('accel_repeat','Accel bias repeatability',spec?.accel_repeatability_mg,'mg',url,converted.includes('accel_repeat')?'derived':'published');
  add('gyro_quant','Gyro quantization step',r.document.gyroscope.quantization_step,'rad/s',null,'configured');
  add('accel_quant','Accel quantization step',r.document.accelerometer.quantization_step,'m/s²',null,'configured');
  add('connector','Connector',a?.connector,'',a?.source);
@@ -71,7 +76,7 @@ function fields(r){
  add('accel_band','Accel bandwidth',spec?.accel_bandwidth_hz,'Hz',url);
  add('gyro_temperature','Gyro temperature error',spec?.gyro_temp_error_deg_s,'°/s',url);
  add('accel_temperature','Accel temperature error',spec?.accel_temp_error_mg,'mg',url);
- add('protocol','Protocol',a?.part==='470-4959'?'SAE J1939':null,'',gs520.sheet);
+ add('protocol','Protocol',assets(r).protocol,'',gs520.sheet);
  if(a)result.output_rate={...result.output_rate,sources:[{url:gs520.rate_source}]};
  return result;
 }
@@ -124,8 +129,7 @@ function stochastic(parent,r){
 }
 function profileLabel(p){
  const {condition,profile}=p.offering;
- if(p.identity.name==='iphone_xr')return profile==='nominal'?'White noise (N)':'Experimental bias walk (N + K)';
- if(condition==='full_temperature'&&p.identity.family==='hg1930')return 'Typical';
+ if(Object.hasOwn(presentation(p).profile_labels,profile))return presentation(p).profile_labels[profile];
  return condition?human(condition)+' table':profile==='nominal'?'Baseline':human(profile);
 }
 function rangeVariants(body,r){
@@ -138,9 +142,16 @@ function rangeVariants(body,r){
 }
 function methodGuide(body,r){
  const d=record(r),base=baseline(d);
- if(d.external||d.profiles.length<2||r.identity.name==='iphone_xr')return;
+ if(d.profiles.length<2||d.research_links.coefficient_study)return;
+ const density=d.profiles.find(p=>p.offering.profile==='band_density');
+ const sameDensity=density&&channels.every(axis=>sameValue(density.channels[axis].density,base.channels[axis].density));
  const guide=node(body,'div','','methodGuide');
- if(d.seeds_si.length){
+ if(d.external){
+  for(const p of d.profiles){
+   const line=node(guide,'div','');
+   node(line,'strong',profileLabel(p)+' · ');line.append(p.offering.description);
+  }
+ }else if(d.seeds_si.length){
   node(guide,'div','One device estimate. Optimistic and pessimistic use the low and high assumptions. A draw samples parameters once per device. These bounds are engineering choices, not measured percentiles.');
  }else if(r.offering.condition){
   node(guide,'div','The baseline uses the '+human(base.offering.condition).toLowerCase()+' table. Switching tables changes the white noise inputs. The simulator does not reproduce the temperature or aging history.');
@@ -154,7 +165,7 @@ function methodGuide(body,r){
    let purpose=p.offering.description;
    if(p===base&&white)purpose='Use the published random walks to set the white noise level.';
    if(p===base&&!white&&effects.length)purpose='Start with white noise plus '+effects.join(', ')+'.';
-   if(p.offering.profile==='band_density'&&r.identity.name==='ICM-42688-P')purpose='Keep the same XYZ densities and remove bias and calibration errors.';
+   if(p.offering.profile==='band_density'&&sameDensity)purpose='Keep the same XYZ densities and remove bias and calibration errors.';
    else if(p.offering.profile==='band_density')purpose='Test the published noise densities directly. '+(p.offering.white_noise_only?
      (white?'Both choices omit bias and calibration errors.':'This also removes baseline bias and calibration errors.'):'All other baseline settings stay fixed.');
    if(p.offering.profile==='random_walk')purpose='Isolate white noise from the published random walks. Bias and calibration errors are off.';
@@ -174,9 +185,9 @@ function methodGuide(body,r){
   }
  }
  node(details,'small','Configured white noise, shown as X / Y / Z or one shared value. The per-sample standard deviation is density × √(sample rate in Hz).');
- if(d.profiles.some(p=>p.offering.white_noise_only&&p.offering.profile!=='band_density'))
+ if(!d.external&&d.profiles.some(p=>p.offering.white_noise_only&&p.offering.profile!=='band_density'))
   node(details,'p','Divide angle and velocity random walks per √hour by 60 to obtain densities in degrees and m/s units. Divide the acceleration result by 9.80665 × 10⁻⁶ to display µg/√Hz.');
- if(r.identity.name!=='ICM-42688-P'&&d.profiles.some(p=>p.offering.profile==='band_density'))
+ if(!d.external&&density&&!sameDensity)
   node(details,'p','Band density replaces the noise input. It does not add noise or simulate a band-pass filter. Measurement bandwidth and one-sided versus two-sided spectral conventions can change the result. Use this as a sensitivity test.');
  if(d.seeds_si.length)
   node(details,'p','Each adjustable parameter uses a triangular distribution with the nominal value as its mode. The device seed fixes that draw. The plot seed separately controls measurement noise.');
@@ -220,7 +231,7 @@ function controlsPanel(parent,d){
 
 const main=el('main'),enc=encodeURIComponent;
 const family=r=>r.identity.family;
-const familyName=r=>family(r)==='icm42688p'?'ICM-42688-P':family(r)==='sbg_pulse'?'Pulse series':family(r)==='trimble_earthworks'?'Earthworks':human(family(r));
+const familyName=r=>presentation(r).family_name||human(family(r));
 const byName=(a,b)=>a.localeCompare(b,'en',{numeric:true});
 const catalog=devices.map(baseline).sort((a,b)=>byName(maker(a),maker(b))||byName(displayName(a),displayName(b)));
 const hardware=catalog.filter(r=>r.identity.kind==='hardware');
@@ -298,14 +309,16 @@ function crumbs(box,items){
  }
 }
 function proxyNote(box,rows){
- if(!rows.some(isProxy))return;
- if(rows.some(r=>record(r).external&&isProxy(r))){
+ const proxies=rows.filter(isProxy);
+ if(!proxies.length)return;
+ const donors=new Set(proxies.map(r=>presentation(r).proxy_name)),donor=presentation(proxies[0]).proxy_name;
+ if(!donor||donors.size>1){
   node(box,'p','Proxy values come from other devices. See the profile sources for applicability.','warn');
   return;
  }
- node(box,'p',rows.length===1?
-  'GS520 proxy · This device borrows the GS520 ranges and output rate. Its noise and bias values are engineering assumptions. No measurements establish equivalent performance.':
-  'GS520 proxy · Devices marked Proxy borrow ranges and timing. Matching noise assumptions do not establish equivalent hardware.','warn');
+ node(box,'p',donor+' proxy · '+(rows.length===1?
+  'This device borrows the '+donor+' ranges and output rate. Its noise and bias values are engineering assumptions. No measurements establish equivalent performance.':
+  'Devices marked Proxy borrow ranges and timing. Matching noise assumptions do not establish equivalent hardware.'),'warn');
 }
 function directory(box,rows,sort={}){
  const list=tableHead(box,['Device','Manufacturer / vendor','Accel range','Gyro range','Configured rate','Profiles','Model basis'],'list',sort);
@@ -408,7 +421,7 @@ function searchDirectory(box){
   }else if(physical.length)directory(out,physical,sort);
   if(other.length){
    const line=node(out,'div','','links');node(line,'strong','Reference models');
-   other.sort((a,b)=>Number(a.identity.name==='iphone_like')-Number(b.identity.name==='iphone_like')).forEach(r=>anchor(line,displayName(r),deviceUrl(r)));
+   other.sort((a,b)=>Number(!!assets(a).legacy_successor)-Number(!!assets(b).legacy_successor)).forEach(r=>anchor(line,displayName(r),deviceUrl(r)));
   }
   if(selecting)for(const a of out.querySelectorAll('td:first-child a')){
    const name=decodeURIComponent(a.hash.split('/')[2]),id=selectionId(baseline(records.get(name)));
@@ -523,20 +536,17 @@ function bibliography(box,rows,shared=false){
  const filtered=[...docs.values()].filter(entry=>!shared||entry.devices.size>1);
  if(!filtered.length)return;
  const refs=section(box,shared?'Shared documents':'References');refs.className='refs';
- if(!shared)sourceNotes(refs,rows[0].identity.name);
+ if(!shared)readerNotes(refs,rows[0],'source');
  filtered.forEach(({c,devices,claims,editions,sources},index)=>{
   const item=node(refs,'article','');item.id='ref-'+(index+1);
   const u=new URL(c.source.url);
   const pdf=pinned[c.source.url.split('#')[0]];
   const name=pdf?.edition||c.inspection?.edition||[...editions][0]||
-   (u.pathname.endsWith('/HG1700-SPAN58.pdf')?'NovAtel UIMU-HG1700-AG58 · D10152 v15, May 2023':null)||
-   (u.hostname==='parts.cat.com'?'Cat '+u.pathname.split('/').pop():
-    u.pathname.includes('hg9900-inertial-measurement-unit')?'Honeywell HG9900 inertial measurement unit':u.hostname);
+   c.title||u.hostname;
   node(item,'strong','['+(index+1)+'] '+role(c)+' · '+name);
   editions.delete(name);
   node(item,'small',[u.hostname===name?null:u.hostname,...editions,'Reviewed '+c.source.date,c.timestamp?(pdf?'Earlier capture · '+c.inspection.edition:'Captured '+c.timestamp.slice(0,10)):pdf?.matching_capture?pdf.match:alternatePages[c.source.url]?'Alternate URL':'No dated capture',shared?countLabel(devices.size,'device'):''].filter(Boolean).join(' · '));
-  if(c.inspection?.warning&&c.inspection.edition==='ADIS16575/76/77 Rev 0')
-   node(item,'small','The archive contains Rev 0. The ordering variants and random walks also agree with Rev A.');
+  if(c.clarification)node(item,'small',c.clarification);
   const bar=node(item,'div','','links');
   editionLinks(bar,c);historical(bar,c);link(bar,c.source.url,'Live source ↗');
   if(c.history)link(bar,c.history,'Archive history ↗');
@@ -555,12 +565,15 @@ function bibliography(box,rows,shared=false){
   if(c.inspection)node(meta,'small','Inspected '+c.inspection.inspected_on+' · SHA-256 '+c.inspection.sha256);
  });
 }
+function sameValue(x,y){
+ return Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<=1e-12*Math.max(Math.abs(x),Math.abs(y));
+}
 function matchesPublishedWalk(source,p){
  if(source?.evidence!=='published'||source.default==null||p?.default==null||source.unit!==p.unit)return false;
  const axis=(value,i)=>Array.isArray(value)?value[i]:value;
  return [0,1,2].every(i=>{
   const x=axis(p.default,i),y=axis(source.default,i);
-  return Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<=1e-12*Math.max(Math.abs(x),Math.abs(y));
+  return sameValue(x,y);
  });
 }
 function evidenceCell(td,r,k,p,numbered){
@@ -571,7 +584,7 @@ function evidenceCell(td,r,k,p,numbered){
  const summary=node(details,'summary','');
  const assumptions=['arw','vrw'].includes(k)&&['assumed','estimate'].includes(r.offering.noise_evidence);
  badge(summary,p.evidence).textContent=human(p.evidence)+(assumptions?' from estimate':'');
- if(p.evidence==='proxy')node(details,'small',record(r).external?'Borrowed value. Device value unverified.':'GS520 proxy. Device value unverified.');
+ if(p.evidence==='proxy')node(details,'small',(presentation(r).proxy_name?presentation(r).proxy_name+' proxy':'Borrowed value')+'. Device value unverified.');
  if(p.evidence==='estimate'||p.evidence==='assumed')node(details,'small','Engineering assumption. Sources provide context only.');
  if(k==='arw'||k==='vrw'){
   const source=fields(r)[k==='arw'?'arw_deg_sqrt_h':'vrw_m_s_sqrt_h'];
@@ -685,36 +698,9 @@ function advanced(box,r){
 }
 // Page numbers apply only to the inspected editions. Match the owner too,
 // since citations can describe proxy hardware or a different enclosure.
-const illustrations=[
- [/^ADIS16470$/,'ADIS16470 Rev C',36],
- [/^ADIS16475-/,'ADIS16475 Rev D',37],
- [/^ADIS16477-/,'ADIS16477 Rev E',41],
- [/^ADIS16500$/,'ADIS16500 Rev A',40],
- [/^ADIS16501$/,'ADIS16501 Rev B',45],
- [/^ADIS16505-/,'ADIS16505 Rev C',41],
- [/^ADIS16507-/,'ADIS16507 Rev A',42],
- [/^ADIS1657[567]-/,'ADIS16575/76/77 Rev 0',46],
- [/^ICM-42688-P$/,'DS-000347 Rev 1.8',55],
- [/^hg1120/,'N61-1524-000-005 Oct 2019',2,'Family photo'],
- [/^hg1125/,'N61-2427-000-001 Mar 2021',1,'Family photo'],
- [/^hg1700/,'N61-1619-000-002 Feb 2022',1,'Family photo'],
- [/^hg1930/,'N61-1637-001-002 Dec 2018',1,'Family photo'],
- [/^hg4930/,'N61-3380-000-000 Dec 2025',1,'Family photo'],
- [/^hg4930/,'N61-2067-000-012 Oct 2019',2,'Family photo'],
- [/^hg5700/,'N61-2474-000-001 Jun 2021',1,'Family photo'],
- [/^hg9900$/,'N61-1638-001-002 Dec 2018',1,'Product photo'],
- [/^sbg_pulse_40$/,'Pulse-40 v1.0 Feb 2022',1,'Product photo'],
- [/^sbg_pulse_80$/,'MK062EN preliminary v1.2 Mar 2025',1,'Product photo'],
- [/^trimble_gs520$/,'GS520 2017',1,'Product photo'],
- [/^trimble_ec520$/,'EC520 2017',1,'Product photo']
-];
 function visualReferences(bar,r){
- const id=r.identity.name;
- if(id==='ADIS16470')link(bar,'https://mm.digikey.com/Volume0/opasdata/d220001/derivates/6/003/245/875/MFG_505~ML-44-1~ML~44_web%28640x640%29.jpg','Package image · DigiKey ↗');
- const gallery={sbg_pulse_20:'pulse-20',sbg_pulse_40_v2:'pulse-40-oem',sbg_pulse_80_oem:'oem-pulse-80'}[id];
- if(gallery)link(bar,'https://www.sbg-systems.com/imu/'+gallery+'/','Product gallery · SBG ↗');
- for(const [owner,edition,page,label='Package drawing'] of illustrations){
-  if(!owner.test(id))continue;
+ readerNotes(bar,r,'gallery');
+ for(const {edition,page,label} of presentation(r).figures){
   const c=r.citations.find(c=>c.inspection?.edition===edition);
   if(!c)continue;
   const url=localPdf(c)||c.capture;
@@ -723,62 +709,6 @@ function visualReferences(bar,r){
  }
  const part=assembly(r);
  if(part?.source)link(bar,part.source,'Cat parts listing ↗');
-}
-function modelNotes(box,r){
- if(record(r).external)return;
- const id=r.identity.name,baselineSelected=r.offering.profile==='nominal';
- function note(title,text){
-  const p=node(box,'p','');
-  node(p,'strong',title+' · ');p.append(text);
- }
- if(id.startsWith('hg1930')){
-  note('Walk limits','Honeywell labels both tables as maximum walk coefficients. The typical table covers the full operating temperature range. Both catalog profiles isolate the white contribution.');
-  if(!baselineSelected&&id!=='hg1930aa50')note('Pitch and yaw','The printed standard table gives 0.125 °/√h on roll and 0.09 °/√h on pitch and yaw. The raised 5 identifies the pitch and yaw footnote.');
-  note('Bias','Repeatability includes thermal and tumble-test residuals. The published instability coefficient alone cannot determine a correlation time or flicker band. Neither bias term is simulated here.');
- }
- if(id==='ICM-42688-P'){
-  if(baselineSelected){
-   note('Accelerometer noise','At 25 °C and 10 Hz, DS-000347 Rev 1.8 gives 65 µg/√Hz on X and Y and 70 µg/√Hz on Z. Both profiles use these values. The baseline also includes bias and calibration errors.');
-   note('Startup and drift','The baseline treats initial tolerances as startup standard deviations and assumes a 300 s bias correlation time.');
-  }
-  note('Filtering','Neither profile reproduces the internal filter or bandwidth. The simulated output can therefore differ from filtered measurements.');
- }
- if(id==='ADIS16470'&&!r.offering.white_noise_only){
-  note('Long-term bias','This profile combines a correlated bias with a 32 s time constant and a flicker model. Both may represent some of the same drift. Choose Random walk to study short-term noise alone.');
- }
- if(id.startsWith('hg1700')&&baselineSelected){
-  note('Bias uncertainty','Honeywell combines stability and repeatability in one budget. The baseline assigns half the variance to startup and half to drift. Their independent contributions combine to the listed standard deviation at reset. The split is an assumption.');
- }
- if(id.startsWith('hg5700')&&baselineSelected)
-  note('Bias uncertainty','The baseline uses repeatability for startup spread and stability for the standard deviation of a correlated bias. The time constants are modeling choices.');
- if(id==='hg5700ca01')note('Axis approximation','The June 2021 performance table gives 0.006 °/√h. Superscript 2 marks a footnote defining the three-axis RMS. The model assigns that value to each axis because individual values are unavailable.');
- if(id==='hg9900'&&baselineSelected){
-  note('Drift during a run','The baseline uses repeatability (0.0041 °/h and 25 µg) for startup. It uses in-run stability (0.0021 °/h and 25 µg) to estimate the standard deviation of correlated drift. The one-hour correlation time is assumed. Matching these inputs does not establish the same Allan stability.');
-  note('Scale error','The brochure specifies less than 100 ppm for acceleration and less than 5 ppm for angular rate at one sigma. The baseline tests the positive boundary of each limit. Actual errors may be smaller or negative.');
- }
- if(id==='sbg_pulse_40'&&baselineSelected)
-  note('Accelerometer startup','The V1 model assumes a 1.375 mg startup standard deviation. The support table lists multiple repeatability values without establishing which applies to this configuration.');
- if(id==='human')note('Scope','Perceptual thresholds serve as illustrative noise levels for a human vestibular model.');
- if(id==='iphone_like')note('Scope','This example uses iPhone XR axis means from Capuano et al. (2023), tables 4–7. The gyro bias was measured at 10 °/s. The 120 s drift time constant is assumed.');
- if(id==='ideal')note('Scope','This reference profile disables sensor errors for comparison with the input signal.');
- if(id==='trimble_gs520')
-  note('Noise and timing','The 100 Hz setting follows the reported output rate. Internal sampling and filter bandwidth remain unknown. The noise and bias scenarios are engineering estimates.');
- if(r.offering.profile==='band_density')
-  note('Density convention','The simulation uses the quoted densities directly. The measurement bandwidth and spectral convention can change how these compare with published random walks.');
-}
-function sourceNotes(box,id){
- const notes={
-  ADIS16500:'Rev. A, page 4 gives unfiltered accelerometer noise densities of 880 (X/Y) and 732 (Z) µm/s²/√Hz at 10–40 Hz. Converting the 1σ velocity random walks with the model convention gives 650 and 550 µm/s²/√Hz. The baseline uses the latter pair. The band density profile uses the former. The table does not establish a unique conversion between these measurements.',
-  hg9900:'Honeywell’s product page gives angular random walk of 0.0021 °/√h. Both profiles use that figure and the page’s velocity random walk of 0.0025 ft/s/√h (0.000762 m/s/√h). The December 2018 brochure N61-1638-001-002, page 2, specifies angular random walk below 0.002 °/√h. It gives no corresponding velocity random walk. The reason for the angular difference is unresolved.',
-  hg1700ag58:'This configuration follows NovAtel D10152 v15, page 2 (±37 g, ±1074 °/s, 100 Hz). The general listing gives ±50 g and ±1000 °/s. The baseline uses the sheet’s velocity random walk of 0.020 m/s/√h. Random walk uses Honeywell’s maximum of 0.065 ft/s/√h (0.019812 m/s/√h).',
-  sbg_pulse_20:'The August 2026 performance table gives velocity random walk of 0.03 m/s/√h and gyro and accelerometer bandwidths of 125 and 203 Hz. The preliminary MK072EN v1.1 lists 0.02 m/s/√h and 133 and 390 Hz. The catalog follows the support table.',
-  sbg_pulse_40:'For V1, the catalog uses the firmware 3.x support table’s 250 Hz gyro bandwidth. The support table gives 25 ppm full-scale nonlinearity for both sensors. The older leaflet lists 480 Hz and 50 ppm. The model uses the support-table magnitudes as positive radial coefficients, an assumed curve shape. Its live link can redirect to V2, so use the archived leaflet for the original hardware.',
-  sbg_pulse_40_v2:'SBG released V2 in June 2026. The August sheet MK012EN v2.1 and the current table both give 0.08 °/√h for all axes. The October revision history says preliminary status was removed, though the table still carries it. The figure has no test date tying it to a particular revision.',
- };
- if(id.startsWith('hg1700'))node(box,'p','Honeywell’s June 2018 table (N61-1619-000-001, p. 2) prints a maximum velocity random walk of 0.65 ft/s/√h. The February 2022 revision (N61-1619-000-002, p. 2) prints 0.065 ft/s/√h. The catalog uses the later value for Honeywell-based walk coefficients. The reason for the change is unresolved.','explain');
- const text=notes[id]||(id.startsWith('sbg_pulse_80')?'The catalog uses 0.010 °/√h angular random walk and 100 Hz bandwidth on both channels from the support tables and MK062EN v2.1. The series overview gives 0.012 °/√h. The family brochure MK062EN v1.2 (March 2025) lists 0.012 °/√h and 0.05 °/h. The selected support table gives 0.010 °/√h and 0.1 °/h. The revisions cannot be combined to infer a drift process.':
-  id.startsWith('ADIS16505-')?'The gyro noise density rows on page 4 of Rev C do not align clearly with the ordering suffixes. The catalog therefore uses the published random walks and omits a direct density profile.':'');
- if(text)node(box,'p',text,'explain');
 }
 function thermalProfiles(panel,id,study){
  const paired=study.trials.length===2;
@@ -891,12 +821,13 @@ function biasEvidence(box,id){
  if(records.some(t=>t.sweep))node(panel,'small','Keep the chosen sweep direction for the entire run. Each curve has its own 25 °C reference.');
  node(panel,'button','Export bias study').onclick=()=>download(records,id+'-bias-study.json');
 }
-function characterizationEvidence(box,id){
- const records=traces.filter(t=>t.device===id||id.startsWith(t.device+'-')||
-  (t.device==='hg1930'&&['hg1930aa50','hg1930ba50','hg1930ca50'].includes(id)));
+function characterizationEvidence(box,r){
+ const id=r.identity.name;
+ const {trace_keys,power_cycles}=assets(r);
+ const records=traces.filter(t=>trace_keys.includes(t.device));
  if(!records.length)return;
- const family=records[0].device==='hg1930';
- const panel=fold(box,family?'HG1930 family study · power cycles and Allan deviation':'Sensitivity error versus temperature');
+ const family=power_cycles;
+ const panel=fold(box,family?familyName(r)+' family study · power cycles and Allan deviation':'Sensitivity error versus temperature');
  const runs=family?ffiRuns:null,study=thermalStudies[id];
  if(runs){
   node(panel,'p','FFI tested a single HG1930. The report cites an AA90 document and does not establish the tested suffix. These measurements cannot qualify the AA50, BA50 or CA50 profiles.');
@@ -966,10 +897,7 @@ function calibrationEvidence(box,r){
   node(panel,'p','Use the listed magnitude for one pair and keep both other pairs at 90°. Narrowing the angle reverses the sign.');
   for(const v of angles)node(panel,'p',v.channel+' · '+numberLabel(v.value)+' '+v.unit+' → Y leakage of '+numberLabel(v.trial_y_per_x*1e6)+' ppm of X input.');
  }
- if(id.startsWith('hg4930'))node(panel,'p','The grade table distinguishes gyro scale repeatability from accelerometer scale accuracy. A repeatability figure describes variation across calibrations.');
- if(id.startsWith('sbg_pulse_80'))node(panel,'p','The current SBG performance table takes precedence here. Separate preliminary brochure values remain in Supplementary research.');
- if(id.startsWith('hg1930'))node(panel,'p','These are historical family figures. Confirm the hardware configuration before using them for a specific unit.');
- if(id.startsWith('ADIS1657'))node(panel,'p','These values come from the archived Rev. 0. Half-scale and full-scale errors refer to a fitted straight line. A single radial gain cannot be read directly from either value.');
+ readerNotes(panel,r,'calibration');
  const table=tableHead(panel,['Channel','Characteristic','Source value','Conditions','Model interpretation']);
  const refs=new Map();
  for(const row of rows){
@@ -1008,7 +936,7 @@ function researchNotes(box,id,register=research){
  const body=tableHead(panel,['Parameter','Reported value','Conditions and notes','Evidence']);
  for(const r of records){
   const tr=node(body,'tr','');
-  const term=r.source_id==='h4930'&&r.parameter==='gyro_scale_accuracy'?'Gyro scale repeatability (corrected label)':human(r.parameter);
+  const term=register.labels?.[r.source_id]?.[r.parameter]??human(r.parameter);
   node(tr,'th',term);
   const value=Array.isArray(r.value)?r.value.map(v=>v??'Unknown').join(' / '):r.value;
   const cell=node(tr,'td',value==null?'Unknown':value+' '+r.unit);
@@ -1037,7 +965,7 @@ function devicePage(box,r){
  const grid=node(intro,'div','','identity'),about=node(grid,'div','');
  node(about,'h1',displayName(r));
  if(d.external){
-  node(about,'p',r.offering.description);
+  if(d.profiles.length===1)node(about,'p',r.offering.description);
   for(const note of r.offering.caveats)node(about,'small',note);
  }
  if(a)node(about,'p',a.application===displayName(r)?'Grade-control IMU · '+a.interface+' interface':a.application);
@@ -1049,7 +977,7 @@ function devicePage(box,r){
  if(a||!hardware.includes(base))node(about,'small',countLabel(d.profiles.length,'error profile'));
  const ids=node(about,'div','','links');
  for(const p of i.part_numbers){
-  if(displayName(r)==='Cat '+p.number||displayName(r)===p.number)continue;
+  if(displayName(r).endsWith(' '+p.number)||displayName(r)===p.number)continue;
   const part=node(ids,'span',p.issuer+' '+p.number+' ');
   if(p.evidence.kind!=='published')badge(part,p.evidence.kind);
  }
@@ -1065,11 +993,11 @@ function devicePage(box,r){
   anchor(bar,'Compare variants →',familyUrl(r));
  }
  const actions=node(about,'div','','links visuals');
- if(!d.external&&family(r)==='hg5700'){
+ if(assets(r).photo_edition){
   const photo=node(grid,'figure','','photo');
-  const img=node(photo,'img','');img.src='data:image/jpeg;base64,/*PHOTO*/';img.alt='Honeywell HG5700 family IMU';
-  const c=r.citations.find(c=>c.inspection?.edition==='N61-2474-000-001 Jun 2021');
-  if(c)link(node(photo,'figcaption',''),localPdf(c)||c.capture,'© Honeywell · Family photo, p. 1 ↗');
+  const img=node(photo,'img','');img.src='data:image/jpeg;base64,/*PHOTO*/';img.alt=maker(r)+' '+familyName(r)+' family IMU';
+  const c=r.citations.find(c=>c.inspection?.edition===assets(r).photo_edition);
+  if(c)link(node(photo,'figcaption',''),localPdf(c)||c.capture,'© '+maker(r)+' · Family photo, p. 1 ↗');
  }else visualReferences(actions,base);
  compareLink(actions,r,'Compare →');
  const specs=node(grid,'div','','stats specs'),values=fields(r);
@@ -1083,30 +1011,27 @@ function devicePage(box,r){
    parameterLabel(specs.lastChild.firstChild,k,name);
    const source=values[k==='arw'?'arw_deg_sqrt_h':'vrw_m_s_sqrt_h'];
    const matches=matchesPublishedWalk(source,p)&&!['estimate','assumed'].includes(r.offering.noise_evidence);
-   node(specs.lastChild,'small','Configured · '+(isProxy(r)?(d.external?'Proxy':'GS520 proxy'):matches?'matches published value':human(r.offering.noise_evidence).toLowerCase()));
+   node(specs.lastChild,'small','Configured · '+(isProxy(r)?(presentation(r).proxy_name?presentation(r).proxy_name+' proxy':'Proxy'):matches?'matches published value':human(r.offering.noise_evidence).toLowerCase()));
   }
  }
  proxyNote(intro,[r]);
- if(i.name==='iphone_like')anchor(about,'See the axis-specific iPhone XR study →','#/device/iphone_xr');
- if(i.name==='iphone_xr'){
-  node(about,'p','Experimental phone output · Four-hour stationary study by Capuano et al. (2023). The installed sensor, operating range and filtering are unknown.');
-  node(intro,'small','X / Y / Z follow the study axes. The simulation assumes 100 Hz and independent axes. Clipping is disabled.');
- }
- if(i.name==='human')node(intro,'p','This 100 Hz comparison uses motion detection thresholds as rough noise scales. Its 7 s gyro and 10 s acceleration correlations are assumptions. It omits sensory adaptation and gravity sensing. No averaging interval has been validated for human performance.');
+ const {legacy_successor,coefficient_study,comparison_reference}=assets(r);
+ if(legacy_successor)anchor(about,'See the axis-specific '+displayName(baseline(records.get(legacy_successor)))+' study →','#/device/'+enc(legacy_successor));
+ readerNotes(about,r,'intro');
+ readerNotes(intro,r,'context');
+ if(coefficient_study)node(intro,'small','X / Y / Z follow the study axes. The simulation assumes 100 Hz and independent axes. Clipping is disabled.');
  const model=section(box);model.id='model';
  const row=node(model,'div','','row');
  node(row,'h2','Error characteristics');
  const controls=node(row,'div','','controls');
  node(controls,'small','Configured rate · '+rate(r)+(isProxy(r)?' (proxy)':''));
  profileSelect(controls,r,p=>{location.hash=plotView==='Gyro X'?deviceUrl(p)+'?model':withView(deviceUrl(p)+'?model')});
- if(i.name==='iphone_xr')node(model,'p',r.offering.profile==='bias_walk'?
-  'This hypothesis adds each reported K as independent bias diffusion. Only Y has printed curves. Predictions beyond the four-hour study are extrapolations.':
-  'This profile isolates the reported white noise N. Select the experimental profile to explore the reported bias walk K.');
+ readerNotes(model,r,'plot_intro');
  plotPanel(model,[r],controls);
- if(i.name==='iphone_xr'){
+ if(coefficient_study){
   node(model,'h3','Reported Allan coefficients');
   const body=tableHead(model,['Channel','Axis','White N','Instability B','Bias walk K']);
-  const evidence=phones.devices['Apple iPhone XR'];
+  const evidence=phones.devices[coefficient_study];
   for(const [sensor,unit] of [['gyro','rad/s'],['accel','m/s²']]){
    for(const axis of 'XYZ'){
     const row=node(body,'tr','');
@@ -1118,7 +1043,7 @@ function devicePage(box,r){
    }
   }
   node(model,'p','Tables 4 and 5 report fitted coefficients for one phone. B alone does not identify a correlation time or flicker band. The fixed calibration offsets do not establish a startup distribution.');
-  anchor(model,'Compare with the legacy mean-axis model →','#/compare/iphone_xr~'+r.offering.profile+'/iphone_like~nominal');
+  anchor(model,'Compare with the legacy mean-axis model →','#/compare/'+selectionId(r)+'/'+enc(comparison_reference)+'~nominal');
  }
  const study=studies[r.identity.name];
  if(study){
@@ -1136,7 +1061,7 @@ function devicePage(box,r){
    else node(line,'span',label);
    node(evidence,'small',f.condition+' · '+numberLabel(f.tau_s[0])+'–'+numberLabel(f.tau_s.at(-1))+' s · '+(f.values.unspecified?'Axis unspecified':'X, Y and Z fitted jointly')+(f.devices.length>1?' · Shared figure across variants':''));
    if(f.image_url)node(evidence,'small',f.tau_s.length+' sampled times · overlapping traces omitted where the three means could not be separated. '+(t.accepted?'Passed the fit screen.':'Failed the fit screen.'));
-   if(f.image_url&&sensor==='gyro'&&r.identity.name==='sbg_pulse_40_v2')node(evidence,'small','At short averaging times the baseline white contribution already exceeds the plotted gyro means, especially on Z. Adding independent bias cannot lower that prediction. The cause remains unresolved.');
+   if(sensor==='gyro')readerNotes(evidence,r,'gyro_fit');
    node(evidence,'small',t.process+' · '+(t.correlation_s?'stationary σ ':'Allan target ')+numberLabel(t.sigma_si)+(sensor==='gyro'?' rad/s':' m/s²')+(t.correlation_s?' · correlation time '+numberLabel(t.correlation_s)+' s':' · assumed 16-component band, 1–10,000 s'));
    node(evidence,'small','Held-out RMS error in log₁₀ deviation · baseline '+numberLabel(t.baseline_error)+' · candidate '+numberLabel(t.validation_error)+(t.boundary?' · Time constant reached the search limit.':''));
   }
@@ -1167,7 +1092,7 @@ function devicePage(box,r){
  node(detail,'button','Export profile JSON').onclick=()=>download(r.document,i.name+'-'+r.offering.profile+'.json');
  if(r.offering.white_noise_only&&r.published)node(model,'small','Published gyro stability · '+[...new Set(r.published.gyro_stability_deg_h)].join(' / ')+' °/h. This scalar alone cannot identify a correlation time or a flicker spectrum.');
  if(r.offering.white_noise_only)node(model,'p','This profile isolates white noise. Bias, startup and calibration errors are omitted.');
- modelNotes(model,r);
+ readerNotes(model,r,'model');
  methodGuide(model,r);
  node(model,'small','Axis-specific values follow X / Y / Z order. Select an evidence label for its basis.');
  matrix(model,[r],core);
@@ -1175,35 +1100,9 @@ function devicePage(box,r){
  const more=section(box,'Detailed specifications');
  rangeVariants(more,r);
  biasEvidence(more,r.identity.name);
- characterizationEvidence(more,r.identity.name);
+ characterizationEvidence(more,r);
  calibrationEvidence(more,r);
- if(a){
-  const assemblyNotes={
-   '333-8538':'The listing specifies CAN. It does not identify the higher-level protocol.',
-   '433-6936':'A secondary parts list associates this assembly with the GS420. The exact hardware equivalence remains unverified.',
-   '563-0598':'Caterpillar lists PWM output. The available evidence does not confirm CAN communication or signal scaling for this part.',
-   '596-7347':'This aluminum assembly appears in kit 642-3881. Its axis count and magnetic outputs are unconfirmed.',
-   '670-0535':'The public listing does not establish electrical specifications or a replacement part.',
-   '552-6116':'The GS510 has a polyamide housing and a four-pin connector. Its measurement limits remain unverified.',
-   '470-4959':'The GS520 has an aluminum housing and a five-pin CAN connector.'
-  };
-  node(more,'p',assemblyNotes[a.part]||a.note);
- }
- if(/^hg4930[abc]a51$/.test(i.name))node(more,'p','The baseline uses factory-fresh walk coefficients. The ten-year profile uses the full-life table. These are distinct operating conditions. The model does not simulate aging between them.');
- if(!d.external&&i.name.startsWith('hg1930')){
-  const grade=i.name.slice(6,7).toUpperCase(),index='ABC'.indexOf(grade);
-  node(more,'h3','HG1930 configuration evidence');
-  node(more,'p','The 2015 family table lists ±30 g and ±1,000 °/s. Honeywell also offers configuration-dependent ranges. Both profiles leave clipping disabled. The catalog uses 100 Hz guidance output. A 600 Hz control mode is also documented.');
-  node(more,'p','Historical 1σ repeatability · gyro '+[1000,800,600][index]+' ppm · accelerometer '+[1000,1000,750][index]+' ppm. Non-orthogonality '+[750,750,500][index]+' µrad on both triads. A fixed gain and a rigid mounting rotation would represent different errors.');
-  link(more,'https://insidegnss.com/assets/webinar/201512/Inside-GNSS_Case-Studies-in-GNSS-INS-Integration_20151215.pdf#page=15','Case Studies in GNSS/INS Integration · p. 15 ↗');
-  if(grade!=='A')node(more,'p','The December 2018 brochure (N61-1637-001-002, p. 2) gives standard maxima of 0.125 °/√h for roll and 0.09 °/√h for pitch and yaw. Superscripts 4 and 5 identify the axes. The family page lists 0.095 °/√h without resolving the discrepancy.');
-  link(more,'https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1930-inertial-measurement-unit','Honeywell family listing ↗');
-  if(grade==='C'){
-   node(more,'p','NovAtel confirms these ranges and 100 Hz raw output for its CA50 integration. The ungraded Honeywell web figures of 0.025 °/h and 0.05 mg differ from the CA50 typical gyro instability of 0.25 °/h and acceleration repeatability of 0.5 mg.');
-   link(more,'https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/OEM-HG1930/OEM-HG1930.pdf#page=2','OEM-HG1930 · CA50 configuration, p. 2 ↗');
-  }
- }
- if(i.name==='hg9900')node(more,'p','The available documentation identifies the HG9900 but does not establish the ordering suffix for this estimate.');
+ readerNotes(more,r,'specification');
  const audit=fold(more,'Model revision and research notes');
  node(audit,'small',r.document.metadata.revision+' · '+r.offering.profile);
  node(audit,'p',r.offering.description);
@@ -1218,7 +1117,7 @@ function devicePage(box,r){
    'Bias · '+source.bias_statistic,source.method].filter(Boolean).join(' · '));
   if(source.vrw_unit==='ft/s/√h')node(more,'small','Velocity random walk converts from ft/s/√h to m/s/√h by multiplying by 0.3048.');
  }
- if(a?.part==='470-4959'){
+ if(assets(r).resolution_sheet){
   node(more,'p','Gyro resolution '+gs520.resolution_deg_s+' °/s. Printed acceleration resolution “'+gs520.resolution_as_printed+'” has ambiguous units. Neither value establishes a digital quantization step.');
  }
  if(a)node(more,'button','Export assembly evidence').onclick=()=>download({assemblies,gs520},'cat_imu_engineering_matrix.json');
@@ -1228,7 +1127,7 @@ function devicePage(box,r){
  const unknown=rest.filter(k=>available[k].default==null);
  if(unknown.length)node(fold(more,'Undocumented or omitted parameters ('+unknown.length+')'),'p',unknown.map(k=>available[k].description).join(' · '));
  researchNotes(box,i.name);
- if(i.name==='iphone_xr'){
+ if(coefficient_study){
   node(box,'h3','Phone studies');
   node(box,'p','The 13 Pro thesis has inconsistent printed units. The historical iPhone 4 walk convention needs verification. Both remain evidence only.');
   for(const phone of Object.keys(phones.devices))researchNotes(box,phone,phones);
@@ -1295,9 +1194,9 @@ function collection(box,rows,isFamily){
   if(ranges[0].length>1)differences.push('gyro ranges of '+ranges[0].map(v=>'±'+v+' °/s').join(', '));
   if(ranges[1].length>1)differences.push('accelerometer ranges of '+ranges[1].map(v=>'±'+v+' g').join(', '));
   if(differences.length)node(intro,'p','The variants include '+differences.join(' and ')+'.');
-  if(family(first)==='trimble_earthworks'){
-   node(intro,'p','GS520 proxy · Only the GS520 has documented ranges here. The GS510 and EC520 borrow its ranges and output rate with clipping disabled. All three share noise assumptions.','warn');
-  }else proxyNote(intro,rows);
+  const warning=presentation(first).family_warning;
+  if(warning&&rows.every(r=>presentation(r).family_warning===warning))node(intro,'p',warning,'warn');
+  else proxyNote(intro,rows);
   const common=node(intro,'div','','stats');
   for(const k of ['accel_range','gyro_range','output_rate','arw','vrw']){
    const p=fields(first)[k];
@@ -1310,9 +1209,13 @@ function collection(box,rows,isFamily){
   }
   node(intro,'h3','Hardware variants and configured noise');
   familyComparison(intro,rows);
-  if(family(first)==='hg1930'){
-   node(intro,'p','These suffixes identify performance grades. The standard BA50 and CA50 walk limits coincide, while their published bias limits differ. The two white-noise profiles cannot reproduce that bias difference.');
-   anchor(intro,'Compare standard limits →','#/compare/'+rows.map(r=>record(r).profiles.find(p=>p.offering.profile==='standard')).map(selectionId).join('/'));
+  const comparison=presentation(first).family_comparison;
+  if(rows.every(r=>presentation(r).family_comparison===comparison)){
+   readerNotes(intro,first,'family');
+   if(comparison&&rows.length<=4){
+    const profiles=rows.map(r=>record(r).profiles.find(p=>p.offering.profile===comparison));
+    if(profiles.every(Boolean))anchor(intro,'Compare '+human(comparison).toLowerCase()+' limits →','#/compare/'+profiles.map(selectionId).join('/'));
+   }
   }
   const modeled=rows.filter(r=>r.preview_y.some(y=>y>0));
   if(modeled.length>1){

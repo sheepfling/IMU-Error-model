@@ -71,4 +71,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "imu_error_model" = ["py.typed", "measurement_v1.json"]
-"imu_error_model.data.example_profiles" = ["catalog.json", "baselines/*.yaml", "research/*.yaml", "hardware_estimates/*.yaml"]
+"imu_error_model.data.example_profiles" = ["catalog.json", "presentation.json", "baselines/*.yaml", "research/*.yaml", "hardware_estimates/*.yaml"]

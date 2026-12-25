@@ -1,0 +1,438 @@
+[
+  {"devices": ["sbg_pulse_40"], "content": {
+    "display_name": "Pulse-40"
+  }},
+  {"devices": ["cat_3338538"], "content": {
+    "display_name": "Cat 333-8538",
+    "family_name": "Cat 333-8538"
+  }},
+  {"devices": ["cat_4336936"], "content": {
+    "display_name": "Cat 433-6936",
+    "family_name": "Cat 433-6936"
+  }},
+  {"devices": ["cat_5630598"], "content": {
+    "display_name": "Cat 563-0598",
+    "family_name": "Cat 563-0598"
+  }},
+  {"devices": ["cat_5967347"], "content": {
+    "display_name": "Cat 596-7347",
+    "family_name": "Cat 596-7347"
+  }},
+  {"devices": ["cat_6700535"], "content": {
+    "display_name": "Cat 670-0535",
+    "family_name": "Cat 670-0535"
+  }},
+  {"devices": ["sbg_pulse_20"], "content": {
+    "display_name": "Pulse-20"
+  }},
+  {"devices": ["sbg_pulse_40_v2"], "content": {
+    "display_name": "Pulse-40 V2"
+  }},
+  {"devices": ["sbg_pulse_80"], "content": {
+    "display_name": "Pulse-80"
+  }},
+  {"devices": ["sbg_pulse_80_oem"], "content": {
+    "display_name": "Pulse-80 OEM"
+  }},
+  {"devices": ["trimble_ec520"], "content": {
+    "display_name": "EC520"
+  }},
+  {"devices": ["trimble_gs510"], "content": {
+    "display_name": "GS510"
+  }},
+  {"devices": ["trimble_gs520"], "content": {
+    "display_name": "GS520"
+  }},
+  {"devices": ["human"], "content": {
+    "display_name": "Human vestibular model",
+    "notes": [
+      {"section": "context", "text": "This 100 Hz comparison uses motion detection thresholds as rough noise scales. Its 7 s gyro and 10 s acceleration correlations are assumptions. It omits sensory adaptation and gravity sensing. No averaging interval has been validated for human performance."}
+    ]
+  }},
+  {"devices": ["iphone_like"], "content": {
+    "display_name": "iPhone-like model (legacy)"
+  }},
+  {"devices": ["iphone_xr"], "content": {
+    "profile_labels": {"nominal": "White noise (N)", "bias_walk": "Experimental bias walk (N + K)"},
+    "notes": [
+      {"section": "plot_intro", "profiles": ["bias_walk"], "text": "This hypothesis adds each reported K as independent bias diffusion. Only Y has printed curves. Predictions beyond the four-hour study are extrapolations."},
+      {"section": "plot_intro", "profiles": ["nominal"], "text": "This profile isolates the reported white noise N. Select the experimental profile to explore the reported bias walk K."},
+      {"section": "intro", "text": "Experimental phone output · Four-hour stationary study by Capuano et al. (2023). The installed sensor, operating range and filtering are unknown."}
+    ]
+  }},
+  {"devices": ["ICM-42688-P"], "content": {
+    "family_name": "ICM-42688-P"
+  }},
+  {"devices": ["sbg_pulse_40", "sbg_pulse_20", "sbg_pulse_40_v2", "sbg_pulse_80", "sbg_pulse_80_oem"], "content": {
+    "family_name": "Pulse series"
+  }},
+  {"devices": ["trimble_ec520", "trimble_gs510", "trimble_gs520"], "content": {
+    "family_name": "Earthworks",
+    "family_warning": "GS520 proxy · Only the GS520 has documented ranges here. The GS510 and EC520 borrow its ranges and output rate with clipping disabled. All three share noise assumptions."
+  }},
+  {"devices": ["cat_3338538", "cat_4336936", "cat_5630598", "cat_5967347", "cat_6700535", "trimble_ec520", "trimble_gs510"], "content": {
+    "proxy_name": "GS520"
+  }},
+  {"devices": ["hg1930aa50", "hg1930ba50", "hg1930ca50"], "content": {
+    "profile_labels": {"nominal": "Typical"},
+    "family_comparison": "standard",
+    "notes": [
+      {"section": "family", "text": "These suffixes identify performance grades. The standard BA50 and CA50 walk limits coincide, while their published bias limits differ. The two white-noise profiles cannot reproduce that bias difference."}
+    ]
+  }},
+  {"devices": ["ADIS16470"], "content": {
+    "figures": [
+      {"edition": "ADIS16470 Rev C", "page": 36}
+    ]
+  }},
+  {"devices": ["ADIS16475-1", "ADIS16475-2", "ADIS16475-3"], "content": {
+    "figures": [
+      {"edition": "ADIS16475 Rev D", "page": 37}
+    ]
+  }},
+  {"devices": ["ADIS16477-1", "ADIS16477-2", "ADIS16477-3"], "content": {
+    "figures": [
+      {"edition": "ADIS16477 Rev E", "page": 41}
+    ]
+  }},
+  {"devices": ["ADIS16500"], "content": {
+    "figures": [
+      {"edition": "ADIS16500 Rev A", "page": 40}
+    ]
+  }},
+  {"devices": ["ADIS16501"], "content": {
+    "figures": [
+      {"edition": "ADIS16501 Rev B", "page": 45}
+    ]
+  }},
+  {"devices": ["ADIS16505-1", "ADIS16505-2", "ADIS16505-3"], "content": {
+    "figures": [
+      {"edition": "ADIS16505 Rev C", "page": 41}
+    ]
+  }},
+  {"devices": ["ADIS16507-1", "ADIS16507-2", "ADIS16507-3"], "content": {
+    "figures": [
+      {"edition": "ADIS16507 Rev A", "page": 42}
+    ]
+  }},
+  {"devices": ["ADIS16575-2", "ADIS16576-2", "ADIS16576-3", "ADIS16577-2", "ADIS16577-3"], "content": {
+    "figures": [
+      {"edition": "ADIS16575/76/77 Rev 0", "page": 46}
+    ]
+  }},
+  {"devices": ["ICM-42688-P"], "content": {
+    "figures": [
+      {"edition": "DS-000347 Rev 1.8", "page": 55}
+    ]
+  }},
+  {"devices": ["hg1120aa50", "hg1120ba50", "hg1120ca50"], "content": {
+    "figures": [
+      {"edition": "N61-1524-000-005 Oct 2019", "page": 2, "label": "Family photo"}
+    ]
+  }},
+  {"devices": ["hg1125aa01", "hg1125ba01", "hg1125ca01"], "content": {
+    "figures": [
+      {"edition": "N61-2427-000-001 Mar 2021", "page": 1, "label": "Family photo"}
+    ]
+  }},
+  {"devices": ["hg1700ag58", "hg1700ag59", "hg1700ag60", "hg1700ag61", "hg1700ag71"], "content": {
+    "figures": [
+      {"edition": "N61-1619-000-002 Feb 2022", "page": 1, "label": "Family photo"}
+    ]
+  }},
+  {"devices": ["hg1930aa50", "hg1930ba50", "hg1930ca50"], "content": {
+    "figures": [
+      {"edition": "N61-1637-001-002 Dec 2018", "page": 1, "label": "Family photo"}
+    ]
+  }},
+  {"devices": ["hg4930aa51", "hg4930ab50", "hg4930an01", "hg4930an04", "hg4930as36", "hg4930ba51", "hg4930bs36", "hg4930ca51", "hg4930cb50", "hg4930cn01", "hg4930cn04", "hg4930cs36"], "content": {
+    "figures": [
+      {"edition": "N61-3380-000-000 Dec 2025", "page": 1, "label": "Family photo"},
+      {"edition": "N61-2067-000-012 Oct 2019", "page": 2, "label": "Family photo"}
+    ]
+  }},
+  {"devices": ["hg5700aa01", "hg5700ba01", "hg5700ca01"], "content": {
+    "figures": [
+      {"edition": "N61-2474-000-001 Jun 2021", "page": 1, "label": "Family photo"}
+    ]
+  }},
+  {"devices": ["hg9900"], "content": {
+    "figures": [
+      {"edition": "N61-1638-001-002 Dec 2018", "page": 1, "label": "Product photo"}
+    ]
+  }},
+  {"devices": ["sbg_pulse_40"], "content": {
+    "figures": [
+      {"edition": "Pulse-40 v1.0 Feb 2022", "page": 1, "label": "Product photo"}
+    ]
+  }},
+  {"devices": ["sbg_pulse_80"], "content": {
+    "figures": [
+      {"edition": "MK062EN preliminary v1.2 Mar 2025", "page": 1, "label": "Product photo"}
+    ]
+  }},
+  {"devices": ["trimble_gs520"], "content": {
+    "figures": [
+      {"edition": "GS520 2017", "page": 1, "label": "Product photo"}
+    ]
+  }},
+  {"devices": ["trimble_ec520"], "content": {
+    "figures": [
+      {"edition": "EC520 2017", "page": 1, "label": "Product photo"}
+    ]
+  }},
+  {"devices": ["ADIS16470"], "content": {
+    "notes": [
+      {"section": "gallery", "text": "Package image · DigiKey ↗", "url": "https://mm.digikey.com/Volume0/opasdata/d220001/derivates/6/003/245/875/MFG_505~ML-44-1~ML~44_web%28640x640%29.jpg"}
+    ]
+  }},
+  {"devices": ["sbg_pulse_20"], "content": {
+    "notes": [
+      {"section": "gallery", "text": "Product gallery · SBG ↗", "url": "https://www.sbg-systems.com/imu/pulse-20/"}
+    ]
+  }},
+  {"devices": ["sbg_pulse_40_v2"], "content": {
+    "notes": [
+      {"section": "gallery", "text": "Product gallery · SBG ↗", "url": "https://www.sbg-systems.com/imu/pulse-40-oem/"}
+    ]
+  }},
+  {"devices": ["sbg_pulse_80_oem"], "content": {
+    "notes": [
+      {"section": "gallery", "text": "Product gallery · SBG ↗", "url": "https://www.sbg-systems.com/imu/oem-pulse-80/"}
+    ]
+  }},
+  {"devices": ["hg1930aa50", "hg1930ba50", "hg1930ca50"], "content": {
+    "notes": [
+      {"section": "model", "text": "Honeywell labels both tables as maximum walk coefficients. The typical table covers the full operating temperature range. Both catalog profiles isolate the white contribution.", "title": "Walk limits"}
+    ]
+  }},
+  {"devices": ["hg1930ba50", "hg1930ca50"], "content": {
+    "notes": [
+      {"section": "model", "text": "The printed standard table gives 0.125 °/√h on roll and 0.09 °/√h on pitch and yaw. The raised 5 identifies the pitch and yaw footnote.", "title": "Pitch and yaw", "profiles": ["standard"]}
+    ]
+  }},
+  {"devices": ["hg1930aa50", "hg1930ba50", "hg1930ca50"], "content": {
+    "notes": [
+      {"section": "model", "text": "Repeatability includes thermal and tumble-test residuals. The published instability coefficient alone cannot determine a correlation time or flicker band. Neither bias term is simulated here.", "title": "Bias"}
+    ]
+  }},
+  {"devices": ["ICM-42688-P"], "content": {
+    "notes": [
+      {"section": "model", "text": "At 25 °C and 10 Hz, DS-000347 Rev 1.8 gives 65 µg/√Hz on X and Y and 70 µg/√Hz on Z. Both profiles use these values. The baseline also includes bias and calibration errors.", "title": "Accelerometer noise", "profiles": ["nominal"]},
+      {"section": "model", "text": "The baseline treats initial tolerances as startup standard deviations and assumes a 300 s bias correlation time.", "title": "Startup and drift", "profiles": ["nominal"]},
+      {"section": "model", "text": "Neither profile reproduces the internal filter or bandwidth. The simulated output can therefore differ from filtered measurements.", "title": "Filtering"}
+    ]
+  }},
+  {"devices": ["ADIS16470"], "content": {
+    "notes": [
+      {"section": "model", "text": "This profile combines a correlated bias with a 32 s time constant and a flicker model. Both may represent some of the same drift. Choose Random walk to study short-term noise alone.", "title": "Long-term bias", "profiles": ["nominal", "band_density"]}
+    ]
+  }},
+  {"devices": ["hg1700ag58", "hg1700ag59", "hg1700ag60", "hg1700ag61", "hg1700ag71"], "content": {
+    "notes": [
+      {"section": "model", "text": "Honeywell combines stability and repeatability in one budget. The baseline assigns half the variance to startup and half to drift. Their independent contributions combine to the listed standard deviation at reset. The split is an assumption.", "title": "Bias uncertainty", "profiles": ["nominal"]}
+    ]
+  }},
+  {"devices": ["hg5700aa01", "hg5700ba01", "hg5700ca01"], "content": {
+    "notes": [
+      {"section": "model", "text": "The baseline uses repeatability for startup spread and stability for the standard deviation of a correlated bias. The time constants are modeling choices.", "title": "Bias uncertainty", "profiles": ["nominal"]}
+    ]
+  }},
+  {"devices": ["hg5700ca01"], "content": {
+    "notes": [
+      {"section": "model", "text": "The June 2021 performance table gives 0.006 °/√h. Superscript 2 marks a footnote defining the three-axis RMS. The model assigns that value to each axis because individual values are unavailable.", "title": "Axis approximation"}
+    ]
+  }},
+  {"devices": ["hg9900"], "content": {
+    "notes": [
+      {"section": "model", "text": "The baseline uses repeatability (0.0041 °/h and 25 µg) for startup. It uses in-run stability (0.0021 °/h and 25 µg) to estimate the standard deviation of correlated drift. The one-hour correlation time is assumed. Matching these inputs does not establish the same Allan stability.", "title": "Drift during a run", "profiles": ["nominal"]},
+      {"section": "model", "text": "The brochure specifies less than 100 ppm for acceleration and less than 5 ppm for angular rate at one sigma. The baseline tests the positive boundary of each limit. Actual errors may be smaller or negative.", "title": "Scale error", "profiles": ["nominal"]}
+    ]
+  }},
+  {"devices": ["sbg_pulse_40"], "content": {
+    "notes": [
+      {"section": "model", "text": "The V1 model assumes a 1.375 mg startup standard deviation. The support table lists multiple repeatability values without establishing which applies to this configuration.", "title": "Accelerometer startup", "profiles": ["nominal"]}
+    ]
+  }},
+  {"devices": ["human"], "content": {
+    "notes": [
+      {"section": "model", "text": "Perceptual thresholds serve as illustrative noise levels for a human vestibular model.", "title": "Scope"}
+    ]
+  }},
+  {"devices": ["iphone_like"], "content": {
+    "notes": [
+      {"section": "model", "text": "This example uses iPhone XR axis means from Capuano et al. (2023), tables 4–7. The gyro bias was measured at 10 °/s. The 120 s drift time constant is assumed.", "title": "Scope"}
+    ]
+  }},
+  {"devices": ["ideal"], "content": {
+    "notes": [
+      {"section": "model", "text": "This reference profile disables sensor errors for comparison with the input signal.", "title": "Scope"}
+    ]
+  }},
+  {"devices": ["trimble_gs520"], "content": {
+    "notes": [
+      {"section": "model", "text": "The 100 Hz setting follows the reported output rate. Internal sampling and filter bandwidth remain unknown. The noise and bias scenarios are engineering estimates.", "title": "Noise and timing"}
+    ]
+  }},
+  {"devices": ["ADIS16470", "ICM-42688-P", "sbg_pulse_40", "ADIS16475-1", "ADIS16475-2", "ADIS16475-3", "ADIS16477-1", "ADIS16477-2", "ADIS16477-3", "ADIS16500", "ADIS16501", "ADIS16507-1", "ADIS16507-2", "ADIS16507-3", "ADIS16575-2", "ADIS16576-2", "ADIS16576-3", "ADIS16577-2", "ADIS16577-3", "sbg_pulse_40_v2", "sbg_pulse_80", "sbg_pulse_80_oem"], "content": {
+    "notes": [
+      {"section": "model", "text": "The simulation uses the quoted densities directly. The measurement bandwidth and spectral convention can change how these compare with published random walks.", "title": "Density convention", "profiles": ["band_density"]}
+    ]
+  }},
+  {"devices": ["hg1700ag58", "hg1700ag59", "hg1700ag60", "hg1700ag61", "hg1700ag71"], "content": {
+    "notes": [
+      {"section": "source", "text": "Honeywell’s June 2018 table (N61-1619-000-001, p. 2) prints a maximum velocity random walk of 0.65 ft/s/√h. The February 2022 revision (N61-1619-000-002, p. 2) prints 0.065 ft/s/√h. The catalog uses the later value for Honeywell-based walk coefficients. The reason for the change is unresolved."}
+    ]
+  }},
+  {"devices": ["ADIS16500"], "content": {
+    "notes": [
+      {"section": "source", "text": "Rev. A, page 4 gives unfiltered accelerometer noise densities of 880 (X/Y) and 732 (Z) µm/s²/√Hz at 10–40 Hz. Converting the 1σ velocity random walks with the model convention gives 650 and 550 µm/s²/√Hz. The baseline uses the latter pair. The band density profile uses the former. The table does not establish a unique conversion between these measurements."}
+    ]
+  }},
+  {"devices": ["hg9900"], "content": {
+    "notes": [
+      {"section": "source", "text": "Honeywell’s product page gives angular random walk of 0.0021 °/√h. Both profiles use that figure and the page’s velocity random walk of 0.0025 ft/s/√h (0.000762 m/s/√h). The December 2018 brochure N61-1638-001-002, page 2, specifies angular random walk below 0.002 °/√h. It gives no corresponding velocity random walk. The reason for the angular difference is unresolved."}
+    ]
+  }},
+  {"devices": ["hg1700ag58"], "content": {
+    "notes": [
+      {"section": "source", "text": "This configuration follows NovAtel D10152 v15, page 2 (±37 g, ±1074 °/s, 100 Hz). The general listing gives ±50 g and ±1000 °/s. The baseline uses the sheet’s velocity random walk of 0.020 m/s/√h. Random walk uses Honeywell’s maximum of 0.065 ft/s/√h (0.019812 m/s/√h)."}
+    ]
+  }},
+  {"devices": ["sbg_pulse_20"], "content": {
+    "notes": [
+      {"section": "source", "text": "The August 2026 performance table gives velocity random walk of 0.03 m/s/√h and gyro and accelerometer bandwidths of 125 and 203 Hz. The preliminary MK072EN v1.1 lists 0.02 m/s/√h and 133 and 390 Hz. The catalog follows the support table."}
+    ]
+  }},
+  {"devices": ["sbg_pulse_40"], "content": {
+    "notes": [
+      {"section": "source", "text": "For V1, the catalog uses the firmware 3.x support table’s 250 Hz gyro bandwidth. The support table gives 25 ppm full-scale nonlinearity for both sensors. The older leaflet lists 480 Hz and 50 ppm. The model uses the support-table magnitudes as positive radial coefficients, an assumed curve shape. Its live link can redirect to V2, so use the archived leaflet for the original hardware."}
+    ]
+  }},
+  {"devices": ["sbg_pulse_40_v2"], "content": {
+    "notes": [
+      {"section": "source", "text": "SBG released V2 in June 2026. The August sheet MK012EN v2.1 and the current table both give 0.08 °/√h for all axes. The October revision history says preliminary status was removed, though the table still carries it. The figure has no test date tying it to a particular revision."}
+    ]
+  }},
+  {"devices": ["sbg_pulse_80", "sbg_pulse_80_oem"], "content": {
+    "notes": [
+      {"section": "source", "text": "The catalog uses 0.010 °/√h angular random walk and 100 Hz bandwidth on both channels from the support tables and MK062EN v2.1. The series overview gives 0.012 °/√h. The family brochure MK062EN v1.2 (March 2025) lists 0.012 °/√h and 0.05 °/h. The selected support table gives 0.010 °/√h and 0.1 °/h. The revisions cannot be combined to infer a drift process."}
+    ]
+  }},
+  {"devices": ["ADIS16505-1", "ADIS16505-2", "ADIS16505-3"], "content": {
+    "notes": [
+      {"section": "source", "text": "The gyro noise density rows on page 4 of Rev C do not align clearly with the ordering suffixes. The catalog therefore uses the published random walks and omits a direct density profile."}
+    ]
+  }},
+  {"devices": ["hg4930aa51", "hg4930ab50", "hg4930an01", "hg4930an04", "hg4930as36", "hg4930ba51", "hg4930bs36", "hg4930ca51", "hg4930cb50", "hg4930cn01", "hg4930cn04", "hg4930cs36"], "content": {
+    "notes": [
+      {"section": "calibration", "text": "The grade table distinguishes gyro scale repeatability from accelerometer scale accuracy. A repeatability figure describes variation across calibrations."}
+    ]
+  }},
+  {"devices": ["sbg_pulse_80", "sbg_pulse_80_oem"], "content": {
+    "notes": [
+      {"section": "calibration", "text": "The current SBG performance table takes precedence here. Separate preliminary brochure values remain in Supplementary research."}
+    ]
+  }},
+  {"devices": ["hg1930aa50", "hg1930ba50", "hg1930ca50"], "content": {
+    "notes": [
+      {"section": "calibration", "text": "These are historical family figures. Confirm the hardware configuration before using them for a specific unit."}
+    ]
+  }},
+  {"devices": ["ADIS16575-2", "ADIS16576-2", "ADIS16576-3", "ADIS16577-2", "ADIS16577-3"], "content": {
+    "notes": [
+      {"section": "calibration", "text": "These values come from the archived Rev. 0. Half-scale and full-scale errors refer to a fitted straight line. A single radial gain cannot be read directly from either value."}
+    ]
+  }},
+  {"devices": ["sbg_pulse_40_v2"], "content": {
+    "notes": [
+      {"section": "gyro_fit", "text": "At short averaging times the baseline white contribution already exceeds the plotted gyro means, especially on Z. Adding independent bias cannot lower that prediction. The cause remains unresolved."}
+    ]
+  }},
+  {"devices": ["cat_3338538"], "content": {
+    "notes": [
+      {"section": "specification", "text": "The listing specifies CAN. It does not identify the higher-level protocol."}
+    ]
+  }},
+  {"devices": ["cat_4336936"], "content": {
+    "notes": [
+      {"section": "specification", "text": "A secondary parts list associates this assembly with the GS420. The exact hardware equivalence remains unverified."}
+    ]
+  }},
+  {"devices": ["cat_5630598"], "content": {
+    "notes": [
+      {"section": "specification", "text": "Caterpillar lists PWM output. The available evidence does not confirm CAN communication or signal scaling for this part."}
+    ]
+  }},
+  {"devices": ["cat_5967347"], "content": {
+    "notes": [
+      {"section": "specification", "text": "This aluminum assembly appears in kit 642-3881. Its axis count and magnetic outputs are unconfirmed."}
+    ]
+  }},
+  {"devices": ["cat_6700535"], "content": {
+    "notes": [
+      {"section": "specification", "text": "The public listing does not establish electrical specifications or a replacement part."}
+    ]
+  }},
+  {"devices": ["trimble_gs510"], "content": {
+    "notes": [
+      {"section": "specification", "text": "The GS510 has a polyamide housing and a four-pin connector. Its measurement limits remain unverified."}
+    ]
+  }},
+  {"devices": ["trimble_gs520"], "content": {
+    "notes": [
+      {"section": "specification", "text": "The GS520 has an aluminum housing and a five-pin CAN connector."}
+    ]
+  }},
+  {"devices": ["hg4930aa51", "hg4930ba51", "hg4930ca51"], "content": {
+    "notes": [
+      {"section": "specification", "text": "The baseline uses factory-fresh walk coefficients. The ten-year profile uses the full-life table. These are distinct operating conditions. The model does not simulate aging between them."}
+    ]
+  }},
+  {"devices": ["hg1930aa50", "hg1930ba50", "hg1930ca50"], "content": {
+    "notes": [
+      {"section": "specification", "text": "The 2015 family table lists ±30 g and ±1,000 °/s. Honeywell also offers configuration-dependent ranges. Both profiles leave clipping disabled. The catalog uses 100 Hz guidance output. A 600 Hz control mode is also documented.", "title": "HG1930 configuration evidence"}
+    ]
+  }},
+  {"devices": ["hg1930aa50"], "content": {
+    "notes": [
+      {"section": "specification", "text": "Historical 1σ repeatability · gyro 1000 ppm · accelerometer 1000 ppm. Non-orthogonality 750 µrad on both triads. A fixed gain and a rigid mounting rotation would represent different errors."}
+    ]
+  }},
+  {"devices": ["hg1930ba50"], "content": {
+    "notes": [
+      {"section": "specification", "text": "Historical 1σ repeatability · gyro 800 ppm · accelerometer 1000 ppm. Non-orthogonality 750 µrad on both triads. A fixed gain and a rigid mounting rotation would represent different errors."}
+    ]
+  }},
+  {"devices": ["hg1930ca50"], "content": {
+    "notes": [
+      {"section": "specification", "text": "Historical 1σ repeatability · gyro 600 ppm · accelerometer 750 ppm. Non-orthogonality 500 µrad on both triads. A fixed gain and a rigid mounting rotation would represent different errors."}
+    ]
+  }},
+  {"devices": ["hg1930aa50", "hg1930ba50", "hg1930ca50"], "content": {
+    "notes": [
+      {"section": "specification", "text": "Case Studies in GNSS/INS Integration · p. 15 ↗", "url": "https://insidegnss.com/assets/webinar/201512/Inside-GNSS_Case-Studies-in-GNSS-INS-Integration_20151215.pdf#page=15"}
+    ]
+  }},
+  {"devices": ["hg1930ba50", "hg1930ca50"], "content": {
+    "notes": [
+      {"section": "specification", "text": "The December 2018 brochure (N61-1637-001-002, p. 2) gives standard maxima of 0.125 °/√h for roll and 0.09 °/√h for pitch and yaw. Superscripts 4 and 5 identify the axes. The family page lists 0.095 °/√h without resolving the discrepancy."}
+    ]
+  }},
+  {"devices": ["hg1930aa50", "hg1930ba50", "hg1930ca50"], "content": {
+    "notes": [
+      {"section": "specification", "text": "Honeywell family listing ↗", "url": "https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1930-inertial-measurement-unit"}
+    ]
+  }},
+  {"devices": ["hg1930ca50"], "content": {
+    "notes": [
+      {"section": "specification", "text": "NovAtel confirms these ranges and 100 Hz raw output for its CA50 integration. The ungraded Honeywell web figures of 0.025 °/h and 0.05 mg differ from the CA50 typical gyro instability of 0.25 °/h and acceleration repeatability of 0.5 mg."},
+      {"section": "specification", "text": "OEM-HG1930 · CA50 configuration, p. 2 ↗", "url": "https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/OEM-HG1930/OEM-HG1930.pdf#page=2"}
+    ]
+  }},
+  {"devices": ["hg9900"], "content": {
+    "notes": [
+      {"section": "specification", "text": "The available documentation identifies the HG9900 but does not establish the ordering suffix for this estimate."}
+    ]
+  }}
+]

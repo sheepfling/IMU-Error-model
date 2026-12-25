@@ -23,6 +23,7 @@ from .config import AxisConfig, ImuConfig, ProfileSource, SourceRole
 from .discovery import (
     Company, CompanyLink, DeviceKind, DeviceRelationship, PartNumber, Product, SensorTechnology, normalized,
 )
+from .presentation import DevicePresentation, packaged_presentations
 from .example_profiles import list_example_profiles, load_example_profile
 from .interfaces import ImuModelProtocol
 from .model import ImuModel
@@ -326,6 +327,7 @@ class Device:
     product: Product | None = None
     published: PublishedPerformance | None = None
     caveats: tuple[str, ...] = ()
+    presentation: DevicePresentation = field(default_factory=DevicePresentation)
 
     def __post_init__(self) -> None:
         if not self.name or "nominal" not in self.estimates:
@@ -576,6 +578,11 @@ class PackagedProfiles:
 
     def devices(self) -> Iterator[Device]:
         manifest = packaged_manifest()
+        presentation = packaged_presentations()
+        unknown = presentation.keys() - manifest.directory.products.keys()
+        if unknown:
+            raise ValueError(f"Unknown presentation devices: {sorted(unknown)}")
+        ####
         paths = list_example_profiles(None)
         if {Path(path).stem for path in paths} != set(manifest.directory.products):
             raise ValueError("product directory must cover all packaged profiles exactly")
@@ -640,7 +647,7 @@ class PackagedProfiles:
                 )
             ####
             yield Device(name, estimates, product=manifest.directory.products[name], published=published,
-                         caveats=spec.caveats)
+                         caveats=spec.caveats, presentation=presentation.get(name, DevicePresentation()))
         ####
     ####
 ####

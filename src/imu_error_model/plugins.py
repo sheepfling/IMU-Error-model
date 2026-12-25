@@ -17,6 +17,7 @@ from .devices import Catalog, Device, Estimate, ImuProfileProviderProtocol, cata
 from .discovery import Company, Product
 from .model import ImuModel
 from .config import ProfileDocument
+from .presentation import DevicePresentation
 from .profiles import _loaded_profile_from_document
 from .quantities import EvidenceKind, Specification
 
@@ -55,6 +56,7 @@ class ProfileEntry(Specification):
 class DeviceEntry(Specification):
     name: str = Field(min_length=1)
     product: Product
+    presentation: DevicePresentation = Field(default_factory=DevicePresentation)
     profiles: dict[str, ProfileEntry]
     caveats: tuple[str, ...] = ()
 
@@ -64,7 +66,7 @@ class DeviceEntry(Specification):
         ####
         labels = dict.fromkeys(("nominal", *self.profiles))
         estimates = {key: self.profiles[key].load(root) for key in labels}
-        return Device(self.name, estimates, product=self.product, caveats=self.caveats)
+        return Device(self.name, estimates, product=self.product, caveats=self.caveats, presentation=self.presentation)
     ####
 ####
 
@@ -165,6 +167,7 @@ def validate_catalog(index: Catalog, *, website: bool = False, relationships: bo
     index.companies()
     owners: dict[str, str] = {}
     for device in index.values():
+        device.presentation.check_profiles(device.name, device.profiles)
         identity = device.identity
         maker = identity.manufacturer or identity.vendor
         if website and owners.setdefault(identity.family.casefold(), maker) != maker:

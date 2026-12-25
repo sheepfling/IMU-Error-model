@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 from dataclasses import replace
+from functools import lru_cache
 from math import degrees
 from pathlib import Path
 from zlib import crc32
@@ -16,6 +17,7 @@ from pydantic import ValidationError
 
 from imu_error_model import Catalog, DeviceKind, DeviceIdentity, LoadedProfile, Parameter, ProfileOffering, ProfileSource, PublishedPerformance, ScenarioParameter, SourceRole, catalog
 from imu_error_model.config import AxisConfig, ProfileDocument
+from imu_error_model.presentation import DevicePresentation
 from imu_error_model.plugins import validate_catalog
 from imu_error_model.quantities import Specification
 
@@ -41,7 +43,22 @@ else:
 ####
 
 
+class DocumentLabels(Specification):
+    titles: dict[str, str]
+    edition_notes: dict[str, str]
+    parameters: dict[str, dict[str, str]]
+####
+
+
+@lru_cache(maxsize=1)
+def document_labels() -> DocumentLabels:
+    return DocumentLabels.model_validate(supplemental("document_labels"))
+####
+
+
 class Citation(Specification):
+    title: str | None = None
+    clarification: str | None = None
     source: ProfileSource
     supports: tuple[str, ...]
     history: str
@@ -104,10 +121,14 @@ def citations(row: ProfileOffering, checks: dict[str, Inspection],
     for url, source in sources.items():
         capture = str(source.snapshot_url) if source.snapshot_url else None
         timestamp = source.snapshot_time
+        inspection = checks.get(capture) if capture else None
+        labels = document_labels()
         result.append(Citation(
+            title=labels.titles.get(url),
+            clarification=labels.edition_notes.get(inspection.edition) if inspection and inspection.warning else None,
             source=source, supports=tuple(claims[url]), history=source.wayback_history,
             capture=capture, timestamp=timestamp.strftime("%Y-%m-%d %H:%M:%S UTC") if timestamp else None,
-            inspection=checks.get(capture) if capture else None, public_check=public.get(url),
+            inspection=inspection, public_check=public.get(url),
         ))
     ####
     return result
@@ -257,7 +278,47 @@ def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0
 ####
 
 
+class ResearchLinks(Specification):
+    """Bindings to reviewed local assets. Never infer applicability from a model prefix."""
+
+    assembly_part: str | None = None
+    protocol: str | None = None
+    resolution_sheet: bool = False
+    trace_keys: tuple[str, ...] = ()
+    power_cycles: bool = False
+    photo_edition: str | None = None
+    coefficient_study: str | None = None
+    legacy_successor: str | None = None
+    comparison_reference: str | None = None
+    converted_fields: tuple[str, ...] = ()
+####
+
+
+@lru_cache(maxsize=1)
+def research_links() -> dict[str, ResearchLinks]:
+    """Only reviewed identities can display a built-in study, assembly or photograph."""
+    links = {name: ResearchLinks.model_validate(binding) for name, binding in supplemental("research_links").items()}
+    parts = {a.part for a in ASSEMBLIES}
+    for name, binding in links.items():
+        device = catalog[name]
+        for target in (binding.legacy_successor, binding.comparison_reference):
+            if target and target not in catalog:
+                raise ValueError(f"{name}: unknown linked study {target}")
+            ####
+        ####
+        part = binding.assembly_part
+        if part and (part not in parts or not any(p.issuer == "Caterpillar" and p.number == part
+                                                 for p in device.identity.part_numbers)):
+            raise ValueError(f"{name}: assembly does not match the catalog identity")
+        ####
+    ####
+    return links
+####
+
+
 class DeviceRecord(Specification):
+    research_links: ResearchLinks
+    presentation: DevicePresentation
     external: bool = False
     identity: DeviceIdentity
     profiles: tuple[Entry, ...]
@@ -290,7 +351,8 @@ def device_records(rows: list[Entry], index: Catalog = catalog) -> list[DeviceRe
             ####
             seeds = tuple(sample_si(seed) for seed in range(64))
         ####
-        records.append(DeviceRecord(external=name not in catalog, identity=device.identity, profiles=tuple(profiles), seed_metrics=tuple(metrics),
+        records.append(DeviceRecord(presentation=device.presentation, research_links=research_links().get(name, ResearchLinks()),
+                                    external=name not in catalog, identity=device.identity, profiles=tuple(profiles), seed_metrics=tuple(metrics),
                                     controls=controls.sliders() if controls else {}, seeds_si=seeds))
     ####
     return records
@@ -346,7 +408,7 @@ def research_notes() -> dict:
             raise ValueError("Unexpected research link")
         ####
     ####
-    return dict(date=data["as_of"], devices=devices, sources=sources)
+    return dict(date=data["as_of"], devices=devices, sources=sources, labels=document_labels().parameters)
 ####
 
 

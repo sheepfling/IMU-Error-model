@@ -332,6 +332,25 @@ profile documents. Remove the example Python file for a data-only package.
 python -m imu_error_model.plugins schema
 ```
 
+### How device pages are assembled
+
+Every device has an optional `presentation` record. Its defaults use the
+model name, family and profile identifiers already supplied by the device.
+A new IMU appears in search, comparison and the directory without any
+presentation overrides.
+
+The built-in [presentation register](../src/imu_error_model/data/example_profiles/presentation.json)
+lists the exact devices reviewed for each group of notes, display labels
+or figure links. A note can apply to a specific profile. Figure page
+numbers apply only to the cited edition. The builder skips a figure when
+it cannot match a reviewed citation. The [research bindings](../examples/imu_profiles/research_links.json)
+associate specific devices with local studies, photographs and assembly
+records. Shared words in a model name do not qualify a device for those
+sources.
+
+Keep scientific values in the profile and evidence records. Display names
+and explanatory notes do not affect exported configurations or simulations.
+
 ### Install a trusted provider
 
 The [example project](../examples/catalog_plugin/pyproject.toml) packages

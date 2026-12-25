@@ -40,16 +40,19 @@ metadata:
     - url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2939372/"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20250210141728/https://pmc.ncbi.nlm.nih.gov/articles/PMC2939372/"
         - "https://web.archive.org/web/*/https://pmc.ncbi.nlm.nih.gov/articles/PMC2939372/"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC2939372%2F"
     - url: "https://entokey.com/vestibular-physiology/"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20251207042739/https://entokey.com/vestibular-physiology/"
         - "https://web.archive.org/web/*/https://entokey.com/vestibular-physiology/"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fentokey.com%2Fvestibular-physiology%2F"
     - url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10879882/"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20250202235530/https://pmc.ncbi.nlm.nih.gov/articles/PMC10879882/"
         - "https://web.archive.org/web/*/https://pmc.ncbi.nlm.nih.gov/articles/PMC10879882/"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC10879882%2F"
   tags: [ benchmark, vestibular_only ]

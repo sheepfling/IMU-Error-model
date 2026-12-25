@@ -479,6 +479,7 @@ function home(){
 const sourceKey=c=>c.inspection?.sha256||c.source.url;
 // Preserve document identity across model choices and manufacturer listings.
 function bibliography(box,rows,shared=false){
+ const pinned=editions;
  const docs=new Map();
  for(const r of rows){
   for(const c of r.citations){
@@ -501,29 +502,31 @@ function bibliography(box,rows,shared=false){
  filtered.forEach(({c,devices,claims,editions,sources},index)=>{
   const item=node(refs,'article','');item.id='ref-'+(index+1);
   const u=new URL(c.source.url);
-  const name=c.inspection?.edition||[...editions][0]||
+  const pdf=pinned[c.source.url.split('#')[0]];
+  const name=pdf?.edition||c.inspection?.edition||[...editions][0]||
    (u.pathname.endsWith('/HG1700-SPAN58.pdf')?'NovAtel UIMU-HG1700-AG58 · D10152 v15, May 2023':null)||
    (u.hostname==='parts.cat.com'?'Cat '+u.pathname.split('/').pop():
     u.pathname.includes('hg9900-inertial-measurement-unit')?'Honeywell HG9900 inertial measurement unit':u.hostname);
   node(item,'strong','['+(index+1)+'] '+role(c)+' · '+name);
   editions.delete(name);
-  node(item,'small',[u.hostname===name?null:u.hostname,...editions,'Reviewed '+c.source.date,c.timestamp?'Captured '+c.timestamp.slice(0,10):'No dated capture',shared?countLabel(devices.size,'device'):''].filter(Boolean).join(' · '));
+  node(item,'small',[u.hostname===name?null:u.hostname,...editions,'Reviewed '+c.source.date,c.timestamp?(pdf?'Earlier capture · '+c.inspection.edition:'Captured '+c.timestamp.slice(0,10)):pdf?.matching_capture?pdf.match:alternatePages[c.source.url]?'Alternate URL':'No dated capture',shared?countLabel(devices.size,'device'):''].filter(Boolean).join(' · '));
   if(c.inspection?.warning&&c.inspection.edition==='ADIS16575/76/77 Rev 0')
    node(item,'small','The archive contains Rev 0. The ordering variants and random walks also agree with Rev A.');
   const bar=node(item,'div','','links');
-  historical(bar,c);link(bar,c.source.url,'Live source ↗');
+  editionLinks(bar,c);historical(bar,c);link(bar,c.source.url,'Live source ↗');
   if(c.history)link(bar,c.history,'Archive history ↗');
   const meta=fold(item,'Citation details');
   node(meta,'small',[...claims].join(' · '));
   if(c.inspection?.warning)node(meta,'small',c.inspection.warning);
   if(c.public_check)node(meta,'small',c.public_check.result+' · '+c.public_check.checked_on);
   for(const other of sources.values()){
-   if(other!==c){
+   if(other.source.url!==c.source.url){
     const links=node(meta,'div','','links');
-    historical(links,other);link(links,other.source.url,'Alternate source ↗');
+    editionLinks(links,other);historical(links,other);link(links,other.source.url,'Alternate source ↗');
    }
    node(meta,'code',other.source.url);
   }
+  if(pdf)node(meta,'small',pdf.edition+' · Checked '+pdf.checked_on+' · SHA-256 '+pdf.sha256);
   if(c.inspection)node(meta,'small','Inspected '+c.inspection.inspected_on+' · SHA-256 '+c.inspection.sha256);
  });
 }

@@ -14,6 +14,7 @@ metadata:
     - url: "https://www.sbg-systems.com/imu/pulse-40/"
       date: "2025-05-01"
       archive_urls:
+        - "https://web.archive.org/web/20260615140834/https://www.sbg-systems.com/imu/pulse-40/"
         - "https://web.archive.org/web/*/https://www.sbg-systems.com/imu/pulse-40/"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fwww.sbg-systems.com%2Fimu%2Fpulse-40%2F"
     - url: "https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications"

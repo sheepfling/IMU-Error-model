@@ -48,9 +48,42 @@ def test_hardware_documentation_coverage() -> None:
     }
     register = Path(__file__).resolve().parents[1] / "examples/imu_profiles/archive_checks.json"
     checks = json.loads(register.read_text(encoding="utf-8"))
-    assert set(checks) == captures
+    pages = {str(s.snapshot_url) for s in catalog["hg9900"].documentation if s.role == SourceRole.SPECIFICATION and s.snapshot_url}
+    assert len(pages) == 1
+    assert set(checks) == captures - pages
     assert set(json.loads(register.with_name("public_checks.json").read_text())) == public_urls
     assert all(len(item["sha256"]) == 64 and item["edition"] for item in checks.values())
     assert all(s.snapshot_url is None for s in catalog["trimble_gs510"].documentation)
     assert any(s.snapshot_url for s in catalog["trimble_gs520"].documentation)
+####
+
+
+def test_supplemental_editions_and_alternate_pages() -> None:
+    from examples.catalog_explorer import citations, registers, supplemental
+
+    register = Path(__file__).resolve().parents[1] / "examples/imu_profiles/archive_checks.json"
+    checks = json.loads(register.read_text(encoding="utf-8"))
+    records = registers()
+    urls = {str(c.source.url).split("#")[0] for r in catalog.offerings() for c in citations(r, *records)}
+    editions = supplemental("pdf_editions")
+    assert set(editions) <= urls
+    for url, item in editions.items():
+        capture = item.get("matching_capture")
+        if capture:
+            archived = checks[capture]
+            if item["match"] == "Identical PDF bytes":
+                assert archived["sha256"] == item["sha256"]
+            else:
+                assert item["edition"].endswith(archived["edition"])
+                assert "144 dpi" in item["match"]
+            ####
+        ####
+        if "SBG-Pulse-" in url:
+            assert not capture
+            assert all(item["sha256"] != c["sha256"] for c in checks.values())
+        ####
+    ####
+    pages = supplemental("alternate_pages")
+    assert set(pages) <= urls
+    assert all(link.startswith("https://web.archive.org/web/") for link in pages.values())
 ####

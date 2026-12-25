@@ -419,6 +419,14 @@ archive history searches. The builder checks any files already cached in
 link requires a matching SHA-256 file named `<digest>.pdf`. Keep that
 folder beside the HTML to use these links offline. No PDFs are embedded.
 
+The [additional PDF register](../examples/imu_profiles/pdf_editions.json)
+pins other retrieved editions by digest. A matching archive uses identical
+bytes or, where recorded, matching printed edition, extracted text and
+all pages rendered at 144 dpi. The link identifies the archived copy even
+when another host serves the live PDF. Earlier captures remain separate
+when the revision differs. An alternate page capture identifies a changed
+URL and makes no claim of identical content.
+
 ### Inspect a device
 
 Under **Error characterization**, select a parameterization or a

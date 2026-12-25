@@ -295,13 +295,20 @@ def pack_device(device: DeviceRecord) -> dict:
 ####
 
 
+def supplemental(name: str) -> dict:
+    return json.loads(Path(__file__).with_name("imu_profiles").joinpath(name + ".json").read_text(encoding="utf-8"))
+####
+
+
 def local_pdfs(directory: Path) -> list[str]:
     checks, _ = registers()
     verified = []
-    for inspection in checks.values():
-        path = directory / f"{inspection.sha256}.pdf"
-        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == inspection.sha256:
-            verified.append(inspection.sha256)
+    digests = {inspection.sha256 for inspection in checks.values()}
+    digests.update(entry["sha256"] for entry in supplemental("pdf_editions").values())
+    for digest in sorted(digests):
+        path = directory / f"{digest}.pdf"
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
+            verified.append(digest)
         ####
     ####
     return verified
@@ -359,6 +366,8 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
     ####
     payload = json.dumps({
         "familyWalk": family_walk,
+        "editions": supplemental("pdf_editions"),
+        "alternatePages": supplemental("alternate_pages"),
         "studies": figure_studies(),
         "datasetDir": dataset_dir.name if dataset_dir else None,
         "local": local_pdfs(Path("artifacts/source-pdfs")) if dataset_dir else [],

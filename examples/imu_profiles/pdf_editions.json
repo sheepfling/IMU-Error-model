@@ -1,0 +1,77 @@
+{
+  "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf": {
+    "edition": "HG1700 N61-1619-000-001 Jun 2018",
+    "sha256": "2c9dc7f5b6575e8a30626d6b566eb84fa02e193b0b6655a08403e81d0ca9d104",
+    "checked_on": "2026-12-25"
+  },
+  "https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/GCS%20Parts%204-12-25.pdf": {
+    "edition": "GCS Part Numbers",
+    "sha256": "08cd3d6e73222dd75e4a6d4368fafa7c3d4cfa368e3b6f2fd3975e66d5939ca8",
+    "checked_on": "2026-12-25"
+  },
+  "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf": {
+    "edition": "HG1120 N61-1524-000-004 Mar 2018",
+    "sha256": "73ae50906fdb825e6db5b5dab23ac49fb070191fff194e399d031bd836a00786",
+    "checked_on": "2026-12-25"
+  },
+  "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf": {
+    "edition": "HG1930 N61-1637-001-002 Dec 2018",
+    "sha256": "53e500c40ad8756c803578400e44e22a964633c780c07d739b510166b7ee7854",
+    "checked_on": "2026-12-25",
+    "matching_capture": "https://web.archive.org/web/20250909134043/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf",
+    "match": "Identical extracted text and every page rendered at 144 dpi"
+  },
+  "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-v1-en.pdf": {
+    "edition": "HG4930 S-Class N61-2067-000-012 Oct 2019",
+    "sha256": "7d326337995da4963295a08e67fe339ec098f1b0b0a3d7320e65655f6e4e24e7",
+    "checked_on": "2026-12-25",
+    "matching_capture": "https://web.archive.org/web/20260310055546/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+    "match": "Identical extracted text and every page rendered at 144 dpi"
+  },
+  "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-20-MK072EN.pdf": {
+    "edition": "Pulse-20 MK072EN v1.1 Feb 2026",
+    "sha256": "5dfa460e19842a92cdad090242719bb81b519844c30f082fde468f365ffd61ab",
+    "checked_on": "2026-12-25"
+  },
+  "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf": {
+    "edition": "Pulse-40 V2 MK012EN v2.1 Aug 2026",
+    "sha256": "08dbf85b693e8c7e995dd87b61c59f8c6bbdeef5424e9a3c8e4adf7b4bc1f7d4",
+    "checked_on": "2026-12-25"
+  },
+  "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf": {
+    "edition": "Pulse-80 MK062EN v2.1 Oct 2026",
+    "sha256": "6d817e9a1827b20a04a5708259f569caff6ec7aa07a3270c57a5726b72a7498a",
+    "checked_on": "2026-12-25"
+  },
+  "https://s7d2.scene7.com/is/content/Caterpillar/CM20210611-94f33-bd548": {
+    "edition": "Cat 554-8938 declaration May 2021",
+    "sha256": "5288f18a6514f1694cc9de268f88debf3838c66721b1af10425f255606e83d9b",
+    "checked_on": "2026-12-25"
+  },
+  "https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf": {
+    "edition": "Trimble Part Numbers +",
+    "sha256": "f6e1090f87bed24f8f5b65c4f7d51045c849c70b11ee9ec2c7b04ad7adf15cfc",
+    "checked_on": "2026-12-25"
+  },
+  "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf": {
+    "edition": "N61-1619-000-002 Feb 2022",
+    "sha256": "47a2bad4ca08d86788fa3aa9afcd1f85def8397f74a10162e1a8b5f7ee2120e9",
+    "checked_on": "2026-12-25",
+    "matching_capture": "https://web.archive.org/web/20260313193946/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf?download=false",
+    "match": "Identical PDF bytes"
+  },
+  "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf": {
+    "edition": "N61-2474-000-001 Jun 2021",
+    "sha256": "a3b0ca56b2d7ddef148dcb793a933f8f6609b9ea1e12b42e01425b663b0fcf84",
+    "checked_on": "2026-12-25",
+    "matching_capture": "https://web.archive.org/web/20260310204958/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false",
+    "match": "Identical PDF bytes"
+  },
+  "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf": {
+    "edition": "N61-2427-000-001 Mar 2021",
+    "sha256": "e3ad31c49e071415ae1f1da67bf426995d7c31d7706ebbfc5b11df3475e466a4",
+    "checked_on": "2026-12-25",
+    "matching_capture": "https://web.archive.org/web/20260312111232/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+    "match": "Identical PDF bytes"
+  }
+}

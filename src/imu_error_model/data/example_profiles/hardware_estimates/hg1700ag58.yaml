@@ -27,6 +27,7 @@ metadata:
       date: "2026-12-24"
       role: datasheet
       archive_urls:
+        - "https://web.archive.org/web/20260626201500/https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1700-SPAN58/HG1700-SPAN58.pdf"
         - "https://web.archive.org/web/*/https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1700-SPAN58/HG1700-SPAN58.pdf"
     - url: "https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit"
       date: "2026-02-23"

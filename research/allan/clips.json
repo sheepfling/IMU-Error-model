@@ -67,7 +67,8 @@
     "bd64757b8f310fe417083a5b163fce2565e5f85f97ea2a31a18c4273fb0dcad3": {
       "url": "https://media.digikey.com/pdf/data%20sheets/honeywell%20pdfs/hg4930_perfandenvriomanual_jul2017.pdf",
       "edition": "HG4930 N61-1775-000-000 June 2017",
-      "format": "pdf"
+      "format": "pdf",
+      "archive": "https://web.archive.org/web/20240415131731/https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf"
     },
     "64cf6906255cc6d2d8f3aeae5f662b73a78c0c70080d8128884ce6ecf48ff012": {
       "edition": "N61-1524-000-005 Oct 2019",

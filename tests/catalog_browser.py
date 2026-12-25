@@ -298,7 +298,7 @@ def check(path: Path, channel: str | None) -> None:
         assert result["charts"] == len(paths) * 7
         assert result["archives"] > 0
         for local in result["local"]:
-            assert (path.parent / local).is_file()
+            assert (path.parent / local.split("#")[0]).is_file()
         ####
         assert not errors, errors[:2]
         print(

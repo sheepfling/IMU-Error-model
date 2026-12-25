@@ -119,6 +119,12 @@
     "sha256": "7f904aec7d6b0b4a68b5038da1c29ee2919d895c07a1fd2c697346159e5d3fc9",
     "warning": ""
   },
+  "https://web.archive.org/web/20260626201500/https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1700-SPAN58/HG1700-SPAN58.pdf": {
+    "edition": "NovAtel UIMU-HG1700-AG58 D10152 v15 May 2023",
+    "inspected_on": "2026-12-25",
+    "sha256": "b2385b85abb616021ed51e7aed43b1e241b39590a86d58858849ca86555a526e",
+    "warning": ""
+  },
   "https://web.archive.org/web/20261005040859/https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf": {
     "edition": "N61-3380-000-000 Dec 2025",
     "inspected_on": "2026-12-24",

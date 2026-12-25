@@ -21,7 +21,7 @@ TOP_LEVEL_ALLOWLIST = {Path("README.md"), Path("CHANGELOG.md")}
 # Public documentation URLs may contain the word "manual" in their paths.
 PUBLIC_GUIDE = re.compile(
     r"https://support\.sbg-systems\.com/sc/imu/[\w.-]+/[\w-]+-user-manual(?=/|\")"
-    r"|https://media\.digikey\.com/pdf/data%20sheets/honeywell%20pdfs/hg4930_perfandenvriomanual_jul2017\.pdf"
+    r"|(?i:https://media\.digikey\.com/pdf/data%20sheets/honeywell%20pdfs/hg4930_perfandenvriomanual_jul2017\.pdf)"
 )
 FORBIDDEN = re.compile(r"INBOX/|research/sources/|manual|source document", re.IGNORECASE)
 LINK = re.compile(r"(?<!!)\[[^]]*]\(([^)]+)\)")

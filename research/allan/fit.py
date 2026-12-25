@@ -9,11 +9,28 @@ from pydantic import BaseModel, ConfigDict
 from examples.catalog_allan import density_covariance, ensemble, predictions
 from examples.catalog_experiments import ou_variance
 from imu_error_model import AxisConfig, ImuConfig, catalog
-from imu_error_model.config import ProfileDocument
+from imu_error_model.config import ProfileDocument, ProfileSource
 from imu_error_model.processes import flicker_component_parameters
 
 HERE = Path(__file__).parent
 UNITS = {"°/h": np.pi / 648000, "µg": 9.80665e-6, "µm/s²": 1e-6}
+
+
+class PulseFigure(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    devices: list[str]
+    sensor: str
+    sha256: str
+    tau_s: list[float]
+    values: dict[str, list[float]]
+
+    condition: str
+    unit: str
+
+    image_url: str
+    edition: str
+    log_ticks: dict
+    pixels: list[tuple[int, float, float, float]]
 
 
 class Figure(BaseModel):
@@ -30,11 +47,13 @@ class Figure(BaseModel):
     log10_bounds: tuple[float, float, float, float]
     tau_s: list[float]
     values: dict[str, list[float]]
+
+
 ####
 
 
 class Fit(BaseModel):
-    figure: Figure
+    figure: Figure | PulseFigure
     process: str
     sigma_si: float
     white_si: list[float]
@@ -51,12 +70,16 @@ class Fit(BaseModel):
     analytical: dict[str, list[float]]
     simulation_tau_s: list[float] = []
     median: dict[str, list[float]] = {}
+
+
 ####
 
 
 def rms(ratio):
     """Log RMS in decades. Equal weights across axes and log-time samples."""
     return float(np.mean(np.log10(ratio) ** 2) ** 0.5)
+
+
 ####
 
 
@@ -70,10 +93,12 @@ def reference(axis, tau):
         result += v * (ou_variance(tau, axis.bias_correlation_time, 1.0) if axis.bias_correlation_time else tau / 3)
     ####
     return result
+
+
 ####
 
 
-def fit(axis: AxisConfig, f: Figure):
+def fit(axis: AxisConfig, f: Figure | PulseFigure):
     tau = np.array(f.tau_s)
     # No claim of axis-specific behavior for unlabeled ADIS16470 traces.
     y = np.array([f.values.get(a, f.values.get("unspecified")) for a in "XYZ"]) * UNITS[f.unit]
@@ -137,11 +162,14 @@ def fit(axis: AxisConfig, f: Figure):
         accepted=accept,
         analytical={a: v.tolist() for a, v in zip("XYZ", pred / UNITS[f.unit], strict=True)},
     )
+
+
 ####
 
 
 def run():
     figures = [Figure.model_validate(f) for f in json.loads((HERE / "points.json").read_text())]
+    figures.extend(PulseFigure.model_validate(f) for f in json.loads((HERE / "pulse_points.json").read_text()))
     results = {}
     for name in sorted({n for f in figures for n in f.devices}):
         p = catalog[name].resolve()
@@ -176,6 +204,13 @@ def run():
                     factor
                 )
                 residuals.extend(median[ix] / np.exp(expected))
+                if isinstance(f, PulseFigure):
+                    # Interpolate simulation medians to observed ticks, never across missing pixels.
+                    observed = np.array(f.tau_s)
+                    use = (observed >= runs.tau[0]) & (observed <= runs.tau[-1])
+                    estimated = np.exp(np.interp(np.log(observed[use]), np.log(runs.tau), np.log(median)))
+                    validation.extend(estimated / np.asarray(f.values[a])[use])
+                    continue
                 # Evaluate the printed curve at empirical times only inside its support.
                 validation.extend(
                     median[ix]
@@ -189,12 +224,18 @@ def run():
             trial.empirical_error = rms(validation)
             trial.simulation_vs_prediction = rms(residuals)
         ####
+        image_sources = tuple(
+            ProfileSource.model_validate({"url": t.figure.image_url, "date": "2026-12-25"})
+            for t in fits.values()
+            if isinstance(t.figure, PulseFigure)
+        )
         document = ProfileDocument(
             model_name=p.model_name + "_FIGURE_FIT",
             sample_period_s=dt,
             metadata=p.metadata.model_copy(
                 update={
                     "revision": "figure-fit-v1",
+                    "sources": p.metadata.sources + image_sources,
                     "active": False,
                     "tags": (*(tag for tag in p.metadata.tags if tag != "white_noise_only"), "experimental_fit"),
                 }
@@ -247,7 +288,7 @@ def run():
                     [
                         name,
                         sensor,
-                        f["figure"],
+                        f.get("figure", f.get("image_url")),
                         min(f["tau_s"]),
                         max(f["tau_s"]),
                         t["process"],
@@ -267,6 +308,8 @@ def run():
         ####
     ####
     (HERE / "fits.json").write_text(json.dumps(results, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+
+
 ####
 
 

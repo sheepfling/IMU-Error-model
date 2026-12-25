@@ -97,12 +97,12 @@ Even-indexed points train the candidate. Odd-indexed points screen it.
 These correlated points from the same printed curve cannot validate a
 population of sensors. The engineering screen requires RMS below 0.15
 decades and at least a 20% improvement over both current and white-only
-models. A time constant at either search boundary fails. Thirteen devices
+models. A time constant at either search boundary fails. Thirteen Analog Devices models
 pass on both channels. The acceleration fits for 16500, 16501, 16507-1/-2/-3
 and 16577-2/-3 reach the upper bound. Their diagnostics remain visible
 and profile exports are withheld.
 
-The simulation columns compare the median of 21 independent native-block
+For Analog Devices the simulation columns compare the median of 21 independent native-block
 runs per scale against the figure and analytical candidate at the same
 averaging times, using log interpolation of the references inside their
 support. See [the estimator and covariance contract](../../docs/catalog.md#reading-the-multiscale-allan-plots).
@@ -124,7 +124,45 @@ factor of about 1.26. Short and long time residuals can differ substantially.
   data and current sheet.
   The earlier local MK062EN v1.2 (March 2025) reports 0.012 °/√h and
   0.05 °/h. No August 2025 edition was verified here. Neither combination
-  identifies a correlation time or flicker band. No fit was generated.
+  identifies a correlation time or flicker band. The figure study uses the current baseline.
+
+## Pulse mean traces
+
+[Pulse readings](pulse_points.json) retain the image URL, hash, log ticks,
+original pixel rows in x, X, Y, Z order and calibrated values in seconds
+and °/h or µg. The extraction samples every 72 horizontal pixels, seeking a
+jointly visible point within 28 pixels. Each mean must have at least two
+colored pixels and near-linear support in 21 of 25 adjacent columns.
+This rejects dotted spread curves. Overlap removes some short-time
+observations, especially for the Pulse-80 gyro. The selected times are
+uneven. Each retained training point has equal weight.
+
+| Figure | XYZ times | Sampled range (s) | Baseline → candidate held-out log RMS |
+| --- | ---: | ---: | ---: |
+| Pulse-20 acceleration | 24 | 0.0076–3235 | 0.455 → 0.080 |
+| Pulse-20 gyro | 15 | 0.102–3297 | 0.951 → 0.046 |
+| Pulse-40 V2 acceleration | 18 | 0.00837–4821 | 0.669 → 0.136 |
+| Pulse-40 V2 gyro | 16 | 0.00992–5735 | 0.383 → 0.179 |
+| Pulse-80 acceleration | 24 | 0.165–13256 | 0.647 → 0.078 |
+| Pulse-80 gyro | 13 | 10.7–13290 | 0.779 → 0.078 |
+
+The gyro screen fails for Pulse-40 V2. At 0.00992 s the configured
+0.08 °/√h walk predicts about 48 °/h. The three plotted means are
+approximately 33, 35 and 21 °/h. White noise alone exceeds 28 of 48
+readings. Independent additive bias cannot close that gap. The available
+figure does not establish filtering, test settings or a replacement walk.
+Pulse-20 gyro also shows a short-time mismatch despite passing overall.
+For Pulse-80 the shared images cannot independently validate both packages
+or establish the gyro response below 10.7 s from this extraction.
+
+All passing channels selected the same assumed flicker band. This does
+not establish a physical mechanism. For Pulse simulation-to-figure scores
+we log-interpolate simulation medians at retained times within the simulated
+domain. We never interpolate missing manufacturer readings. The simulation
+uses 21 runs per scale. Shifting all readings by ±2 pixels horizontally
+and vertically in all four combinations preserves each screen decision.
+This checks coordinate sensitivity only. Trace identification, line width,
+shared data and unreported test conditions add uncertainty.
 
 ## Characterization clips
 
@@ -163,17 +201,19 @@ can vary by renderer version. Native attachments are copied byte for byte.
   curves were verified in these sources.
 
 - **Analog Devices** crops use the original frames in [points.json](points.json).
-  The figure study below documents interpretation and fitting limits.
+  The figure study above documents interpretation and fitting limits.
 
 ## Reproduction
 
 Run from the repository root in the project environment with the package
-installed. Only the first command requires the hash-matched local PDFs
-under artifacts/source-pdfs and optional PyMuPDF. The committed digitization
-allows the other steps to run offline without a PDF dependency.
+installed. The first two commands regenerate readings from hash-matched
+PDFs and images using PyMuPDF and Pillow respectively. Run the clip
+step above first to populate the caches. Inspect the marked points under
+`artifacts/pulse-review`. With committed readings, start at the audit step.
 
 ```sh
 python research/allan/digitize.py
+python -m research.allan.pulse
 python -m research.allan.audit
 python -m research.allan.fit
 python -m scripts.ci catalog

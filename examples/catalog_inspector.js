@@ -775,8 +775,12 @@ function devicePage(box,r){
    node(line,'strong',sensor==='gyro'?'Gyroscope':'Accelerometer');
    const url=c&&(localPdf(c)||c.capture||c.source.url);
    const label='Rev. '+f.revision+' · p. '+f.page+' · Fig. '+f.figure;
-   if(url)link(line,url.split('#')[0]+'#page='+f.page,label+' ↗');else node(line,'span',label);
+   if(f.image_url)link(line,f.image_url,f.edition+' · original plot ↗');
+   else if(url)link(line,url.split('#')[0]+'#page='+f.page,label+' ↗');
+   else node(line,'span',label);
    node(evidence,'small',f.condition+' · '+numberLabel(f.tau_s[0])+'–'+numberLabel(f.tau_s.at(-1))+' s · '+(f.values.unspecified?'Axis unspecified':'X, Y and Z fitted jointly')+(f.devices.length>1?' · Shared figure across variants':''));
+   if(f.image_url)node(evidence,'small',f.tau_s.length+' sampled times · overlapping traces omitted where the three means could not be separated. '+(t.accepted?'Passed the fit screen.':'Failed the fit screen.'));
+   if(f.image_url&&sensor==='gyro'&&r.identity.name==='sbg_pulse_40_v2')node(evidence,'small','At short averaging times the baseline white contribution already exceeds the plotted gyro means, especially on Z. Adding independent bias cannot lower that prediction. The cause remains unresolved.');
    node(evidence,'small',t.process+' · '+(t.correlation_s?'stationary σ ':'Allan target ')+numberLabel(t.sigma_si)+(sensor==='gyro'?' rad/s':' m/s²')+(t.correlation_s?' · correlation time '+numberLabel(t.correlation_s)+' s':' · assumed 16-component band, 1–10,000 s'));
    node(evidence,'small','Held-out RMS error in log₁₀ deviation · baseline '+numberLabel(t.baseline_error)+' · candidate '+numberLabel(t.validation_error)+(t.boundary?' · Time constant reached the search limit.':''));
   }

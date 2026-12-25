@@ -480,7 +480,7 @@ clipping. The browser renders SVG without Matplotlib.
 
 See the [profile coverage audit and figure study](../research/allan/README.md)
 for the full term inventory, digitization procedure and fit scores.
-On supported Analog Devices pages, diamonds trace the published figure.
+On supported Analog Devices and SBG Pulse pages, diamonds trace the published figure.
 Use **Toggle experimental fit** to overlay a separate stationary model.
 Downloads of experimental profiles are separate from catalog exports.
 The homepage compares only the white contribution for all three devices.

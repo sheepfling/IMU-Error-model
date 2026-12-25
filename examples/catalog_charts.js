@@ -114,7 +114,7 @@ function tracesFor(rows,datasets,title,view,extended){
    if(study&&rows.length===1){
     const fit=study.fits[channel.startsWith('Gyro')?'gyro':'accel'];
     const f=fit.figure;
-    const basis='Analog Devices Rev. '+f.revision+' · Fig. '+f.figure+' · '+f.condition+' · digitized from PDF paths, approximate. Fits use baseline white noise.';
+    const basis=f.image_url?f.edition+' · '+f.condition+' · digitized from the original image. Fits use baseline white noise.':'Analog Devices Rev. '+f.revision+' · Fig. '+f.figure+' · '+f.condition+' · digitized from PDF paths, approximate. Fits use baseline white noise.';
     for(const [name,series] of Object.entries(fit.overlays)){
      const simulated=name==='Fit simulation median',published=name==='Digitized figure';
      if(simulated&&!multiscale)continue;

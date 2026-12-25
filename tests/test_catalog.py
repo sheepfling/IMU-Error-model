@@ -80,6 +80,20 @@ def test_explorer_embeds_validated_family() -> None:
     assert 'data-start="/device/trimble_gs520"' in page
     encoded = page.split("atob('", 1)[1].split("'", 1)[0]
     devices = json.loads(gzip.decompress(base64.b64decode(encoded)))["devices"]
+    for device in devices:
+        for profile in device["profiles"]:
+            for channel, values in profile["channels"].items():
+                sensor, axis = channel.split()
+                keys = ("arw", "gyro_noise") if sensor == "Gyro" else ("vrw", "accel_noise")
+                for key, metric in zip(keys, ("walk", "density"), strict=True):
+                    params = profile["parameters"]
+                    component = key + "_" + axis.lower()
+                    name = component if component in params else key
+                    assert params[name]["default"] == pytest.approx(values[metric], rel=1e-12, abs=1e-14)
+                ####
+            ####
+        ####
+    ####
     models = {d["identity"]["model_name"] for d in devices if d["controls"] and len(d["seeds_si"]) == 64}
     assert all(load_example_profile(name).model_name in models for name in profile_families()["trimble_earthworks"])
     assert all(part.model_name in models for part in (catalog[name].resolve() for name in catalog if name.startswith("cat_")))

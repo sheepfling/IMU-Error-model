@@ -465,9 +465,18 @@ intervals describe sampling error under the chosen model only.
 The catalog compares baseline X-axis walk across multi-device families.
 Select a family or manufacturer to compare individual devices.
 Search matches part numbers, aliases, families, tags and device names.
-The **Compare** page aligns two to four configurations on common axes.
-To compare methods, select the same device twice with different profiles.
-A dash indicates a missing value.
+Family bars start at zero and scale independently for angular and velocity
+random walk. The preview groups analytical predictions only when their
+component curves, time grids and totals match. **Figure data** lists
+the individual profiles and the averaging times for each series.
+
+Use **Add device** on **Compare** to choose up to four profiles, including
+different profiles of one sensor. **Show differences only** compares raw
+values, units, evidence classifications and distribution bounds. A dash
+indicates a missing value. The URL retains the selection, filter, sensor
+and axis. For example, open
+`#/compare/ADIS16470~nominal/ADIS16470~band_density?diff=1&view=Accel+Z`.
+Select an evidence marker to inspect the source or calculation.
 
 Hover for a crosshair and numerical values. Toggle a channel or reference
 in the legend. Use Ctrl + wheel, pinch, or **Zoom in** in the chart menu,

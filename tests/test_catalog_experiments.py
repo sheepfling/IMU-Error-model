@@ -19,6 +19,9 @@ from imu_error_model.processes import FlickerBiasProcess
 def test_frames_and_rate_transfer() -> None:
     frame = frames(90, 0)
     assert "10.0 °/s" in frame.caption
+    assert frame.arrow_angles is not None and frame.mount_outline is not None
+    np.testing.assert_allclose(frame.arrow_angles, [-90, 0, 0], atol=1e-12)
+    np.testing.assert_allclose(frame.mount_outline[0], [0.32, -0.46], atol=1e-12)
     np.testing.assert_allclose(frame.plots[0].extra_x["Body X"], [0.0, 0.0], atol=1e-15)
     np.testing.assert_allclose(frame.plots[0].lines["Sensor X"], [0.0, 1.0])
     for scale, bias, radial, y in [(0, 0.0, 0, 0), (10, -0.4, 0, 0), (-10, 0.4, 10, 3)]:

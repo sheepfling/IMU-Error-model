@@ -8,6 +8,7 @@ function experiment(parent,id){
  const legend=node(figure,'div','','axes');
  const panel=node(figure,'div','','figures');
  const caption=node(figure,'figcaption','');
+ if(id==='analysis')expandControl(controls,figure,'Allan deviation and spectrum');
  caption.setAttribute('aria-live','polite');
  const meta=fold(figure,'Figure data and controls');
  const info=node(meta,'small','');
@@ -50,14 +51,22 @@ function experiment(parent,id){
     host.setAttribute('role','img');host.setAttribute('aria-label',p.unit+' versus '+p.xlabel+' · '+Object.keys(p.lines).join(', '));
     const chart=chartInstance(host);
     const vector=id==='frames',fixed=vector||p.scatter;
-    const axis=(label,side)=>({...axisOptions(label,p.log?'log':'linear',side),...(fixed?{min:vector?-1.1:-4,max:vector?1.1:4}:{})});
+    const axis=(label,side)=>({...axisOptions(label,p.log?'log':'linear',side),...(vector&&side==='y'?{nameGap:34}:{}),...(fixed?{min:vector?-1.1:-4,max:vector?1.1:4}:{})});
     const series=Object.entries(p.lines).map(([name,y],i)=>{
      const x=p.extra_x[name]||p.x;
      return {name,type:p.scatter&&!i?'scatter':'line',symbolSize:4,showSymbol:vector,color:color(name),
       lineStyle:{width:name==='Combined'?2.6:1.8,type:component(name)?'dotted':p.references.includes(name)||name==='Ideal'?'dashed':'solid'},
       data:y.map((v,j)=>p.log&&(x[j]<=0||v<=0)?null:[x[j],v])};
     });
-    chart.setOption({animation:false,grid:{left:73,right:22,top:18,bottom:51},xAxis:{...axis(p.xlabel,'x'),...(p.log?{min:'dataMin',max:'dataMax'}:{})},yAxis:axis(p.unit,'y'),
+    if(vector){
+     series.forEach((trace,i)=>{
+      trace.symbol='arrow';trace.symbolSize=11;
+      trace.data=[{value:trace.data[0],symbol:'none'},{value:trace.data[1],symbolRotate:current.arrow_angles[i]}];
+     });
+     series.unshift({type:'line',silent:true,showSymbol:false,data:current.mount_outline,
+      lineStyle:{color:'#617187',width:1.5,type:'dashed'},tooltip:{show:false}});
+    }
+    chart.setOption({animation:false,grid:vector?{left:54,right:26,top:22,bottom:58}:{left:73,right:22,top:18,bottom:51},xAxis:{...axis(p.xlabel,'x'),...(p.log?{min:'dataMin',max:'dataMax'}:{})},yAxis:axis(p.unit,'y'),
      tooltip:{trigger:fixed?'item':'axis',renderMode:'richText',confine:true,axisPointer:crosshair(),
       formatter:items=>[items].flat().map(a=>a.seriesName+' · '+p.xlabel+' '+numberLabel(a.value[0])+' → '+numberLabel(a.value[1])+' '+p.unit).join('\n')},
      legend:{show:false},series,dataZoom:fixed?[]:[{type:'inside',zoomOnMouseWheel:'ctrl',preventDefaultMouseMove:false}]});
@@ -111,13 +120,19 @@ function readingGuide(box){
   ['Quantization','Round to discrete levels','electronics'],
   ['Encode','Multiply by Δt and output scales','output'],
   ['Report increments','Deliver Δv and Δθ to the caller','integration']];
- stages.forEach(([title,description,id],i)=>{
-  const a=guideLink(path,'',id);node(a,'small',String(i+1).padStart(2,'0')+' →');node(a,'strong',title);node(a,'span',description);
- });
+ for(const [title,start,end] of [['Ideal measurement',0,3],['Physical sensor errors',3,5],['Output electronics and reporting',5,9]]){
+  const phase=node(path,'div','','phase');
+  node(phase,'h3',title);
+  for(let i=start;i<end;i++){
+   const [stage,description,id]=stages[i];
+   const a=guideLink(phase,'',id);
+   node(a,'small',String(i+1).padStart(2,'0'));node(a,'strong',stage);node(a,'span',description);
+  }
+ }
  node(pipeline,'small','Adapted from Figure 1.1. Vehicle dynamics, gravity, navigation and estimation belong to the caller.');
  const frames=chapter('coordinates','Which way is forward?','Frames and mounting');
  text(frames,'Look down the positive Z axis. The world acceleration points east along X. Turn the body counterclockwise and watch the same vector acquire a negative body Y component. The starting orientation maps body coordinates to world coordinates. Its transpose brings the velocity change into the starting body axes.');
- text(frames,'Mount σ sets the spread of a seeded Z misalignment drawn once per run. The arrows show the positive X directions. The gyro stays aligned in this example.');
+ text(frames,'Mount σ sets the spread of a seeded Z misalignment drawn once per run. The arrows show positive X directions. The dashed outline represents a sensor mounted in the body, viewed from above. Aligned axes overlap. The gyro stays aligned in this example.');
  experiment(frames,'frames');
  guideLink(frames,'Rotation convention · §2.1','rotation-convention');
  const response=chapter('response','Offset, gain and curvature','Deterministic errors');
@@ -148,6 +163,7 @@ function readingGuide(box){
  text(analysis,'Average adjacent blocks and compare their means. White noise falls with slope −½. A wandering bias rises with slope +½. Gauss–Markov drift turns over near its correlation time. Flicker stays nearly flat over a limited band. A constant offset cancels within a run.');
  text(analysis,'Figure 6.1 · Toggle the dotted contributions to isolate their shapes. The dashed prediction includes all four independent variances. The solid line shows the simulation. Extend the record to see how far the simulated curve reaches.');
  experiment(analysis,'analysis');
+ anchor(analysis,'See modeled drift and flicker in ADIS16470 →','#/device/ADIS16470?model');
  text(analysis,'The paper uses non-overlapping blocks. Here the start advances one sample at a time. Overlapping pairs share observations. Even a long list of pairs can represent only a few independent intervals at large averaging times. The continuous reference curves can differ from discrete samples near the sample interval.');
  text(analysis,'Allan variance is half the mean squared difference of adjacent averages. Allan deviation is its square root, in the original rate units. A constant startup offset disappears on subtraction. Use repeated starts to measure it.');
  text(analysis,'On device pages the solid trace comes from the full simulator. Dots summarize independent runs of additive noise at each scale. Each block preserves the joint distribution of the last native state and the mean of all native outputs before clipping and rounding. P10 and P90 show variation across runs, not confidence bounds on hardware.');

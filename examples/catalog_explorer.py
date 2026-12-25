@@ -149,6 +149,7 @@ class Entry(Specification):
     published: PublishedPerformance | None
     curves: Preview | None
     channels: dict[str, Channel]
+    preview_signature: str
     preview_x: list[float]
     preview_y: list[float]
     native_x: list[float]
@@ -198,6 +199,10 @@ def entries(output: Path = OUTPUT, *, samples: int = 0, dataset_dir: Path | None
                           duration_s=samples*profile.sample_period_s) if curves else None
         allan = dataset.figures[0]
         prediction = allan.prediction
+        # Compare every active analytical contribution, including the flicker bank.
+        # The browser also checks the complete tau grid and total before grouping.
+        components = prediction.components.get("Gyro X", {}) if prediction else {}
+        signature = hashlib.sha256(json.dumps(components, sort_keys=True, allow_nan=False).encode()).hexdigest()
         runs = dataset.multiscale
         parameters = device.describe(row.profile)
         draws: dict[str, DrawSummary] = {}
@@ -229,7 +234,8 @@ def entries(output: Path = OUTPUT, *, samples: int = 0, dataset_dir: Path | None
             blob = ""
         ####
         result.append(Entry(covariance=covariance, draws=draws, parameters=parameters, published=published, curves=preview,
-                            channels=dataset.channels, preview_x=prediction.tau if prediction else [],
+                            channels=dataset.channels, preview_signature=signature,
+                            preview_x=prediction.tau if prediction else [],
                             native_x=allan.x if curves else [],
                             native_y=allan.traces[0].values["Gyro X"] if curves else [],
                             median_x=runs.tau if runs else [],

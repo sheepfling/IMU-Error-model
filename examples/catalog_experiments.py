@@ -56,6 +56,8 @@ class Example(BaseModel):
     paper: str
     caption: str
     plots: list[Plot]
+    mount_outline: list[list[float]] | None = None
+    arrow_angles: list[float] | None = None
     seed: int | None = None
     dt: float | None = None
     samples: int | None = None
@@ -81,10 +83,15 @@ def frames(angle: int, offset: int) -> Example:
     body = start.T @ np.array([1.0, 0.0, 0.0])
     matrix = np.array(model.snapshot().accelerometer_misalignment)
     tilt = np.degrees(np.arctan2(matrix[1, 0], matrix[0, 0]))
+    # Normalized plan view with the positive-X edge chamfered for orientation.
+    outline = np.array([[-0.46, -0.32], [0.33, -0.32], [0.46, -0.19], [0.46, 0.32], [-0.46, 0.32], [-0.46, -0.32]])
     basis = {"World X": np.eye(3), "Body X": start, "Sensor X": start @ matrix.T}
     return Example(
         settings={"Body yaw": f"{angle}°", "Mount σ": f"{offset}°"},
         paper="2.1–2.2, 3.4",
+        mount_outline=(outline @ basis["Sensor X"][:2, :2].T).tolist(),
+        # ECharts draws an unrotated arrow pointing up.
+        arrow_angles=[float(np.degrees(np.arctan2(v[1, 0], v[0, 0])) - 90) for v in basis.values()],
         seed=42,
         dt=0.1,
         samples=1,
@@ -440,7 +447,7 @@ def analysis_examples() -> list[Example]:
 @lru_cache(maxsize=1)
 def experiments() -> dict[str, list[Example]]:
     return {
-        "frames": [frames(*p) for p in product([45, 0, -45, 90], [0, 15, 30])],
+        "frames": [frames(*p) for p in product([45, 0, -45, 90], [15, 0, 30])],
         "transfer": [transfer(*p) for p in product([10, 0, -10], [0.4, 0.0, -0.4], [0, 10], [0, 3])],
         "triad": [triad("Axis angle"), triad("Quadratic"), triad("Cubic"), *[triad("Run gain", seed) for seed in (31, 32, 33)]],
         "thermal": [thermal(i) for i in (2, 0, -2)],

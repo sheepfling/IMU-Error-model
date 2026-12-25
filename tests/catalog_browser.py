@@ -90,7 +90,7 @@ def check(path: Path, channel: str | None) -> None:
         page.wait_for_function("document.querySelector('.plot .axes') !== null")
         initial = host.evaluate(read)["series"][0]["data"]
         page.locator("#model select").first.select_option("Band density")
-        page.wait_for_url("**/band_density?model")
+        page.wait_for_url("**/band_density?model&view=Gyro+XYZ")
         chart.scroll_into_view_if_needed()
         assert initial != host.evaluate(read)["series"][0]["data"]
         chart.get_by_text("Gyro Y", exact=False).first.click()
@@ -147,15 +147,32 @@ def check(path: Path, channel: str | None) -> None:
         study = load_profile_document_stream(StringIO(candidate.value.path().read_text()), fmt="json")
         assert study.config.gyroscope.bias_correlation_time and not study.metadata.active
         page.locator("nav").get_by_text("Compare").click()
-        page.wait_for_selector(".pick")
+        page.wait_for_selector(".compareTable")
+        assert page.locator(".compareTable [aria-sort]").count() == 0
+        assert "Matches source" in page.locator(".compareTable").inner_text()
+        evidence = page.locator(".compareTable details").first
+        evidence.locator("summary").click()
+        assert evidence.locator("a").first.get_attribute("href").startswith("https://")
+        evidence.locator("summary").click()
         page.get_by_text("Add device").click()
-        page.wait_for_selector(".pick:nth-of-type(3)")
-        assert page.locator(".pick").count() == 3
+        search = page.get_by_label("Search comparison devices")
+        search.fill("ADIS16470AMLZ")
+        search.press("Enter")
+        page.wait_for_function("document.querySelectorAll('.choose').length === 3")
+        assert "ADIS16470~band_density" in page.url
+        assert page.locator(".choose").first.inner_text() == page.locator(".choose").last.inner_text()
+        all_rows = page.locator(".compareTable tbody tr").count()
+        page.get_by_label("Show differences only").check()
+        assert 0 < page.locator(".compareTable tbody tr").count() < all_rows
+        saved_url = page.url
+        page.reload()
+        page.wait_for_selector(".compareTable")
+        assert page.url == saved_url and page.get_by_label("Show differences only").is_checked()
         chart.scroll_into_view_if_needed()
         host.wait_for()
         assert chart.locator("svg").count() == 1
-        page.locator(".pick button").last.click()
-        page.wait_for_function("document.querySelectorAll('.pick').length === 2")
+        page.locator(".compareTable .links button").last.click()
+        page.wait_for_function("document.querySelectorAll('.choose').length === 2")
         page.goto(path.resolve().as_uri() + "#/catalog/TDK%20InvenSense/icm42688p")
         page.wait_for_url("**/device/ICM-42688-P")
         assert "65 / 65 / 70" in page.locator("#model").inner_text()
@@ -182,7 +199,30 @@ def check(path: Path, channel: str | None) -> None:
         page.wait_for_selector(".variants")
         assert page.locator(".variants tbody tr").count() == 7
         assert page.locator(".variants .rangeScale").count() == 7
+        assert page.locator(".variants .bar").count() == 14
+        assert page.locator(".previewLegend button").count() == 3
+        family_host = page.locator(".previewChart")
+        series = family_host.evaluate(read)["series"]
+        assert len(series) == 3 + 2 * 7
+        assert {"0.01", "0.1", "1", "10", "100", "1e3", "1e4"}.issubset(
+            family_host.locator("svg text").all_text_contents()
+        )
+        assert sum(t["lineStyle"].get("type") == "dashed" for t in series) == 3
+        toggle = page.locator(".previewLegend button").first
+        toggle.click()
+        assert len(family_host.evaluate(read)["series"]) == 14
+        toggle.click()
+        assert len(family_host.evaluate(read)["series"]) == 17
+        page.get_by_label("Expand Gyroscope Allan deviation").click()
+        page.wait_for_selector("dialog .previewChart")
+        page.keyboard.press("Escape")
+        page.locator("dialog").wait_for(state="detached")
         page.locator("nav").get_by_text("Methodology").click()
+        page.locator("#finder").fill("HG5700")
+        page.locator("#finder").press("ArrowDown")
+        assert page.locator("#suggestions a").first.evaluate("a=>a===document.activeElement")
+        page.keyboard.press("Escape")
+        assert page.locator("#finder").evaluate("a=>a===document.activeElement")
         page.locator("#finder").fill("68905700-AA01")
         page.locator("#finder").press("Enter")
         page.wait_for_selector(".photo img")
@@ -220,6 +260,9 @@ def check(path: Path, channel: str | None) -> None:
         page.wait_for_selector(".metric")
         assert page.locator(".metric b").all_text_contents() == ["0.025","0.012","0.006"]
         page.locator("nav").get_by_text("Methodology").click()
+        page.wait_for_selector(".phase")
+        assert page.locator(".phase").count() == 3
+        assert page.locator(".phase a").count() == 9
         page.get_by_text("Additive errors", exact=True).click()
         page.locator("#signals select").first.select_option("Gauss–Markov")
         page.locator("#signals select").last.select_option("8 s")

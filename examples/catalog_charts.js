@@ -39,13 +39,17 @@ function numberLabel(value){
  if(!Number.isFinite(value))return '—';
  return value!==0&&(Math.abs(value)<.001||Math.abs(value)>=10000)?value.toExponential(2):String(+value.toPrecision(4));
 }
+function tickLabel(value){
+ if(value>0&&(value<.01||value>=1000))return value.toExponential(1).replace('.0e','e').replace('e+','e');
+ return numberLabel(value);
+}
 function crosshair(){
  return {type:'cross',label:{formatter:p=>numberLabel(Number(p.value))}};
 }
 function axisOptions(name,type,side){
  return {name,type:type==='linear'?'value':type,nameLocation:'middle',nameGap:side==='x'?29:60,
-  nameTextStyle:{fontSize:12,color:'#354e60'},axisLabel:{fontSize:11,color:'#425969',formatter:numberLabel,hideOverlap:true},
-  splitNumber:4,scale:true,axisLine:{show:false},axisTick:{show:false},
+  nameTextStyle:{fontSize:12,color:'#354e60'},axisLabel:{fontSize:11,color:'#425969',formatter:type==='log'?tickLabel:numberLabel,hideOverlap:true},
+  splitNumber:type==='log'?12:4,logBase:10,scale:true,axisLine:{show:false},axisTick:{show:false},
   splitLine:{show:true,lineStyle:{color:'#dae5e9'}},minorTick:{show:type==='log'}};
 }
 function chartInstance(host){
@@ -55,28 +59,78 @@ function chartInstance(host){
  activeCharts.set(host,()=>{resize.disconnect();instance.dispose()});
  return instance;
 }
+function expandControl(parent,box,title){
+ const button=node(parent,'button','⤢');
+ button.setAttribute('aria-label','Expand '+title);
+ button.onclick=()=>{
+  if(box.classList.contains('big')){box.parentNode.close();return}
+  const marker=document.createComment('chart');
+  box.before(marker);
+  const dialog=node(main,'dialog','','largeFigure');
+  dialog.setAttribute('aria-label',title);
+  dialog.append(box);box.classList.add('big');
+  button.textContent='⤡';button.setAttribute('aria-label','Restore '+title);
+  dialog.onclose=()=>{
+   marker.replaceWith(box);box.classList.remove('big');dialog.remove();
+   button.textContent='⤢';button.setAttribute('aria-label','Expand '+title);
+   if(box.isConnected)button.focus();
+  };
+  dialog.showModal();button.focus();
+ };
+}
 function previewChart(fig,rows){
  const host=node(fig,'div','','previewChart');
  host.setAttribute('role','img');host.setAttribute('aria-label','Gyro X Allan deviation in degrees per second versus averaging time in seconds');
  const chart=chartInstance(host);
+ const kinds=[['preview','Analytical prediction'],['native','Native simulation'],['median','Simulation median']];
+ const sets=groups(rows,r=>JSON.stringify([r.preview_signature,r.preview_x,r.preview_y]));
+ const series=[],lines=[];
+ const legend=node(fig,'figcaption','','axes previewLegend');
+ const hidden=new Set();
+ const controls=node(fig,'div','','links previewActions');
+ expandControl(controls,fig,'Gyroscope Allan deviation');
+ const menu=fold(controls,'Figure data');
+ const tools=node(menu,'div','','links');
+ sets.forEach((members,i)=>{
+  const color=colors[i]||'hsl('+((i*137)%360)+',65%,33%)';
+  const names=members.map(displayName).join(', ');
+  const title=members.length===1?names:members.length+' devices · '+fmt(members[0].channels['Gyro X'].walk)+' °/√h';
+  const button=node(legend,'button','┄ '+title);
+  button.style.color=color;
+  button.title=names;button.setAttribute('aria-label','Toggle '+names);button.setAttribute('aria-pressed','true');
+  button.onclick=()=>{
+   const hide=button.getAttribute('aria-pressed')==='true';
+   button.setAttribute('aria-pressed',String(!hide));
+   for(const r of members)if(hide)hidden.add(displayName(r));else hidden.delete(displayName(r));
+   chart.setOption({series:series.filter(t=>!hidden.has(t.owner))},{replaceMerge:['series']});
+  };
+  for(const r of members){
+   const owner=displayName(r);
+   const entry=node(tools,'div','');
+   anchor(entry,owner+' · '+labelFor(r),deviceUrl(r));
+   node(entry,'small',coverageLabel(r)+' · '+human(r.offering.noise_evidence));
+   for(const [kind,label] of kinds){
+    const x=r[kind+'_x'],y=r[kind+'_y'];
+    if(!y.length)continue;
+    lines.push({label:owner,profile:key(r),channel:'Gyro X',name:label,x,y});
+    node(entry,'small',label+' · '+numberLabel(x[0])+'–'+numberLabel(x.at(-1))+' s');
+    if(kind==='preview'&&r!==members[0])continue;
+    const data=y.map((v,j)=>[x[j],v]).filter(([t,v])=>t>0&&v>0);
+    series.push({owner,name:(kind==='preview'?names:owner)+' · '+label,type:kind==='median'?'scatter':'line',color,
+     symbolSize:3,showSymbol:false,lineStyle:{type:kind==='preview'?'dashed':'solid',width:1.6},data});
+   }
+  }
+ });
  chart.setOption({animation:false,grid:{left:70,right:24,top:16,bottom:50},
   tooltip:{trigger:'axis',confine:true,renderMode:'richText',
    formatter:items=>items.map(p=>p.seriesName+' · '+numberLabel(p.value[0])+' s · '+numberLabel(p.value[1])+' °/s').join('\n'),
    axisPointer:crosshair()},
-  xAxis:{...axisOptions('Averaging time (s)','log','x'),min:e=>e.min*.8,max:e=>e.max*1.25},yAxis:axisOptions('°/s','log','y'),
-  series:rows.flatMap((r,i)=>{
-   const color=colors[i%colors.length];
-   return [['preview','Analytical prediction'],['native','Native simulation'],['median','Simulation median']].flatMap(([kind,label])=>{
-    const data=r[kind+'_y'].map((y,j)=>[r[kind+'_x'][j],y]).filter(([x,y])=>x>0&&y>0);
-    return data.length?[{name:displayName(r)+' · '+label,type:kind==='median'?'scatter':'line',color,
-     symbolSize:3,showSymbol:false,lineStyle:{type:kind==='preview'?'dashed':'solid',width:1.6},data}]:[];
-   });
-  })});
- const legend=node(fig,'figcaption','','links');
- rows.forEach((r,i)=>anchor(legend,'━ '+displayName(r),deviceUrl(r)).style.color=colors[i%colors.length]);
- node(fig,'small',rows.some(r=>r.median_y.length)?
+  xAxis:axisOptions('Averaging time (s)','log','x'),yAxis:axisOptions('°/s','log','y'),series});
+ const detail=node(fig,'small',rows.some(r=>r.median_y.length)?
   'Dashed · analytical prediction. Solid · native simulation. Dots · median of 21 simulated runs per scale, before clipping and rounding.':
   'Dashed · analytical prediction only.');
+ controls.before(detail);
+ saveChart(node(menu,'div','','links'),chart,{chart:'Allan deviation',channel:'Gyro X',xlabel:'Averaging time (s)',ylabel:'°/s',lines},hidden);
 }
 function tracesFor(rows,datasets,title,view,extended){
  const selected=view.endsWith('XYZ')?channels.filter(c=>c.startsWith(view.split(' ')[0])):[view];
@@ -218,7 +272,7 @@ function renderFigure(box,model,visibility){
  const {lines,xlabel,ylabel,xunit,scale,chart:title}=model;
  const row=node(box,'div','','row');node(row,'h3',title);
  const actions=node(row,'div','','links');
- const expand=node(actions,'button','⤢');expand.setAttribute('aria-label','Expand '+title);
+ expandControl(actions,box,title);
  const menu=fold(actions,'•••');menu.className='menu';
  menu.firstChild.setAttribute('aria-label',title+' options and downloads');
  const tools=node(menu,'div','','links');
@@ -268,7 +322,7 @@ function renderFigure(box,model,visibility){
    const extent=zoom.map(z=>xmin+(xmax-xmin)*z/100);
    const data=!log&&l.name==='Simulated'?displayPoints(points[i],extent,host.clientWidth):valid[i];
    return [{name:label+' · '+l.name,type:l.markers?'scatter':'line',symbol:l.published?'diamond':'circle',symbolSize:l.published?7:4,showSymbol:false,connectNulls:false,
-    color:l.color,lineStyle:{type:l.dash,width:l.dash==='solid'?1.6:2.2},data}];
+    color:l.color,lineStyle:{type:l.dash,width:l.component?1.4:l.dash==='solid'?1.6:2.2},data}];
   }).flat();
   return visible;
  }
@@ -301,10 +355,6 @@ function renderFigure(box,model,visibility){
  }
  reset.onclick=()=>setZoom(0,100);
  node(tools,'button','Zoom in').onclick=()=>{const d=(zoom[1]-zoom[0])/4;setZoom(zoom[0]+d,zoom[1]-d)};
- expand.onclick=()=>{
-  expand.textContent=box.classList.toggle('big')?'⤡':'⤢';expand.setAttribute('aria-label',(box.classList.contains('big')?'Restore ':'Expand ')+title);
-  box.scrollIntoView({block:'center'});
- };
  const toggles=new Map();
  function toggle(key,show){
   if(show)hidden.delete(key);else hidden.add(key);
@@ -485,6 +535,12 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
   }
  },{rootMargin:'160px'});
  function redraw(){
+  const url=location.hash.split('?')[0],params=queryState();
+  if(plotView==='Gyro X')params.delete('view');else params.set('view',plotView);
+  const query=params.toString().replace(/^model=(?=&|$)/,'model');
+  const next=url+(query?'?'+query:'');
+  if(url.startsWith('#/compare/'))lastComparison=next;
+  history.replaceState(null,'',next);
   describeAxes();
   disposePlots();
   activeCharts.set(grid,()=>observer.disconnect());

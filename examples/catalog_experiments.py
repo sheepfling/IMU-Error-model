@@ -382,7 +382,7 @@ def analysis_examples() -> list[Example]:
                     seed=81,
                     dt=dt,
                     samples=n,
-                    caption=f"Overlapping Allan estimates end at {stats.tau_s[-1]:g} s with {stats.pair_count[-1]} dependent pairs. Dashed curves continue to 1,024 s. The simulated {view} includes the wandering bias, which has no stationary reference here.",
+                    caption=f"Overlapping Allan estimates end at {stats.tau_s[-1]:g} s with {stats.pair_count[-1]} dependent pairs. Analytical curves continue to 1,024 s. The simulated {view} includes the wandering bias, which has no stationary reference here.",
                     plots=[allan, spectral],
                 )
             )

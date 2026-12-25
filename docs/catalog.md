@@ -478,9 +478,12 @@ clipping. The browser renders SVG without Matplotlib.
 
 ### Reading the multiscale Allan plots
 
-**Show Allan variance** switches from rate units to squared rate units.
-**Native only** returns to the short full-simulator record and its original
-reference traces. The default figure uses three sources.
+Choose a profile, sensor and axis. The default shows X-axis gyroscope
+Allan deviation. **All axes** keeps separate simulations and consolidates
+identical predictions within each profile. **Chart options** lets you switch
+to Allan variance in squared rate units or isolate the native simulation.
+**Simulation details** lists the sampling and averaging limits.
+The default figure uses three sources.
 
 - **Solid** shows the actual seeded measurement record including configured
   output processing. Cluster starts advance by one native sample.
@@ -492,15 +495,20 @@ reference traces. The default figure uses three sources.
   its individual components. Constant startup error cancels.
 
 - **Dots** give the median of 21 independent additive simulations at each
-  block scale. **Components and run spread** includes the 10th and 90th
+  block scale. **Error contributions and reference data** includes the 10th and 90th
   percentiles across runs. These describe finite-record scatter. No
   confidence interval or effective degrees of freedom is inferred.
 
-The analytical grid starts at the native period and spans at least 60 s
-and 128 native periods. It covers ten times the longest active stationary
-decay time or flicker time. With unbounded random-walk bias it also covers
-ten times the continuous white/walk intersection. The empirical end
-rounds up to a realizable block multiple. Peak and local minimum labels
+The analytical grid starts at the native period and reaches 36,000 s
+for the current catalog. This common comparison window covers ten times
+the longest configured stationary time scale. It expands if a future
+profile requires more than that for 128 sample intervals, ten decay times
+or ten times the continuous white noise and random walk intersection.
+The plotted time span makes no claim about manufacturer test duration.
+
+The independent ensembles retain the original short scales and extend
+to at least 10,000 s of averaging time, or further for slower dynamics.
+The empirical end rounds up to a realizable block multiple. Peak and local minimum labels
 use grid points. Dominance changes use log interpolation between adjacent
 points. A local minimum alone cannot establish a bias-instability coefficient.
 

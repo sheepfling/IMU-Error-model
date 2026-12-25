@@ -17,6 +17,10 @@ else:
 ####
 
 VERSION = 1
+# Display horizon covers ten times the longest stationary time in the catalog.
+# The independent simulation budget is in averaging seconds, not record seconds.
+ANALYTICAL_SECONDS = 36_000.0
+ENSEMBLE_SECONDS = 10_000.0
 RUNS = 21
 BLOCKS = 1024
 CHANNELS = [f"{sensor} {letter}" for sensor in ("Accel", "Gyro") for letter in "XYZ"]
@@ -139,7 +143,7 @@ def landmarks(tau: np.ndarray, terms: dict[str, np.ndarray], total: np.ndarray) 
 
 
 def predictions(config: ImuConfig, dt: float) -> tuple[Prediction, Prediction]:
-    tau = np.geomspace(dt, max(dt * 128, horizon(config)), 151)
+    tau = np.geomspace(dt, max(ANALYTICAL_SECONDS, dt * 128, horizon(config)), 241)
     components: dict[str, dict[str, list[float]]] = {}
     totals: dict[str, list[float]] = {}
     changes: dict[str, list[Landmark]] = {}
@@ -270,7 +274,7 @@ def estimate(config: ImuConfig, dt: float, seed: int, key: str) -> Ensemble:
         samples = np.concatenate(
             [block_samples(c, dt, size, rng, BLOCKS, RUNS) for c in (config.accelerometer, config.gyroscope)], axis=2
         )
-        low = 1 if not sizes else 64 * sizes[-1] // size + 1
+        low = 1 if not sizes else clusters[-1] * sizes[-1] // size + 1
         high = min(64, int(np.ceil(target / (size * dt))))
         factors = np.unique(np.rint(np.geomspace(low, high, 14)).astype(int))
         _, variance = allan_variance(samples.reshape(BLOCKS, -1), dt * size, factors, overlapping=True)
@@ -278,7 +282,11 @@ def estimate(config: ImuConfig, dt: float, seed: int, key: str) -> Ensemble:
         clusters.extend(factors.tolist())
         sizes.extend([size] * len(factors))
         if high * size * dt >= target:
-            break
+            # Retain existing profile-specific records, then add coarser scales.
+            if high * size * dt >= ENSEMBLE_SECONDS:
+                break
+            ####
+            target = ENSEMBLE_SECONDS
         ####
         size *= min(16, 2 ** max(1, int(np.ceil(np.log2(target / (64 * size * dt))))))
     ####

@@ -216,6 +216,11 @@ footer{padding:25px 0;margin-top:20px;border-top:1px solid var(--line);font-size
 .variants th,.variants td:first-child{overflow-wrap:normal}
 .reader [tabindex="-1"]:focus{outline:none}
 @media(min-width:960px) and (max-width:1160px){.scroll:has(.list){overflow-x:auto}}
+#analysis .figures{grid-template-columns:minmax(0,1fr)}
+#analysis .figures>div:first-child .chartHost{height:clamp(320px,36vw,445px)}
+.controls details{font-size:14px;margin:0}
+.controls details label{justify-content:space-between}
+.controls input[type=checkbox]{width:auto;accent-color:var(--teal)}
 .principal{grid-column:1/-1}.principal .chartHost{height:clamp(290px,32vw,410px)}
 .principal small{margin:5px 0}.principal .legend{flex-wrap:wrap}
 .plots>.plot:last-child:nth-child(even){grid-column:1/-1}

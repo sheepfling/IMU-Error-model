@@ -42,6 +42,7 @@ function experiment(parent,id){
    panel.replaceChildren();legend.replaceChildren();
    const names=[...new Set(plots.flatMap(p=>Object.keys(p.lines)))];
    const color=name=>({Ideal:'#667887',Simulation:'#00695c',Combined:'#172e3b',White:'#225ab0','Gauss–Markov':'#a25212',Flicker:'#754999',Walk:'#526823'}[name]||colors[names.indexOf(name)%colors.length]);
+   const component=name=>id==='analysis'&&!['Combined','Simulation'].includes(name);
    charts=plots.map((p,index)=>{
     const slot=node(panel,'div','');
     if(id==='analysis')node(slot,'h3',index?settings.Spectrum==='PSD'?'Power spectral density':'Amplitude spectral density':'Allan deviation');
@@ -53,10 +54,10 @@ function experiment(parent,id){
     const series=Object.entries(p.lines).map(([name,y],i)=>{
      const x=p.extra_x[name]||p.x;
      return {name,type:p.scatter&&!i?'scatter':'line',symbolSize:4,showSymbol:vector,color:color(name),
-      lineStyle:{width:name==='Combined'?2.6:1.8,type:p.references.includes(name)||name==='Ideal'?'dashed':'solid'},
+      lineStyle:{width:name==='Combined'?2.6:1.8,type:component(name)?'dotted':p.references.includes(name)||name==='Ideal'?'dashed':'solid'},
       data:y.map((v,j)=>p.log&&(x[j]<=0||v<=0)?null:[x[j],v])};
     });
-    chart.setOption({animation:false,grid:{left:73,right:22,top:18,bottom:51},xAxis:axis(p.xlabel,'x'),yAxis:axis(p.unit,'y'),
+    chart.setOption({animation:false,grid:{left:73,right:22,top:18,bottom:51},xAxis:{...axis(p.xlabel,'x'),...(p.log?{min:'dataMin',max:'dataMax'}:{})},yAxis:axis(p.unit,'y'),
      tooltip:{trigger:fixed?'item':'axis',renderMode:'richText',confine:true,axisPointer:crosshair(),
       formatter:items=>[items].flat().map(a=>a.seriesName+' · '+p.xlabel+' '+numberLabel(a.value[0])+' → '+numberLabel(a.value[1])+' '+p.unit).join('\n')},
      legend:{show:false},series,dataZoom:fixed?[]:[{type:'inside',zoomOnMouseWheel:'ctrl',preventDefaultMouseMove:false}]});
@@ -67,7 +68,8 @@ function experiment(parent,id){
     charts.forEach(c=>c.group='guide-'+id);echarts.connect('guide-'+id);
    }
    for(const name of names){
-    const b=node(legend,'button',(plots.some(p=>p.references.includes(name))||name==='Ideal'?'┄ ':'━ ')+name);
+    const label=id==='analysis'?({Walk:'Rate random walk',Combined:'Analytical prediction',White:'White noise'}[name]||name):name;
+    const b=node(legend,'button',(component(name)?'··· ':plots.some(p=>p.references.includes(name))||name==='Ideal'?'┄ ':'━ ')+label);
     b.style.color=color(name);b.setAttribute('aria-pressed','true');
     b.onclick=()=>{
      const show=b.getAttribute('aria-pressed')==='false';
@@ -139,9 +141,9 @@ function readingGuide(box){
  experiment(output,'electronics');
  text(output,'Disabling clipping bypasses a simulation stage. It says nothing about physical overload. The model multiplies the final rate by the interval and channel scales. Use to_si before interpreting encoded output as physical increments.');
  guideLink(output,'Saturation and quantization · §3.6','saturation-and-quantization');
- const analysis=chapter('allan','Reading an Allan deviation curve','Allan deviation and spectra');
+ const analysis=chapter('allan','Anatomy of Allan deviation','Allan deviation and spectra');
  text(analysis,'Average adjacent blocks and compare their means. White noise falls with slope −½. A wandering bias rises with slope +½. Gauss–Markov drift turns over near its correlation time. Flicker stays nearly flat over a limited band. A constant offset cancels within a run.');
- text(analysis,'Toggle the curves to isolate their shapes. The combined prediction always includes all four independent variances. Extend the record to see how far the simulated curve reaches.');
+ text(analysis,'Figure 6.1 · Toggle the dotted contributions to isolate their shapes. The dashed prediction includes all four independent variances. The solid line shows the simulation. Extend the record to see how far the simulated curve reaches.');
  experiment(analysis,'analysis');
  text(analysis,'The paper uses non-overlapping blocks. Here the start advances one sample at a time. Overlapping pairs share observations. Even a long list of pairs can represent only a few independent intervals at large averaging times. The continuous reference curves can differ from discrete samples near the sample interval.');
  text(analysis,'Allan variance is half the mean squared difference of adjacent averages. Allan deviation is its square root, in the original rate units. A constant startup offset disappears on subtraction. Use repeated starts to measure it.');

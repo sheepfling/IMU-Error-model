@@ -145,6 +145,10 @@ class Entry(Specification):
     channels: dict[str, Channel]
     preview_x: list[float]
     preview_y: list[float]
+    native_x: list[float]
+    native_y: list[float]
+    median_x: list[float]
+    median_y: list[float]
     chart_index: int
     chart_blob: str
     covariance: dict[str, list[list[float]]]
@@ -186,7 +190,9 @@ def entries(output: Path = OUTPUT, *, samples: int = 0, dataset_dir: Path | None
                              evidence=row.noise_evidence.value, proxy=estimate.range_evidence.value=="proxy", envelope=envelope)
         preview = Preview(samples=samples, seed=curves.seed, segment=curves.segment,
                           duration_s=samples*profile.sample_period_s) if curves else None
-        prediction = dataset.figures[0].prediction
+        allan = dataset.figures[0]
+        prediction = allan.prediction
+        runs = dataset.multiscale
         parameters = device.describe(row.profile)
         draws: dict[str, DrawSummary] = {}
         if row.requires_seed and estimate.controls:
@@ -218,6 +224,10 @@ def entries(output: Path = OUTPUT, *, samples: int = 0, dataset_dir: Path | None
         ####
         result.append(Entry(covariance=covariance, draws=draws, parameters=parameters, published=published, curves=preview,
                             channels=dataset.channels, preview_x=prediction.tau if prediction else [],
+                            native_x=allan.x if curves else [],
+                            native_y=allan.traces[0].values["Gyro X"] if curves else [],
+                            median_x=runs.tau if runs else [],
+                            median_y=runs.deviation["Gyro X"][1] if runs and "Gyro X" in runs.deviation else [],
                             preview_y=prediction.values.get("Gyro X", []) if prediction else [],
                             chart_index=len(result), chart_blob=blob,
                             identity=device.identity, offering=row, document=document, seed=seed,

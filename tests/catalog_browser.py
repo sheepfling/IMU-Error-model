@@ -38,6 +38,13 @@ def check(path: Path, channel: str | None) -> None:
             {type:'showTip',seriesIndex:0,dataIndex:0})""")
         page.wait_for_function("""() => Array.from(document.querySelectorAll('.previewChart svg text'))
             .some(t=>t.textContent.includes('5.00e-4 s'))""")
+        preview = page.locator(".previewChart").evaluate("e=>echarts.getInstanceByDom(e).getOption().series")
+        assert len(preview) == 9
+        for analytical, native, median in zip(preview[::3], preview[1::3], preview[2::3], strict=True):
+            assert analytical["data"][-1][0] == 36_000
+            assert native["data"][-1][0] == 0.064
+            assert median["type"] == "scatter" and median["data"][-1][0] >= 10_000
+        ####
         assert "0.00" not in page.locator(".previewChart svg text").all_text_contents()
         headers = page.locator(".list thead th")
         for column in [4, 2, 3, 5]:
@@ -77,8 +84,8 @@ def check(path: Path, channel: str | None) -> None:
         chart.scroll_into_view_if_needed()
         host = chart.locator(".chartHost")
         read = "e=>echarts.getInstanceByDom(e).getOption()"
-        assert page.locator('#model select').last.input_value() == "Gyro X"
-        page.locator('#model select').last.select_option("Gyro XYZ")
+        assert page.locator('#model select').last.input_value() == "X"
+        page.locator('#model select').last.select_option("All axes")
         page.wait_for_function("document.querySelector('.plot .axes') !== null")
         initial = host.evaluate(read)["series"][0]["data"]
         page.locator("#model select").first.select_option("Band density")
@@ -86,7 +93,7 @@ def check(path: Path, channel: str | None) -> None:
         chart.scroll_into_view_if_needed()
         assert initial != host.evaluate(read)["series"][0]["data"]
         chart.get_by_text("Gyro Y", exact=False).first.click()
-        assert len(host.evaluate(read)["series"]) == 6
+        assert len(host.evaluate(read)["series"]) == 5
         chart.get_by_text("Gyro Y", exact=False).first.click()
         assert "0.008" in page.locator("#model tbody:visible").inner_text()
         with page.expect_download() as download:
@@ -158,21 +165,25 @@ def check(path: Path, channel: str | None) -> None:
         page.locator(".siblings").get_by_text("HG5700BA01").click()
         page.wait_for_url("**/device/hg5700ba01")
         page.get_by_role("heading",name="HG5700BA01",exact=True).wait_for()
-        page.get_by_text("Native only", exact=True).wait_for()
+        page.get_by_text("Chart options", exact=True).wait_for()
         chart.scroll_into_view_if_needed()
-        page.get_by_text("Additive prediction", exact=False).wait_for()
+        page.get_by_text("Analytical prediction", exact=False).first.wait_for()
         curves = host.evaluate(read)["series"]
-        assert curves[1]["data"][-1][0] == 3000
+        assert curves[1]["data"][-1][0] == 36000
         assert curves[0]["data"][-1][0] < 1
         assert curves[2]["type"] == "scatter"
-        assert curves[2]["data"][-1][0] >= 3000
-        page.get_by_text("Show Allan variance", exact=True).click()
+        assert curves[2]["data"][-1][0] >= 10000
+        page.get_by_text("Chart options", exact=True).click()
+        page.get_by_label("Allan variance", exact=True).check()
         page.wait_for_selector('.principal[data-title="Allan variance"] svg')
         np.testing.assert_allclose(host.evaluate(read)["series"][1]["data"][-1][1],curves[1]["data"][-1][1]**2)
-        chart.get_by_text("Components and run spread").click()
-        chart.get_by_text("Block P90",exact=False).first.click()
+        chart.get_by_text("Error contributions and reference data").click()
+        chart.get_by_text("Simulation P10–P90",exact=False).first.click()
         assert len(host.evaluate(read)["series"]) == 4
-        page.get_by_text("Native only", exact=True).click()
+        assert host.evaluate(read)["series"][-1]["type"] == "custom"
+        chart.get_by_text("Toggle all contributions").click()
+        assert len(host.evaluate(read)["series"]) > 4
+        page.get_by_label("Native-rate simulation only").check()
         page.wait_for_selector('.principal svg')
         assert all(c["data"][-1][0]<1 for c in host.evaluate(read)["series"])
         page.get_by_text("Compare variants →").click()
@@ -259,7 +270,7 @@ def check(path: Path, channel: str | None) -> None:
         }""",
             paths,
         )
-        assert result["charts"] == len(paths) * 8
+        assert result["charts"] == len(paths) * 7
         assert result["archives"] > 0
         for local in result["local"]:
             assert (path.parent / local).is_file()

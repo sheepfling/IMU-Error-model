@@ -113,7 +113,8 @@ function stochastic(parent,r){
 }
 function profileLabel(p){
  const {condition,profile}=p.offering;
- return condition?human(condition):profile==='nominal'?'Baseline':human(profile);
+ if(condition==='full_temperature'&&p.identity.family==='hg1930')return 'Typical';
+ return condition?human(condition)+' table':profile==='nominal'?'Baseline':human(profile);
 }
 function rangeVariants(body,r){
  // Group ordering suffixes only when the catalog also records the base model alias.
@@ -408,7 +409,7 @@ function feature(box){
  if(!rows.length)return;
  const fig=node(box,'figure','');
  node(fig,'h3','Gyroscope Allan deviation');
- node(fig,'small','Baseline predictions · X axis · independent additive terms');
+ node(fig,'small','X axis · baseline models. Only ADIS16470 includes drift and flicker, with assumed time scales.');
  previewChart(fig,rows);
 }
 function walkRanges(box,rows,individual){
@@ -583,8 +584,8 @@ function matrix(box,rows,keys){
 }
 function profileSelect(box,r,action){
  const d=record(r),options=d.profiles;
- if(options.length===1){node(box,'strong',labelFor(r));return}
- const label=d.seeds_si.length?'Scenario or draw':r.offering.condition?'Measurement condition':'Noise model';
+ if(options.length===1){node(box,'small','Profile · '+labelFor(r));return}
+ const label=d.seeds_si.length?'Scenario or draw':'Profile';
  selectControl(box,label,options.map(labelFor),labelFor(r),v=>action(options.find(p=>labelFor(p)===v)));
 }
 function advanced(box,r){
@@ -898,7 +899,7 @@ function collection(box,rows,isFamily){
   const modeled=rows.filter(r=>r.preview_y.some(y=>y>0));
   if(modeled.length>1){
    node(intro,'h3','Gyroscope Allan deviation');
-   node(intro,'small','X axis · baseline additive predictions. Identical inputs overlap. '+(rows.some(isProxy)?'Includes GS520 proxies.':''));
+   node(intro,'small','X axis · baseline models. Identical inputs overlap. '+(rows.some(isProxy)?'Includes GS520 proxies.':''));
    previewChart(node(intro,'figure',''),modeled);
   }
   node(intro,'h3','Hardware variants');

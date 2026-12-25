@@ -59,11 +59,18 @@ label select{display:block;margin-top:4px}
 .scroll{overflow-x:auto;margin:14px 0;max-width:100%}
 table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
 th,td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.visuals{font-size:14px;gap:18px}
+thead th{padding:0}
+thead button{border:0;background:transparent;color:inherit;font:inherit;width:100%;display:flex;justify-content:space-between;text-align:left;align-items:center;gap:6px;padding:11px 12px}
+thead button::after{content:'↕';color:#607681}
+thead [aria-sort] button{color:var(--teal);background:var(--pale)}
+thead [aria-sort=ascending] button::after{content:'↑'}
+thead [aria-sort=descending] button::after{content:'↓'}
 th{font-weight:550;background:#f5f8f9;color:#415969}
 td a{font-weight:550}
 td small,.legend,.badge{font-size:12px}
 tbody tr:hover{background:#f6faf9}
-.methodGuide{overflow:auto}.methodGuide table{min-width:390px}.scroll table:has(th:nth-child(4)){min-width:610px}.list td,.list th{white-space:nowrap}
+.methodGuide{overflow:auto}.methodGuide table{min-width:390px}.scroll table:not(.covariance):has(th:nth-child(4)){min-width:610px}.list td,.list th{white-space:nowrap}
 .list td:first-child{font-size:15px}
 .list tr:has(a){cursor:pointer}
 .crumb{margin-bottom:16px}
@@ -164,11 +171,15 @@ function role(c){return {datasheet:'Datasheet',specification:'Specifications',pa
 function direct(r){
  return r.citations.filter(c=>c.source.role!=='reference');
 }
+function localPdf(c){
+ const hash=c.inspection?.sha256;
+ return location.protocol==='file:'&&local.includes(hash)?'source-pdfs/'+hash+'.pdf':null;
+}
 function historical(bar,c){
  if(!c?.capture)return;
  const label=c.timestamp.slice(0,10);
  const hash=c.inspection?.sha256;
- if(location.protocol==='file:'&&local.includes(hash))link(bar,'source-pdfs/'+hash+'.pdf','Local PDF · '+label+' ↗');
+ if(localPdf(c))link(bar,localPdf(c),'Local PDF · '+label+' ↗');
  link(bar,c.capture,(hash?'Archived PDF':'Archived page')+' · '+label+' ↗').title=c.timestamp;
 }
 function download(obj,name){

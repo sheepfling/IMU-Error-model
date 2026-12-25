@@ -82,11 +82,11 @@ function stochastic(parent,r){
  node(parent,'p',r.seed==null?'Profile parameters are fixed for this selection.':'Device draw · seed '+r.seed+'. The displayed values match the exported JSON.');
  const controls=Object.entries(r.parameters).filter(([,p])=>p.minimum!=null);
  if(controls.length){
-  const table=node(node(parent,'div','','scroll'),'table',''),head=node(table,'tr','');
-  for(const label of ['Parameter','Distribution','Lower','Selected','Upper'])node(head,'th',label);
+  const table=tableHead(parent,['Parameter','Distribution','Lower','Selected','Upper']);
   for(const [,p] of controls){
    const row=node(table,'tr','');
-   for(const v of [p.description,p.distribution,fmt(p.minimum),valueText(p),fmt(p.maximum)])node(row,'td',v);
+   node(row,'td',p.description);node(row,'td',p.distribution);
+   for(const v of [p.minimum,p.default,p.maximum])node(row,'td',valueText({...p,default:v})).sortKey=v;
   }
   const sample=data.find(x=>x.identity.name===r.identity.name&&x.seed!=null);
   if(sample&&Object.keys(sample.draws).length){
@@ -103,10 +103,10 @@ function stochastic(parent,r){
  for(const name of ['accelerometer','gyroscope']){
   node(parent,'h3',human(name)+' noise covariance');
   node(parent,'small','Density covariance · '+(name==='gyroscope'?'(rad/s)²/Hz':'(m/s²)²/Hz'));
-  const table=node(parent,'table','');
+  const table=tableHead(parent,['Axis','X','Y','Z'],'covariance');
   for(let i=0;i<3;i++){
-   const tr=node(table,'tr','');node(tr,'th','XYZ'[i]);
-   for(let j=0;j<3;j++)node(tr,'td',fmt(r.covariance[name][i][j]));
+   const tr=node(table,'tr','');node(tr,'th','XYZ'[i]).scope='row';
+   for(const v of r.covariance[name][i])node(tr,'td',fmt(v)).sortKey=v;
   }
  }
 }
@@ -148,16 +148,14 @@ function methodGuide(body,r){
  }
  const details=node(guide,'details','');
  node(details,'summary','How the noise inputs compare');
- const table=node(details,'table','');
- const head=node(table,'tr','');
- for(const label of ['Profile','Gyro (°/s/√Hz)','Accel (µg/√Hz)'])node(head,'th',label);
+ const table=tableHead(details,['Profile','Gyro (°/s/√Hz)','Accel (µg/√Hz)']);
  for(const p of d.profiles){
   const row=node(table,'tr','');
   const title=d.seeds_si.length?human(p.offering.profile):profileLabel(p);
   node(row,'td',title+(p.seed!=null?' · seed '+p.seed:''));
   for(const start of [0,3]){
-   const values=[0,1,2].map(i=>fmt(p.channels[channels[start+i]].density));
-   node(row,'td',new Set(values).size===1?values[0]:values.join(' / '));
+   const values=[0,1,2].map(i=>p.channels[channels[start+i]].density);
+   node(row,'td',new Set(values).size===1?fmt(values[0]):values.map(fmt).join(' / ')).sortKey=values;
   }
  }
  node(details,'small','Configured white noise, shown as X / Y / Z or one shared value. The per-sample standard deviation is density × √(sample rate in Hz).');
@@ -229,11 +227,46 @@ function section(box,title){
 function fold(box,title){
  const d=node(box,'details','');node(d,'summary',title);return d;
 }
-function tableHead(box,labels,cls=''){
+// Use unrounded data for quantities. Vector ties resolve in X, Y, Z order.
+function compareKeys(a,b){
+ if(Array.isArray(a)||Array.isArray(b)){
+  for(let i=0;i<3;i++){
+   const diff=compareKeys(Array.isArray(a)?a[i]:a,Array.isArray(b)?b[i]:b);
+   if(diff)return diff;
+  }
+  return 0;
+ }
+ if(typeof a==='number'&&typeof b==='number')return a-b;
+ if(typeof a==='number'||typeof b==='number')return typeof a==='number'?-1:1;
+ return byName(String(a),String(b));
+}
+function tableHead(box,labels,cls='',sort={}){
  const table=node(node(box,'div','','scroll'),'table','',cls);
  const row=node(node(table,'thead',''),'tr','');
- for(const label of labels)node(row,'th',label).scope='col';
- return node(table,'tbody','');
+ const body=node(table,'tbody','');
+ for(const [index,label] of labels.entries()){
+  const th=node(row,'th','');th.scope='col';
+  const button=node(th,'button',label);
+  button.type='button';
+  button.onclick=()=>apply(index,th.getAttribute('aria-sort')!=='ascending');
+ }
+ function apply(index,ascending){
+   const th=row.cells[index];
+   for(const cell of row.cells)cell.removeAttribute('aria-sort');
+   th.setAttribute('aria-sort',ascending?'ascending':'descending');
+   sort.index=index;sort.ascending=ascending;
+   const rows=Array.from(body.rows,tr=>{
+    const cell=tr.cells[index];
+    return {tr,key:'sortKey' in cell?cell.sortKey:cell.textContent.trim()};
+   });
+   rows.sort(({key:a},{key:b})=>{
+    if(a==null||b==null)return Number(a==null)-Number(b==null);
+    return (ascending?1:-1)*compareKeys(a,b);
+   });
+   for(const {tr} of rows)body.append(tr);
+ }
+ if(sort.index!=null)queueMicrotask(()=>apply(sort.index,sort.ascending));
+ return body;
 }
 function statistic(box,title,value,kind){
  const item=node(box,'div','');node(item,'small',title);node(item,'b',value);
@@ -250,8 +283,8 @@ function proxyNote(box,rows){
  if(!rows.some(isProxy))return;
  node(box,'p','GS520 proxy · Device-specific ranges and timing are unverified for rows marked Proxy. The shared noise assumptions do not represent independent measurements.','warn');
 }
-function directory(box,rows){
- const list=tableHead(box,['Device','Manufacturer / vendor','Accel range','Gyro range','Configured rate','Profiles'],'list');
+function directory(box,rows,sort={}){
+ const list=tableHead(box,['Device','Manufacturer / vendor','Accel range','Gyro range','Configured rate','Profiles'],'list',sort);
  for(const r of rows){
   const tr=node(list,'tr',''),name=node(tr,'td','');
   const a=anchor(name,displayName(r),deviceUrl(r));
@@ -259,12 +292,15 @@ function directory(box,rows){
   node(tr,'td',maker(r));
   for(const k of ['accel_range','gyro_range','output_rate']){
    const p=r.parameters[k],td=node(tr,'td',k==='output_rate'?rate(r):quantity(k,p));
+   td.sortKey=k==='output_rate'?r.offering.output_hz:p.default;
    if(!['published','derived'].includes(p.evidence)&&p.default!=null)badge(td,p.evidence).style.display='block';
   }
-  node(tr,'td',countLabel(record(r).profiles.length,'profile'));
+  const count=record(r).profiles.length;
+  node(tr,'td',countLabel(count,'profile')).sortKey=count;
  }
 }
 function searchDirectory(box){
+ const sort={};
  const form=node(box,'div','','filters');
  const q=node(form,'input','');q.type='search';q.id='query';q.placeholder='Search devices, aliases or part numbers';q.setAttribute('aria-label',q.placeholder);
  function filter(label,values){
@@ -288,7 +324,7 @@ function searchDirectory(box){
   const physical=matches.filter(r=>hardware.includes(r)),other=matches.filter(r=>references.includes(r));
   const status=node(out,'small',countLabel(physical.length,'physical device')+' · '+countLabel(other.length,'reference model'));
   status.setAttribute('aria-live','polite');
-  if(physical.length)directory(out,physical);
+  if(physical.length)directory(out,physical,sort);
   if(other.length){
    const line=node(out,'div','','links');node(line,'strong','Reference models');
    other.forEach(r=>anchor(line,displayName(r),deviceUrl(r)));
@@ -411,6 +447,7 @@ function bibliography(box,rows,shared=false){
  });
 }
 function evidenceCell(td,r,k,p,numbered){
+ td.sortKey=p?.default;
  td.append(quantity(k,p));
  if(p?.default==null)return;
  const details=node(td,'details','');
@@ -454,6 +491,7 @@ function matrix(box,rows,keys){
     evidenceCell(cell,rows[i],k,p,rows.length===1);
     if(rows.length===1){
      const td=node(tr,'td','');
+     td.sortKey=p?.evidence;
      if(cell.lastElementChild)td.append(cell.lastElementChild);
     }
    });
@@ -487,13 +525,56 @@ function advanced(box,r){
  if(record(r).seeds_si.length)controlsPanel(fold(detail,'Adjust parameters or draw a device'),record(r));
  pythonUsage(detail,r);
 }
+// Page numbers apply only to the inspected editions. Match the owner too,
+// since citations can describe proxy hardware or a different enclosure.
+const illustrations=[
+ [/^ADIS16470$/,'ADIS16470 Rev C',36],
+ [/^ADIS16475-/,'ADIS16475 Rev D',37],
+ [/^ADIS16477-/,'ADIS16477 Rev E',41],
+ [/^ADIS16500$/,'ADIS16500 Rev A',40],
+ [/^ADIS16501$/,'ADIS16501 Rev B',45],
+ [/^ADIS16505-/,'ADIS16505 Rev C',41],
+ [/^ADIS16507-/,'ADIS16507 Rev A',42],
+ [/^ADIS1657[567]-/,'ADIS16575/76/77 Rev 0',46],
+ [/^ICM-42688-P$/,'DS-000347 Rev 1.8',55],
+ [/^hg1120/,'N61-1524-000-005 Oct 2019',2,'Family photo'],
+ [/^hg1125/,'N61-2427-000-001 Mar 2021',1,'Family photo'],
+ [/^hg1700/,'N61-1619-000-002 Feb 2022',1,'Family photo'],
+ [/^hg1930/,'N61-1637-001-002 Dec 2018',1,'Family photo'],
+ [/^hg4930/,'N61-3380-000-000 Dec 2025',1,'Family photo'],
+ [/^hg4930/,'N61-2067-000-012 Oct 2019',2,'Family photo'],
+ [/^hg5700/,'N61-2474-000-001 Jun 2021',1,'Family photo'],
+ [/^hg9900$/,'N61-1638-001-002 Dec 2018',1,'Product photo'],
+ [/^sbg_pulse_40$/,'Pulse-40 v1.0 Feb 2022',1,'Product photo'],
+ [/^sbg_pulse_80$/,'MK062EN preliminary v1.2 Mar 2025',1,'Product photo'],
+ [/^trimble_gs520$/,'GS520 2017',1,'Product photo'],
+ [/^trimble_ec520$/,'EC520 2017',1,'Product photo']
+];
+function visualReferences(bar,r){
+ const id=r.identity.name;
+ if(id==='ADIS16470')link(bar,'https://mm.digikey.com/Volume0/opasdata/d220001/derivates/6/003/245/875/MFG_505~ML-44-1~ML~44_web%28640x640%29.jpg','Package image · DigiKey ↗');
+ const gallery={sbg_pulse_20:'pulse-20',sbg_pulse_40_v2:'pulse-40-oem',sbg_pulse_80_oem:'oem-pulse-80'}[id];
+ if(gallery)link(bar,'https://www.sbg-systems.com/imu/'+gallery+'/','Product gallery · SBG ↗');
+ for(const [owner,edition,page,label='Package drawing'] of illustrations){
+  if(!owner.test(id))continue;
+  const c=r.citations.find(c=>c.inspection?.edition===edition);
+  if(!c)continue;
+  const url=localPdf(c)||c.capture;
+  if(url)link(bar,url.split('#')[0]+'#page='+page,label+' · PDF p. '+page+' ↗').title=edition;
+  return;
+ }
+ const part=assembly(r);
+ if(part?.source)link(bar,part.source,'Cat parts listing ↗');
+}
 function devicePage(box,r){
  const d=record(r),i=d.identity,a=assembly(r),base=baseline(d);
  const intro=section(box);
  crumbs(intro,hardware.includes(base)?[[maker(r),makerUrl(r)],...(familyName(r)===displayName(r)?[]:[[familyName(r),familyUrl(r)]])]:[['Reference models']]);
  const row=node(intro,'div','','row');
  node(row,'h1',displayName(r));
- anchor(row,'Compare →','#/compare/'+selectionId(r),'button');
+ const actions=node(row,'div','','links visuals');
+ visualReferences(actions,base);
+ anchor(actions,'Compare →','#/compare/'+selectionId(r),'button');
  if(a&&a.application!==displayName(r))node(intro,'p',a.application,'lead');
  if(i.part_numbers.length){
   const ids=node(intro,'div','','links');

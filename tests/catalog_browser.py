@@ -34,6 +34,19 @@ def check(path: Path, channel: str | None) -> None:
         ]
         assert page.locator(".hero svg").count() == 1
         assert page.evaluate("echarts.version") == "6.0.0"
+        headers = page.locator(".list thead th")
+        for column in [4, 2, 3, 5]:
+            header = headers.nth(column)
+            for descending in [False, True]:
+                header.locator("button").press("Enter")
+                assert header.get_attribute("aria-sort") == ("descending" if descending else "ascending")
+                values = page.locator(".list tbody tr").evaluate_all(
+                    "rows => rows.map(row => row.cells[" + str(column) + "].sortKey)"
+                )
+                known = [v for v in values if v is not None]
+                assert known and values == sorted(known, reverse=descending) + [None] * (len(values) - len(known))
+            ####
+        ####
         for term, expected in [
             ("Analog Devices", "ADIS16470"),
             ("adis1647x", "ADIS16475-3"),
@@ -43,10 +56,13 @@ def check(path: Path, channel: str | None) -> None:
             ("ADIS16470AMLZ", "ADIS16470"),
         ]:
             page.fill("#query", term)
+            assert headers.nth(5).get_attribute("aria-sort") == "descending"
             assert expected in page.locator(".list tbody a").all_text_contents()
         ####
         page.locator(".list tbody a").first.click()
         page.wait_for_selector("#model")
+        assert page.locator(".visuals a[href*='mm.digikey.com']").count() == 1
+        assert page.locator(".visuals a[href$='#page=36']").count() == 1
         page.go_back()
         page.wait_for_selector("#query")
         assert page.input_value("#query") == "ADIS16470AMLZ"
@@ -64,7 +80,7 @@ def check(path: Path, channel: str | None) -> None:
         chart.get_by_text("Gyro Y", exact=False).first.click()
         assert len(host.evaluate(read)["series"]) == 6
         chart.get_by_text("Gyro Y", exact=False).first.click()
-        assert "0.008" in page.locator("#model tbody").inner_text()
+        assert "0.008" in page.locator("#model tbody:visible").inner_text()
         with page.expect_download() as download:
             page.get_by_text("Export profile JSON").click()
         ####
@@ -126,6 +142,10 @@ def check(path: Path, channel: str | None) -> None:
                /NaN|Infinity|undefined/.test(document.querySelector('main').innerHTML))throw Error(path);
             if(path.startsWith('/device/cat_')&&!document.querySelector('.warn')?.textContent.includes('proxy'))
               throw Error('Missing proxy warning '+path);
+            if(document.querySelector('thead th:not(:has(button))') ||
+               document.querySelector('table:not(:has(thead))'))throw Error('Missing sortable headers '+path);
+            if(path.startsWith('/device/cat_')&&document.querySelector('.visuals a[href*="#page="]'))
+              throw Error('Proxy photograph '+path);
             const plots=document.querySelectorAll('.plot');
             plots[4].closest('details').open=true;
             for(const plot of plots){
@@ -169,6 +189,8 @@ def check(path: Path, channel: str | None) -> None:
         )
         browser.close()
     ####
+
+
 ####
 
 

@@ -67,7 +67,8 @@ model = device.create("nominal", gyro_noise=0.015)
 Run `python examples/catalog_explorer.py` and open `artifacts/catalog.html`
 to search by part number, compare profiles and download a runnable JSON
 profile. Choose **Evidence** on any row for source links, archive dates
-and available qualification results. See [profile discovery](docs/catalog.md#find-a-runnable-profile)
+and available qualification results. **Hardware sources** and **Cat & Trimble sliders**
+are in the same file. Rerun the command after extending the catalog. See [profile discovery](docs/catalog.md#find-a-runnable-profile)
 and [numerical qualification](examples/imu_profiles/qualification.md).
 
 The [Trimble Earthworks study](examples/imu_profiles/trimble.md) includes
@@ -345,11 +346,11 @@ markers. Ruff has no native extension point for project-specific marker rules,
 so the marker fixer is intentionally chained after Ruff. It also normalizes
 Markdown trailing whitespace, final newlines, heading/list spacing, and blank
 lines without rewriting fenced code contents.
-`scripts/ci.py markdown` checks that Markdown links are relative and resolve,
+`scripts/ci.py markdown` checks that local Markdown links are relative and resolve,
 that nested Markdown files are linked, and that source-document references do
 not enter the public documentation. Markdown and source comments must never
-encode links or paths to gitignored source material; use committed, relative
-references only. The check rejects local source-material paths and provenance
+encode links or paths to gitignored source material. Profile notes in
+`examples/imu_profiles` can cite external HTTPS evidence. The check rejects local source-material paths and provenance
 strings that could disclose excluded documents.
 The GitHub workflow calls this runner on Python 3.11 and 3.12 and uploads the
 wheel, source distribution, and generated documentation artifacts.

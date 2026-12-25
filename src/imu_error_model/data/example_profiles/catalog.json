@@ -374,31 +374,31 @@
       "rate_evidence": "derived"
     },
     "cat_5630598": {
-      "description": "Cat 563-0598 · Cat lists 320 fitment and PWM output. No PWM encoding simulated. GS520 proxy for all values. Clipping disabled.",
+      "description": "Cat 563-0598 · Boom and stick position. Cat lists PWM and 7–32 V. GS520 proxy for timing, ranges and errors. Clipping disabled.",
       "range_evidence": "proxy",
       "rate_evidence": "proxy",
       "unknown_bandwidth": true
     },
     "cat_5967347": {
-      "description": "Cat 596-7347 · Smart blade kit IMU. Magnetic sensing mentioned. Only acceleration and rate simulated. GS520 proxy for all values. Clipping disabled.",
+      "description": "Cat 596-7347 · Kit 642-3881. Cat lists 9–32 V and −40 to +85 °C. Interface unknown. GS520 proxy for timing, ranges and errors. Clipping disabled.",
       "range_evidence": "proxy",
       "rate_evidence": "proxy",
       "unknown_bandwidth": true
     },
     "cat_6700535": {
-      "description": "Cat 670-0535 · Grade control sensor. Cat lists D6 XE. Supersession unknown. GS520 proxy for all values. Clipping disabled.",
+      "description": "Cat 670-0535 · Grade control sensor. Electrical and inertial limits unknown. GS520 proxy for timing, ranges and errors. Clipping disabled.",
       "range_evidence": "proxy",
       "rate_evidence": "proxy",
       "unknown_bandwidth": true
     },
     "cat_3338538": {
-      "description": "Cat 333-8538 · CAN sensor. Frame format and sensor generation unknown. GS520 proxy for all values. Clipping disabled.",
+      "description": "Cat 333-8538 · 7.2–17 V, six-pin CAN sensor. Frame format unknown. GS520 proxy for timing, ranges and errors. Clipping disabled.",
       "range_evidence": "proxy",
       "rate_evidence": "proxy",
       "unknown_bandwidth": true
     },
     "cat_4336936": {
-      "description": "Cat 433-6936 · Six degrees of freedom. GS420 cross-reference reported only. GS520 proxy for all values. Clipping disabled.",
+      "description": "Cat 433-6936 · 9–32 V, six-socket CA. GS420 is a reported cross-reference. GS520 proxy for timing, ranges and errors. Clipping disabled.",
       "range_evidence": "proxy",
       "rate_evidence": "proxy",
       "unknown_bandwidth": true
@@ -2957,6 +2957,22 @@
                   "url": "https://shop.sitech.de/products/gyro-sensor-gs520",
                   "archive_urls": [
                     "https://web.archive.org/web/*/https://shop.sitech.de/products/gyro-sensor-gs520"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "issuer": "Trimble",
+            "number": "95520-10-625",
+            "evidence": {
+              "kind": "reported",
+              "sources": [
+                {
+                  "date": "2026-12-24",
+                  "url": "https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf#page=14",
+                  "archive_urls": [
+                    "https://web.archive.org/web/*/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf"
                   ]
                 }
               ]

@@ -42,8 +42,7 @@ for device in catalog.search(kind=DeviceKind.HARDWARE):
         print(source.snapshot_time, source.snapshot_url or source.wayback_history)
 ```
 
-Run `python examples/source_review.py` from the checkout and open
-`artifacts/source-review.html`. This includes inactive variants. The ideal,
+Choose **Hardware sources** in the [offline catalog](#find-a-runnable-profile). This includes inactive variants. The ideal,
 human and iPhone-like examples have no physical part to confirm. Use
 `device.sources()` for all references, including proxy assumptions.
 
@@ -261,7 +260,7 @@ presentation scale. Sampling uses independent triangular draws in display
 units. A `both.` field shares a single draw across channels. Controls must
 match the nominal value and produce valid configurations at both endpoints.
 See the [catalog declarations](../src/imu_error_model/data/example_profiles/catalog.json)
-and [offline explorer](../examples/trimble_catalog.py) for a working example.
+and [offline explorer](../examples/catalog_explorer.py) for a working example.
 
 ## Browse manufacturers and part numbers
 
@@ -360,8 +359,20 @@ Run `python examples/catalog_explorer.py` to build `artifacts/catalog.html`.
 Each row has an **Evidence** button. It opens sources for that estimate,
 the ordering codes and reported hardware relationships. Original links
 are paired with archive history, dated captures and edition warnings
-where available. **All hardware sources** opens the embedded source
-index. The generator also writes `artifacts/source-review.html`.
+where available. **Hardware sources** filters the index by
+device, ordering code or host. **Cat & Trimble sliders** opens the paired
+sensitivity study. All three views share one file. Use a current browser
+with gzip decompression support. No web server or JavaScript packages
+are needed.
+
+After editing a profile or catalog declaration, rerun the same command
+from an editable checkout. It reads the catalog, source checks and
+available numerical results locally. The comparison and index pick up
+new devices automatically. The slider study includes devices that share
+the GS520 controls and declare a uses-estimate relationship to it.
+Optional Cat assembly details live in `examples/cat_specs.py`.
+The analysis workflow builds an `imu-catalog` artifact on pushes and pull
+requests. That lightweight build skips numerical simulation.
 Opening an external reference requires internet access.
 
 Run `python examples/qualify_catalog.py` before building the browser

@@ -73,7 +73,12 @@ def test_catalog_evidence_covers_sources_and_distinguishes_proxies(tmp_path) -> 
         assert entry.run is None
         urls = [str(c.source.url) for c in entry.citations]
         assert len(urls) == len(set(urls))
-        assert set(str(s.url) for s in entry.offering.sources) <= set(urls)
+        if entry.offering.device == "ideal":
+            assert not urls
+        else:
+            assert set(str(s.url) for s in entry.offering.sources) <= set(urls)
+        ####
+        assert all("github.com/sheepfling" not in url.lower() for url in urls)
         for claim in (*entry.identity.relationships, *entry.identity.part_numbers):
             assert all(str(s.url) in urls for s in claim.evidence.sources)
         ####
@@ -106,4 +111,38 @@ def test_evidence_requires_matching_run(tmp_path) -> None:
     assert qualification(path, row, device.resolve()) == result
     assert qualification(path, row, catalog["human"].resolve()) is None
     assert qualification(path, row.model_copy(update={"profile": "other"}), device.resolve()) is None
+####
+
+
+def test_offline_catalog_and_cat_sources() -> None:
+    import base64
+    import gzip
+    import json
+
+    from examples.catalog_explorer import build_page
+    from examples.cat_specs import ASSEMBLIES, GS520Sheet
+
+    page = build_page()
+    encoded = page.split("atob('", 1)[1].split("'", 1)[0]
+    data = json.loads(gzip.decompress(base64.b64decode(encoded)))
+    assert len(data["rows"]) == len(catalog.offerings())
+    assert "github.com/sheepfling" not in data["review"].lower()
+    for spec in ASSEMBLIES:
+        device = catalog.find(issuer="Cat", part_number=spec.part)
+        assert spec.source in data["review"]
+        assert any(str(s.url) == spec.source for s in device.sources())
+    ####
+    parts = {s.part: s for s in ASSEMBLIES}
+    assert parts["333-8538"].dimensions_mm == (114.3, 93.98, 63.5)
+    assert parts["563-0598"].interface == "PWM"
+    assert parts["596-7347"].mass_kg == pytest.approx(0.1996)
+    assert parts["670-0535"].voltage_v is None
+    gs520 = catalog.find(issuer="Trimble", part_number="95520-10-625")
+    assert gs520 is catalog["trimble_gs520"]
+    sheet = GS520Sheet()
+    assert sheet.range_m_s2 == pytest.approx(196.133)
+    assert sheet.range_rad_s == pytest.approx(4.36332313)
+    assert sheet.resolution_rad_s == pytest.approx(0.0040142573)
+    assert sheet.output_period_s == gs520.resolve().sample_period_s
+    assert {sheet.sheet, sheet.rate_source} <= {str(s.url) for s in gs520.sources()}
 ####

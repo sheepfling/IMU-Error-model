@@ -105,7 +105,7 @@ function render(){
   }
   const line=k=>'M60 '+y(k*10)+'L356 '+y(k/10);
   el('plot').innerHTML=chart+'<path stroke="#05796a" stroke-width="3" d="'+line(n)+'"/><path stroke="#cb8828" stroke-width="2" stroke-dasharray="5 5" d="'+line(data.controls.gyro_noise.anchors[1])+'"/>';
-  el('sources').replaceChildren(...doc.metadata.sources.map(s=>{let a=document.createElement('a');a.href=s.url;a.textContent=new URL(s.url).hostname;return a}));
+  el('sources').replaceChildren(...doc.metadata.sources.map(s=>{let a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noreferrer';a.textContent=(s.role==='part_listing'?'Cat '+new URL(s.url).pathname.split('/').pop():new URL(s.url).hostname)+' ↗';return a}));
 }
 buttons.forEach((b,i)=>b.onclick=()=>{mode=i;values=i===3?[...data.draws[seed=(seed+1)%data.draws.length]]:specs.map(s=>s.anchors[i]);render()});
 model.onchange=render;

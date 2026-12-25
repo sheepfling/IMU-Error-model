@@ -13,13 +13,13 @@ From a checkout with development dependencies installed, run
 ```bash
 python -m pytest -q tests/test_numerical_qualification.py tests/test_analog_devices.py tests/test_honeywell.py tests/test_pulse.py
 python examples/qualify_catalog.py
-python examples/source_review.py
+python examples/catalog_explorer.py
 ```
 
 Open `artifacts/qualification/results.csv` for one row per configuration.
 Each JSON file contains the SI values for acceleration XYZ followed by
 angular rate XYZ. The three deviation rows correspond to clusters of
-1, 4 and 16 samples. Open `artifacts/source-review.html` for public links,
+1, 4 and 16 samples. Open **Hardware sources** in `artifacts/catalog.html` for public links,
 capture dates and edition warnings. Compare the [inspection register](archive_checks.json)
 with the printed revision. A blank ordering field means no separate
 order code was established. A parts listing supports identification only.

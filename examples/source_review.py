@@ -43,8 +43,17 @@ def render() -> str:
     rows = []
     for device in devices:
         references = []
-        for source in device.documentation:
-            public = link(str(source.url), source.role.value.replace("_", " "))
+        parts = device.identity.part_numbers
+        sources = {str(s.url): s for s in device.documentation}
+        for claim in (*parts, *device.identity.relationships):
+            for source in claim.evidence.sources:
+                sources.setdefault(str(source.url), source)
+            ####
+        ####
+        for source in sources.values():
+            label = source.role.value.replace("_", " ")
+            numbers = [p.number for p in parts if any(s.url == source.url for s in p.evidence.sources)]
+            public = link(str(source.url), f"{', '.join(numbers) or label} · {source.url.host}")
             result = public_checks.get(str(source.url))
             if result:
                 public += f" ({escape(result.result)}, {escape(result.checked_on)})"
@@ -65,22 +74,35 @@ def render() -> str:
             ####
             references.append(f"<p>{public} · {history} · {capture}<br>{info}</p>")
         ####
-        rows.append(f"<tr><th>{escape(device.name)}</th><td>{''.join(references)}</td></tr>")
+        names = " · ".join([device.name, *device.identity.aliases, *(p.number for p in parts)])
+        rows.append(f"<tr><th>{escape(names)}</th><td>{''.join(references)}</td></tr>")
     ####
     return f"""<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IMU source review</title>
 <style>
-body{{max-width:960px;margin:3em auto;font:16px/1.5 system-ui;color:#183448;padding:1em}}
+body{{max-width:960px;margin:auto;font:16px/1.5 system-ui;color:#183448;padding:1em}}
 table{{width:100%;border-collapse:collapse}} th,td{{text-align:left;border-top:1px solid #adc;padding:1em}}
 a{{color:#065c95}} strong{{color:#a43806}} summary{{cursor:pointer}} code{{overflow-wrap:anywhere}}
+input{{font:inherit;padding:.5em;width:100%;box-sizing:border-box}}
+th,td{{overflow-wrap:anywhere}} table{{table-layout:fixed}} th:first-child{{width:30%}}
+@media(max-width:600px){{th,td{{padding:.4em}}}}
 p{{margin:.4em 0}} @media print{{tr{{break-inside:avoid}}}}
 </style>
 <h1>IMU source review</h1><p>{len(devices)} hardware entries including inactive estimates.
-Public links show the last direct HTTP check. Access may vary by client.
+Public links include available review dates. Access may vary by client.
 History opens a search. Timestamps open archived copies. Inspection identifies the file only.
-Check each grade and condition before accepting parameters. Part listings establish identity only.</p>
+Check each grade and condition before accepting parameters. Part listings may omit inertial performance.</p>
+<input type="search" aria-label="Search sources" placeholder="Filter by model, part number or source">
 <table><thead><tr><th>Model</th><th>Public link · Archive · Edition</th></tr></thead>
-<tbody>{''.join(rows)}</tbody></table></html>"""
+<tbody>{''.join(rows)}</tbody></table>
+<script>
+const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+document.querySelector('input').oninput=e=>{{
+ for(const row of document.querySelectorAll('tbody tr'))
+  row.hidden=!normalize(row.textContent).includes(normalize(e.target.value));
+}};
+</script></html>"""
 ####
 
 

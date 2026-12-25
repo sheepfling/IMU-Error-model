@@ -45,9 +45,18 @@ article code{display:block;margin-top:5px}
 .run button{display:block;margin-top:8px;font-size:13px}
 #pinInfo button{margin-left:6px}
 @media(max-width:540px){.evidenceBtn{font-size:12px;padding:5px}section td{overflow-wrap:anywhere}section table{table-layout:fixed}section th:first-child{width:32%}section th:nth-child(3){width:15%}}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+nav button[aria-pressed=true]{background:#006658;color:white;border-color:#006658}
+iframe{border:0;width:100%;height:77vh;background:white;border-radius:10px}
+.facts{background:#f0f6fa;padding:12px;border-radius:6px;margin:10px 0;font-size:14px}
+.facts p{margin:5px 0}
 </style>
 <main>
-<header><div><strong>IMU ERROR MODEL &nbsp; / &nbsp; OFFLINE REFERENCE</strong><h1>Compare sensor profiles</h1></div><div><span id="total"></span> · <a id="review" target="_blank" rel="noreferrer">All hardware sources ↗</a></div></header>
+<header><div><strong>IMU ERROR MODEL &nbsp; / &nbsp; OFFLINE REFERENCE</strong><h1>IMU catalog</h1></div><span id="total">Loading profiles…</span></header>
+<nav aria-label="Catalog views"><button id="compare" aria-pressed="true">Compare profiles</button><button id="review">Hardware sources</button><button id="study">Cat &amp; Trimble sliders</button></nav>
+<iframe id="sourcesFrame" hidden title="Hardware sources"></iframe>
+<iframe id="studyFrame" hidden title="Cat and Trimble sliders"></iframe>
+<div id="profiles">
 <p>Choose an estimate to inspect its assumptions and export a simulation input. Pin one to compare it with another.</p>
 <div id="filters">
 <label>Model or part number<input id="query" type="search" placeholder="Try AG58 or 470-4959"></label>
@@ -63,15 +72,29 @@ article code{display:block;margin-top:5px}
 <aside id="detail"></aside>
 </div>
 <footer><small>XYZ values use the configured amplitudes. Stochastic entries show the realized device for seed 117. Downloads include provenance. No physical calibration is implied.</small></footer>
-</main>
+</div></main>
 <dialog id="evidence" aria-labelledby="evidenceTitle">
 <header><h2 id="evidenceTitle"></h2><form method="dialog"><button autofocus>Close</button></form></header>
 <div id="evidenceBody"></div>
 </dialog>
 <script>
-const data=/*DATA*/;
+async function start(){
+const bytes=Uint8Array.from(atob('/*DATA*/'),c=>c.charCodeAt(0));
+const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+const {rows:data,assemblies,gs520,sliders,review}=await new Response(stream).json();
 const el=id=>document.getElementById(id);
-el('review').href=URL.createObjectURL(new Blob([/*REVIEW*/],{type:'text/html;charset=utf-8'}));
+function navigate(){
+ const view=['#review','#study'].includes(location.hash)?location.hash.slice(1):'compare';
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.id===view));
+ el('profiles').hidden=view!=='compare';
+ for(const [id,frame,html] of [['review',el('sourcesFrame'),review],['study',el('studyFrame'),sliders]]){
+  frame.hidden=view!==id;
+  if(!frame.hidden&&!frame.srcdoc)frame.srcdoc=html;
+ }
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>location.hash=b.id;
+window.addEventListener('hashchange',navigate);
+navigate();
 const fmt=n=>n==null?'—':String(+n.toPrecision(5));
 const key=r=>r.offering.device+' / '+r.offering.profile;
 const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -102,9 +125,9 @@ function direct(r){
 }
 function sourceLinks(bar,r){
  const docs=direct(r);
- const main=docs.find(c=>c.source.role==='specification')||
+ const main=docs.find(c=>c.source.role==='datasheet'&&new URL(c.source.url).pathname.toLowerCase().endsWith('.pdf'))||docs.find(c=>c.source.role==='specification')||
             docs.find(c=>c.public_check?.result==='PDF')||docs[0];
- if(main)link(bar,main.source.url,role(main)+' ↗');
+ if(main)link(bar,main.source.url,role(main)+(new URL(main.source.url).pathname.toLowerCase().endsWith('.pdf')?' PDF':'')+' ↗');
  const archived=main?.capture?main:docs.find(c=>c.capture);
  if(archived){
   const a=link(bar,archived.capture,(main===archived?'Archived ':'Archived '+role(archived).toLowerCase()+' ')+archived.timestamp.slice(0,10)+' ↗');
@@ -113,10 +136,30 @@ function sourceLinks(bar,r){
  if(!main&&r.citations.length)link(bar,r.citations[0].source.url,'Reference ↗');
  return archived;
 }
+function assemblyFacts(box,r){
+ const spec=assemblies.find(a=>r.identity.part_numbers.some(p=>p.issuer==='Caterpillar'&&p.number===a.part));
+ if(!spec)return false;
+ const card=node(box,'div','','facts');
+ link(card,spec.source,'Cat '+spec.part+' ↗');
+ node(card,'strong',' · '+spec.application);
+ const line=[spec.voltage_v&&spec.voltage_v.join('–')+' V',spec.connector,spec.interface,
+  spec.operating_c&&spec.operating_c.join(' to ')+' °C'].filter(Boolean);
+ if(line.length)node(card,'p',line.join(' · '));
+ if(spec.dimensions_mm)node(card,'p',spec.dimensions_mm.join(' × ')+' mm (L × W × H)'+(spec.mass_kg?' · '+spec.mass_kg+' kg':''));
+ node(card,'p',spec.note);
+ if(spec.part==='470-4959'){
+  const g=gs520;
+  node(card,'strong','GS520 model specification');
+  node(card,'p','SAE J1939 · ±'+g.range_g+' g ('+g.range_m_s2+' m/s²) · ±'+g.range_deg_s+' °/s ('+fmt(g.range_rad_s)+' rad/s)');
+  node(card,'p','Resolution '+g.resolution_deg_s+' °/s ('+fmt(g.resolution_rad_s)+' rad/s). Acceleration units ambiguous ('+g.resolution_as_printed+').');
+  link(card,g.rate_source,'SITECH · '+g.output_hz+' Hz output ('+g.output_period_s*1000+' ms) ↗');
+ }else node(card,'small','Device ranges and output rate unknown. Simulation uses GS520 proxies with clipping disabled.');
+ return true;
+}
 function shortcuts(box,r){
  const bar=node(box,'div','','links');
  const archived=sourceLinks(bar,r);
- const button=node(bar,'button','Evidence ('+r.citations.length+')');
+ const button=node(bar,'button',r.citations.length?'Evidence ('+r.citations.length+')':'Numerical evidence');
  button.onclick=()=>showEvidence(r);
  if(archived?.inspection?.warning)node(box,'p',archived.inspection.warning,'warn');
 }
@@ -128,9 +171,9 @@ function showEvidence(r){
  sourceLinks(nav,r);
  const jump=node(nav,'button','Qualification ↓');
  jump.onclick=()=>{report.focus();report.scrollIntoView({block:'nearest'})};
- node(body,'p',r.offering.description);
- if(i.kind==='hardware'&&direct(r).every(c=>c.source.role==='part_listing'))
-  node(body,'p','Only assembly identification is available. Borrowed specifications do not verify this device.','warn');
+ if(assemblyFacts(body,r)){
+  node(nav,'button','Cat specs JSON').onclick=()=>download({assemblies,gs520},'cat_imu_engineering_matrix.json');
+ }else node(body,'p',r.offering.description);
  for(const part of i.part_numbers){
   const line=[part.issuer,part.number,part.variant,part.evidence.kind].filter(Boolean).join(' · ');
   node(body,'div',line,'tag');
@@ -151,8 +194,8 @@ function showEvidence(r){
   node(report,'small','Checks the simulator against the selected configuration. Physical calibration remains open.');
   node(report,'button','Download run JSON').onclick=()=>download(run,r.offering.device+'-'+r.offering.profile+'-run.json');
  }else node(report,'small','No matching numerical run included. Generate qualification results and rebuild the catalog to include them.');
- node(body,'h3','Sources and captures');
- node(body,'small','History searches the archive. A dated link opens a specific capture. Check the edition and test conditions.');
+ node(body,'h3',r.citations.length?'Sources and captures':'Synthetic baseline · no hardware source');
+ if(r.citations.length)node(body,'small','History searches the archive. A dated link opens a specific capture. Check the edition and test conditions.');
  for(const c of [...direct(r),...r.citations.filter(c=>c.source.role==='reference')]){
   const card=node(body,'article','');
   const url=new URL(c.source.url);
@@ -190,7 +233,7 @@ function detail(){
  node(box,'small',maker(r)+'  /  '+i.family+'  /  '+i.kind);
  node(box,'h2',key(r));
  shortcuts(box,r);
- node(box,'p',o.description);
+ if(!assemblyFacts(box,r))node(box,'p',o.description);
  const parts=i.part_numbers.map(p=>p.issuer+' '+p.number);
  if(parts.length)node(box,'p',parts.join('  ·  '),'tag');
  node(box,'small',[o.condition,r.document.metadata.revision].filter(Boolean).join(' · '));
@@ -213,7 +256,7 @@ function render(){
  const q=normalize(el('query').value),mode=el('mode').value;
  const visible=data.filter(r=>{
   const i=r.identity,o=r.offering;
-  const names=[i.name,i.model_name,...i.aliases,...i.part_numbers.map(p=>p.number)];
+  const names=[i.name,i.model_name,...i.aliases,...i.part_numbers.flatMap(p=>[p.number,p.issuer+' '+p.number,...(p.issuer==='Caterpillar'?['Cat '+p.number]:[])])];
   return names.some(n=>normalize(n).includes(q))&&(!el('maker').value||maker(r)===el('maker').value)
    &&(!el('family').value||i.family===el('family').value)&&(!el('profile').value||o.profile===el('profile').value)
    &&(!mode||({hardware:i.kind==='hardware',debug:i.kind!=='hardware',white:o.white_noise_only,
@@ -238,5 +281,10 @@ function render(){
 document.querySelectorAll('select,input').forEach(x=>x.oninput=render);
 el('clear').onclick=()=>{document.querySelectorAll('select,input').forEach(x=>x.value='');selected=pinned=null;render()};
 render();
+}
+start().catch(error=>{
+ document.getElementById('total').textContent='Could not load catalog. Open in a current browser with gzip support.';
+ console.error(error);
+});
 </script>
 </html>

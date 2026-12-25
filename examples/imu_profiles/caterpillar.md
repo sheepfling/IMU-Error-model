@@ -3,7 +3,7 @@
 These five inactive profiles support paired sensitivity studies. Each
 family key identifies a Cat assembly for tracking purposes. The supplier,
 chipset and number of distinct sensor designs remain unknown. Use the
-part issuer to find them. The linked YAML files contain dated references.
+part issuer to find them. The part numbers below open Cat listings.
 
 ```python
 from imu_error_model import catalog
@@ -19,19 +19,34 @@ assert not sample.metadata.active
 
 ## Evidence as of 2026-12-24
 
-| Cat assembly | Available evidence | What remains open |
-|---|---|---|
-| [563-0598](../../src/imu_error_model/data/example_profiles/research/cat_5630598.yaml) | Cat lists the 320, PWM output, 7–32 V, six-pin AMPSEAL 16, acceleration, angular rates and roll and pitch angles. | Check serial-specific fit and signal encoding. No GS510 or GS520 derivation established. |
-| [596-7347](../../src/imu_error_model/data/example_profiles/research/cat_5967347.yaml) | Cat kit 642-3881 lists this IMU for Smart Dozer and Smart Grader applications. Cat mentions magnetic sensing, −40 to +85 °C and 9–32 V. | Axis count and magnetic outputs remain unconfirmed. Simulation covers acceleration and angular rate only. |
-| [670-0535](../../src/imu_error_model/data/example_profiles/research/cat_6700535.yaml) | Cat describes grade guidance. Its Spanish compatibility list includes D6XE. | No replacement chain or chipset generation established. |
-| [333-8538](../../src/imu_error_model/data/example_profiles/research/cat_3338538.yaml) | Cat reports CAN capability and −40 to +85 °C operation. | Introduction date, frame definitions and magnetic sensing remain open. |
-| [433-6936](../../src/imu_error_model/data/example_profiles/research/cat_4336936.yaml) | Cat reports six degrees of freedom. GCS Parts p. 4 pairs this assembly with Trimble GS420 number 84420-10-625. Monnoyeur training 5031 also names both GS420 and 433-6936 for blade slope sensing. | Confirm the cross-reference and revision with the OEM. |
+| Cat listing | Supply and interface | Dimensions in mm (L × W × H) | Evidence and limits |
+|---|---|---|---|
+| [333-8538](https://parts.cat.com/en/catcorp/product/333-8538) | 7.2–17 V, 6 pin, CAN | 114.30 × 93.98 × 63.50 | −40 to +85 °C. Higher-layer protocol unknown. |
+| [433-6936](https://parts.cat.com/en/catcorp/product/433-6936) | 9–32 V, 6 socket CA | 106.93 × 92.20 × 69.09 | Six degrees of freedom. GS420 is a secondary identification. |
+| [563-0598](https://parts.cat.com/en/catcorp/product/563-0598) | 7–32 V, 6 pin AMPSEAL 16, PWM | 109.98 × 45.97 × 109.98 | Boom and stick position, aluminum alloy. No confirmed CAN mapping. |
+| [596-7347](https://parts.cat.com/en/catcorp/product/596-7347) | 9–32 V, interface unknown | 109.98 × 74.93 × 33.27 | −40 to +85 °C, 0.44 lb (about 0.20 kg), aluminum alloy. [Kit 642-3881](https://parts.cat.com/en/catcorp/product/642-3881) lists this sensor. Magnetic outputs unconfirmed. |
+| [670-0535](https://parts.cat.com/en/catcorp/product/670-0535) | Unknown | Unknown | Grade guidance. No verified electrical limits or replacement chain. |
+| [552-6116](https://parts.cat.com/en/catcorp/product/552-6116) | 9–32 V, 4 pin DT, CAN | 138.43 × 70.61 × 33.02 | GS510, A4050, polyamide. Independent ranges and timing unknown. |
+| [470-4959](https://parts.cat.com/en/catcorp/product/470-4959) | 9–32 V, 5 pin, CAN | 137.41 × 67.31 × 44.20 | GS520, A4050, aluminum. See model sheet below. |
 
-The Monnoyeur training material describes GS420 precision of 0.00875 °/s
+Dimensions use Cat's rounded inch values multiplied by 25.4. Conversion
+digits do not imply manufacturing tolerances. The [GS520 sheet, p. 1](https://www.sitechnorcal.com/sites/default/files/2022-08/SpecSheet-GS520_Sensor.pdf#page=1)
+separately lists 138 × 68 × 44 mm, 0.5 kg, SAE J1939, IP67 and −40 to
++85 °C. Its ±20 g and ±250 °/s become ±196.133 m/s² and ±4.363323 rad/s.
+[SITECH](https://sitech.dk/produkter/maskinstyring/trimble-maskinstyring-dozer)
+reports 100 Hz output (10 ms). Internal sampling and bandwidth are unknown.
+
+The [parts list, p. 14](https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf#page=14)
+lists GS420 84420-10-625, GS510 205510-11 and GS520 95520-10-625.
+[SITECH Germany](https://shop.sitech.de/products/gyro-sensor-gs520)
+also lists 95520-10. Keep both identifiers searchable. Revision
+equivalence and the underlying MEMS supplier remain unverified.
+
+The [Monnoyeur training material](https://fr.scribd.com/document/818093833/5031-Technologie-Embarquees-Des-Tracteurs-Sur-Chaines) describes GS420 precision of 0.00875 °/s
 and 0.0199 m/s². Its definition and test conditions are unclear. Leave
 quantization, noise and accuracy independent of these figures.
 
-Australian NMI certificate 6/20A/15 revision 1, technical schedule and
+[Australian NMI certificate 6/20A/15 revision 1](https://www.industry.gov.au/sites/default/files/nmi/certificates-approval/2026-01/6-20a-15_r1.pdf), technical schedule and
 figure 5, lists 563-0598, 596-7347 and 616-4042 as alternatives for chassis
 tilt sensing in a Cat 966 weighing system. That evidence applies to the
 weighing system. It establishes neither supersession nor common electronics.
@@ -39,7 +54,7 @@ weighing system. It establishes neither supersession nor common electronics.
 
 ## Simulation and characterization
 
-Run `python -m examples.trimble_catalog` and open `artifacts/trimble.html`.
+Run `python examples/catalog_explorer.py` and open **Cat & Trimble sliders** in `artifacts/catalog.html`.
 The five profiles share the [GS520 study](trimble.md) controls. At equal
 seeds their simulated parameters match. The 100 Hz output, ±20 g and
 ±250 °/s ranges are assumptions. Clipping is off. Ranges still normalize

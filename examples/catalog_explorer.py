@@ -1,19 +1,25 @@
 """Build an offline catalog with reproducible profile downloads."""
 
+import base64
+import gzip
 import json
 from pathlib import Path
 
 from pydantic import TypeAdapter, ValidationError
 
-from imu_error_model import DeviceIdentity, LoadedProfile, ProfileOffering, ProfileSource, SourceRole, catalog
+from imu_error_model import DeviceKind, DeviceIdentity, LoadedProfile, ProfileOffering, ProfileSource, SourceRole, catalog
 from imu_error_model.config import ProfileDocument
 from imu_error_model.quantities import Specification
 
 
 if __package__:
+    from .cat_specs import ASSEMBLIES, GS520Sheet
+    from .trimble_catalog import build_page as sensitivity_page
     from .qualify_catalog import OUTPUT, Run
     from .source_review import Inspection, PublicCheck, registers, render
 else:
+    from cat_specs import ASSEMBLIES, GS520Sheet
+    from trimble_catalog import build_page as sensitivity_page
     from qualify_catalog import OUTPUT, Run
     from source_review import Inspection, PublicCheck, registers, render
 ####
@@ -47,6 +53,9 @@ def citations(row: ProfileOffering, checks: dict[str, Inspection],
         ####
     ####
 
+    if device.identity.kind == DeviceKind.SYNTHETIC:
+        return []
+    ####
     for source in row.sources:
         add(source, "Profile reference" if source.role == SourceRole.REFERENCE else
             "Assembly identity" if source.role == SourceRole.PART_LISTING else "Profile documentation")
@@ -133,17 +142,28 @@ def entries(output: Path = OUTPUT) -> list[Entry]:
 
 
 def build_page() -> str:
-    payload = TypeAdapter(list[Entry]).dump_json(entries()).decode().replace("<", "\\u003c")
-    review = json.dumps(render()).replace("<", "\\u003c")
+    """Compress repeated evidence and configurations once for offline use."""
+    rows = entries()
+    parts = {part.number for row in rows for part in row.identity.part_numbers if part.issuer == "Caterpillar"}
+    if any(spec.part not in parts for spec in ASSEMBLIES):
+        raise ValueError("Assembly facts must match catalog part numbers")
+    ####
+    payload = json.dumps({
+        "rows": TypeAdapter(list[Entry]).dump_python(rows, mode="json"),
+        "assemblies": [spec.model_dump() for spec in ASSEMBLIES],
+        "gs520": GS520Sheet().model_dump(),
+        "sliders": sensitivity_page(),
+        "review": render(),
+    }, ensure_ascii=False, separators=(",", ":")).encode()
+    packed = base64.b64encode(gzip.compress(payload, mtime=0)).decode("ascii")
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    return template.replace("/*REVIEW*/", review).replace("/*DATA*/", payload)
+    return template.replace("/*DATA*/", packed)
 ####
 
 
 if __name__ == "__main__":
     path = Path("artifacts/catalog.html")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.with_name("source-review.html").write_text(render(), encoding="utf-8")
     path.write_text(build_page(), encoding="utf-8")
     print(path.resolve())
 ####

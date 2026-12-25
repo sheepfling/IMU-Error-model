@@ -3,7 +3,7 @@
 ## Try the family
 
 From the checkout with the development dependencies installed, run
-`python -m examples.trimble_catalog` and open `artifacts/trimble.html`.
+`python examples/catalog_explorer.py` and open **Cat & Trimble sliders** in `artifacts/catalog.html`.
 The page runs offline. Choose a device, move a slider, then switch devices
 to compare the same assumptions. The graph predicts white noise alone.
 Download the complete JSON and reload it with `load_profile_document(path)`.
@@ -39,12 +39,12 @@ The three device identities remain distinct.
 
 | Device | Evidence | Simulation decision |
 |---|---|---|
-| [GS520](../../src/imu_error_model/data/example_profiles/research/trimble_gs520.yaml) | Cat 470-4959. GS520 sheet p. 1 gives ±20 g, ±250°/s, typical warm-up 240 s at 20°C and maximum 600 s at −40°C. SITECH reports 100 Hz output. | Use 10 ms intervals and clip individual axes at 196.133 m/s² and 4.363323 rad/s. Internal bandwidth and sample rate are unknown. |
-| [GS510](../../src/imu_error_model/data/example_profiles/research/trimble_gs510.yaml) | Cat 552-6116 identifies the sensor. No independent inertial performance data established here. | All numerical values are GS520 proxies. Disable clipping. |
-| [EC520](../../src/imu_error_model/data/example_profiles/research/trimble_ec520.yaml) | EC520 sheet p. 1 confirms an integrated six-axis IMU. SITECH describes GS520 integration. | Assume GS520 parameters and disable clipping. Controller timing, filtering and revision equivalence remain unverified. |
+| [GS520](https://www.sitechnorcal.com/sites/default/files/2022-08/SpecSheet-GS520_Sensor.pdf) | [Cat 470-4959](https://parts.cat.com/en/catcorp/product/470-4959). GS520 sheet p. 1 gives ±20 g, ±250°/s, typical warm-up 240 s at 20°C and maximum 600 s at −40°C. [SITECH](https://sitech.dk/produkter/maskinstyring/trimble-maskinstyring-dozer) reports 100 Hz output. | Use 10 ms intervals and clip individual axes at 196.133 m/s² and 4.363323 rad/s. Internal bandwidth and sample rate are unknown. |
+| [GS510](https://parts.cat.com/en/catcorp/product/552-6116) | Cat 552-6116 identifies the sensor. No independent inertial performance data established here. | All numerical values are GS520 proxies. Disable clipping. |
+| [EC520](https://www.sitech-japan.com/stj/file/solutions/Spec_Sheet-EC520.pdf) | EC520 sheet p. 1 confirms an integrated six-axis IMU. SITECH describes GS520 integration. | Assume GS520 parameters and disable clipping. Controller timing, filtering and revision equivalence remain unverified. |
 
 Cat identifies 554-8938 as EC520-W. The generic EC520 estimate remains
-a proxy for this variant. See the [part references](../../src/imu_error_model/data/example_profiles/catalog.json). Verify serial-specific
+a proxy for this variant. See the [Cat listing](https://parts.cat.com/en/catcorp/product/554-8938). Verify serial-specific
 Cat 320 applicability, installation position and firmware before assigning
 a machine configuration. No MEMS part has been identified. Treat heating
 as a research lead. Warm-up times alone do not determine heater setpoint,

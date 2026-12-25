@@ -30,3 +30,13 @@ def test_markdown_links_use_portable_forward_slashes() -> None:
     assert link_target_error("docs\\guide.md") == "link uses platform-specific backslash separators"
     assert link_target_error("docs/guide.md") is None
 ####
+
+
+def test_profile_research_can_link_public_evidence() -> None:
+    source = "https://parts.cat.com/en/catcorp/product/563-0598"
+    assert link_target_error(source, evidence=True) is None
+    assert link_target_error(source)
+    for invalid in ["http://example.org", "file:///tmp/local", "//example.org", "https:///missing", "/tmp/local"]:
+        assert link_target_error(invalid, evidence=True)
+    ####
+####

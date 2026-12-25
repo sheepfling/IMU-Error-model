@@ -40,12 +40,15 @@ def link_target(raw: str) -> str:
 ####
 
 
-def link_target_error(target: str) -> str | None:
-    """Return a portability error for a non-relative Markdown link target."""
+def link_target_error(target: str, *, evidence: bool = False) -> str | None:
+    """Allow public HTTPS references in profile research notes."""
     if "\\" in target:
         return "link uses platform-specific backslash separators"
     ####
     parsed = urlsplit(target)
+    if evidence and parsed.scheme == "https" and parsed.hostname and not parsed.username and not parsed.password:
+        return None
+    ####
     if parsed.scheme or target.startswith(("/", "//")):
         return "link is not relative"
     ####
@@ -98,13 +101,13 @@ def check() -> list[str]:
             ####
             for match in LINK.finditer(line):
                 target = link_target(match.group(1))
-                target_error = link_target_error(target)
+                target_error = link_target_error(target, evidence=relative.parent == Path("examples/imu_profiles"))
                 if target_error:
                     errors.append(f"{relative}:{line_number}: {target_error}: {target}")
                     continue
                 ####
                 target_path = target.split("#", 1)[0]
-                if not target_path:
+                if not target_path or urlsplit(target).scheme == "https":
                     continue
                 ####
                 resolved = (path.parent / target_path).resolve()

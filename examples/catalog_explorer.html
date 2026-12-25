@@ -77,6 +77,8 @@ article{border-top:1px solid #d9e0e6;padding:15px 0}article code{display:block}a
 .facts p{margin:5px 0}
 .plot{background:#f7fafb;padding:14px;border:1px solid #d9e0e6;border-radius:10px;margin:12px 0}
 .plot svg{width:100%;display:block;margin-top:12px}
+.legend.axes{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+#list .profileCount{color:#006958;text-decoration:underline;text-underline-offset:3px}
 .legend{white-space:pre-wrap;display:block}
 .trace{padding-left:9px;margin:12px 0;border-left:4px solid;font-size:14px;overflow-wrap:anywhere}
 .trace small,.groupRow small{display:block}
@@ -324,7 +326,11 @@ function render(){
    check.setAttribute('aria-label','Pin '+displayName(r));
    check.onclick=e=>{e.stopPropagation();togglePin(active?selected:r)};
    node(node(tr,'td',''),'button',displayName(r)).title=r.identity.name;
-   node(tr,'td',d.profiles.length);node(tr,'td',rate(r));
+   const count=node(node(tr,'td',''),'button',d.profiles.length,'profileCount');
+   count.title=d.profiles.map(p=>p.offering.profile==='nominal'?'Baseline':human(p.offering.profile)).join(' · ');
+   count.setAttribute('aria-label',displayName(r)+' · simulation profiles · '+count.title);
+   count.onclick=e=>{e.stopPropagation();tab='Error model';choose(active?selected:r)};
+   node(tr,'td',rate(r));
    tr.onclick=()=>choose(active?selected:r);
   }
  }

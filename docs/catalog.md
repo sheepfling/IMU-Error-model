@@ -26,6 +26,17 @@ for name, params in chip.compare_profiles().items():
 print(chip.sources("band_density"))
 ```
 
+In the offline catalog each row represents one device or reference model.
+Select the **Profiles** count to open its error model. For ADIS16470,
+Baseline includes the modeled errors with random-walk noise anchors.
+Band density substitutes the 10–40 Hz densities for sensitivity testing.
+Random walk isolates white noise. These choices share the same hardware.
+
+**Gyro XYZ** overlays three components on the same scale. Choose **Accel XYZ**
+for acceleration or a single axis to isolate it. Each trace retains its own
+channel in CSV and JSON exports. Equal references can coincide. Family
+rollups compare one axis at a time.
+
 ## Reproduce numerical qualification
 
 See the [model results and source exceptions](../examples/imu_profiles/qualification.md)

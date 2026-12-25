@@ -2,7 +2,17 @@
 const channels=['Gyro X','Gyro Y','Gyro Z','Accel X','Accel Y','Accel Z'];
 const colors=['#006958','#974819','#2659b0','#893b86','#7a6011','#256a85'];
 let guides=false;
-let channel=0;
+let channel=0; // Family summaries compare one component at a time.
+const views=['Gyro XYZ',...channels.slice(0,3),'Accel XYZ',...channels.slice(3)];
+let plotView=views[0];
+function plotTraces(rows){
+ const axes=plotView==='Gyro XYZ'?[0,1,2]:plotView==='Accel XYZ'?[3,4,5]:[channels.indexOf(plotView)];
+ return rows.flatMap((r,i)=>axes.map((channel,j)=>{
+  const index=i*axes.length+j;
+  const color=colors[index]||'hsl('+((index*137)%360)+',65%,35%)';
+  return {r,channel,color,label:key(r)+' · '+channels[channel]};
+ }));
+}
 const spectral=chart=>chart==='Amplitude spectral density'||chart==='Power spectral density';
 const squared=chart=>chart==='Power spectral density'||chart==='Allan variance';
 function selectControl(parent,label,items,current,onChange){
@@ -33,7 +43,7 @@ function reference(parent,r){
   original?.walk_statistic,spec.source?.preliminary?'preliminary':''].filter(Boolean);
  if(note.length)node(parent,'small',' · '+note.join(' · ').replaceAll('_',' '));
 }
-function series(r,chart){
+function series(r,chart,channel){
  const gyro=channel<3,axis=channel%3,k=gyro?axis+3:axis;
  const cfg=gyro?r.document.gyroscope:r.document.accelerometer;
  const c=r.curves,w=walk(r,channel),factor=gyro?180/Math.PI:1;
@@ -81,8 +91,13 @@ function series(r,chart){
  return {lines,xlabel:'Averaging time (s)',ylabel:squared(chart)?'('+unit+')²':unit,log:true};
 }
 function drawPlot(box,rows,chart,refresh){
- const sets=rows.map(r=>series(r,chart)),{log,xlabel,ylabel}=sets[0];
- const lines=sets.flatMap((s,i)=>s.lines.map(l=>({...l,profile:key(rows[i]),color:rows.length===1&&l.dash?(l.dash==='1 5'?'#974819':'#476588'):colors[i%colors.length]})));
+ const traces=plotTraces(rows);
+ const sets=traces.map(({r,channel})=>series(r,chart,channel));
+ const {log,xlabel,ylabel}=sets[0];
+ const lines=sets.flatMap((s,i)=>{
+  const {r,channel,color}=traces[i];
+  return s.lines.map(l=>({...l,profile:key(r),channel:channels[channel],color}));
+ });
  const x=lines.flatMap(l=>l.x),y=lines.flatMap(l=>l.y).filter(v=>!log||v>0);
  if(!y.length){node(box,'p',log?'No positive values on this logarithmic scale.':'Full scale is unspecified.');return}
  function scale(vals,a,b){
@@ -94,7 +109,7 @@ function drawPlot(box,rows,chart,refresh){
  const X=scale(x,82,468),Y=scale(y,207,28);
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('viewBox','0 0 504 262');svg.setAttribute('role','img');
- svg.setAttribute('aria-label',chart+' · '+channels[channel]+' · '+ylabel);
+ svg.setAttribute('aria-label',chart+' · '+plotView+' · '+ylabel);
  box.append(svg);
  function shape(tag,attrs,text){
   const n=document.createElementNS(svg.namespaceURI,tag);
@@ -122,14 +137,17 @@ function drawPlot(box,rows,chart,refresh){
    }
   }
  }
- for(const l of lines){
+ // Keep coincident references in exports, but draw shared curves only once.
+ const visible=lines.filter((l,i)=>l.name==='Simulated'||!lines.slice(0,i).some(other=>
+  other.profile===l.profile&&other.name===l.name&&other.y.every((v,j)=>v===l.y[j])));
+ for(const l of visible){
   let path='',move=true;
   for(let i=0;i<l.x.length;i++){
    if(log&&l.y[i]<=0){move=true;continue}
    path+=(move?'M':'L')+X.at(l.x[i])+' '+Y.at(l.y[i]);move=false;
   }
   const line=shape('path',{d:path,stroke:l.color,'stroke-width':l.dash?2.6:2,'stroke-dasharray':l.dash||'none','stroke-linecap':'round',fill:'none'});
-  const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=l.name;line.append(title);
+  const title=document.createElementNS(svg.namespaceURI,'title');title.textContent=l.profile+' · '+l.channel+' · '+l.name;line.append(title);
  }
  const cursor=shape('path',{stroke:'#627b8b','stroke-width':1,visibility:'hidden'});
  const readout=node(box,'small','Move across the chart to inspect the nearest samples.');
@@ -140,12 +158,12 @@ function drawPlot(box,rows,chart,refresh){
   readout.textContent=lines.filter(l=>!l.dash||!rows[0].curves).map(l=>{
    if(px<X.at(l.x[0])||px>X.at(l.x.at(-1)))return '';
    const i=l.x.reduce((best,v,j)=>Math.abs(X.at(v)-px)<Math.abs(X.at(l.x[best])-px)?j:best,0);
-   return l.profile+' · '+fmt(l.x[i])+' → '+fmt(l.y[i]);
+   return (rows.length>1?l.profile+' · ':'')+l.channel+' · '+fmt(l.x[i])+' → '+fmt(l.y[i]);
   }).filter(Boolean).join('  /  ');
  };
  svg.onpointerleave=()=>cursor.setAttribute('visibility','hidden');
  const tools=node(box,'div','','links');
- const filename=chart.toLowerCase().replaceAll(' ','-')+'-'+channels[channel].replace(' ','-');
+ const filename=chart.toLowerCase().replaceAll(' ','-')+'-'+plotView.replace(' ','-');
  function save(blob,ext){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename+'.'+ext;
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
@@ -153,7 +171,7 @@ function drawPlot(box,rows,chart,refresh){
  function vector(){
   const clone=svg.cloneNode(true);clone.lastChild.remove();
   clone.querySelectorAll('text').forEach(t=>t.setAttribute('font-size',14));
-  const height=312+rows.length*16;
+  const height=312+traces.length*16;
   clone.setAttribute('viewBox','0 -25 504 '+height);
   clone.setAttribute('width',1008);clone.setAttribute('height',2*height);
   function caption(y,text,color){
@@ -161,9 +179,9 @@ function drawPlot(box,rows,chart,refresh){
    line.setAttribute('x',12);line.setAttribute('y',y);line.setAttribute('fill',color);
    line.setAttribute('font-size',11);line.setAttribute('font-family','sans-serif');line.textContent=text;clone.append(line);
   }
-  caption(-8,chart+' · '+channels[channel],'#172d39');
+  caption(-8,chart+' · '+plotView,'#172d39');
   caption(275,[...new Set(lines.map(l=>(l.dash==='1 5'?'··· ':l.dash?'– – ':'━━ ')+l.name))].join('   '),'#172d39');
-  rows.forEach((r,i)=>caption(291+i*16,key(r)+' · '+rate(r)+(r.curves?' · seed '+r.curves.seed:''),colors[i%colors.length]));
+  traces.forEach(({r,label,color},i)=>caption(291+i*16,label+' · '+rate(r)+(r.curves?' · seed '+r.curves.seed:''),color));
   return new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml'});
  }
  node(tools,'button','SVG').onclick=()=>save(vector(),'svg');
@@ -175,10 +193,10 @@ function drawPlot(box,rows,chart,refresh){
   canvas.toBlob(b=>save(b,'png'));
  };
  node(tools,'button','CSV').onclick=()=>{
-  const csv=[['Profile','Series',xlabel,ylabel],...lines.flatMap(l=>l.x.map((v,i)=>[l.profile,l.name,v,l.y[i]]))];
+  const csv=[['Profile','Channel','Series',xlabel,ylabel],...lines.flatMap(l=>l.x.map((v,i)=>[l.profile,l.channel,l.name,v,l.y[i]]))];
   save(new Blob([csv.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n')],{type:'text/csv'}),'csv');
  };
- node(tools,'button','Arrays').onclick=()=>download({chart,channel:channels[channel],xlabel,ylabel,lines},filename+'.json');
+ node(tools,'button','Arrays').onclick=()=>download({chart,channel:plotView,xlabel,ylabel,lines},filename+'.json');
  if(log&&!spectral(chart))node(tools,'button',guides?'Hide slopes':'Slope guides').onclick=()=>{guides=!guides;refresh()};
  const expand=node(tools,'button','Expand');
  expand.onclick=()=>{
@@ -186,6 +204,13 @@ function drawPlot(box,rows,chart,refresh){
   svg.querySelectorAll('text').forEach(t=>t.setAttribute('font-size',box.classList.contains('big')?11:15));
   box.scrollIntoView({block:'center'});
  };
+ if(traces.length>1){
+  const names=node(box,'small','','legend axes');
+  for(const {label,color,channel} of traces){
+   node(names,'span','━━ '+(rows.length===1?channels[channel]:label)).style.color=color;
+  }
+  if(visible.length<lines.length)node(names,'span','Shared curves overlap');
+ }
  node(box,'small',[...new Set(lines.map(l=>(l.dash==='1 5'?'··· ':l.dash?'– – ':'━━ ')+l.name))].join('     '),'legend');
 }
 function plotPanel(parent,rows){
@@ -209,16 +234,14 @@ function plotPanel(parent,rows){
    update();
   }
  };
- selectControl(controls,'Channel',channels,channels[channel],v=>{channel=channels.indexOf(v);redraw()});
- const names=node(controls,'div','','legend');
- rows.forEach((r,i)=>node(names,'div','━━ '+key(r)).style.color=colors[i%colors.length]);
+ selectControl(controls,'Channel',views,plotView,v=>{plotView=v;redraw()});
  redraw();
 }
 function plotNotes(box,rows,chart){
-  rows.forEach((r,i)=>{
+  plotTraces(rows).forEach(({r,channel,label,color})=>{
    const w=walk(r,channel),c=r.curves,info=node(box,'div','','trace');
-   info.style.borderColor=colors[i%colors.length];
-   node(info,'b',key(r)).style.color=colors[i%colors.length];
+   info.style.borderColor=color;
+   node(info,'b',label).style.color=color;
    if(chart==='Full-scale residual'){
     const cfg=channel<3?r.document.gyroscope:r.document.accelerometer;
     const ppm=channel<3?r.published?.gyro_nonlinearity_ppm_fs:r.published?.accel_nonlinearity_ppm_fs;

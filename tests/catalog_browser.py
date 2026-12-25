@@ -275,6 +275,9 @@ def check(path: Path, channel: str | None) -> None:
         ####
         exported = json.loads(calibration.value.path().read_text())
         assert exported["profile"] == "ten_year" and exported["rows"][0]["value"] == 600
+        assert "If all repeatability came from reset gain" in checks.locator("..").inner_text()
+        assert exported["rows"][0]["trial_gain_sigma"] == 600e-6
+        assert "trial_gain_sigma" not in exported["rows"][1]
         paths = [f"/device/{d.name}/{name}" for d in devices for name in d.profiles]
         result = page.evaluate(
             """async paths => {

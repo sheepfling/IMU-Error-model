@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from imu_error_model import AxisConfig, catalog
+from imu_error_model import AxisCalibration, AxisConfig, ImuConfig, catalog, characterize_imu_error_process
 from imu_error_model.distortions import apply_distortions
 from imu_error_model.quantities import Specification
 from imu_error_model.thermal import ThermalState
@@ -24,8 +24,8 @@ FACTORS = {
     "ppm/g": 1e-6 / 9.80665,
 }
 GAIN = "Magnitude only. The sign of a fixed gain is unknown."
-LINEARITY = "The specification does not establish a signed radial gain law."
-ALIGNMENT = "A rigid triad rotation preserves inter-axis angles."
+LINEARITY = "A residual magnitude does not identify signed quadratic or cubic coefficients."
+ALIGNMENT = "A magnitude does not identify signed XY, XZ and YZ angle errors."
 ROTATION = "A reset rotation requires a distribution over three rotation components."
 THERMAL = "A temperature span does not identify a slope or a sign."
 
@@ -36,7 +36,13 @@ class CalibrationRow(Specification):
     value: float
     unit: str
     condition: str
+    candidate_field: str | None = None
+    disposition: str = "Other calibration term"
     interpretation: str
+    definition_url: str | None = None
+    trial_gain_sigma: float | None = None
+    trial_x_rate_std_si: float | None = None
+    trial_y_per_x: float | None = None
     source: str
     url: str
     normalized: float
@@ -70,6 +76,52 @@ def sensitivity(channel: str, gain: float) -> dict:
 
 
 
+def assess(name: str, channel: str, quantity: str, reason: str, magnitude: float, register: dict) -> dict:
+    """Keep hypothesis checks separate from hardware settings and original specifications."""
+    if reason == ALIGNMENT:
+        # Only one pair is perturbed. Reversing the departure reverses the leakage.
+        projection = AxisCalibration(nonorthogonality_rad=(magnitude, 0, 0)).projection()
+        return dict(candidate_field="nonorthogonality_rad", disposition="Sensitivity only",
+                    trial_y_per_x=float(projection[1, 0]))
+    ####
+    if reason == LINEARITY:
+        return dict(candidate_field="quadratic_factor, cubic_factor", disposition="Insufficient signed data")
+    ####
+    if quantity != "Scale repeatability":
+        if quantity in {"Scale limit", "Scale accuracy", "Scale error", "Scale over temperature"}:
+            return dict(candidate_field="scale_factor_std", disposition="Different statistic")
+        ####
+        return {}
+    ####
+    url = None
+    if name.startswith("hg1120"):
+        url = register["sources"]["h1120m"]["url"] + ("#page=8" if channel == "Gyro" else "#page=9")
+        note = "The residual combines power cycling, time and temperature. Reset variance is unresolved."
+    elif name.startswith("hg4930"):
+        url = register["sources"]["h4930m"]["url"] + "#page=7"
+        note = "The historical family definition includes time and temperature. The grade table does not isolate reset variance."
+    elif name.startswith("hg1930"):
+        note = "The historical grade table gives a spread without a reset protocol for this configuration."
+    elif name.startswith("ADIS1657"):
+        note = "Sensitivity repeatability combines thermal hysteresis, cycling and operating life. Reset variance is unresolved."
+    else:
+        note = "The temperature-range specification does not isolate reset variance. The bias footnote describes a different quantity."
+    ####
+    # Upper allocation experiment only. Never merge these inputs into a device profile.
+    gyro = channel == "Gyro"
+    trial = AxisConfig(calibration=AxisCalibration(scale_factor_std=magnitude))
+    rate = [pi / 180 if gyro else 9.80665, 0., 0.]
+    estimate = characterize_imu_error_process(
+        ImuConfig(gyroscope=trial) if gyro else ImuConfig(accelerometer=trial),
+        dt=1., nominal_angular_rate=rate if gyro else None, nominal_acceleration=None if gyro else rate,
+    )
+    process = estimate.gyroscope if gyro else estimate.accelerometer
+    return dict(candidate_field="scale_factor_std", disposition="Sensitivity only",
+                interpretation=note, definition_url=url, trial_gain_sigma=magnitude,
+                trial_x_rate_std_si=float(np.sqrt(process.persistent.prior_bias_covariance[0, 0])))
+####
+
+
 def review(name: str, profile: str, register: dict) -> list[CalibrationRow]:
     device = catalog[name]
     spec = device.estimates[profile].published or device.published
@@ -87,6 +139,7 @@ def review(name: str, profile: str, register: dict) -> list[CalibrationRow]:
             dimension = "fraction per m/s²"
         ####
         trial = sensitivity(channel, normalized) if reason == GAIN else {}
+        assessment = assess(name, channel, quantity, reason, normalized, register)
         rows.append(
             CalibrationRow(
                 channel=channel,
@@ -94,7 +147,8 @@ def review(name: str, profile: str, register: dict) -> list[CalibrationRow]:
                 value=value,
                 unit=unit,
                 condition=condition,
-                interpretation=reason,
+                interpretation=assessment.pop("interpretation", reason),
+                **assessment,
                 source=source,
                 url=url,
                 normalized=normalized,
@@ -183,6 +237,31 @@ def review(name: str, profile: str, register: dict) -> list[CalibrationRow]:
             add("Both", "Accel to gyro alignment", 1200, "µrad", "Table 9 · 1σ", ROTATION)
             add("Mount", "Mount repeatability with pins", 3600, "µrad", "Table 9 · maximum", ROTATION)
         ####
+    elif name.split("-")[0] in {"ADIS16470", "ADIS16475", "ADIS16477"}:
+        family = name.split("-")[0]
+        edition, page = {"ADIS16470": ("C", 3), "ADIS16475": ("D", 3), "ADIS16477": ("E", 4)}[family]
+        source = f"{family} Rev. {edition} · p. {page}"
+        url = capture(f"{family} Rev {edition}") + f"#page={page}"
+        single = family == "ADIS16470"
+        condition = "−10 to +75 °C" if single else "−40 to +85 °C · 1σ"
+        for channel in ("Gyro", "Accel"):
+            gyro = channel == "Gyro"
+            scale = (0.25 if single else 0.3) if gyro else 0.1
+            add(channel, "Scale over temperature", scale, "%", condition, THERMAL)
+            if not single:
+                add(channel, "Scale repeatability", scale, "%", condition, GAIN)
+            ####
+            add(channel, "Axis to axis", 0.1 if gyro or single else 0.05, "°",
+                "Table 1" if single else condition, ALIGNMENT)
+        ####
+        limit = 2000 if single else {"1": 125, "2": 500, "3": 2000}[name[-1]]
+        add("Gyro", "Nonlinearity", 0.25 if limit == 2000 else 0.2, "% FS",
+            f"±{limit} °/s · best-fit line", LINEARITY)
+        tests = ([("±2 g", 0.25), ("±8 g X", 0.5), ("±8 g Y/Z", 1.5)] if family == "ADIS16475"
+                 else [("±10 g", 0.02), ("±20 g", 0.4), ("±40 g", 1.5)])
+        for stimulus, error in tests:
+            add("Accel", "Nonlinearity", error, "% FS", stimulus + " · best-fit line", LINEARITY)
+        ####
     elif name.split("-")[0] in {"ADIS16500", "ADIS16501", "ADIS16505", "ADIS16507", "ADIS16575", "ADIS16576", "ADIS16577"} and name in register["devices"]:
         family = name.split("-")[0]
         series = family in {"ADIS16575", "ADIS16576", "ADIS16577"}
@@ -205,9 +284,10 @@ def review(name: str, profile: str, register: dict) -> list[CalibrationRow]:
             source = f"ADI Rev. {edition} · p. {page}"
             url = archived + f"#page={page}"
             condition = "−40 to +85 °C · 1σ"
-            add(channel, "Axis to axis", 0.25 if gyro and not series else 0.05, "°", condition, ALIGNMENT)
+            angle_condition = ("1σ" if gyro else "Orthogonality") if series else condition
+            add(channel, "Axis to axis", 0.25 if gyro and not series else 0.05, "°", angle_condition, ALIGNMENT)
             if series:
-                add(channel, "Axis to package", 0.25, "°", condition, ROTATION)
+                add(channel, "Axis to package", 0.25, "°", "1σ" if gyro and page == 4 else "Package reference", ROTATION)
                 repeat, temp, half, full = (
                     {"2": (0.13, 0.08, 0.035, 0.45), "3": (0.16, 0.072, 0.04, 0.5)}[name[-1]]
                     if gyro

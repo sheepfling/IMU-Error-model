@@ -13,8 +13,8 @@ from imu_error_model.thermal import ThermalState
 
 def test_calibration_matrix() -> None:
     data = qualification()
-    assert len(data) == 34
-    assert sum(map(len, data.values())) == 65
+    assert len(data) == 41
+    assert sum(map(len, data.values())) == 80
     assert "hg4930as36" not in data
     path = Path(__file__).resolve().parents[1] / "research/evidence/calibration.csv"
     with path.open(encoding="utf-8") as stream:
@@ -41,7 +41,7 @@ def test_calibration_matrix() -> None:
             ####
         ####
     ####
-    assert len(expected) == len(saved) == 461
+    assert len(expected) == len(saved) == 605
     for current, record in zip(expected, saved, strict=True):
         for key, value in current.items():
             if isinstance(value, float):
@@ -85,4 +85,49 @@ def test_radial_response_is_not_a_linear_fit_residual() -> None:
         np.testing.assert_allclose(fractional, rows[1].normalized / 8)
         assert not np.isclose(fractional, rows[0].normalized)
     ####
+####
+
+
+def test_isolated_calibration_hypotheses() -> None:
+    gains = angles = residuals = 0
+    for name, profiles in qualification().items():
+        for profile, rows in profiles.items():
+            config = catalog[name].resolve(profile).config
+            assert config.accelerometer.calibration is None and config.gyroscope.calibration is None
+            for row in rows:
+                if row.quantity == "Scale repeatability":
+                    gains += 1
+                    assert "1σ" in row.condition and row.trial_gain_sigma == row.normalized
+                    rate = np.deg2rad(1) if row.channel == "Gyro" else 9.80665
+                    assert row.trial_x_rate_std_si is not None
+                    np.testing.assert_allclose(row.trial_x_rate_std_si, rate * row.normalized)
+                else:
+                    assert row.trial_gain_sigma is None and row.trial_x_rate_std_si is None
+                ####
+                if row.trial_y_per_x is not None:
+                    angles += 1
+                    assert row.quantity in {"Non-orthogonality", "Orthogonality", "Axis to axis"}
+                    np.testing.assert_allclose(row.trial_y_per_x, -np.sin(row.normalized))
+                ####
+                if row.disposition == "Insufficient signed data":
+                    residuals += 1
+                    assert row.candidate_field == "quadratic_factor, cubic_factor"
+                ####
+            ####
+        ####
+    ####
+    assert (gains, angles, residuals) == (99, 98, 194)
+####
+
+
+def test_adi_revision_and_conditions() -> None:
+    data = qualification()
+    for name, suffix, fs in [("ADIS16475-1","D · p. 3",0.2), ("ADIS16477-3","E · p. 4",0.25)]:
+        rows = data[name]["nominal"]
+        assert all(row.source.endswith(suffix) for row in rows)
+        assert [r.value for r in rows if r.quantity == "Nonlinearity" and r.channel == "Gyro"] == [fs]
+    ####
+    assert [r.value for r in data["ADIS16475-1"]["nominal"] if "±8 g" in r.condition] == [0.5, 1.5]
+    assert not any(r.trial_gain_sigma for r in data["ADIS16470"]["nominal"])
+    assert any("thermal hysteresis" in r.interpretation for r in data["ADIS16576-2"]["nominal"])
 ####

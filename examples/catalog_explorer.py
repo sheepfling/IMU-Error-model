@@ -421,7 +421,7 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
         "studies": figure_studies(),
         "research": research_notes(),
         "calibrations": {
-            name: {key: [item.model_dump() for item in items] for key, items in profiles.items()}
+            name: {key: [item.model_dump(exclude_none=True) for item in items] for key, items in profiles.items()}
             for name, profiles in calibration_checks().items()
         },
         "datasetDir": dataset_dir.name if dataset_dir else None,

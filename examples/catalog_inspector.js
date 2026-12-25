@@ -726,6 +726,26 @@ function calibrationEvidence(box,r){
   }
  }
  node(panel,'p',profileLabel(r)+' · '+(active.length?active.join(' · ')+'. These signed settings are assumptions.':'Fixed and radial gain errors are disabled.')+' Reset rotation is disabled.');
+ node(panel,'p','None of these specifications establishes a reset-only gain distribution, three signed axis angles or a signed polynomial response. The following trials are isolated assumptions and leave this profile unchanged.');
+ const gainTrials=rows.filter(v=>v.trial_gain_sigma!=null);
+ const angles=rows.filter(v=>v.trial_y_per_x!=null);
+ if(gainTrials.length){
+  node(panel,'h4','If all repeatability came from reset gain');
+  node(panel,'p','Assume independent Gaussian gain errors, held constant for a run. The values below are predicted standard deviations across runs at a fixed X input.');
+  const body=tableHead(panel,['Channel','Input','Assumed gain σ','Output error σ']);
+  for(const v of gainTrials){
+   const tr=node(body,'tr','');
+   node(tr,'th',v.channel);
+   node(tr,'td',v.stimulus);
+   node(tr,'td',numberLabel(v.trial_gain_sigma*1e6)+' ppm');
+   node(tr,'td',numberLabel(v.trial_x_rate_std_si)+' '+v.error_unit);
+  }
+ }
+ if(angles.length){
+  node(panel,'h4','If only the X–Y angle widens');
+  node(panel,'p','Use the listed magnitude for one pair and keep both other pairs at 90°. Narrowing the angle reverses the sign.');
+  for(const v of angles)node(panel,'p',v.channel+' · '+numberLabel(v.value)+' '+v.unit+' → Y leakage of '+numberLabel(v.trial_y_per_x*1e6)+' ppm of X input.');
+ }
  if(id.startsWith('hg4930'))node(panel,'p','The grade table distinguishes gyro scale repeatability from accelerometer scale accuracy. A repeatability figure describes variation across calibrations.');
  if(id.startsWith('sbg_pulse_80'))node(panel,'p','The current SBG performance table takes precedence here. Separate preliminary brochure values remain in Supplementary research.');
  if(id.startsWith('hg1930'))node(panel,'p','These are historical family figures. Confirm the hardware configuration before using them for a specific unit.');
@@ -739,7 +759,8 @@ function calibrationEvidence(box,r){
   node(tr,'th',row.quantity);
   node(tr,'td',(row.quantity==='Scale limit'?'< ':'')+numberLabel(row.value)+' '+row.unit).sortKey=row.value;
   node(tr,'td',row.condition+' ['+refs.get(row.url).index+']');
-  node(tr,'td',row.interpretation);
+  const note=node(tr,'td',row.interpretation);
+  if(row.definition_url)link(note,row.definition_url,' Definition ↗');
  }
  for(const [url,ref] of refs)link(node(panel,'p',''),url,'['+ref.index+'] '+ref.title+' ↗');
  const trials=rows.filter(v=>v.stimulus);

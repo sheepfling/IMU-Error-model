@@ -63,8 +63,8 @@ specifications** and **Calibration evidence and sensitivity** on a reviewed
 device. Choose a profile to see the applicable source conditions and export
 the individual checks. The raw research register remains unchanged.
 
-The matrix covers 34 devices and 65 profile selections. Its 461 rows include
-repeated specifications when different profiles share hardware. The 113 gain
+The matrix covers 41 devices and 80 profile selections. Its 605 rows include
+repeated specifications when different profiles share hardware. The 137 gain
 checks each exercise both signs in the production rate transformation with
 all other effects off. Positive inputs are 1 °/s or 1 g, converted to SI
 before applying the gain. Output errors are in rad/s or m/s². These are
@@ -119,3 +119,37 @@ The optional `AxisCalibration` block can represent signed pair angles,
 independent Gaussian reset gain spreads and signed response coefficients.
 A tolerance alone supplies neither the signs nor the distribution. The
 Methodology sweep uses illustrative inputs. No catalog device inherits them.
+
+### Qualifying the optional calibration fields
+
+The CSV records the candidate field, disposition and source per selection.
+Counts include repeated hardware across profiles. Blank trial fields mean
+no applicable experiment. No trial is part of the exported hardware profile.
+
+- 99 scale repeatability rows support a sensitivity calculation. Assign
+  the entire quoted spread to an independent Gaussian gain per axis for
+  one run. Use the stateless marginal covariance at the same X input as
+  the signed gain check. The square root of its X variance gives
+  `trial_x_rate_std_si` in rad/s or m/s². The other 118 scale statistics
+  describe accuracy, upper limits or environmental changes.
+
+- 98 angular magnitudes support a single-pair perturbation. Report the
+  dimensionless Y response per unit X for a positive XY departure, with
+  the other two departures zero. No pair or sign is identified by this test.
+
+- 194 linearity results lack signed residuals for a quadratic or cubic
+  response fit. The remaining 96 rows address other calibration terms.
+
+HG1120 performance definitions on pages 8–9 and the older HG4930
+definition on page 7 combine power cycling with time and temperature.
+The historical HG4930 definition supplies context only for the newer
+grade table. ADIS16575/76/77 Rev. 0 sensitivity footnotes include thermal
+hysteresis, cycling and operating life. ADIS16475 Rev. D and ADIS16477
+Rev. E footnotes describe bias aging. They do not identify the reset
+component of scale repeatability. The ADIS16505 Rev. C plots on page 13
+show mean and spread across axes, without a signed triplet for a unit.
+
+The ADIS1647x entries retain the distinct test spans in ADIS16470 Rev. C
+page 3, ADIS16475 Rev. D page 3 and ADIS16477 Rev. E page 4. In particular,
+ADIS16475 full-range acceleration residuals differ between X and Y/Z.
+No gain spread is inferred from ADIS16470 error over temperature.

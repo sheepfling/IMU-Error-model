@@ -239,3 +239,37 @@ def test_local_pdf_requires_inspected_hash(tmp_path, monkeypatch) -> None:
     path.write_bytes(content)
     assert explorer.local_pdfs(tmp_path) == [digest]
 ####
+
+
+def test_adis_profile_methodology() -> None:
+    """Keep the worked comparison in docs/catalog.md consistent with the actual models."""
+    device = catalog["ADIS16470"]
+    base = device.resolve().config
+    band = device.resolve("band_density").config
+    walk = device.resolve("random_walk").config
+    for sensor, reference, density in (
+        ("gyroscope", np.deg2rad(0.34) / 60, np.deg2rad(0.008)),
+        ("accelerometer", 0.037 / 60, 100 * 9.80665e-6),
+    ):
+        nominal, alternative, isolated = (getattr(cfg, sensor) for cfg in (base, band, walk))
+        assert nominal.white_noise_density == pytest.approx(reference)
+        assert isolated.white_noise_density == pytest.approx(reference)
+        assert alternative.white_noise_density == pytest.approx(density)
+        assert nominal.model_dump(exclude={"white_noise_density"}) == alternative.model_dump(
+            exclude={"white_noise_density"}
+        )
+        assert nominal.bias_std and nominal.flicker_bias_std and nominal.nonlinear_factor
+        assert not (isolated.bias_std or isolated.flicker_bias_std or isolated.nonlinear_factor)
+    ####
+    for model in ("ADIS16475", "ADIS16477"):
+        for suffix, limit in enumerate((125, 500, 2000), start=1):
+            variant = catalog[f"{model}-{suffix}"]
+            assert variant.profiles == ("nominal", "band_density")
+            for name in variant.profiles:
+                config = variant.resolve(name).config
+                assert config.gyroscope.measurement_range == pytest.approx(np.deg2rad(limit))
+                assert "white_noise_only" in variant.resolve(name).metadata.tags
+            ####
+        ####
+    ####
+####

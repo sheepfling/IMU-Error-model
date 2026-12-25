@@ -77,6 +77,9 @@ article{border-top:1px solid #d9e0e6;padding:15px 0}article code{display:block}a
 .facts p{margin:5px 0}
 .plot{background:#f7fafb;padding:14px;border:1px solid #d9e0e6;border-radius:10px;margin:12px 0}
 .plot svg{width:100%;display:block;margin-top:12px}
+.methodGuide{font-size:13px;line-height:1.55;padding:6px 10px;background:#f3f8f8;border-left:3px solid #006958;margin:6px 0}
+.methodGuide details{margin:3px 0 0;padding:0;border:0;background:transparent}
+.methodGuide table{width:100%;table-layout:fixed;overflow-wrap:anywhere}
 .legend.axes{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 #list .profileCount{color:#006958;text-decoration:underline;text-underline-offset:3px}
 .legend{white-space:pre-wrap;display:block}
@@ -327,7 +330,7 @@ function render(){
    check.onclick=e=>{e.stopPropagation();togglePin(active?selected:r)};
    node(node(tr,'td',''),'button',displayName(r)).title=r.identity.name;
    const count=node(node(tr,'td',''),'button',d.profiles.length,'profileCount');
-   count.title=d.profiles.map(p=>p.offering.profile==='nominal'?'Baseline':human(p.offering.profile)).join(' · ');
+   count.title=d.profiles.map(profileLabel).join(' · ');
    count.setAttribute('aria-label',displayName(r)+' · simulation profiles · '+count.title);
    count.onclick=e=>{e.stopPropagation();tab='Error model';choose(active?selected:r)};
    node(tr,'td',rate(r));

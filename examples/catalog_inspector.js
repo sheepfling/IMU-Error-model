@@ -193,6 +193,7 @@ function overview(body,r){
   const tile=node(tiles,'div','','tile');node(tile,'small',label);node(tile,'b',value);badge(tile,kind);
  }
  node(body,'small','Baseline configuration · '+countLabel(record(r).profiles.length,'profile')+' · '+r.document.metadata.revision);
+ rangeVariants(body,r);
  const info=node(body,'div','','links');sourceLinks(info,r);
  node(info,'button','Sources · '+r.citations.length).onclick=()=>openTab('Sources');
  if(r.citations.length)node(body,'small','Dated captures · '+r.citations.filter(c=>c.capture).length+' / '+r.citations.length+' references');
@@ -250,15 +251,74 @@ function stochastic(parent,r){
   }
  }
 }
+function profileLabel(p){
+ const {condition,profile}=p.offering;
+ return condition?human(condition):profile==='nominal'?'Baseline':human(profile);
+}
+function rangeVariants(body,r){
+ // Group ordering suffixes only when the catalog also records the base model alias.
+ const root=r.identity.name.replace(/-\d+$/,'');
+ const siblings=devices.filter(d=>d.identity.aliases.includes(root)&&d.identity.name.startsWith(root+'-')).map(baseline);
+ if(siblings.length<2)return;
+ const ranges=siblings.map(p=>p.identity.name.slice(root.length)+' → ±'+valueText(p.parameters.gyro_range));
+ node(body,'small',root+' gyro ranges by hardware suffix · '+ranges.join('   ·   ')+'. Changing the noise model keeps the selected range.');
+}
+function methodGuide(body,r){
+ const d=record(r),base=baseline(d);
+ if(d.profiles.length<2)return;
+ const guide=node(body,'div','','methodGuide');
+ if(d.seeds_si.length){
+  node(guide,'div','One device estimate. Optimistic and pessimistic use the low and high assumptions. A draw samples parameters once per device. These bounds are engineering choices, not measured percentiles.');
+ }else if(r.offering.condition){
+  node(guide,'div','The baseline uses the '+human(base.offering.condition).toLowerCase()+' table. Switching tables changes the white noise inputs. The simulator does not reproduce the temperature or aging history.');
+ }else{
+  const white=base.offering.white_noise_only;
+  const effects=[['turn_on_bias_std','startup bias'],['bias_std','correlated bias'],['flicker_bias_std','flicker'],['scale_factor','scale error'],['nonlinear_factor','nonlinearity'],['misalignment_std','misalignment']]
+   .filter(([field])=>[base.document.gyroscope,base.document.accelerometer].some(axis=>axis[field])).map(([,label])=>label);
+  for(const p of d.profiles){
+   const line=node(guide,'div','');
+   node(line,'strong',profileLabel(p)+(p===base?' (nominal)':'')+' · ');
+   let purpose=p.offering.description;
+   if(p===base&&white)purpose='Use published random walks to set white noise only.';
+   if(p===base&&!white&&effects.length)purpose='Start with white noise plus '+effects.join(', ')+'.';
+   if(p.offering.profile==='band_density')purpose='Test the published noise densities directly. '+(p.offering.white_noise_only?
+     (white?'Both choices omit bias and calibration errors.':'This also removes baseline bias and calibration errors.'):'All other baseline settings stay fixed.');
+   if(p.offering.profile==='random_walk')purpose='Isolate white noise from the published random walks. Bias and calibration errors are off.';
+   node(line,'span',purpose);
+  }
+ }
+ const details=node(guide,'details','');
+ node(details,'summary','How the noise inputs compare');
+ const table=node(details,'table','');
+ const head=node(table,'tr','');
+ for(const label of ['Profile','Gyro (°/s/√Hz)','Accel (µg/√Hz)'])node(head,'th',label);
+ for(const p of d.profiles){
+  const row=node(table,'tr','');
+  const title=d.seeds_si.length?human(p.offering.profile):profileLabel(p);
+  node(row,'td',title+(p.seed!=null?' · seed '+p.seed:''));
+  for(const start of [0,3]){
+   const values=[0,1,2].map(i=>fmt(walk(p,start+i).configured/60*(start?1e6/9.80665:1)));
+   node(row,'td',new Set(values).size===1?values[0]:values.join(' / '));
+  }
+ }
+ node(details,'small','Configured white noise, shown as X / Y / Z or one shared value. The per-sample standard deviation is density × √(sample rate in Hz).');
+ if(d.profiles.some(p=>p.offering.white_noise_only&&p.offering.profile!=='band_density'))
+  node(details,'p','Divide angle and velocity random walks per √hour by 60 to obtain densities in degrees and m/s units. Divide the acceleration result by 9.80665 × 10⁻⁶ to display µg/√Hz.');
+ if(d.profiles.some(p=>p.offering.profile==='band_density'))
+  node(details,'p','Band density replaces the noise input. It does not add noise or simulate a band-pass filter. Measurement bandwidth and one-sided versus two-sided spectral conventions can change the result. Use this as a sensitivity test.');
+ if(d.seeds_si.length)
+  node(details,'p','Each adjustable parameter uses a triangular distribution with the nominal value as its mode. The device seed fixes that draw. The plot seed separately controls measurement noise.');
+}
 function profileChoice(body,r){
  const device=record(r),profiles=device.profiles;
  const methods=profiles.filter(p=>!p.offering.requires_seed&&!['optimistic','pessimistic'].includes(p.offering.profile));
  const options=node(body,'div','','controls');
- const labels=methods.map(p=>p.offering.condition?human(p.offering.condition):p.offering.profile==='nominal'?'Baseline':human(p.offering.profile));
+ const labels=methods.map(profileLabel);
  if(methods.length>1){
   selectControl(options,methods.some(p=>p.offering.condition)?'Measurement condition':'Parameterization',labels,
    labels[methods.indexOf(r)],v=>choose(methods[labels.indexOf(v)]));
  }else node(options,'small','Parameterization · '+labels[0]);
+ methodGuide(body,r);
  if(!device.seeds_si.length)return;
  const scenarios=node(body,'div','','links');
  node(scenarios,'strong','Scenario');
@@ -345,6 +405,7 @@ function detail(){
   }
   evidence(body,r);return;
  }
+ rangeVariants(body,r);
  profileChoice(body,r);
  node(body,'p',r.offering.description);
  const cfg=r.document,info=node(body,'div','','links');

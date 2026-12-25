@@ -26,11 +26,40 @@ for name, params in chip.compare_profiles().items():
 print(chip.sources("band_density"))
 ```
 
-In the offline catalog each row represents one device or reference model.
-Select the **Profiles** count to open its error model. For ADIS16470,
-Baseline includes the modeled errors with random-walk noise anchors.
-Band density substitutes the 10–40 Hz densities for sensitivity testing.
-Random walk isolates white noise. These choices share the same hardware.
+## Choose hardware first, then choose a noise model
+
+The row identifies a device or reference model. For ADIS16475 and ADIS16477
+the hardware suffix selects the gyro range. The catalog uses ±125, ±500 and
+±2000 °/s for -1, -2 and -3 respectively. ADIS16475 uses ±8 g and ADIS16477
+uses ±40 g. Pick the suffix that matches the unit being simulated.
+
+Select the **Profiles** count to see alternative simulations of that one
+device. **Baseline** means the packaged configuration (`nominal` in Python).
+The errors it includes vary by device.
+
+| ADIS16470 profile | Gyro density (°/s/√Hz) | Accel density (µg/√Hz) | What the comparison tests |
+|---|---:|---:|---|
+| Baseline | 0.005667 | 62.88 | Published random walks plus modeled startup and correlated bias, flicker, scale error and nonlinearity |
+| Band density | 0.008 | 100 | Replace only the white noise with the 10–40 Hz values. Keep the baseline drift and calibration assumptions. |
+| Random walk | 0.005667 | 62.88 | Retain the baseline white noise alone to isolate the contribution of the other errors. |
+
+The baseline uses 0.34 °/√h divided by 60 for the gyro and 0.037 m/s/√h
+divided by 60 for acceleration. Divide the latter by 9.80665 × 10⁻⁶ to
+express it in µg/√Hz. The simulator multiplies density by √(sample rate in Hz)
+for the white noise standard deviation per sample. Band density is a direct
+substitution for sensitivity testing. No filter is applied and the source
+spectral convention may differ from the simulator's.
+
+**ADIS16475 and ADIS16477** already use white noise alone in their baselines,
+so a separate Random walk choice would duplicate them. For **ICM-42688-P**
+and **legacy Pulse-40**, Band density also drops other modeled errors.
+Comparing those runs against baseline changes more than the density.
+Use **How the noise inputs compare** to see the configured values per axis.
+
+**Measurement conditions** select different published walk tables for the
+same hardware. Choosing a ten-year row does not simulate aging. **Scenarios**
+use engineering bounds. A seeded draw samples device parameters once and the
+simulation seed controls the subsequent measurement noise.
 
 **Gyro XYZ** overlays three components on the same scale. Choose **Accel XYZ**
 for acceleration or a single axis to isolate it. Each trace retains its own

@@ -405,11 +405,11 @@ function searchDirectory(box){
  show();
 }
 function feature(box){
- const rows=['ADIS16470','ADIS16475-1','sbg_pulse_80'].map(id=>records.get(id)).filter(Boolean).map(baseline);
+ const rows=['ADIS16470','ADIS16475-1','sbg_pulse_80'].map(id=>records.get(id)).filter(Boolean).map(d=>d.profiles.find(p=>p.offering.white_noise_only&&p.offering.noise_evidence==='derived')||baseline(d));
  if(!rows.length)return;
  const fig=node(box,'figure','');
  node(fig,'h3','Gyroscope Allan deviation');
- node(fig,'small','X axis · baseline models. Only ADIS16470 includes drift and flicker, with assumed time scales.');
+ node(fig,'small','X axis · white noise from published angular random walk. All three omit bias dynamics. The falling lines cannot establish long-term accuracy.');
  previewChart(fig,rows);
 }
 function walkRanges(box,rows,individual){
@@ -582,6 +582,12 @@ function matrix(box,rows,keys){
  }
 
 }
+function coverageLabel(r){
+ if(isProxy(r))return 'Proxy model';
+ if(r.offering.white_noise_only)return 'White noise only';
+ const axes=[r.document.accelerometer,r.document.gyroscope];
+ return axes.some(a=>a.flicker_bias_std||[a.bias_std].flat().some(Boolean))?'Includes modeled bias dynamics':'No modeled bias dynamics';
+}
 function profileSelect(box,r,action){
  const d=record(r),options=d.profiles;
  if(options.length===1){node(box,'small','Profile · '+labelFor(r));return}
@@ -698,7 +704,7 @@ function sourceNotes(box,id){
   sbg_pulse_40:'For V1, the catalog uses the firmware 3.x support table’s 250 Hz gyro bandwidth. The support table gives 25 ppm full-scale nonlinearity for both sensors. The older leaflet lists 480 Hz and 50 ppm. The model uses the support-table magnitudes as positive radial coefficients, an assumed curve shape. Its live link can redirect to V2, so use the archived leaflet for the original hardware.',
   sbg_pulse_40_v2:'The V2 performance table and MK012EN v2.1 give angular random walk of 0.08 °/√h, which the catalog uses. The product comparison lists 0.18 °/√h. The performance page still marks the figures preliminary. The archived 2022 leaflet shows V1 hardware.',
  };
- const text=notes[id]||(id.startsWith('sbg_pulse_80')?'The catalog uses 0.010 °/√h angular random walk and 100 Hz bandwidth on both channels from the support tables and MK062EN v2.1. The series overview gives 0.012 °/√h. The archive predates v2.1.':
+ const text=notes[id]||(id.startsWith('sbg_pulse_80')?'The catalog uses 0.010 °/√h angular random walk and 100 Hz bandwidth on both channels from the support tables and MK062EN v2.1. The series overview gives 0.012 °/√h. The family brochure MK062EN v1.2 (March 2025) lists 0.012 °/√h and 0.05 °/h. The selected support table gives 0.010 °/√h and 0.1 °/h. The revisions cannot be combined to infer a drift process.':
   id.startsWith('ADIS16505-')?'The gyro noise density rows on page 4 of Rev C do not align clearly with the ordering suffixes. The catalog therefore uses the published random walks and omits a direct density profile.':'');
  if(text)node(box,'p',text,'explain');
 }
@@ -758,6 +764,27 @@ function devicePage(box,r){
  node(controls,'small','Configured rate · '+rate(r)+(isProxy(r)?' (proxy)':''));
  profileSelect(controls,r,p=>{location.hash=deviceUrl(p)+'?model'});
  plotPanel(model,[r],controls);
+ const study=studies[r.identity.name];
+ if(study){
+  const evidence=fold(model,'Manufacturer curves and experimental fits');
+  node(evidence,'p','These estimates preserve the baseline white noise and fit one additional bias process per sensor. They exclude startup, calibration and output effects. The selected catalog profile remains unchanged.');
+  for(const [sensor,t] of Object.entries(study.fits)){
+   const f=t.figure;
+   const c=r.citations.find(c=>c.inspection?.sha256===f.sha256);
+   const line=node(evidence,'div','','links');
+   node(line,'strong',sensor==='gyro'?'Gyroscope':'Accelerometer');
+   const url=c&&(localPdf(c)||c.capture||c.source.url);
+   const label='Rev. '+f.revision+' · p. '+f.page+' · Fig. '+f.figure;
+   if(url)link(line,url.split('#')[0]+'#page='+f.page,label+' ↗');else node(line,'span',label);
+   node(evidence,'small',f.condition+' · '+numberLabel(f.tau_s[0])+'–'+numberLabel(f.tau_s.at(-1))+' s · '+(f.values.unspecified?'Axis unspecified':'X, Y and Z fitted jointly')+(f.devices.length>1?' · Shared figure across variants':''));
+   node(evidence,'small',t.process+' · '+(t.correlation_s?'stationary σ ':'Allan target ')+numberLabel(t.sigma_si)+(sensor==='gyro'?' rad/s':' m/s²')+(t.correlation_s?' · correlation time '+numberLabel(t.correlation_s)+' s':' · assumed 16-component band, 1–10,000 s'));
+   node(evidence,'small','Held-out RMS error in log₁₀ deviation · baseline '+numberLabel(t.baseline_error)+' · candidate '+numberLabel(t.validation_error)+(t.boundary?' · Time constant reached the search limit.':''));
+  }
+  node(evidence,'p','Every second digitized point was reserved for comparison. Neighboring points share data. Printed line widths and unknown record statistics limit interpretation. These parameters are nonunique.');
+  if(study.document)node(evidence,'button','Export experimental profile JSON').onclick=()=>download(study.document,r.identity.name+'-figure-fit.json');
+  else node(evidence,'small','A fit failed the screening criteria. Export withheld.');
+  node(evidence,'button','Download figure study').onclick=()=>download(study,r.identity.name+'-study.json');
+ }
  const related=node(model,'div','','links');
  guideLink(related,'Reading Allan deviation','allan');
  guideLink(related,'Bias and random walk','signals');
@@ -766,6 +793,7 @@ function devicePage(box,r){
  const detail=node(model,'div','','row');
  node(detail,'h3','About this profile');
  node(detail,'button','Export profile JSON').onclick=()=>download(r.document,i.name+'-'+r.offering.profile+'.json');
+ if(r.offering.white_noise_only&&r.published)node(model,'small','Published gyro stability · '+[...new Set(r.published.gyro_stability_deg_h)].join(' / ')+' °/h. This scalar alone cannot identify a correlation time or a flicker spectrum.');
  if(r.offering.white_noise_only)node(model,'p','This profile isolates white noise. Bias, startup and calibration errors are omitted.');
  modelNotes(model,r);
  methodGuide(model,r);
@@ -900,6 +928,8 @@ function collection(box,rows,isFamily){
   if(modeled.length>1){
    node(intro,'h3','Gyroscope Allan deviation');
    node(intro,'small','X axis · baseline models. Identical inputs overlap. '+(rows.some(isProxy)?'Includes GS520 proxies.':''));
+   if(new Set(modeled.map(coverageLabel)).size>1)node(intro,'small','Coverage varies. '+modeled.map(r=>displayName(r)+' · '+coverageLabel(r)).join(' / '));
+   else node(intro,'small',coverageLabel(modeled[0]));
    previewChart(node(intro,'figure',''),modeled);
   }
   node(intro,'h3','Hardware variants');
@@ -951,7 +981,9 @@ function comparison(box,ids){
  for(const r of rows)anchor(links,displayName(r)+' · '+labelFor(r)+' ↗',deviceUrl(r));
  matrix(section(box,'Hardware and configured rate'),rows,mainSpecs);
  matrix(section(box,'Error characteristics'),rows,core.slice(0,4));
- plotPanel(section(box,'Model response'),rows);
+ const response=section(box,'Model response');
+ for(const r of rows)node(response,'small',displayName(r)+' · '+labelFor(r)+' · '+coverageLabel(r));
+ plotPanel(response,rows);
  const extra=[...new Set(rows.flatMap(r=>Object.keys(fields(r))))].filter(k=>!mainSpecs.includes(k)&&!core.includes(k));
  matrix(section(box,'Detailed comparison'),rows,[...core.slice(4),...extra]);
 }

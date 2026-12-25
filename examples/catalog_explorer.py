@@ -308,6 +308,34 @@ def local_pdfs(directory: Path) -> list[str]:
 ####
 
 
+def figure_studies() -> dict:
+    """Convert independent research overlays to chart units without changing the profile."""
+    path = Path(__file__).resolve().parents[1] / "research/allan/fits.json"
+    studies = json.loads(path.read_text(encoding="utf-8"))
+    for name, study in studies.items():
+        profile = catalog[name].resolve()
+        if study.pop("baseline") != profile.config.model_dump(mode="json") or study["sample_period_s"] != profile.sample_period_s:
+            raise ValueError(f"Regenerate figure fits for {name} before publishing")
+        ####
+        if study["document"]:
+            ProfileDocument.model_validate(study["document"])
+        ####
+        for fit in study["fits"].values():
+            figure = fit["figure"]
+            factor = {"°/h": 1 / 3600, "µg": 9.80665e-6, "µm/s²": 1e-6}[figure["unit"]]
+            fit["overlays"] = {}
+            for label, values in (("Digitized figure", figure["values"]), ("Experimental fit", fit["analytical"]), ("Fit simulation median", fit["median"])):
+                fit["overlays"][label] = {
+                    axis: [(np.asarray(series) * factor).tolist(), np.square(np.asarray(series) * factor).tolist()]
+                    for axis, series in values.items()
+                }
+            ####
+        ####
+    ####
+    return studies
+####
+
+
 def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
     """Compress repeated evidence and configurations once for offline use."""
     rows = entries(samples=samples, dataset_dir=dataset_dir)
@@ -331,6 +359,7 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
     ####
     payload = json.dumps({
         "familyWalk": family_walk,
+        "studies": figure_studies(),
         "datasetDir": dataset_dir.name if dataset_dir else None,
         "local": local_pdfs(Path("artifacts/source-pdfs")) if dataset_dir else [],
         "devices": [pack_device(device) for device in device_records(rows)],

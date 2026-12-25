@@ -110,6 +110,21 @@ function tracesFor(rows,datasets,title,view,extended){
     basis:'Continuous independent additive processes before clipping and rounding · paper §6.2–6.3.'};
    const processes=Object.keys(prediction.components[channel]).filter(name=>!name.startsWith('Flicker ·'));
    lines.push({...analytic,name:'Analytical prediction',y:prediction.values[channel],processes});
+   const study=studies[r.identity.name];
+   if(study&&rows.length===1){
+    const fit=study.fits[channel.startsWith('Gyro')?'gyro':'accel'];
+    const f=fit.figure;
+    const basis='Analog Devices Rev. '+f.revision+' · Fig. '+f.figure+' · '+f.condition+' · digitized from PDF paths, approximate. Fits use baseline white noise.';
+    for(const [name,series] of Object.entries(fit.overlays)){
+     const simulated=name==='Fit simulation median',published=name==='Digitized figure';
+     if(simulated&&!multiscale)continue;
+     const axis=series.unspecified?'unspecified':channel.at(-1);
+     lines.push({...common,name:axis==='unspecified'?name+' · axis unspecified':name,optional:!published,overlay:true,published,
+      color:published?'#a34e16':'#71359b',markers:published||simulated,dash:published||simulated?'solid':'dashed',
+      x:simulated?fit.simulation_tau_s:f.tau_s,y:series[axis][Number(title==='Allan variance')],basis});
+    }
+    sources.at(-1).figureStudy={figure:f,boundary:fit.boundary,seed:study.seed,runs:study.runs,process:fit.process,sigma_si:fit.sigma_si,correlation_s:fit.correlation_s};
+   }
    const samples=multiscale?.[title==='Allan variance'?'variance':'deviation'][channel];
    if(samples){
     for(const [idx,name] of [[1,'Simulation median · '+multiscale.runs+' runs'],[0,'Simulation P10'],[2,'Simulation P90']]){
@@ -218,7 +233,7 @@ function renderFigure(box,model,visibility){
   const visible=lines.map((l,i)=>{
    if(hidden.has(l.name)||hidden.has(l.label)||l.name==='Simulation P10')return [];
    let label=l.label;
-   if(allan&&!l.markers&&l.name!=='Native simulation'&&model.channel.endsWith('XYZ')){
+   if(allan&&(!l.markers||l.name.endsWith('axis unspecified'))&&l.name!=='Native simulation'&&model.channel.endsWith('XYZ')){
     if(seen.some(r=>sameReference(l,r)))return [];
     seen.push(l);
     const axes=lines.filter(r=>!hidden.has(r.label)&&sameReference(l,r)).map(r=>r.channel.at(-1));
@@ -238,7 +253,7 @@ function renderFigure(box,model,visibility){
    }
    const extent=zoom.map(z=>xmin+(xmax-xmin)*z/100);
    const data=!log&&l.name==='Simulated'?displayPoints(points[i],extent,host.clientWidth):valid[i];
-   return [{name:label+' · '+l.name,type:l.markers?'scatter':'line',symbolSize:4,showSymbol:false,connectNulls:false,
+   return [{name:label+' · '+l.name,type:l.markers?'scatter':'line',symbol:l.published?'diamond':'circle',symbolSize:l.published?7:4,showSymbol:false,connectNulls:false,
     color:l.color,lineStyle:{type:l.dash,width:l.dash==='solid'?1.6:2.2},data}];
   }).flat();
   return visible;
@@ -288,6 +303,15 @@ function renderFigure(box,model,visibility){
   const optional=field==='name'&&lines.some(l=>l.optional);
   const references=optional?fold(box,'Error contributions and reference data'):null;
   const more=optional?node(references,'div','','legend axes'):null;
+  if(optional&&lines.some(l=>l.overlay)){
+   const compare=node(more,'button','Toggle experimental fit');
+   compare.onclick=()=>{
+    const overlays=lines.filter(l=>l.overlay&&!l.published);
+    const show=overlays.some(l=>hidden.has(l.name));
+    for(const l of overlays)toggle(l.name,show);
+    paint();
+   };
+  }
   const mainTerms=lines.filter(l=>l.component&&!l.name.startsWith('Flicker ·'));
   if(optional&&mainTerms.length){
    const button=node(more,'button','Toggle all contributions');
@@ -303,7 +327,7 @@ function renderFigure(box,model,visibility){
    if(key==='Simulation P10')continue;
    const line=lines.find(l=>l[field]===key);
    const dest=more&&line.optional?(key.startsWith('Flicker ·')?bank:more):legend;
-   const symbol=field==='label'?'━':key==='Simulation P90'?'▥':line.markers?'•':styles[line.dash];
+   const symbol=field==='label'?'━':line.published?'◆':key==='Simulation P90'?'▥':line.markers?'•':styles[line.dash];
    const button=node(dest,'button',symbol+' '+(key==='White model'?'White noise':key==='Simulation P90'?'Simulation P10–P90':key));
    button.style.color=field==='label'||keys.size===1?line.color:'#344250';
    toggles.set(key,button);
@@ -323,9 +347,10 @@ function renderFigure(box,model,visibility){
  for(const key of visibility.hidden)toggle(key,false);
  if(allan){
   if(shared.length&&shared.every(l=>l.processes.length===1&&l.processes[0]==='White model'))
-   node(box,'small','White noise only. No time-varying bias is configured for this selection.');
+   node(box,'small','Selected profile · white noise only. The falling prediction omits time-varying bias and cannot establish long-term accuracy.');
+  if(lines.some(l=>l.published))node(box,'small','Digitized points are approximate. '+(model.sources[0].figureStudy.figure.values.unspecified?'The manufacturer did not label a specific axis.':'The figure reports separate axes.')+(model.sources[0].figureStudy.boundary?' The experimental fit reached a time-constant bound and is for diagnosis only.':''));
   if(identical)node(box,'small','Axes with identical predictions share a dashed line. Each axis retains its own simulation.');
-  if(lines.some(l=>l.markers))node(box,'small','Dots summarize independent simulations at each scale before clipping and rounding. No hardware measurements.');
+  if(lines.some(l=>l.markers))node(box,'small','Dots summarize independent simulations at each scale before clipping and rounding.');
   const labels=new Set();
   for(const s of model.sources){
    for(const [key,marks] of Object.entries(s.landmarks)){
@@ -341,6 +366,7 @@ function renderFigure(box,model,visibility){
  if(allan)for(const s of model.sources){
   const m=s.multiscale;
   node(notes,'small',s.device+' · '+s.profileLabel+' · '+s.frequency_hz+' Hz · '+(s.proxy?'Proxy · ':'')+human(s.evidence)+' noise. '+s.assumptions);
+  if(s.figureStudy)node(notes,'small','Diamonds show digitized values. Purple dots show candidate simulation medians. The candidate uses baseline white noise and '+s.figureStudy.process+' · '+s.figureStudy.runs+' runs per scale · seed '+s.figureStudy.seed+'. See Manufacturer curves and experimental fits below.');
   if(s.samples)node(notes,'small','Native simulation · '+s.samples+' samples over '+s.duration_s+' s · seed '+s.seed+' · overlapping Allan estimator, stride one sample · τ '+s.nativeTau[0]+'–'+s.nativeTau.at(-1)+' s.');
   const predictions=lines.filter(l=>l.profile===s.selection&&l.name==='Analytical prediction');
   if(!predictions.length)continue;
@@ -362,6 +388,9 @@ function renderFigure(box,model,visibility){
 }
 function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
  const simulated=rows.every(r=>r.curves);
+ const coverage=new Set(rows.map(coverageLabel));
+ if(coverage.size>1)node(parent,'p','These profiles include different error processes. A lower curve can reflect omitted bias terms.');
+ if(rows.length===1&&studies[rows[0].identity.name])node(parent,'small','Diamonds trace the printed manufacturer figure. Open Error contributions and reference data to overlay a separate experimental fit.');
  const choices=['Allan deviation','Full-scale residual'];
  if(simulated)choices.splice(1,0,'Amplitude spectral density','Rate error','Integrated drift','Power spectral density','FFT amplitude');
  let visibility;

@@ -476,6 +476,15 @@ density convention before comparing. Display labels are rounded, while exported 
 float64 precision. Full-scale residuals isolate the single-axis cubic term before
 clipping. The browser renders SVG without Matplotlib.
 
+### Model coverage and datasheet fits
+
+See the [profile coverage audit and figure study](../research/allan/README.md)
+for the full term inventory, digitization procedure and fit scores.
+On supported Analog Devices pages, diamonds trace the published figure.
+Use **Toggle experimental fit** to overlay a separate stationary model.
+Downloads of experimental profiles are separate from catalog exports.
+The homepage compares only the white contribution for all three devices.
+
 ### Reading the multiscale Allan plots
 
 Choose a profile, sensor and axis. The default shows X-axis gyroscope

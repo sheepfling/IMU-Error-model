@@ -93,7 +93,7 @@ def check(path: Path, channel: str | None) -> None:
         chart.scroll_into_view_if_needed()
         assert initial != host.evaluate(read)["series"][0]["data"]
         chart.get_by_text("Gyro Y", exact=False).first.click()
-        assert len(host.evaluate(read)["series"]) == 5
+        assert len(host.evaluate(read)["series"]) == 6
         chart.get_by_text("Gyro Y", exact=False).first.click()
         assert "0.008" in page.locator("#model tbody:visible").inner_text()
         with page.expect_download() as download:
@@ -132,6 +132,19 @@ def check(path: Path, channel: str | None) -> None:
         assert len(values) == samples
         np.testing.assert_array_equal(values, np.asarray(result.residual)[:, 3] * np.rad2deg(1.0))
         assert points[:, 1].min() == min(values) and points[:, 1].max() == max(values)
+        page.goto(path.resolve().as_uri() + "#/device/ADIS16475-1?model")
+        chart.scroll_into_view_if_needed()
+        chart.get_by_text("Error contributions and reference data").click()
+        chart.get_by_text("Toggle experimental fit").click()
+        comparison = host.evaluate(read)["series"]
+        assert any("Digitized figure" in line["name"] for line in comparison)
+        assert any("Fit simulation median" in line["name"] for line in comparison)
+        page.get_by_text("Manufacturer curves and experimental fits", exact=True).click()
+        with page.expect_download() as candidate:
+            page.get_by_text("Export experimental profile JSON").click()
+        ####
+        study = load_profile_document_stream(StringIO(candidate.value.path().read_text()), fmt="json")
+        assert study.config.gyroscope.bias_correlation_time and not study.metadata.active
         page.locator("nav").get_by_text("Compare").click()
         page.wait_for_selector(".pick")
         page.get_by_text("Add device").click()

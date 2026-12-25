@@ -3,9 +3,10 @@
 ## Try the family
 
 From the checkout with the development dependencies installed, run
-`python -m scripts.ci catalog` and open **Error model** in `artifacts/catalog.html`.
-The page runs offline. Choose a device, move a slider, then switch devices
-to compare the same assumptions. The graph predicts white noise alone.
+`python -m scripts.ci catalog` and open a device in `artifacts/catalog.html`.
+Expand **Simulation settings and qualification** below the plots.
+The page runs offline. Move a slider to preview its effect on the estimates.
+Plots use the selected saved profile.
 Download the complete JSON and reload it with `load_profile_document(path)`.
 The export records the realized values and source references.
 
@@ -73,7 +74,7 @@ A longer correlation time need not be worse at every averaging time.
 Scale is a positive signed offset in this study. In-run bias is stationary
 Gauss–Markov standard deviation. All profiles retain the assumed 0.001 radial
 gain at full scale, including proxies where the range normalizes gain only.
-The slider page reports startup dispersion separately. Its 60 s bias
+The adjustment preview reports startup dispersion separately. Its 60 s bias
 change is the standard deviation of the difference of two stationary
 Gauss–Markov values, `bias_std * sqrt(2 * (1 - exp(-60 / correlation)))`.
 The +1 g error combines scale and radial gain before adding noise or bias.

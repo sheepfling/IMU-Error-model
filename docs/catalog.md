@@ -33,7 +33,7 @@ the hardware suffix selects the gyro range. The catalog uses ±125, ±500 and
 ±2000 °/s for -1, -2 and -3 respectively. ADIS16475 uses ±8 g and ADIS16477
 uses ±40 g. Pick the suffix that matches the unit being simulated.
 
-Select the **Profiles** count to see alternative simulations of that one
+Open **Error characterization** on a device page to see simulations of that
 device. **Baseline** means the packaged configuration (`nominal` in Python).
 The errors it includes vary by device.
 
@@ -82,7 +82,7 @@ for device in catalog.search(kind=DeviceKind.HARDWARE):
         print(source.snapshot_time, source.snapshot_url or source.wayback_history)
 ```
 
-Choose **Sources** in the [offline catalog](#find-a-runnable-profile). This includes inactive variants. The ideal,
+See **References** on a device page in the [offline catalog](#find-a-runnable-profile). This includes inactive variants. The ideal,
 human and iPhone-like examples have no physical part to confirm. Use
 `device.sources()` for all references, including proxy assumptions.
 
@@ -397,12 +397,13 @@ every run. Use a separate measurement RNG for replay.
 
 Run `python -m scripts.ci catalog` to build `artifacts/catalog.html`.
 The catalog shows one row per device. Variants retain separate rows.
-Select **Hardware** for baseline specifications and communication,
-**Error model** for plots and model settings, or **Sources** for
-dated evidence and edition warnings. Use a current browser with gzip
+Open a device for baseline specifications, communication, error models,
+plots and references. Link directly to a device with
+`catalog.html#/device/ADIS16470` or a particular profile with
+`catalog.html#/device/ADIS16470/band_density`. Use a current browser with gzip
 decompression support. No server or JavaScript packages are required.
 
-The Sources tab distinguishes dated PDF captures, live references and
+The bibliography distinguishes dated PDF captures, live references and
 archive history searches. The builder checks any files already cached in
 `artifacts/source-pdfs/` against the inspection register. A **Local PDF**
 link requires a matching SHA-256 file named `<digest>.pdf`. Keep that
@@ -410,14 +411,12 @@ folder beside the HTML to use these links offline. No PDFs are embedded.
 
 ### Inspect a device
 
-Drag the divider or use its arrow keys. Double-click to restore the 35%
-catalog width. Under **Error model**, select a parameterization or a
-published measurement condition. Only supported choices appear. For the
-paired sensitivity study choose an uncertainty scenario or the saved
-device draw. Use **Adjust parameters or draw a device** to preview white
-noise and export an adjusted configuration. Precomputed plots still
-represent the saved selection. Scroll through all plots with one channel
-selector. Parameter evidence, distributions and SI settings follow the plots.
+Under **Error characterization**, select a parameterization or a
+measurement condition. Only supported choices appear. For devices with
+sensitivity presets choose a scenario or the saved draw. Expand
+**Simulation settings and qualification** under the plots for adjustments,
+numerical results and SI settings. Custom adjustments preview noise and
+export a separate configuration. Plots use the selected saved profile.
 
 For profiles with adjustable controls, simulated builds include 256 seeded
 draws and approximate 95% confidence intervals on their means. These
@@ -431,18 +430,12 @@ intervals describe sampling error under the chosen model only.
 | `python -m scripts.ci catalog` | Also simulate 2,048 samples per profile. Explicit `--plots` selects this default. |
 | `python -m scripts.ci catalog --full` | Simulate 16,384 samples per profile |
 
-Select **Rollups** for the minimum and maximum nominal walk across
-the filtered groups. Each device contributes once. Choose a group name
-to compare individual devices with published ARW or VRW. Change the
-grouping to manufacturer, grade, part issuer, technology or noise evidence.
-Search also matches tags and part numbers. An orange marker in a device
-comparison represents a published value. A dash indicates a missing value.
-
-Pin devices across searches and open **Compare**. Choose **Hardware**
-to match the selected profile, **Device profiles** to compare all
-saved configurations of one device, or **Pinned profiles** for mixed
-configurations. **Differences only** filters the comparison matrix.
-Missing matches are flagged.
+The catalog compares baseline X-axis walk across multi-device families.
+Select a family or manufacturer to compare individual devices.
+Search matches part numbers, aliases, families, tags and device names.
+The **Compare** page aligns two to four configurations on common axes.
+To compare methods, select the same device twice with different profiles.
+A dash indicates a missing value.
 
 Use the chart cursor to inspect the nearest sample on each curve. Export
 SVG, PNG, CSV or JSON arrays of the displayed values. Rate error and
@@ -463,6 +456,14 @@ density convention before comparing. Display samples retain five significant
 digits. Full-scale residuals isolate the single-axis cubic term before
 clipping. The plots use embedded data and SVG without Matplotlib.
 
+### Check the offline interface
+
+After generating the default catalog, optionally run
+`PYTHONPATH=src python tests/catalog_browser.py --channel chrome`
+with Playwright for Python and Chrome installed. Omit the channel to use
+Playwright's Chromium. The check disables network access, navigates profiles,
+exercises downloads and checks the mobile page width.
+
 ### Regenerate after changes
 
 After editing a profile or catalog declaration, rerun the same command
@@ -479,12 +480,11 @@ Opening an external reference requires internet access.
 Run `python examples/qualify_catalog.py` before building the browser
 to include per-profile numerical evidence. The browser builder checks
 the device, profile, period and resolved configuration before embedding
-a run. Choose **Qualification** inside the evidence panel to inspect the
+a run. Expand **Simulation settings and qualification** to inspect the
 summary and download its JSON. Missing or incompatible results are
 marked unavailable. The catalog can be shared as a single HTML file.
 
-Filter by part, manufacturer, family or estimate. Pin a profile to compare
-it across searches. The browser displays and exports seed 117 for a
+The browser displays and exports seed 117 for a
 stochastic selection. Load a downloaded JSON file with
 `load_profile_document(path)`. The [qualification guide](../examples/imu_profiles/qualification.md)
 explains the limits of each comparison.

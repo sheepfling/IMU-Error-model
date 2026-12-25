@@ -66,14 +66,15 @@ model = device.create("nominal", gyro_noise=0.015)
 
 Run `python -m scripts.ci catalog` and open `artifacts/catalog.html`
 to search by part number, compare profiles and download a runnable JSON
-profile. Choose **Sources** in the inspector for source links, archive dates
-and available qualification results. **Rollups** compares nominal random walk across families. Pin one estimate and select another. Choose a channel to overlay
-their simulated curves. Use `--light` for a quick analytical preview or
+profile. Browse a manufacturer or family to compare baseline noise.
+Each device page includes specifications, plots and dated references.
+Choose **Compare** to overlay up to four profiles on shared axes.
+Use `--light` for a quick analytical preview or
 `--full` for longer records. Rerun the command after extending the catalog. See [profile discovery](docs/catalog.md#find-a-runnable-profile)
 and [numerical qualification](examples/imu_profiles/qualification.md).
 
 The [Trimble Earthworks study](examples/imu_profiles/trimble.md) includes
-the GS510, GS520 and EC520, an offline slider page, seeded parameter
+the GS510, GS520 and EC520, offline sensitivity controls, seeded parameter
 sampling and reproducible stationary measurements. These opt-in candidates
 are in the `research` category.
 

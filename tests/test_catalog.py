@@ -1,3 +1,6 @@
+import base64
+import gzip
+import json
 from math import radians
 
 import pytest
@@ -74,8 +77,12 @@ def test_display_units_and_constraints() -> None:
 
 def test_explorer_embeds_validated_family() -> None:
     page = build_page()
-    assert "/*CATALOG*/" not in page
-    assert all(load_example_profile(name).model_name in page for name in profile_families()["trimble_earthworks"])
+    assert 'data-start="/device/trimble_gs520"' in page
+    encoded = page.split("atob('", 1)[1].split("'", 1)[0]
+    devices = json.loads(gzip.decompress(base64.b64decode(encoded)))["devices"]
+    models = {d["identity"]["model_name"] for d in devices if d["controls"] and len(d["seeds_si"]) == 64}
+    assert all(load_example_profile(name).model_name in models for name in profile_families()["trimble_earthworks"])
+    assert all(part.model_name in models for part in (catalog[name].resolve() for name in catalog if name.startswith("cat_")))
 ####
 
 
@@ -92,7 +99,6 @@ def test_cat_sensitivity_study(part: str) -> None:
     assert device.parameters["bandwidth"].default is None
     assert device.identity.relationships[0].target == "trimble_gs520"
     assert scenario_parameters(device.name) == scenario_parameters("trimble_earthworks")
-    assert base.model_name in build_page()
     for preset in ("optimistic", "nominal", "pessimistic", "stochastic"):
         seed = 17 if preset == "stochastic" else None
         scenario = device.resolve(preset, seed=seed)

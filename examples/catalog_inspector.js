@@ -736,6 +736,74 @@ function thermalProfiles(panel,id,study){
  node(validation,'p','Prediction RMS with four temperature blocks held out in turn. '+comparison+' This checks interpolation and extrapolation on the same artwork. Independent hardware validation is still needed.');
  node(validation,'p','Fit samples are spaced every 5 °C. Half a printed stroke corresponds to about '+(study.sensor==='Gyroscope'?'43':'17')+' ppm. Extra digits in the JSON preserve reproducibility.');
 }
+function sourceChart(panel,slot,group,sensor,family,trials){
+  const first=group[0];
+  const host=node(slot,'div','','chartHost');
+  host.setAttribute('role','img');
+  host.setAttribute('aria-label',sensor+' · '+first.edition+' · '+first.unit+' versus '+first.x_unit);
+  panel.addEventListener('toggle',function render(){
+   if(!panel.open)return;
+   panel.removeEventListener('toggle',render);
+   const series=group.flatMap(t=>Object.entries(t.series).map(([label,data])=>({
+    name:t.sweep||label,type:'line',showSymbol:false,data,lineStyle:{width:2}
+   })));
+   if(trials){
+    trials.forEach((trial,i)=>series.push({
+     name:trial.label==='Linear'?'Linear fit':trial.label+' fit',type:'line',data:trial.curve,showSymbol:false,color:colors[i],
+     lineStyle:{type:'dashed',width:1.7}
+    }));
+   }
+   const scale=family?'log':'linear';
+   chartInstance(host).setOption({animation:false,color:colors,grid:{left:76,right:22,top:35,bottom:52},
+    legend:{type:"scroll",show:series.length>1,top:0,bottom:"auto"},series,
+    xAxis:axisOptions(family?'Averaging time ('+first.x_unit+')':first.temperature+' (°C)',scale,'x'),
+    yAxis:axisOptions(first.unit,scale,'y'),tooltip:{trigger:'axis',renderMode:'richText',confine:true,axisPointer:crosshair(),
+     formatter:items=>items.map(a=>a.seriesName+' · '+numberLabel(a.value[0])+' '+first.x_unit+' → '+numberLabel(a.value[1])+' '+first.unit).join('\n')}});
+  });
+}
+function figureSource(slot,t){
+   const line=node(slot,'p','');
+   link(line,t.url,t.edition+' · Fig. '+t.figure+' ↗');
+   if(local.includes(t.sha256))link(line,'source-pdfs/'+t.sha256+'.pdf#page='+t.pdf_page,' · Local PDF');
+}
+function biasTrial(slot,id,t){
+ const f=t.fit,doc=t.documents[id],label=t.sweep||'Mean';
+ const fmt=v=>Number(v.toPrecision(3)).toString();
+ const block=node(slot,'div','','explain');
+ const title=node(block,'div','','controls');
+ node(title,'strong',label+' · '+f.status);
+ if(doc){
+  const button=node(title,'button','Export JSON');
+  button.setAttribute('aria-label','Export experimental bias · '+t.channel+' · '+label);
+  button.onclick=()=>download(doc,[id,'bias',t.channel,label.replaceAll(' ','-')].join('-')+'.json');
+ }
+ node(block,'div','Trial slope '+fmt(f.slope)+' '+t.unit+'/°C · '+f.domain_c.join(' to ')+' °C');
+ node(block,'small','Prediction RMS · constant '+fmt(f.baseline_rms)+' → linear '+fmt(Math.max(...Object.values(f.blocked_rms)))+' '+t.unit);
+ const checks=fold(block,'Fit details');
+ node(checks,'p','Mean at 25 °C · '+fmt(f.reference_at_25)+' '+t.unit+'. This offset is shown on the chart only.');
+ node(checks,'p','RMS with 3, 4 and 5 temperature blocks · '+['3','4','5'].map(k=>fmt(f.blocked_rms[k])).join(' / ')+' '+t.unit+'. Half a printed stroke · '+fmt(t.half_stroke.y)+' '+t.unit+'.');
+}
+function biasEvidence(box,id){
+ const records=biasStudies.filter(t=>t.devices.includes(id));
+ if(!records.length)return;
+ const panel=fold(box,'Bias error versus temperature');
+ node(panel,'p','Solid lines trace the published mean. Dashed lines show a linear approximation anchored at 25 °C. Each export adds only the change from that temperature to the nominal profile, equally on X, Y and Z. The measured offset at 25 °C is excluded.');
+ const figures=node(panel,'div','','figures');
+ for(const sensor of ['Gyroscope','Accelerometer']){
+  const group=records.filter(t=>t.channel===sensor);
+  if(!group.length)continue;
+  const slot=node(figures,'div','');
+  node(slot,'h4',sensor+' bias error');
+  sourceChart(panel,slot,group,sensor,false,group.map(t=>({label:t.sweep||'Linear',curve:t.fit.curve})));
+  for(const t of group){
+   figureSource(slot,t);
+   biasTrial(slot,id,t);
+  }
+ }
+ node(panel,'p','A trial qualifies for export when the line improves on constant bias by more than half a plotted stroke in all three temperature holdout checks. These checks use the same published figure. They cannot establish random drift or startup uncertainty.');
+ if(records.some(t=>t.sweep))node(panel,'small','Keep the chosen sweep direction for the entire run. Each curve has its own 25 °C reference.');
+ node(panel,'button','Export bias study').onclick=()=>download(records,id+'-bias-study.json');
+}
 function characterizationEvidence(box,id){
  const records=traces.filter(t=>t.device===id||id.startsWith(t.device+'-')||
   (t.device==='hg1930'&&['hg1930aa50','hg1930ba50','hg1930ca50'].includes(id)));
@@ -768,34 +836,8 @@ function characterizationEvidence(box,id){
   if(!group.length)continue;
   const slot=node(figures,'div',''),first=group[0];
   node(slot,'h4',sensor+(family?' Allan deviation':' sensitivity error'));
-  const host=node(slot,'div','','chartHost');
-  host.setAttribute('role','img');
-  host.setAttribute('aria-label',sensor+' · '+first.edition+' · '+first.unit+' versus '+first.x_unit);
-  panel.addEventListener('toggle',function render(){
-   if(!panel.open)return;
-   panel.removeEventListener('toggle',render);
-   const series=group.flatMap(t=>Object.entries(t.series).map(([label,data])=>({
-    name:t.sweep||label,type:'line',showSymbol:false,data,lineStyle:{width:2}
-   })));
-   if(study?.sensor===sensor){
-    study.trials.forEach((trial,i)=>series.push({
-     name:trial.label+' fit',type:'line',data:trial.curve,showSymbol:false,color:colors[i],
-     lineStyle:{type:'dashed',width:1.7}
-    }));
-   }
-   const scale=family?'log':'linear';
-   chartInstance(host).setOption({animation:false,color:colors,grid:{left:76,right:22,top:35,bottom:52},
-    legend:{type:"scroll",show:series.length>1,top:0,bottom:"auto"},series,
-    xAxis:axisOptions(family?'Averaging time ('+first.x_unit+')':first.temperature+' (°C)',scale,'x'),
-    yAxis:axisOptions(first.unit,scale,'y'),tooltip:{trigger:'axis',renderMode:'richText',confine:true,axisPointer:crosshair(),
-     formatter:items=>items.map(a=>a.seriesName+' · '+numberLabel(a.value[0])+' '+first.x_unit+' → '+numberLabel(a.value[1])+' '+first.unit).join('\n')}});
-  });
-  for(const t of group){
-   const line=node(slot,'p','');
-   link(line,t.url,t.edition+' · Fig. '+t.figure+' ↗');
-   if(local.includes(t.sha256))link(line,'source-pdfs/'+t.sha256+'.pdf#page='+t.pdf_page,' · Local PDF');
-
-  }
+  sourceChart(panel,slot,group,sensor,family,study?.sensor===sensor?study.trials:null);
+  for(const t of group)figureSource(slot,t);
   if(first.unit==='°/s')node(slot,'small','The plot gives rate error without a reference rate. A fractional gain cannot be recovered.');
  }
  if(study){
@@ -1009,6 +1051,7 @@ function devicePage(box,r){
  advanced(model,r);
  const more=section(box,'Detailed specifications');
  rangeVariants(more,r);
+ biasEvidence(more,r.identity.name);
  characterizationEvidence(more,r.identity.name);
  calibrationEvidence(more,r);
  if(a){

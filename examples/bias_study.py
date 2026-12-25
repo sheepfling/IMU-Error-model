@@ -1,0 +1,168 @@
+"""Screen one-channel thermal bias models against signed mean traces."""
+
+import json
+from zipfile import ZIP_DEFLATED, ZipFile
+
+import numpy as np
+
+from imu_error_model import AxisConfig, catalog
+from imu_error_model.config import ProfileDocument
+from imu_error_model.thermal import LinearThermalModel
+
+if __package__:
+    from .thermal_study import REFERENCE, ROOT, TARGETS, rms
+else:
+    from thermal_study import REFERENCE, ROOT, TARGETS, rms
+####
+
+EVIDENCE = ROOT / "research/evidence"
+SI = {"°/s": np.pi / 180, "mg": 9.80665e-3, "mm/s²": 1e-3}
+
+
+def screen(row: dict) -> dict:
+    """Hold the 25 °C calibration point fixed in all temperature partitions."""
+    unit = row["unit"]
+    if unit not in SI or (unit == "°/s") != (row["channel"] == "Gyroscope") or row["x_unit"] != "°C" or row["log_axes"]:
+        raise ValueError("Unsupported bias units or axes")
+    ####
+    x, y = np.array(row["series"]["Mean"]).T
+    if x[0] > x[-1]:
+        x, y = x[::-1], y[::-1]
+    ####
+    low = -5 if row["device"] == "ADIS16470" else -20
+    grid = np.arange(low, 61, 5)
+    if not np.isfinite([x, y]).all() or not np.all(np.diff(x) > 0) or x[0] > grid[0] or x[-1] < grid[-1]:
+        raise ValueError("Bias trace must cover the study interval without extrapolation")
+    ####
+    reference = float(np.interp(REFERENCE, x, y))
+    t = grid[grid != REFERENCE]
+    delta = t - REFERENCE
+    b = np.interp(t, x, y) - reference
+    slope = float(delta @ b / (delta @ delta))
+    scores = {}
+    for k in (3, 4, 5):
+        errors = np.empty_like(b)
+        for test in np.array_split(np.arange(len(t)), k):
+            train = np.ones(len(t), dtype=bool)
+            train[test] = False
+            u = delta[train]
+            errors[test] = b[test] - delta[test] * (u @ b[train] / (u @ u))
+        ####
+        scores[str(k)] = rms(errors)
+    ####
+    baseline = rms(b)
+    improvement = baseline - max(scores.values())
+    if improvement <= 0:
+        status = "No consistent improvement"
+    elif improvement <= row["half_stroke"]["y"]:
+        status = "Improvement below plot resolution"
+    else:
+        status = "Experimental"
+    ####
+    coefficient = float(slope * SI[unit])
+    # The reference is added back only for display in the source coordinates.
+    axis = AxisConfig(thermal_bias_coefficient=coefficient, reference_temperature_celsius=REFERENCE)
+    model = LinearThermalModel(axis)
+    curve = [[int(v), float(reference + np.asarray(model.evaluate(float(v)).bias_offset)[0] / SI[unit])] for v in grid]
+    return dict(
+        status=status,
+        reference_at_25=reference,
+        domain_c=[low, 60],
+        step_c=5,
+        slope=slope,
+        coefficient_si=coefficient,
+        baseline_rms=baseline,
+        blocked_rms=scores,
+        worst_improvement=improvement,
+        curve=curve,
+    )
+####
+
+
+
+
+def experiment(name: str, row: dict, fit: dict) -> dict:
+    parent = catalog[name].resolve("nominal")
+    if not any(row["url"].split("#")[0] in map(str, s.archive_urls) for s in parent.metadata.sources):
+        raise ValueError(f"Missing archived figure source for {name}")
+    ####
+    sensor = row["channel"].lower()
+    config = parent.config
+    channels = {"accelerometer": config.accelerometer, "gyroscope": config.gyroscope}
+    axis = channels[sensor]
+    if (
+        np.any(axis.thermal_bias_coefficient)
+        or axis.reference_temperature_celsius != REFERENCE
+        or config.output_scale_accelerometer != 1
+        or config.output_scale_gyroscope != 1
+    ):
+        raise ValueError(f"Review existing thermal parameters on {name}")
+    ####
+    channels[sensor] = AxisConfig.model_validate(
+        dict(axis.model_dump(), thermal_bias_coefficient=fit["coefficient_si"])
+    )
+    meta = parent.metadata.model_dump()
+    label = row["sweep"] or "Mean"
+    low, high = fit["domain_c"]
+    meta.update(
+        active=False,
+        source_date="2026-12-25",
+        revision=f"{parent.metadata.revision} + thermal bias v1 · {row['edition']} Fig. {row['figure']} · {label}",
+        tags=[t for t in meta["tags"] if t != "white_noise_only"]
+        + [
+            "experimental",
+            "thermal_bias",
+            "nominal_parent",
+            "assumed_common_xyz",
+            "relative_to_25_c",
+            f"minus{abs(low)}_to_plus{high}_c",
+            label.lower().replace(" ", "_"),
+        ],
+    )
+    return ProfileDocument.model_validate(
+        dict(
+            model_name=f"{name} experimental {sensor} bias change from 25 °C · {label} · {low} to +{high} °C",
+            sample_period_s=parent.sample_period_s,
+            metadata=meta,
+            **channels,
+        )
+    ).model_dump(mode="json")
+####
+
+
+
+
+def bias_studies() -> list[dict]:
+    rows = json.loads((EVIDENCE / "bias_traces.json").read_text(encoding="utf-8"))
+    for row in rows:
+        target = row["device"]
+        names = TARGETS.get(target, (target,))
+        fit = screen(row)
+        row["fit"] = fit
+        row["devices"] = names
+        row["documents"] = {name: experiment(name, row, fit) for name in names if fit["status"] == "Experimental"}
+    ####
+    return rows
+####
+
+
+
+
+if __name__ == "__main__":
+    directory = ROOT / "artifacts"
+    directory.mkdir(exist_ok=True)
+    data = bias_studies()
+    with ZipFile(directory / "bias-study.zip", "w", compression=ZIP_DEFLATED) as bundle:
+        for record in data:
+            for device, doc in record["documents"].items():
+                suffix = (record["sweep"] or "mean").lower().replace(" ", "-")
+                bundle.writestr(
+                    f"{device}-{record['channel'].lower()}-{suffix}.json",
+                    json.dumps(doc, ensure_ascii=False, indent=2) + "\n",
+                )
+            ####
+        ####
+        bundle.writestr("bias-study.json", json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+        bundle.write(EVIDENCE / "bias.md", "bias.md")
+    ####
+####

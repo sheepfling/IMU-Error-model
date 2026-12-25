@@ -194,6 +194,11 @@ Sensitivity error versus temperature**. Export one fitted profile or run
 The [thermal study](../research/evidence/thermal.md) covers the supported
 temperature interval, model comparison and limits on sweep direction.
 
+Open **Detailed specifications → Bias error versus temperature** for signed
+mean traces and linear fits relative to 25 °C. The [bias study](../research/evidence/bias.md)
+explains which fits support experimental exports. Run
+`python -m examples.bias_study` to generate the ZIP including withheld results.
+
 ### Exchange and extend characterizations
 
 Use `Characterization.model_dump_json()` on an instance and

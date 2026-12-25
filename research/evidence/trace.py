@@ -42,10 +42,17 @@ def trace(digest, url, page, figure, frame, indices, limits, log=False):
     with pymupdf.open(path) as pdf:
         strokes = pdf[page - 1].get_drawings()
     ####
-    # ADIS16505 Figure 26 draws its top and bottom grid lines separately.
-    box = (
-        strokes[frame]["rect"] if frame is not None else pymupdf.Rect(strokes[157]["rect"].tl, strokes[149]["rect"].br)
-    )
+    # ADIS16505 figures 24 and 26 draw their top and bottom grid lines separately.
+    if frame is None:
+        frame = (157, 149)
+    ####
+    if isinstance(frame, tuple):
+        top, bottom = frame
+        box = pymupdf.Rect(strokes[top]["rect"].tl, strokes[bottom]["rect"].br)
+    else:
+        box = strokes[frame]["rect"]
+    ####
+
     x0, y0, x1, y1 = box
     assert x1 - x0 > 165 and y1 - y0 > 130
     a, b, c, d = limits
@@ -81,6 +88,7 @@ def trace(digest, url, page, figure, frame, indices, limits, log=False):
             return [round(10**v if log else v, 8) for v in (x, y)]
         ####
 
+
         series[label] = list(map(convert, points))
     ####
     # Displace by half a printed stroke in either coordinate. This is
@@ -105,6 +113,8 @@ def trace(digest, url, page, figure, frame, indices, limits, log=False):
 ####
 
 
+
+
 def diagnostic(points):
     """Equal temperature weighting, interpolating only inside the plotted path."""
     x, y = np.array(points).T
@@ -124,6 +134,8 @@ def diagnostic(points):
         step_c=5,
     )
 ####
+
+
 
 
 def recover():
@@ -165,6 +177,8 @@ def recover():
     ####
     return records
 ####
+
+
 
 
 if __name__ == "__main__":

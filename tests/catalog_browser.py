@@ -306,6 +306,23 @@ def check(path: Path, channel: str | None) -> None:
                 ####
             ####
         ####
+        for device_id, count in (("ADIS16470", 2), ("ADIS16505-1", 0), ("ADIS16507-3", 2)):
+            page.goto(path.resolve().as_uri() + "#/device/" + device_id)
+            summary = page.get_by_text("Bias error versus temperature", exact=True)
+            summary.click()
+            panel = summary.locator("..")
+            panel.locator(".chartHost svg").nth(1).wait_for()
+            assert page.evaluate("document.documentElement.scrollWidth") == 390
+            exports = panel.get_by_role("button", name="Export experimental bias")
+            assert exports.count() == count
+            for button in exports.all():
+                with page.expect_download() as saved:
+                    button.click()
+                ####
+                profile=load_profile_document_stream(StringIO(saved.value.path().read_text()))
+                assert "thermal_bias" in profile.metadata.tags and not profile.metadata.active
+            ####
+        ####
         paths = [f"/device/{d.name}/{name}" for d in devices for name in d.profiles]
         result = page.evaluate(
             """async paths => {

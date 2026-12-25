@@ -553,7 +553,7 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
     \end{equation}
     and the three configured thermal responses
     \begin{align}
-        \vect\beta_{T,s,k}&=\vect c_{b,s}\,\Delta T_{s,k},
+        \vect\beta_{T,s,k}&=\vect c_{b,s}\,\Delta T_{s,k}+\vect q_{b,s}\,(\Delta T_{s,k})^2,
         &&\text{thermal bias offset},\label{eq:thermal-bias}\\
         \vect\lambda_{T,s,k}&=\vect 1+\vect c_{n,s}\,\Delta T_{s,k},
         &&\text{white-noise multiplier},\label{eq:thermal-noise}\\
@@ -562,9 +562,13 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
     \end{align}
     A scalar coefficient is broadcast to all axes; a three-vector acts elementwise.
     The coefficient units are channel-rate units per \si{\degreeCelsius} for
-    \(\vect c_b\), and \si{\per\degreeCelsius} for \(\vect c_n\) and
+    \(\vect c_b\), channel-rate units per \si{\degreeCelsius\squared} for \(\vect q_b\), and \si{\per\degreeCelsius} for \(\vect c_n\) and
     \(\vect c_{\mathrm{sf}}\). The default reference temperature is
     \SI{25}{\degreeCelsius}.
+
+    The optional quadratic bias coefficient \(\vect q_b\) defaults to zero.
+    It multiplies the squared temperature offset directly. The response
+    has no memory of sweep direction, thermal lag or previous cycles.
 
     If temperature is unavailable, the thermal model returns the identity state
     \begin{equation}
@@ -782,12 +786,12 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
 
 
     \section{Thermal sensitivity}
-    For the linear thermal model and fixed \(\vect u\), the deterministic rate
+    For the built-in thermal model and fixed \(\vect u\), the deterministic rate
     sensitivity is
     \begin{equation}
         \frac{\partial\vect d_s}{\partial T}
         =h_s(\vect u)\diag(\vect u)\vect c_{\mathrm{sf},s}
-        +\vect c_{b,s}.
+        +\vect c_{b,s}+2\vect q_{b,s}\,\Delta T_{s,k}.
         \label{eq:thermal-jacobian}
     \end{equation}
     Temperature also changes the white-noise covariance through
@@ -1485,7 +1489,8 @@ Scale factor & \multicolumn{2}{l}{Dimensionless, scalar or per axis} \\
 Radial nonlinearity & \multicolumn{2}{l}{Dimensionless gain error at full scale} \\
 Misalignment & \si{\radian} or radians squared covariance & \si{\radian} or radians squared covariance \\
 Range and quantization & \si{\meter\per\second\squared} & \si{\radian\per\second}; quantization may be three-axis \\
-Thermal bias coefficient & \si{\meter\per\second\squared\per\degreeCelsius} & \si{\radian\per\second\per\degreeCelsius} \\
+Quadratic thermal bias & \si{\meter\per\second\squared\per\degreeCelsius\squared} & \si{\radian\per\second\per\degreeCelsius\squared} \\
+Linear thermal bias & \si{\meter\per\second\squared\per\degreeCelsius} & \si{\radian\per\second\per\degreeCelsius} \\
 \bottomrule
         \end{tabularx}
     \end{table}
@@ -2433,7 +2438,7 @@ Realized current bias & It depends on reset draws, process history, and filter o
         is configured within a channel;
         \item run-level misalignment is a proper rotation and remains fixed;
         \item deterministic nonlinearity is radial and quadratic;
-        \item the default thermal response is instantaneous and linear in temperature;
+        \item the thermal response is instantaneous, with optional quadratic bias and no hysteresis;
         \item white-noise parameters represent continuous-time density or covariance;
         \item Gauss--Markov states use exact first-order transitions;
         \item flicker behavior is finite-band and approximated by a finite component

@@ -202,19 +202,23 @@ def thermal(rate: int) -> Example:
             thermal_bias_coefficient=0.001, thermal_scale_factor_coefficient=0.002, thermal_noise_coefficient=0.01
         )
     )
+    curved = LinearThermalModel(
+        AxisConfig(thermal_bias_coefficient=0.001, thermal_bias_quadratic_coefficient=0.00002)
+    )
     x = np.arange(-15, 66)
     states = [model.evaluate(float(t)) for t in x]
     return Example(
         settings={"Input": f"{rate} rad/s"},
         paper="3.2, 3.8",
-        caption="At 25 °C both offsets vanish and the white noise amplitude multiplier is one. Only the gain contribution depends on input rate.",
+        caption="Both bias alternatives vanish at 25 °C. Adding 0.00002 rad/s/°C² bends the response upward on both sides. Only gain error changes with input rate.",
         plots=[
             plot(
                 x=x,
                 xlabel="Temperature (°C)",
                 unit="Error (rad/s)",
                 lines={
-                    "Bias": [np.asarray(s.bias_offset).item(0) for s in states],
+                    "Linear bias": [np.asarray(s.bias_offset).item(0) for s in states],
+                    "Linear + quadratic bias": [np.asarray(curved.evaluate(float(t)).bias_offset).item(0) for t in x],
                     "Gain × input": [np.asarray(s.scale_factor_offset).item(0) * rate for s in states],
                 },
             ),

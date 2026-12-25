@@ -73,6 +73,7 @@ def terms(axis: AxisConfig, sensor: str, params: dict[str, Any], noise: str) -> 
         "nonlinearity": status(axis.nonlinear_factor, "nonlinearity"),
         "misalignment": status(axis.misalignment_covariance or axis.misalignment_std),
         "thermal_bias": status(axis.thermal_bias_coefficient),
+        "thermal_bias_quadratic": status(axis.thermal_bias_quadratic_coefficient),
         "thermal_scale": status(axis.thermal_scale_factor_coefficient),
         "thermal_noise": status(axis.thermal_noise_coefficient),
         "cross_axis": "assumed"

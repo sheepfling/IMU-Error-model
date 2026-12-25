@@ -77,6 +77,10 @@ class AxisConfig(BaseModel):
         if self.calibration is None:
             data.pop("calibration", None)
         ####
+        # Preserve serialized baselines used to qualify archived Allan fits.
+        if self.thermal_bias_quadratic_coefficient == 0.0:
+            data.pop("thermal_bias_quadratic_coefficient", None)
+        ####
         return data
     ####
 
@@ -180,6 +184,10 @@ class AxisConfig(BaseModel):
             description="Bias temperature coefficient in sensor units per degree Celsius, as a scalar or finite three-axis vector."
         ),
     ] = 0.0
+    thermal_bias_quadratic_coefficient: Annotated[
+        AxisValue,
+        Field(description="Bias coefficient multiplying squared temperature offset, in sensor units per °C²."),
+    ] = 0.0
     thermal_noise_coefficient: Annotated[
         float | tuple[float, float, float],
         Field(
@@ -243,7 +251,10 @@ class AxisConfig(BaseModel):
         return (float(values[0]), float(values[1]), float(values[2]))
     ####
 
-    @field_validator("thermal_bias_coefficient", "thermal_noise_coefficient", "thermal_scale_factor_coefficient")
+    @field_validator(
+        "thermal_bias_coefficient", "thermal_bias_quadratic_coefficient",
+        "thermal_noise_coefficient", "thermal_scale_factor_coefficient",
+    )
     @classmethod
     def finite_thermal_coefficient(cls, value: AxisValue) -> AxisValue:
         values = asarray(value, dtype=float)

@@ -81,7 +81,7 @@ def screen(row: dict) -> dict:
 
 
 
-def experiment(name: str, row: dict, fit: dict) -> dict:
+def experiment(name: str, row: dict, fit: dict, *, quadratic: bool = False) -> dict:
     parent = catalog[name].resolve("nominal")
     if not any(row["url"].split("#")[0] in map(str, s.archive_urls) for s in parent.metadata.sources):
         raise ValueError(f"Missing archived figure source for {name}")
@@ -92,26 +92,30 @@ def experiment(name: str, row: dict, fit: dict) -> dict:
     axis = channels[sensor]
     if (
         np.any(axis.thermal_bias_coefficient)
+        or np.any(axis.thermal_bias_quadratic_coefficient)
         or axis.reference_temperature_celsius != REFERENCE
         or config.output_scale_accelerometer != 1
         or config.output_scale_gyroscope != 1
     ):
         raise ValueError(f"Review existing thermal parameters on {name}")
     ####
+    linear, curvature_si = row["curvature"]["coefficients_si"] if quadratic else (fit["coefficient_si"], 0.0)
     channels[sensor] = AxisConfig.model_validate(
-        dict(axis.model_dump(), thermal_bias_coefficient=fit["coefficient_si"])
+        dict(axis.model_dump(), thermal_bias_coefficient=linear, thermal_bias_quadratic_coefficient=curvature_si)
     )
     meta = parent.metadata.model_dump()
     label = row["sweep"] or "Mean"
     low, high = fit["domain_c"]
+    kind = "quadratic " if quadratic else ""
     meta.update(
         active=False,
         source_date="2026-12-25",
-        revision=f"{parent.metadata.revision} + thermal bias v1 · {row['edition']} Fig. {row['figure']} · {label}",
+        revision=f"{parent.metadata.revision} + {kind}thermal bias v1 · {row['edition']} Fig. {row['figure']} · {label}",
         tags=[t for t in meta["tags"] if t != "white_noise_only"]
         + [
             "experimental",
             "thermal_bias",
+            *(["quadratic_thermal_bias"] if quadratic else []),
             "nominal_parent",
             "assumed_common_xyz",
             "relative_to_25_c",
@@ -121,7 +125,7 @@ def experiment(name: str, row: dict, fit: dict) -> dict:
     )
     return ProfileDocument.model_validate(
         dict(
-            model_name=f"{name} experimental {sensor} bias change from 25 °C · {label} · {low} to +{high} °C",
+            model_name=f"{name} experimental {kind}{sensor} bias change from 25 °C · {label} · {low} to +{high} °C",
             sample_period_s=parent.sample_period_s,
             metadata=meta,
             **channels,
@@ -166,8 +170,24 @@ def curvature(row: dict) -> dict:
         ####
     ####
     worst = min(s["improvement"] for s in scores.values())
+    factor = SI[row["unit"]]
+    a, b = [c * factor for c in coefficients]
+    model = LinearThermalModel(
+        AxisConfig(
+            thermal_bias_coefficient=a, thermal_bias_quadratic_coefficient=b, reference_temperature_celsius=REFERENCE
+        )
+    )
+    curve = [
+        [t, float(fit["reference_at_25"] + np.asarray(model.evaluate(t).bias_offset)[0] / factor)]
+        for t, _ in fit["curve"]
+    ]
     return dict(
-        coefficients=coefficients, scores=scores, worst_improvement=worst, clears_stroke=worst > row["half_stroke"]["y"]
+        coefficients=coefficients,
+        coefficients_si=[a, b],
+        curve=curve,
+        scores=scores,
+        worst_improvement=worst,
+        clears_stroke=worst > row["half_stroke"]["y"],
     )
 ####
 
@@ -215,6 +235,9 @@ def bias_studies() -> list[dict]:
         fit = screen(row)
         row["fit"] = fit
         row["curvature"] = curvature(row)
+        row["quadratic_documents"] = {
+            name: experiment(name, row, fit, quadratic=True) for name in names if row["curvature"]["clears_stroke"]
+        }
         row["devices"] = names
         row["documents"] = {name: experiment(name, row, fit) for name in names if fit["status"] == "Experimental"}
     ####
@@ -240,12 +263,14 @@ if __name__ == "__main__":
     data = bias_studies()
     with ZipFile(directory / "bias-study.zip", "w", compression=ZIP_DEFLATED) as bundle:
         for record in data:
-            for device, doc in record["documents"].items():
-                suffix = (record["sweep"] or "mean").lower().replace(" ", "-")
-                bundle.writestr(
-                    f"{device}-{record['channel'].lower()}-{suffix}.json",
-                    json.dumps(doc, ensure_ascii=False, indent=2) + "\n",
-                )
+            suffix = (record["sweep"] or "mean").lower().replace(" ", "-")
+            for key, ending in (("documents", ""), ("quadratic_documents", "-quadratic")):
+                for device, doc in record[key].items():
+                    bundle.writestr(
+                        f"{device}-{record['channel'].lower()}-{suffix}{ending}.json",
+                        json.dumps(doc, ensure_ascii=False, indent=2) + "\n",
+                    )
+                ####
             ####
         ####
         bundle.writestr("bias-study.json", json.dumps(data, ensure_ascii=False, indent=2) + "\n")

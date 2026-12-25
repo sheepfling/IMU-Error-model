@@ -1,6 +1,6 @@
 # Temperature-dependent bias in Analog Devices IMUs
 
-The study asks whether a single linear correction predicts the **change in mean bias**
+The study asks whether linear or quadratic corrections predict the **change in mean bias**
 from 25 °C better than holding the bias constant. These are typical performance
 figures. They do not establish the offset of an individual unit, repeatability
 across starts, or stochastic drift at a fixed temperature.
@@ -46,14 +46,18 @@ under this test. The ADIS16500 gyroscope error increases from 0.0229 to
 Run `python -m research.evidence.bias_trace` with PyMuPDF and the source PDFs
 to recover the traces. Run `python -m examples.bias_study` from the repository
 root to build `artifacts/bias-study.zip` from the stored coordinates.
-Inspect `bias-study.json` for all 22 figures, including nine withheld fits.
-Thirteen figures support 17 experimental profiles across 12 devices because
+Inspect `bias-study.json` for all 22 figures, including nine withheld linear fits.
+Thirteen figures support 17 experimental linear profiles across 12 devices because
 the two ADIS16507 accelerometer sweeps each cover three suffixes.
 
-Each profile starts from nominal and changes only one sensor's
-`thermal_bias_coefficient`. Convert the fitted slope per °C from °/s by
-multiplying by π/180, from mg by 0.00980665, or from mm/s² by 0.001.
-The simulator adds this SI coefficient times the temperature difference
+Six additional files ending in `-quadratic.json` cover the four figures
+below. ADIS16507-1 has separate gyroscope and accelerometer experiments.
+Each file starts from nominal and changes only one sensor's thermal bias.
+Use one file per run. The default catalog profiles remain unchanged.
+
+For each fitted coefficient convert °/s by multiplying by π/180, mg by
+0.00980665, or mm/s² by 0.001. The simulator applies the linear coefficient
+per °C and the quadratic coefficient per °C² to the temperature difference
 from 25 °C. Only the chart restores the original 25 °C offset.
 
 Equal coefficients on X, Y and Z are an assumption. Select warming and
@@ -89,9 +93,23 @@ In `bias-study.json`, each `curvature` record contains the full-grid
 5 °C coefficients [a, b] in source units and the six scores. A negative
 margin means the quadratic lost at least one comparison. These checks
 share the same artwork and calibration point. Grid spacing tests sensitivity
-to interpolation, without adding observations. The simulator's linear
-thermal model cannot represent b. No quadratic fit changes an export or
-authorizes using its linear term alone.
+to interpolation, without adding observations. Each quadratic export uses the
+jointly estimated `thermal_bias_coefficient` and
+`thermal_bias_quadratic_coefficient`. Substituting the slope from a separate
+linear fit would change the prediction. The study stores both coefficients
+in `coefficients_si` and the simulator response in source units in `curve`.
+
+After extracting the study, inspect the isolated deterministic term with
+the current package. Older releases cannot read the new quadratic field.
+
+```python
+from imu_error_model import LinearThermalModel, load_profile_document
+
+profile = load_profile_document("ADIS16505-1-gyroscope-mean-quadratic.json")
+thermal = LinearThermalModel(profile.config.gyroscope)
+for temperature in (-20, 25, 60):
+    print(temperature, thermal.evaluate(temperature).bias_offset)  # rad/s
+```
 
 ## What is lost by ignoring sweep direction?
 

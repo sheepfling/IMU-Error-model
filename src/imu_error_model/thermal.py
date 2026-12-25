@@ -24,12 +24,14 @@ class ThermalModel(Protocol):
 ####
 
 class LinearThermalModel:
-    """Evaluate first-order temperature coefficients for one channel."""
+    """Evaluate linear thermal terms and optional quadratic bias for one channel."""
 
     def __init__(self, config: AxisConfig) -> None:
         self._config = config
         compiled = compile_axis_config(config)
         self._bias_coefficient = compiled.thermal_bias_coefficient
+        quadratic = compiled.thermal_bias_quadratic_coefficient
+        self._quadratic = quadratic if any(quadratic) else None
         self._noise_coefficient = compiled.thermal_noise_coefficient
         self._scale_factor_coefficient = compiled.thermal_scale_factor_coefficient
     ####
@@ -41,8 +43,12 @@ class LinearThermalModel:
         if any(asarray(multiplier) < 0):
             raise ValueError("thermal noise multiplier must be non-negative")
         ####
+        bias = self._bias_coefficient * delta
+        if self._quadratic is not None:
+            bias += self._quadratic * delta * delta
+        ####
         return ThermalState(
-            bias_offset=self._bias_coefficient * delta,
+            bias_offset=bias,
             noise_multiplier=multiplier,
             scale_factor_offset=self._scale_factor_coefficient * delta,
         )

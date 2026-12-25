@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add optional per-axis quadratic thermal bias, with six experimental
+  profile exports from four Analog Devices figures. Existing profiles
+  retain their zero-curvature behavior.
+
 - Discover typed profile offerings and compare or export them from an
   offline catalog. Add ten isolated walk studies and an axis-specific
   ICM-42688-P density study.

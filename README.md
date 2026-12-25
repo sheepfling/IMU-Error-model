@@ -253,6 +253,25 @@ Thermal models bind their `AxisConfig` once when constructed and expose
 `evaluate(temperature_celsius: float) -> ThermalState`; the per-sample
 interface receives only the current temperature in °C. The built-in
 `LinearThermalModel(config)` follows this contract.
+For a temperature difference ΔT from the channel reference, bias changes by
+`thermal_bias_coefficient` × ΔT + `thermal_bias_quadratic_coefficient` × ΔT².
+Each coefficient accepts a finite scalar or an XYZ vector. Use m/s² per °C²
+for accelerometer curvature and rad/s per °C² for gyroscope curvature. The
+quadratic term defaults to zero. For example, the following illustrative
+configuration gives +0.003 rad/s at both 15 °C and 35 °C on gyro X.
+
+```python
+from imu_error_model import AxisConfig, ImuConfig
+
+config = ImuConfig(
+    gyroscope=AxisConfig(thermal_bias_quadratic_coefficient=(3e-5, 0, 0))
+)
+```
+
+Supply `temperature_celsius` to each measurement. An omitted temperature
+disables all thermal terms for that sample. Bias curvature is independent
+of input nonlinearity and introduces no thermal lag or hysteresis.
+
 At model construction, immutable configuration vectors and covariance matrices
 are compiled into cached read-only NumPy arrays for reuse on the sampling hot
 path; temperature-dependent states and timestep-dependent transitions remain

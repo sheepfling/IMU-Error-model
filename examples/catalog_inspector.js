@@ -750,7 +750,7 @@ function sourceChart(panel,slot,group,sensor,family,trials){
    if(trials){
     trials.forEach((trial,i)=>series.push({
      name:trial.label==='Linear'?'Linear fit':trial.label+' fit',type:'line',data:trial.curve,showSymbol:false,color:colors[i],
-     lineStyle:{type:'dashed',width:1.7}
+     lineStyle:{type:trial.quadratic?'dotted':'dashed',width:trial.quadratic?2.5:1.7}
     }));
    }
    const scale=family?'log':'linear';
@@ -771,16 +771,22 @@ function biasTrial(slot,id,t){
  const fmt=v=>Number(v.toPrecision(3)).toString();
  const block=node(slot,'div','','explain');
  const title=node(block,'div','','controls');
- node(title,'strong',label+' · '+f.status);
+ node(title,'strong',label+' · Linear · '+f.status);
  if(doc){
-  const button=node(title,'button','Export JSON');
+  const button=node(title,'button','Export linear JSON');
   button.setAttribute('aria-label','Export experimental bias · '+t.channel+' · '+label);
   button.onclick=()=>download(doc,[id,'bias',t.channel,label.replaceAll(' ','-')].join('-')+'.json');
  }
  node(block,'div','Trial slope '+fmt(f.slope)+' '+t.unit+'/°C · '+f.domain_c.join(' to ')+' °C');
  node(block,'small','Prediction RMS · constant '+fmt(f.baseline_rms)+' → linear '+fmt(Math.max(...Object.values(f.blocked_rms)))+' '+t.unit);
  const c=t.curvature;
- if(c.clears_stroke)node(block,'p','A quadratic fit predicted held-out temperatures more accurately in all six checks. The exported study includes the coefficients for research. Simulator profiles use linear temperature response only.');
+ if(t.quadratic_documents[id]){
+  const button=node(block,'button','Export quadratic JSON');
+  button.setAttribute('aria-label','Export quadratic bias · '+t.channel+' · '+label);
+  button.onclick=()=>download(t.quadratic_documents[id],[id,'bias',t.channel,label.replaceAll(' ','-'),'quadratic'].join('-')+'.json');
+  node(block,'p','The quadratic fit improved all six checks. This experimental alternative uses both fitted coefficients together.');
+  node(block,'small','Quadratic profile · linear term '+fmt(c.coefficients[0])+' '+t.unit+'/°C · curvature term '+fmt(c.coefficients[1])+' '+t.unit+'/°C²');
+ }
  const checks=fold(block,'Fit details');
  node(checks,'p','Quadratic fit · smallest RMS improvement over both constant and linear bias across 5 and 10 °C grids with 3, 4 and 5 blocks each: '+fmt(c.worst_improvement)+' '+t.unit+'. Negative values indicate a worse prediction in at least one check.');
  node(checks,'p','Mean at 25 °C · '+fmt(f.reference_at_25)+' '+t.unit+'. This offset is shown on the chart only.');
@@ -791,13 +797,18 @@ function biasEvidence(box,id){
  if(!records.length)return;
  const panel=fold(box,'Bias error versus temperature');
  node(panel,'p','Solid lines trace the published mean. Dashed lines show a linear approximation anchored at 25 °C. Each export adds only the change from that temperature to the nominal profile, equally on X, Y and Z. The measured offset at 25 °C is excluded.');
+ if(records.some(t=>t.quadratic_documents[id]))node(panel,'p','Dotted lines show experimental quadratic fits anchored at the same reference.');
  const figures=node(panel,'div','','figures');
  for(const sensor of ['Gyroscope','Accelerometer']){
   const group=records.filter(t=>t.channel===sensor);
   if(!group.length)continue;
   const slot=node(figures,'div','');
   node(slot,'h4',sensor+' bias error');
-  sourceChart(panel,slot,group,sensor,false,group.map(t=>({label:t.sweep||'Linear',curve:t.fit.curve})));
+  const trials=group.map(t=>({label:t.sweep||'Linear',curve:t.fit.curve}));
+  for(const t of group){
+   if(t.quadratic_documents[id])trials.push({label:t.sweep?t.sweep+' quadratic':'Quadratic',curve:t.curvature.curve,quadratic:true});
+  }
+  sourceChart(panel,slot,group,sensor,false,trials);
   const pair=group.find(t=>t.sweep_gap);
   if(pair){
    const gap=pair.sweep_gap;
@@ -808,7 +819,7 @@ function biasEvidence(box,id){
    biasTrial(slot,id,t);
   }
  }
- node(panel,'p','A trial qualifies for export when the line improves on constant bias by more than half a plotted stroke in all three temperature holdout checks. These checks use the same published figure. They cannot establish random drift or startup uncertainty.');
+ node(panel,'p','A linear fit qualifies for export when it improves on constant bias by more than half a plotted stroke in all three temperature holdout checks. These checks use the same published figure. They cannot establish random drift or startup uncertainty.');
  if(records.some(t=>t.sweep))node(panel,'small','Keep the chosen sweep direction for the entire run. Each curve has its own 25 °C reference.');
  node(panel,'button','Export bias study').onclick=()=>download(records,id+'-bias-study.json');
 }

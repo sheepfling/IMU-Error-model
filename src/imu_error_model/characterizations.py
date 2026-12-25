@@ -51,10 +51,11 @@ class ImuOverrides(Specification):
 
 
 class ThermalParameters(Specification):
-    """Linear simulator coefficients in SI rate/°C and fractional change/°C."""
+    """Bias coefficients in SI rate/°C and SI rate/°C², fractional changes per °C."""
 
     reference_temperature_celsius: float
     bias_coefficient: AxisValue
+    bias_quadratic_coefficient: AxisValue = 0.0
     noise_coefficient: AxisValue
     scale_factor_coefficient: AxisValue
     evidence: Evidence
@@ -63,6 +64,7 @@ class ThermalParameters(Specification):
     def from_axis(cls, config: AxisConfig, evidence: Evidence) -> Self:
         return cls(reference_temperature_celsius=config.reference_temperature_celsius,
                    bias_coefficient=config.thermal_bias_coefficient,
+                   bias_quadratic_coefficient=config.thermal_bias_quadratic_coefficient,
                    noise_coefficient=config.thermal_noise_coefficient,
                    scale_factor_coefficient=config.thermal_scale_factor_coefficient, evidence=evidence)
     ####
@@ -177,6 +179,9 @@ def _apply(base: AxisConfig, axis: AxisCharacterization, overrides: AxisOverride
         flicker_max_correlation_time=base.flicker_max_correlation_time,
         reference_temperature_celsius=thermal.reference_temperature_celsius if thermal else base.reference_temperature_celsius,
         thermal_bias_coefficient=thermal.bias_coefficient if thermal else base.thermal_bias_coefficient,
+        thermal_bias_quadratic_coefficient=(
+            thermal.bias_quadratic_coefficient if thermal else base.thermal_bias_quadratic_coefficient
+        ),
         thermal_noise_coefficient=thermal.noise_coefficient if thermal else base.thermal_noise_coefficient,
         thermal_scale_factor_coefficient=thermal.scale_factor_coefficient if thermal else base.thermal_scale_factor_coefficient,
     )

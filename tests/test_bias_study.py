@@ -39,11 +39,15 @@ def test_mean_bias_evidence() -> None:
 
 
 
-def test_bias_increment_with_identical_noise() -> None:
+@pytest.mark.parametrize("quadratic", [False, True])
+def test_bias_increment_with_identical_noise(quadratic: bool) -> None:
+    key = "quadratic_documents" if quadratic else "documents"
+    count = 0
     for row in bias_studies():
         factor = {"mg": 0.00980665, "mm/s²": 0.001, "°/s": np.pi / 180}[row["unit"]]
         sensor = row["channel"].lower()
-        for name, document in row["documents"].items():
+        for name, document in row[key].items():
+            count += 1
             loaded = load_profile_document_stream(StringIO(json.dumps(document)))
             assert not loaded.metadata.active and "thermal_bias" in loaded.metadata.tags
             base = catalog[name].resolve()
@@ -51,21 +55,27 @@ def test_bias_increment_with_identical_noise() -> None:
             assert dt == base.sample_period_s
             config = loaded.config.model_dump()
             coeff = config[sensor]["thermal_bias_coefficient"]
-            np.testing.assert_allclose(coeff, row["fit"]["slope"] * factor)
+            b = config[sensor].pop("thermal_bias_quadratic_coefficient", 0.0)
+            first, second = row["curvature"]["coefficients"] if quadratic else (row["fit"]["slope"], 0.0)
+            np.testing.assert_allclose([coeff, b], [first * factor, second * factor])
             config[sensor]["thermal_bias_coefficient"] = base.config.model_dump()[sensor]["thermal_bias_coefficient"]
             assert config == base.config.model_dump()
             models = [ImuModel(p.config, np.random.default_rng(31)) for p in (base, loaded)]
             for model in models:
                 model.measure(0, np.zeros(3), np.eye(3))
             ####
-            for i, t in enumerate([None, 25, *row["fit"]["domain_c"]], 1):
+            curve = row["curvature" if quadratic else "fit"]["curve"]
+            for i, (t, value) in enumerate([(None, row["fit"]["reference_at_25"]), *curve], 1):
                 outputs = [m.measure(i * dt, np.zeros(3), np.eye(3), temperature_celsius=t) for m in models]
                 delta = [s.delta_v if sensor == "accelerometer" else s.delta_theta for s in outputs]
                 response = (delta[1] - delta[0]) / dt / getattr(base.config, sensor).output_scale
-                np.testing.assert_allclose(response, coeff * ((25 if t is None else t) - 25), atol=1e-12)
+                u = (25 if t is None else t) - 25
+                np.testing.assert_allclose(response, coeff * u + b * u**2, atol=1e-12)
+                np.testing.assert_allclose(response, (value - row["fit"]["reference_at_25"]) * factor, atol=1e-12)
             ####
         ####
     ####
+    assert count == (6 if quadratic else 17)
 ####
 
 

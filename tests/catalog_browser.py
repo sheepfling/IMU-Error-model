@@ -306,6 +306,11 @@ def check(path: Path, channel: str | None) -> None:
                 ####
             ####
         ####
+        # Exercise the bias downloads independently of the earlier burst of study exports.
+        page.close()
+        page = browser.new_page(offline=True, viewport={"width": 390, "height": 844})
+        page.set_default_timeout(5000)
+        page.on("pageerror", lambda error: errors.append(str(error)))
         for device_id, count in (("ADIS16470", 2), ("ADIS16505-1", 0), ("ADIS16507-3", 2)):
             page.goto(path.resolve().as_uri() + "#/device/" + device_id)
             summary = page.get_by_text("Bias error versus temperature", exact=True)
@@ -315,17 +320,26 @@ def check(path: Path, channel: str | None) -> None:
             assert page.evaluate("document.documentElement.scrollWidth") == 390
             exports = panel.get_by_role("button", name="Export experimental bias")
             assert exports.count() == count
+            quadratic = panel.get_by_role("button", name="Export quadratic bias")
+            assert quadratic.count() == int(device_id != "ADIS16470")
+            for button in quadratic.all():
+                with page.expect_download() as saved:
+                    button.click()
+                ####
+                profile = load_profile_document_stream(StringIO(saved.value.path().read_text()))
+                assert "quadratic_thermal_bias" in profile.metadata.tags and not profile.metadata.active
+            ####
             if device_id == "ADIS16507-3":
                 assert "cooling minus warming is 2.19" in panel.inner_text()
             ####
             if device_id == "ADIS16505-1":
-                assert "A quadratic fit" in panel.inner_text()
+                assert "The quadratic fit improved" in panel.inner_text()
             ####
             for button in exports.all():
                 with page.expect_download() as saved:
                     button.click()
                 ####
-                profile=load_profile_document_stream(StringIO(saved.value.path().read_text()))
+                profile = load_profile_document_stream(StringIO(saved.value.path().read_text()))
                 assert "thermal_bias" in profile.metadata.tags and not profile.metadata.active
             ####
         ####

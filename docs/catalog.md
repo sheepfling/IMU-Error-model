@@ -195,7 +195,8 @@ The [thermal study](../research/evidence/thermal.md) covers the supported
 temperature interval, model comparison and limits on sweep direction.
 
 Open **Detailed specifications → Bias error versus temperature** for signed
-mean traces and linear fits relative to 25 °C. The [bias study](../research/evidence/bias.md)
+mean traces and linear or quadratic fits relative to 25 °C. Dashed lines
+show linear fits and dotted lines show screened quadratic alternatives. The [bias study](../research/evidence/bias.md)
 explains which fits support experimental exports. Run
 `python -m examples.bias_study` to generate the ZIP including withheld results.
 

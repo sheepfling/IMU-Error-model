@@ -21,6 +21,8 @@ import pytest
         ("docs/catalog.md", 2),
         ("docs/catalog.md", 3),
         ("docs/catalog.md", 4),
+        ("docs/catalog.md", 5),
+        ("docs/catalog.md", 6),
     ],
 )
 def test_python_example(guide: str, block_number: int) -> None:

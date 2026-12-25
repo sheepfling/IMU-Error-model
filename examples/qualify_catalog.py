@@ -190,6 +190,9 @@ def run(key: tuple[str, str]) -> Run:
 
 def basis(name: str, profile: str) -> str:
     """Describe what a passing run can establish about the source row."""
+    if profile == "random_walk" or (name == "ICM-42688-P" and profile == "band_density"):
+        return catalog[name].estimates[profile].description
+    ####
     if name.startswith("ADIS"):
         if name.startswith("ADIS16505"):
             return "Typical walk only. Rev C p4 gyro density rows misaligned."
@@ -298,7 +301,10 @@ def summary(results: list[Run], path: Path) -> None:
                 condition = "Walk maxima, combined bias 1σ"
             ####
             public = source or next(iter(device.documentation), None)
-            if name in {"hg9900","hg1700ag58"}:
+            if name.startswith("hg1700") and profile == "random_walk":
+                public = next(s for s in device.documentation if s.snapshot_url)
+            ####
+            if name == "hg9900" or (name == "hg1700ag58" and profile == "nominal"):
                 public = next(s for s in device.sources() if ("novatel.com" if name=="hg1700ag58" else "/us/en/") in str(s.url))
             ####
             archived = next((s.snapshot_url for s in device.documentation if s.snapshot_url), None)

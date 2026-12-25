@@ -35,9 +35,9 @@ def test_discovery_and_defaults() -> None:
 ####
 
 
-def test_two_estimates_keep_adis_default_and_evidence() -> None:
+def test_estimates_keep_adis_default_and_evidence() -> None:
     device = catalog["ADIS16470"]
-    assert device.profiles == ("nominal", "band_density")
+    assert device.profiles == ("nominal", "band_density", "random_walk")
     descriptions = device.compare_profiles()
     assert descriptions["nominal"]["arw"].default == pytest.approx(.34)
     assert descriptions["band_density"]["accel_noise"].default == pytest.approx(100)

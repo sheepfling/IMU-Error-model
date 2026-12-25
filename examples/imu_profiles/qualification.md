@@ -1,7 +1,7 @@
 # Catalog numerical qualification
 
-Reviewed 2026-12-24 against catalog commit `628a6c6`. One run covered each
-of 67 devices and all 128 advertised configurations. The 64 hardware
+Reviewed 2026-12-24 with the isolated walk and XYZ density studies. One run covered each
+of 67 devices and all 139 advertised configurations. The 64 hardware
 entries include engineering proxies. Ideal, human and iPhone-like are
 reference cases. All simulator checks passed. Physical calibration remains
 open for every device.
@@ -28,11 +28,11 @@ order code was established. A parts listing supports identification only.
 
 | Test | Coverage | Criterion | Worst observation |
 |---|---|---|---|
-| Isolated white Allan deviation | 128 runs × 6 axes × 3 clusters | 12% relative plus 1e−9 absolute in SI rate units | 5.51% on Pulse-20 |
+| Isolated white Allan deviation | 139 runs × 6 axes × 3 clusters | 12% relative plus 1e−9 absolute in SI rate units | 5.51% on Pulse-20 |
 | Combined Allan deviation | Same grid, configured model | Same tolerance | 5.51% on Pulse-20 |
 | Startup and drifting bias standard deviations | 47 runs × 2048 resets | 10% relative | 4.93% on ICM-42688-P |
 | Cross-axis, cross-process and finite-lag correlations | Same resets | 0.12 absolute | 0.0792 rounded up on Cat 333-8538 stochastic |
-| Signed response and encoding | 128 configurations × 6 inputs | NumPy relative tolerance 1e−7 plus 1e−12 absolute | All passed |
+| Signed response and encoding | 139 configurations × 6 inputs | NumPy relative tolerance 1e−7 plus 1e−12 absolute | All passed |
 
 The [campaign](../qualify_catalog.py) uses 16,384 intervals per run, fixed
 orientation and 9.80665 m/s² upward specific force. No temperature input
@@ -60,6 +60,20 @@ a test amplitude for unbounded channels. The radial gain is
 Raw multipliers act on velocity and angle increments. No profile supplies
 a physical quantization step. Vendor best-fit-line limits alone cannot
 validate the sign, shape or cross-axis behavior of that radial model.
+
+## Isolated comparisons
+
+Select `random_walk` for ADIS16470, HG1700, HG5700 and HG9900 to
+remove the assumed bias, drift, nonlinearity and scale errors. These
+ten inactive comparisons retain configured ranges and intervals.
+AG58 uses the unrounded Honeywell walk maximum. HG9900 uses the
+product-page walk coefficients. HG5700 CA01 repeats the composite
+three-axis RMS on each axis as an explicit assumption.
+
+Select `band_density` for ICM-42688-P to use the 65/65/70 µg/√Hz
+row with 0.0028 °/s/√Hz gyro noise. This white-only comparison
+preserves the published axis differences. None of these studies
+establishes hardware equivalence or changes a nominal setting.
 
 ## Source decisions and exceptions
 

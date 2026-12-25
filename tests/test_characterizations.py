@@ -27,7 +27,7 @@ def test_every_characterization_round_trips_and_preserves_baseline() -> None:
     assert family.envelope.gyro_noise == catalog["trimble_gs520"].default_characterization.gyroscope.white_noise_density
     assert catalog.family("hg1700").envelope is None
     assert not catalog["ADIS16470"].capabilities.sampling
-    assert len(catalog["ADIS16470"].characterizations) == 2
+    assert len(catalog["ADIS16470"].characterizations) == 3
 ####
 
 

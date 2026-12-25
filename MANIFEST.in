@@ -9,3 +9,5 @@ recursive-include src/imu_error_model/data/example_profiles *.json *.yaml
 include docs/measurement-v1.md
 include examples/trimble_catalog.html
 include docs/catalog.md
+include examples/imu_profiles/*.json
+include examples/catalog_explorer.html

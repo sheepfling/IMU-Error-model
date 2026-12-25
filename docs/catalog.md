@@ -185,7 +185,7 @@ device and `rng` for independent measurement noise. A population contains
 profiles. To simulate each one, call `device.factory(item.config, rng)`
 with the desired measurement generator. Reusing `rng` advances its state.
 
-## One chip, two estimates
+## One chip, three estimates
 
 The [ADIS16470 profile](../src/imu_error_model/data/example_profiles/hardware_estimates/ADIS16470.yaml)
 links to the manufacturer's specification. Page 3 lists both random walks
@@ -198,10 +198,12 @@ interpretation. All other channel settings stay fixed.
 |---|---:|---:|---:|
 | `nominal` | 62.88 | 0.005667 | 0.34 |
 | `band_density` | 100 | 0.008 | 0.48 |
+| `random_walk` | 62.88 | 0.005667 | 0.34 |
 
 The second row is an assumption about spectral conventions. It does not
 establish a second physical operating mode or a broadband white spectrum.
 Compare filtered measurements before choosing it for a hardware study.
+The third row removes drift and other error sources for a white-only comparison.
 
 ## Advertise an estimate or a third-party device
 
@@ -322,3 +324,41 @@ repeatability figures, source revisions and package dimensions.
 The [Honeywell MEMS guide](../examples/imu_profiles/honeywell.md) covers
 lookup by grade and ordering number. Use `estimate.published.original`
 to inspect original units and conditions before comparing normalized data.
+
+## Find a runnable profile
+
+Use `catalog.search()` to find devices. Use `catalog.offerings()` to
+filter individual estimates, including inactive studies of active devices.
+The same typed rows are available on `device.offerings`. No device is
+sampled during discovery.
+
+```python
+from imu_error_model import PerformanceCondition, catalog
+
+rows = catalog.offerings(manufacturer="Honeywell", white_noise_only=True,
+                         condition=PerformanceCondition.FULL_TEMPERATURE)
+for row in rows:
+    print(row.device, row.profile, row.gyro_noise_deg_s_sqrt_hz)
+
+row, = catalog.offerings(model="ICM-42688-P", white_noise_only=True)
+print(row.accel_noise_ug_sqrt_hz, row.caveats)
+profile = catalog[row.device].resolve(row.profile)
+
+draw, = catalog.offerings(part_number="470-4959", issuer="Cat", requires_seed=True)
+realization = catalog[draw.device].resolve(draw.profile, seed=117)
+```
+
+`ProfileOffering` records the estimate's description, source references,
+revision, activity flag, white noise amplitudes in XYZ order and known
+device caveats. The condition field applies to reported performance
+tables. A missing condition gives no temperature or lifetime guarantee.
+A stochastic row shows nominal values. Pass a seed to resolve an actual
+draw. A fixed device can still generate a different noise sequence on
+every run. Use a separate measurement RNG for replay.
+
+Run `python examples/catalog_explorer.py` to build `artifacts/catalog.html`.
+Filter by part, manufacturer, family or estimate. Pin a profile to compare
+it across searches. The browser displays and exports seed 117 for a
+stochastic selection. Load a downloaded JSON file with
+`load_profile_document(path)`. The [qualification guide](../examples/imu_profiles/qualification.md)
+explains the limits of each comparison.

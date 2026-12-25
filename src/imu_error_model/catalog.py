@@ -279,6 +279,59 @@ def _noise_channel(axis: AxisConfig, densities: AxisTriplet, factor: float) -> A
 ####
 
 
+def _white_profile(base: LoadedProfile, revision: str, accel: AxisTriplet, gyro: AxisTriplet,
+                   accel_factor: float, gyro_factor: float, source: ProfileSource | None = None) -> LoadedProfile:
+    """Retain the selected mode and provenance but isolate independent sample noise."""
+    metadata = base.metadata
+    tags = tuple(t for t in metadata.tags if t not in ("baseline", "temperature_dependent", "white_noise_only"))
+    def channel(axis: AxisConfig, values: AxisTriplet, factor: float) -> AxisConfig:
+        clean = AxisConfig(measurement_range=axis.measurement_range, apply_clipping=False)
+        return _noise_channel(clean, values, factor)
+    ####
+
+    return LoadedProfile(
+        model_name=base.model_name, source_path=base.source_path, sample_period_s=base.sample_period_s,
+        metadata=ProfileMetadata.model_validate(metadata.model_dump() | dict(
+            active=False, revision=revision, source_date=source.date if source else metadata.source_date,
+            sources=(source,) if source else metadata.sources, tags=tags + ("white_noise_only",),
+        )),
+        config=ImuConfig(accelerometer=channel(base.config.accelerometer, accel, accel_factor),
+                         gyroscope=channel(base.config.gyroscope, gyro, gyro_factor)),
+    )
+####
+
+
+class WalkStudy(Specification):
+    """Scalar walk row for hardware without a complete performance table."""
+    kind: Literal["random_walk"]
+    description: str = Field(min_length=1)
+    arw_deg_sqrt_h: PositiveFloat
+    vrw: PositiveFloat
+    vrw_unit: Literal["ft/s/√h", "m/s/√h"]
+
+    def apply(self, base: LoadedProfile) -> LoadedProfile:
+        factor = .3048 if self.vrw_unit == "ft/s/√h" else 1.
+        return _white_profile(base, base.metadata.revision + "-walk-v1", (self.vrw, self.vrw, self.vrw),
+                              (self.arw_deg_sqrt_h, self.arw_deg_sqrt_h, self.arw_deg_sqrt_h), factor / 60, radians(1) / 60)
+    ####
+####
+
+
+class DensityStudy(Specification):
+    """Axis-specific density substitution, without interpreting a PSD convention."""
+    kind: Literal["band_density"]
+    description: str = Field(min_length=1)
+    revision: str = Field(min_length=1)
+    accel_ug_sqrt_hz: AxisTriplet
+    gyro_deg_s_sqrt_hz: AxisTriplet
+
+    def apply(self, base: LoadedProfile) -> LoadedProfile:
+        return _white_profile(base, self.revision + "-density-v1", self.accel_ug_sqrt_hz,
+                              self.gyro_deg_s_sqrt_hz, 9.80665e-6, radians(1))
+    ####
+####
+
+
 class PublishedPerformance(Specification):
     """Typical datasheet metrics, in X/Y/Z order. Temperature errors are magnitudes."""
 
@@ -332,22 +385,8 @@ class PublishedPerformance(Specification):
         source = ProfileSource(url=self.source.url, date=self.source.date, archive_urls=self.source.archive_urls,
                                role=self.source.role)
         label = f"-{self.original.condition.value}" if self.original else ""
-        return LoadedProfile(
-            model_name=base.model_name, source_path=base.source_path, sample_period_s=base.sample_period_s,
-            metadata=ProfileMetadata.model_validate(base.metadata.model_dump() | dict(
-                active=False, revision=self.source.revision + label + "-walk-v1", source_date=source.date,
-                sources=(source,), tags=tuple(t for t in base.metadata.tags if t not in
-                                              ("baseline", "temperature_dependent", "white_noise_only")) + ("white_noise_only",),
-            )),
-            config=ImuConfig(
-                accelerometer=_noise_channel(
-                    AxisConfig(measurement_range=base.config.accelerometer.measurement_range, apply_clipping=False),
-                    self.vrw_m_s_sqrt_h, 1 / 60),
-                gyroscope=_noise_channel(
-                    AxisConfig(measurement_range=base.config.gyroscope.measurement_range, apply_clipping=False),
-                    self.arw_deg_sqrt_h, radians(1) / 60),
-            ),
-        )
+        return _white_profile(base, self.source.revision + label + "-walk-v1", self.vrw_m_s_sqrt_h,
+                              self.arw_deg_sqrt_h, 1 / 60, radians(1) / 60, source)
     ####
 
     def band_density(self, base: LoadedProfile) -> LoadedProfile:
@@ -416,6 +455,8 @@ class PerformanceTable(Specification):
 
 
 class DeviceSpec(Specification):
+    study: WalkStudy | DensityStudy | None = Field(default=None, discriminator="kind")
+    caveats: tuple[str, ...] = ()
     reported: PerformanceTable | None = None
     isolate_walk: bool = False
     published: PublishedPerformance | None = None
@@ -428,6 +469,12 @@ class DeviceSpec(Specification):
 
     @model_validator(mode="after")
     def check_performance(self) -> Self:
+        if self.study and (self.reported or self.published or self.isolate_walk or self.study.kind in self.alternatives):
+            raise ValueError("standalone noise study conflicts with another performance declaration")
+        ####
+        if "nominal" in self.alternatives or (self.isolate_walk and "random_walk" in self.alternatives):
+            raise ValueError("duplicate estimate name")
+        ####
         if self.reported and self.published:
             raise ValueError("choose a reported table or normalized performance")
         ####

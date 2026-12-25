@@ -56,15 +56,20 @@ from imu_error_model import catalog
 
 print(catalog.manufacturers())
 print([f.name for f in catalog.manufacturer("Honeywell").families])
-print(catalog["ADIS16470"].compare_profiles())
+for row in catalog.offerings(model="ADIS16470"):
+    print(row.profile, row.white_noise_only, row.gyro_noise_deg_s_sqrt_hz)
 device = catalog["trimble_gs520"]
 noise = device.default_characterization.gyroscope.white_noise_density
 print(noise.unit, noise.distribution, noise.evidence.kind)
 model = device.create("nominal", gyro_noise=0.015)
 ```
 
-The
-[Trimble Earthworks study](examples/imu_profiles/trimble.md) includes
+Run `python examples/catalog_explorer.py` and open `artifacts/catalog.html`
+to search by part number, compare profiles side by side and download
+a runnable JSON profile. See [profile discovery](docs/catalog.md#find-a-runnable-profile)
+and [numerical qualification](examples/imu_profiles/qualification.md).
+
+The [Trimble Earthworks study](examples/imu_profiles/trimble.md) includes
 the GS510, GS520 and EC520, an offline slider page, seeded parameter
 sampling and reproducible stationary measurements. These opt-in candidates
 are in the `research` category.

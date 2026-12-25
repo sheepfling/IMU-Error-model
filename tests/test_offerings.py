@@ -1,0 +1,67 @@
+"""Check the same profile selection and export path available to an installed caller."""
+
+from io import StringIO
+
+import numpy as np
+import pytest
+
+from examples.catalog_explorer import entries
+from imu_error_model import PerformanceCondition, ProfileOffering, catalog, load_profile_document_stream
+
+
+def test_discovery_filters_profiles_independently_of_device_defaults() -> None:
+    rows = catalog.offerings()
+    assert len(rows) == 139
+    assert [(r.device, r.profile) for r in rows] == [(d.name, p) for d in catalog.devices() for p in d.profiles]
+    assert all(ProfileOffering.model_validate_json(row.model_dump_json()) == row for row in rows)
+    assert len(catalog.offerings(white_noise_only=True)) == 91
+    assert len(catalog.offerings(requires_seed=True)) == 8
+    assert len(catalog.offerings(manufacturer="Honeywell", condition=PerformanceCondition.TEN_YEAR)) == 9
+    assert catalog.offerings(profile="random_walk", active=True) == ()
+    adis, = catalog.offerings(manufacturer="ADI", part_number="ADIS16470AMLZ", white_noise_only=True)
+    assert adis.profile == "random_walk" and adis.caveats and adis.sources[0].snapshot_time
+    cat, = catalog.offerings(issuer="Cat", part_number="470-4959", profile="optimistic")
+    np.testing.assert_allclose(cat.accel_noise_ug_sqrt_hz, 50)
+    assert catalog.offerings(model="missing") == ()
+####
+
+
+def test_isolated_studies_match_native_units() -> None:
+    # Native walks in degrees/sqrt(hour) and feet/second/sqrt(hour).
+    for name, arw, vrw in [
+        ("hg1700ag58", .125, .065), ("hg1700ag59", .20, .065), ("hg1700ag60", .30, .065),
+        ("hg1700ag61", .50, .065), ("hg1700ag71", .125, .065), ("hg5700aa01", .025, .065),
+        ("hg5700ba01", .012, .065), ("hg5700ca01", .0062, .065), ("hg9900", .0021, .0025),
+    ]:
+        device = catalog[name]
+        row, = catalog.offerings(model=name, white_noise_only=True)
+        assert row.profile == "random_walk" and not row.active
+        np.testing.assert_allclose(row.accel_noise_ug_sqrt_hz, vrw*.3048/60/9.80665e-6)
+        np.testing.assert_allclose(row.gyro_noise_deg_s_sqrt_hz, arw/60)
+        assert device.resolve().config.accelerometer.bias_std != 0
+    ####
+    icm, = catalog.offerings(model="ICM-42688-P", white_noise_only=True)
+    np.testing.assert_allclose(icm.accel_noise_ug_sqrt_hz, [65, 65, 70])
+    np.testing.assert_allclose(icm.gyro_noise_deg_s_sqrt_hz, .0028)
+    assert "1.8" in icm.revision
+    for row in catalog.offerings(white_noise_only=True):
+        profile = catalog[row.device].resolve(row.profile)
+        for axis in (profile.config.accelerometer, profile.config.gyroscope):
+            assert axis.turn_on_bias_std == axis.bias_std == axis.flicker_bias_std == 0
+            assert axis.scale_factor == axis.nonlinear_factor == 0
+            assert not axis.apply_clipping and axis.quantization_step is None
+        ####
+    ####
+####
+
+
+def test_all_explorer_downloads_round_trip() -> None:
+    for item in entries():
+        row = item.offering
+        expected = catalog[row.device].resolve(row.profile, seed=item.seed)
+        actual = load_profile_document_stream(StringIO(item.document.model_dump_json()), fmt="json")
+        assert actual.config == expected.config
+        assert actual.metadata == expected.metadata
+        assert actual.sample_period_s == pytest.approx(1 / row.output_hz)
+    ####
+####

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Discover typed profile offerings and compare or export them from an
+  offline catalog. Add ten isolated walk studies and an axis-specific
+  ICM-42688-P density study. Nominal simulator settings are unchanged.
+
+- Audit archived references, grade and temperature rows, conversion
+  assumptions, Allan deviation and reset statistics across the catalog.
+
+- Analyze recorded or simulated rates with NumPy. Install the optional
+  `plot` extra for Allan curves and Welch spectra.
+
 - Add 21 inactive Honeywell MEMS variants with source-unit performance
   tables and separate temperature, lifetime and standard estimates.
 

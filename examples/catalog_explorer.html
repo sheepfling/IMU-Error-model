@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMU catalog • Profile comparison</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f7;color:#192e40;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1450px;margin:auto;padding:3vw}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,p{margin:0 0 10px}h1{font-size:32px;letter-spacing:-1px}h2{font-size:22px;overflow-wrap:anywhere}
+small,label{color:#4e6374;font-size:13px}strong{color:#006658}a{color:#145886}
+#filters{display:grid;grid-template-columns:1.6fr repeat(4,1fr) auto;gap:10px;align-items:end;margin:16px 0}
+input,select,button{font:inherit;padding:9px;border:1px solid #becbd4;background:white;color:inherit;border-radius:6px;cursor:pointer}
+input,select{display:block;min-width:0;width:100%;font-size:15px;margin-top:5px;height:42px}
+input{cursor:text}button:hover,button:focus-visible{border-color:#087a69}
+#layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:10px}
+section,aside{background:white;border:1px solid #d9e0e6;border-radius:10px;min-width:0}
+section{max-height:68vh;overflow:auto}aside{padding:20px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #e5ebef;font-size:14px}
+th{color:#50687b;background:#eef3f6;font-size:12px}section th{position:sticky;top:0}
+td button{padding:0;border:none;background:transparent;font-weight:600;text-align:left;color:#0b5468}
+tr.selected{background:#def4ed}section tbody tr{cursor:pointer}section tbody tr:hover{background:#e7f2fa}
+.tag{font:12px ui-monospace,monospace;color:#315569;display:block}
+pre{padding:12px;color:#ebfaf6;background:#17364a;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+aside table{margin:14px 0}aside td,aside th{padding:7px 4px}aside td:first-child{overflow-wrap:anywhere}
+.warn{padding:10px;background:#fff5df;border-left:3px solid #c98620;color:#734816;font-size:14px}
+#save{background:#006658;color:white;border-color:#006658}summary{cursor:pointer}footer{margin-top:15px}
+@media(max-width:950px){#filters{grid-template-columns:1fr 1fr}#layout{display:block}section{max-height:35vh}aside{margin-top:14px}}
+@media(max-width:540px){th,td{font-size:12px;padding:7px}aside{padding:12px}h1{font-size:26px}section td:last-child,section th:last-child{display:none}}
+</style>
+<main>
+<header><div><strong>IMU ERROR MODEL &nbsp; / &nbsp; OFFLINE REFERENCE</strong><h1>Compare sensor profiles</h1></div><span id="total"></span></header>
+<p>Choose an estimate to inspect its assumptions and export a simulation input. Pin one to compare it with another.</p>
+<div id="filters">
+<label>Model or part number<input id="query" type="search" placeholder="Try AG58 or 470-4959"></label>
+<label>Manufacturer<select id="maker"><option value="">All manufacturers</option></select></label>
+<label>Family<select id="family"><option value="">All families</option></select></label>
+<label>Profile<select id="profile"><option value="">All profiles</option></select></label>
+<label>Show<select id="mode"><option value="">All entries</option><option value="hardware">Hardware</option><option value="debug">Debug references</option><option value="white">White noise only</option><option value="seed">Seeded draws</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+<button id="clear">Reset</button>
+</div>
+<div class="row"><strong id="count" aria-live="polite"></strong><small id="pinInfo"></small></div>
+<div id="layout">
+<section><table><thead><tr><th>Device</th><th>Estimate</th><th>Hz</th><th>Noise evidence</th></tr></thead><tbody id="list"></tbody></table></section>
+<aside id="detail"></aside>
+</div>
+<footer><small>XYZ values use the configured amplitudes. Stochastic entries show the realized device for seed 117. Downloads include provenance. No physical calibration is implied.</small></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const fmt=n=>n==null?'—':String(+n.toPrecision(5));
+const key=r=>r.offering.device+' / '+r.offering.profile;
+const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const maker=r=>r.identity.manufacturer || (r.identity.kind==='hardware'?'Unknown':'Debug');
+const options=(id,values)=>[...new Set(values)].sort().forEach(v=>el(id).add(new Option(v,v)));
+options('maker',data.map(maker));options('family',data.map(r=>r.identity.family));options('profile',data.map(r=>r.offering.profile));
+el('total').textContent=new Set(data.map(r=>r.identity.name)).size+' devices  ·  '+data.length+' profiles';
+let selected=null,pinned=null;
+function node(parent,tag,text,cls=''){
+ const child=document.createElement(tag);child.textContent=text;child.className=cls;parent.append(child);return child;
+}
+function metrics(r){
+ const d=r.document,a=d.accelerometer,g=d.gyroscope;
+ function xyz(c,f){
+  const vals=[0,1,2].map(i=>fmt(f*(c.noise_covariance?Math.sqrt(c.noise_covariance[i][i]):c.white_noise_density)));
+  return new Set(vals).size===1?vals[0]:vals.join(' / ');
+ }
+ return [fmt(1/d.sample_period_s),fmt(a.measurement_range===null?null:a.measurement_range/9.80665),
+ fmt(g.measurement_range===null?null:g.measurement_range*180/Math.PI),xyz(a,1e6/9.80665),xyz(g,180/Math.PI),
+ xyz(a,60),xyz(g,60*180/Math.PI),r.offering.white_noise_only?'Yes':'No',d.metadata.active?'Active':'Inactive'];
+}
+function detail(){
+ const box=el('detail');box.replaceChildren();
+ el('pinInfo').textContent=pinned?'Pinned · '+key(pinned):'';
+ if(!selected){node(box,'p','No matches. Clear a filter or reset the catalog.');return;}
+ const r=selected,o=r.offering,i=r.identity;
+ node(box,'small',maker(r)+'  /  '+i.family+'  /  '+i.kind);
+ node(box,'h2',key(r));
+ node(box,'p',o.description);
+ const parts=i.part_numbers.map(p=>p.issuer+' '+p.number);
+ if(parts.length)node(box,'p',parts.join('  ·  '),'tag');
+ node(box,'small',[o.condition,r.document.metadata.revision].filter(Boolean).join(' · '));
+ for(const warning of o.caveats)node(box,'p',warning,'warn');
+ const table=node(box,'table',''),head=node(table,'tr','');
+ const columns=pinned&&pinned!==r?[r,pinned]:[r];
+ node(head,'th','Parameter');columns.forEach(x=>node(head,'th',x===r?'Selected':'Pinned'));
+ const vals=columns.map(metrics);
+ ['Output Hz','Accel ±g','Gyro ±°/s','Accel µg/√Hz','Gyro °/s/√Hz','Implied VRW m/s/√h','Implied ARW °/√h','White noise only','Catalog status'].forEach((label,j)=>{
+  const tr=node(table,'tr','');node(tr,'td',label);vals.forEach(v=>node(tr,'td',v[j]));
+ });
+ const actions=node(box,'div','','row');
+ node(actions,'button',pinned?'Unpin':'Pin for comparison').onclick=()=>{pinned=pinned?null:r;detail()};
+ const save=node(actions,'button','Download JSON');save.id='save';
+ save.onclick=()=>{
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r.document,null,2)],{type:'application/json'}));
+  a.download=o.device+'-'+o.profile+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ };
+ node(box,'pre','from imu_error_model import catalog\nfrom numpy.random import default_rng\n\nmodel = catalog['+JSON.stringify(o.device)+'].create(\n    '+JSON.stringify(o.profile)+(o.requires_seed?', seed='+r.seed:'')+', rng=default_rng(42)\n)');
+ const links=node(box,'details','');node(links,'summary','Sources and archive captures');
+ function link(url,title){const a=node(links,'a',title);a.href=url;a.target='_blank';a.rel='noreferrer';links.append(document.createElement('br'))}
+ o.sources.forEach(s=>link(s.url,s.role+' · '+new URL(s.url).hostname+' · reviewed '+s.date));
+ r.snapshots.forEach(url=>link(url,'Capture · '+url.split('/')[4]+' UTC'));
+ node(links,'small','Check edition and suffix before using an archived figure. References can include proxies.');
+}
+function render(){
+ const q=normalize(el('query').value),mode=el('mode').value;
+ const visible=data.filter(r=>{
+  const i=r.identity,o=r.offering;
+  const names=[i.name,i.model_name,...i.aliases,...i.part_numbers.map(p=>p.number)];
+  return names.some(n=>normalize(n).includes(q))&&(!el('maker').value||maker(r)===el('maker').value)
+   &&(!el('family').value||i.family===el('family').value)&&(!el('profile').value||o.profile===el('profile').value)
+   &&(!mode||({hardware:i.kind==='hardware',debug:i.kind!=='hardware',white:o.white_noise_only,
+   seed:o.requires_seed,active:o.active,inactive:!o.active})[mode]);
+ });
+ const list=el('list');list.replaceChildren();
+ if(!visible.includes(selected))selected=visible[0];
+ el('list').parentElement.parentElement.scrollTop=0;
+ el('count').textContent=visible.length+' matching profiles';
+ for(const r of visible){
+  const tr=node(list,'tr','',selected===r?'selected':'');
+  const td=node(tr,'td','');node(td,'button',r.identity.name);node(td,'span',maker(r),'tag');
+  node(tr,'td',r.offering.profile);node(tr,'td',fmt(r.offering.output_hz));node(tr,'td',r.offering.noise_evidence);
+  tr.onclick=()=>{selected=r;list.querySelector('.selected')?.classList.remove('selected');tr.classList.add('selected');detail();if(innerWidth<=950)el('detail').scrollIntoView()};
+ }
+ detail();
+}
+document.querySelectorAll('select,input').forEach(x=>x.oninput=render);
+el('clear').onclick=()=>{document.querySelectorAll('select,input').forEach(x=>x.value='');selected=pinned=null;render()};
+render();
+</script>
+</html>

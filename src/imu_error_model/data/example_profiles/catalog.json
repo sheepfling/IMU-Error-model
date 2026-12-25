@@ -155,6 +155,161 @@
     }
   },
   "devices": {
+    "ICM-42688-P": {
+      "description": "Legacy estimate using the Z-axis density for all three accelerometer axes.",
+      "range_evidence": "published",
+      "rate_evidence": "derived",
+      "noise_evidence": "assumed",
+      "caveats": [
+        "Nominal acceleration density is 7.69% above the Rev 1.8 X/Y values. Bandwidth and filtering are omitted."
+      ],
+      "study": {
+        "kind": "band_density",
+        "revision": "DS-000347 Rev 1.8",
+        "description": "DS-000347 Rev 1.8 at 25 °C, 10 Hz. Direct XYZ density substitution, white noise only.",
+        "accel_ug_sqrt_hz": [
+          65,
+          65,
+          70
+        ],
+        "gyro_deg_s_sqrt_hz": [
+          0.0028,
+          0.0028,
+          0.0028
+        ]
+      }
+    },
+    "hg9900": {
+      "description": "Historical HG9900 estimate at 300 Hz.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "caveats": [
+        "Product-page walks differ from the archived brochure. Nominal drift exceeds the product-page in-run stability. No ordering suffix verified."
+      ],
+      "study": {
+        "kind": "random_walk",
+        "arw_deg_sqrt_h": 0.0021,
+        "vrw": 0.0025,
+        "vrw_unit": "ft/s/√h",
+        "description": "Honeywell product-page ARW and VRW at the selected 300 Hz output. Independent white noise only."
+      }
+    },
+    "hg5700ca01": {
+      "description": "Full-temperature grade estimate with assumed bias dynamics.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "caveats": [
+        "Nominal bias repeatability and stability serve as startup and drift proxies.",
+        "CA01 ARW is a three-axis RMS. Equal axes are assumed."
+      ],
+      "study": {
+        "kind": "random_walk",
+        "arw_deg_sqrt_h": 0.0062,
+        "vrw": 0.065,
+        "vrw_unit": "ft/s/√h",
+        "description": "N61-2474-000-001 p. 2, full operating temperature range. Independent white noise only."
+      }
+    },
+    "hg5700ba01": {
+      "description": "Full-temperature grade estimate with assumed bias dynamics.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "caveats": [
+        "Nominal bias repeatability and stability serve as startup and drift proxies."
+      ],
+      "study": {
+        "kind": "random_walk",
+        "arw_deg_sqrt_h": 0.012,
+        "vrw": 0.065,
+        "vrw_unit": "ft/s/√h",
+        "description": "N61-2474-000-001 p. 2, full operating temperature range. Independent white noise only."
+      }
+    },
+    "hg5700aa01": {
+      "description": "Full-temperature grade estimate with assumed bias dynamics.",
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived",
+      "caveats": [
+        "Nominal bias repeatability and stability serve as startup and drift proxies."
+      ],
+      "study": {
+        "kind": "random_walk",
+        "arw_deg_sqrt_h": 0.025,
+        "vrw": 0.065,
+        "vrw_unit": "ft/s/√h",
+        "description": "N61-2474-000-001 p. 2, full operating temperature range. Independent white noise only."
+      }
+    },
+    "hg1700ag71": {
+      "description": "AG71 sensitivity estimate with independent startup and in-run bias.",
+      "caveats": [
+        "Nominal startup and drift each use the full combined bias budget. The selected ranges are configuration assumptions."
+      ],
+      "study": {
+        "kind": "random_walk",
+        "arw_deg_sqrt_h": 0.125,
+        "vrw": 0.065,
+        "vrw_unit": "ft/s/√h",
+        "description": "HG1700AG71 walk maxima from N61-1619-000-002 p. 2. Independent white noise only."
+      }
+    },
+    "hg1700ag61": {
+      "description": "AG61 sensitivity estimate with independent startup and in-run bias.",
+      "caveats": [
+        "Nominal startup and drift each use the full combined bias budget. The selected ranges are configuration assumptions."
+      ],
+      "study": {
+        "kind": "random_walk",
+        "arw_deg_sqrt_h": 0.5,
+        "vrw": 0.065,
+        "vrw_unit": "ft/s/√h",
+        "description": "HG1700AG61 walk maxima from N61-1619-000-002 p. 2. Independent white noise only."
+      }
+    },
+    "hg1700ag60": {
+      "description": "AG60 sensitivity estimate with independent startup and in-run bias.",
+      "caveats": [
+        "Nominal startup and drift each use the full combined bias budget. The selected ranges are configuration assumptions."
+      ],
+      "study": {
+        "kind": "random_walk",
+        "arw_deg_sqrt_h": 0.3,
+        "vrw": 0.065,
+        "vrw_unit": "ft/s/√h",
+        "description": "HG1700AG60 walk maxima from N61-1619-000-002 p. 2. Independent white noise only."
+      }
+    },
+    "hg1700ag59": {
+      "description": "AG59 sensitivity estimate with independent startup and in-run bias.",
+      "caveats": [
+        "Nominal startup and drift each use the full combined bias budget. The selected ranges are configuration assumptions."
+      ],
+      "study": {
+        "kind": "random_walk",
+        "arw_deg_sqrt_h": 0.2,
+        "vrw": 0.065,
+        "vrw_unit": "ft/s/√h",
+        "description": "HG1700AG59 walk maxima from N61-1619-000-002 p. 2. Independent white noise only."
+      }
+    },
+    "hg1700ag58": {
+      "description": "AG58 sensitivity estimate with independent startup and in-run bias.",
+      "caveats": [
+        "Nominal startup and drift each use the full combined bias budget. The selected ranges are configuration assumptions.",
+        "NovAtel lists ±50 g and ±1000 °/s. The configured ranges differ. Nominal VRW is rounded."
+      ],
+      "study": {
+        "kind": "random_walk",
+        "arw_deg_sqrt_h": 0.125,
+        "vrw": 0.065,
+        "vrw_unit": "ft/s/√h",
+        "description": "HG1700AG58 walk maxima from N61-1619-000-002 p. 2. Independent white noise only."
+      }
+    },
     "trimble_gs520": {
       "description": "GS520 · Published ±20 g and ±250°/s. Reported 100 Hz output. Clipping enabled.",
       "range_evidence": "published",
@@ -174,6 +329,10 @@
       "unknown_bandwidth": true
     },
     "ADIS16470": {
+      "isolate_walk": true,
+      "caveats": [
+        "Nominal and band_density combine assumed drift and flicker. Use random_walk to isolate the short-term noise."
+      ],
       "description": "Allan anchors from velocity and angle random walk (0.037 m/s/√h and 0.34 °/√h).",
       "noise_evidence": "derived",
       "alternatives": {
@@ -190,6 +349,16 @@
         }
       },
       "published": {
+        "source": {
+          "role": "datasheet",
+          "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf",
+          "revision": "Rev C",
+          "date": "2026-12-24",
+          "archive_urls": [
+            "https://web.archive.org/web/20250917104040/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf",
+            "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf"
+          ]
+        },
         "arw_deg_sqrt_h": [0.34, 0.34, 0.34],
         "gyro_stability_deg_h": [8, 8, 8],
         "gyro_temp_error_deg_s": [0.2, 0.2, 0.2],
@@ -355,6 +524,9 @@
       }
     },
     "ADIS16505-1": {
+      "caveats": [
+        "Rev C p. 4 gyro density rows are ambiguous. Only the published walks are used."
+      ],
       "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
       "range_evidence": "published",
       "rate_evidence": "derived",
@@ -394,6 +566,9 @@
       }
     },
     "ADIS16505-2": {
+      "caveats": [
+        "Rev C p. 4 gyro density rows are ambiguous. Only the published walks are used."
+      ],
       "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
       "range_evidence": "published",
       "rate_evidence": "derived",
@@ -453,6 +628,9 @@
       }
     },
     "ADIS16505-3": {
+      "caveats": [
+        "Rev C p. 4 gyro density rows are ambiguous. Only the published walks are used."
+      ],
       "description": "White noise from published axis random walks. Independent axes. Other errors omitted.",
       "range_evidence": "published",
       "rate_evidence": "derived",
@@ -668,6 +846,9 @@
       }
     },
     "sbg_pulse_40": {
+      "caveats": [
+        "V1 nominal accelerometer startup is assumed. The live leaflet link redirects to V2."
+      ],
       "description": "Legacy V1 study with historical drift and thermal assumptions.",
       "range_evidence": "published",
       "rate_evidence": "published",

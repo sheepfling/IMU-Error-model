@@ -17,7 +17,7 @@ from .discovery import (
 )
 from .devices import (
     Manufacturer,
-    DeviceIdentity, HardwareSpecification, OperatingMode, Capabilities, ImuFamily,
+    DeviceIdentity, HardwareSpecification, OperatingMode, Capabilities, ImuFamily, ProfileOffering,
     Catalog,
     Device,
     Estimate,
@@ -144,7 +144,7 @@ __all__ = [
     "DeviceIdentity",
     "HardwareSpecification",
     "OperatingMode",
-    "Capabilities",
+    "Capabilities", "ProfileOffering",
     "ImuFamily",
     "CalibrationPerformance", "PerformanceCondition", "PerformanceTable", "ReportedPerformance",
     "PackageSpecification", "SpecificationSource", "PublishedPerformance", "CatalogManifest",

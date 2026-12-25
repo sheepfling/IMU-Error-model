@@ -13,13 +13,13 @@ from typing import Literal, Protocol, runtime_checkable
 from numpy.random import Generator, SeedSequence
 from pydantic.dataclasses import dataclass as validated_dataclass
 
-from .catalog import PublishedPerformance, DeviceSpec, FamilyEnvelope, characterize, packaged_manifest, realize_scenario
+from .catalog import PerformanceCondition, PublishedPerformance, DeviceSpec, FamilyEnvelope, characterize, packaged_manifest, realize_scenario
 from .characterizations import Characterization, ImuOverrides
 from .quantities import (
     AccelerationNoiseUnit, AccelerationUnit, AngularRateNoiseUnit, AngularRateUnit, DurationUnit, EngineeringUnit,
     EvidenceKind, FractionUnit, ParameterEstimate, Specification,
 )
-from .config import ImuConfig, ProfileSource, SourceRole
+from .config import AxisConfig, ImuConfig, ProfileSource, SourceRole
 from .discovery import (
     Company, CompanyLink, DeviceKind, DeviceRelationship, PartNumber, Product, SensorTechnology, normalized,
 )
@@ -30,7 +30,7 @@ from .profiles import LoadedProfile
 
 __all__ = [
     "CompanyProviderProtocol", "Manufacturer", "DeviceIdentity", "HardwareSpecification", "OperatingMode", "Capabilities", "ImuFamily",
-    "Catalog", "Device", "Estimate", "Parameter", "catalog", "ImuProfileProviderProtocol",
+    "Catalog", "ProfileOffering", "Device", "Estimate", "Parameter", "catalog", "ImuProfileProviderProtocol",
     "ImuModelDescriptorProtocol", "ImuParameterDescriptorProtocol", "ImuModelFactoryProtocol", "ImuPopulationProtocol",
 ]
 
@@ -228,6 +228,37 @@ class DeviceIdentity(Specification):
 ####
 
 
+class ProfileOffering(Specification):
+    """One selectable profile. Stochastic values describe the nominal inputs before drawing."""
+
+    device: str
+    profile: str
+    description: str
+    revision: str
+    active: bool
+    requires_seed: bool
+    white_noise_only: bool
+    condition: PerformanceCondition | None
+    output_hz: float
+    accel_noise_ug_sqrt_hz: tuple[float, float, float]
+    gyro_noise_deg_s_sqrt_hz: tuple[float, float, float]
+    noise_evidence: EvidenceKind
+    sources: tuple[ProfileSource, ...]
+    caveats: tuple[str, ...]
+####
+
+
+def _amplitudes(axis: AxisConfig, scale: float) -> tuple[float, float, float]:
+    matrix = axis.noise_covariance
+    if matrix is None:
+        value = axis.white_noise_density * scale
+        return value, value, value
+    ####
+    x, y, z = (sqrt(max(0., matrix[i][i])) * scale for i in range(3))
+    return x, y, z
+####
+
+
 class OperatingMode(Specification):
     name: str
     sample_period_s: float
@@ -294,6 +325,7 @@ class Device:
     factory: Callable[[ImuConfig, Generator | None], ImuModelProtocol] = ImuModel
     product: Product | None = None
     published: PublishedPerformance | None = None
+    caveats: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.name or "nominal" not in self.estimates:
@@ -376,6 +408,34 @@ class Device:
         presets = ("optimistic", "pessimistic") if envelope and envelope.sliders() else ()
         draws = ("stochastic",) if self.supports_sampling else ()
         return (*self.estimates, *presets, *draws)
+    ####
+
+    @cached_property
+    def offerings(self) -> tuple[ProfileOffering, ...]:
+        """Enumerate named estimates and sensitivity presets without advancing any RNG."""
+        rows = []
+        for label in self.profiles:
+            estimate = self._estimate(label)
+            stochastic = label == "stochastic"
+            resolved = estimate.profile if stochastic else self.resolve(label)
+            meta = resolved.metadata
+            original = estimate.published.original if estimate.published else None
+            noise = estimate.characterization.accelerometer.white_noise_density
+            evidence = noise.evidence.kind if noise and resolved.config.accelerometer.noise_covariance is None else estimate.noise_evidence
+            description = estimate.description
+            if label not in self.estimates:
+                description = ("Seeded device parameter draw. " if stochastic else f"{label.title()} sensitivity preset. ") + description
+            ####
+            rows.append(ProfileOffering(
+                device=self.name, profile=label, description=description, revision=meta.revision,
+                active=meta.active and not stochastic, requires_seed=stochastic, white_noise_only="white_noise_only" in meta.tags,
+                condition=original.condition if original else None, output_hz=1 / resolved.sample_period_s,
+                accel_noise_ug_sqrt_hz=_amplitudes(resolved.config.accelerometer, 1e6 / 9.80665),
+                gyro_noise_deg_s_sqrt_hz=_amplitudes(resolved.config.gyroscope, degrees(1.)),
+                noise_evidence=evidence, sources=meta.sources, caveats=self.caveats,
+            ))
+        ####
+        return tuple(rows)
     ####
 
     @property
@@ -536,6 +596,15 @@ class PackagedProfiles:
                                             range_evidence=spec.range_evidence, rate_evidence=spec.rate_evidence,
                                             noise_evidence=EvidenceKind.ASSUMED)
             ####
+            if spec.study:
+                study = spec.study
+                estimates[study.kind] = Estimate(
+                    study.apply(profile), study.description,
+                    range_evidence=spec.range_evidence, rate_evidence=spec.rate_evidence,
+                    noise_evidence=EvidenceKind.DERIVED if study.kind == "random_walk" else EvidenceKind.ASSUMED,
+                    unknown_bandwidth=True,
+                )
+            ####
             if table and table.alternative:
                 row = table.alternative
                 other = table.normalized(row)
@@ -569,7 +638,8 @@ class PackagedProfiles:
                     noise_evidence=EvidenceKind.ASSUMED,
                 )
             ####
-            yield Device(name, estimates, product=manifest.directory.products[name], published=published)
+            yield Device(name, estimates, product=manifest.directory.products[name], published=published,
+                         caveats=spec.caveats)
         ####
     ####
 ####
@@ -767,6 +837,22 @@ class Catalog(Mapping[str, Device]):
             ####
         ####
         return tuple(matches)
+    ####
+
+    def offerings(self, *, manufacturer: str | None = None, family: str = "", model: str | None = None,
+                  part_number: str | None = None, issuer: str | None = None,
+                  kind: DeviceKind | None = None, profile: str | None = None, active: bool | None = None,
+                  condition: PerformanceCondition | None = None, white_noise_only: bool | None = None,
+                  requires_seed: bool | None = None) -> tuple[ProfileOffering, ...]:
+        """Filter the actual offers, including inactive estimates on active devices."""
+        devices = self.search(manufacturer=manufacturer, family=family, model=model, kind=kind,
+                              part_number=part_number, issuer=issuer)
+        return tuple(row for device in devices for row in device.offerings
+                     if (profile is None or row.profile == profile)
+                     and (active is None or row.active == active)
+                     and (condition is None or row.condition == condition)
+                     and (white_noise_only is None or row.white_noise_only == white_noise_only)
+                     and (requires_seed is None or row.requires_seed == requires_seed))
     ####
 
     def compare(self, *names: str) -> dict[str, dict[str, Parameter]]:

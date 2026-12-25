@@ -37,7 +37,7 @@ claim about documents outside those sources.
 
 Filter by device, profile and channel. The source fields preserve the
 available catalog specifications, original units where recorded, revisions
-and links. HG5700 uses the grade table on page 2 of N61-2474-000-001.
+and links. HG5700 uses the grade table on page 1 of N61-2474-000-001.
 The model fields describe the resolved configuration in SI and the
 evidence for using each term. A zero coefficient disables that effect
 even if the physical quantity is unknown. Unset means absent or null.

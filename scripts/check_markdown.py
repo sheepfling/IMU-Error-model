@@ -141,6 +141,14 @@ def check() -> list[str]:
         path = ROOT / relative
         text = path.read_text(encoding="utf-8")
         for line_number, line in enumerate(text.splitlines(), start=1):
+            # The research register quotes public guide titles and HTTPS addresses.
+            if relative == Path("research/evidence/register.json"):
+                if re.match(r'\s*"(?:url|retrieval_url|archive_url)": "https://', line):
+                    line = re.sub(r"(?i)manual", "", line)
+                elif re.match(r'\s*"(?:title|condition|issue)": ', line):
+                    line = re.sub(r'(?i)(?<![\w./\\])manual(?=[\s;"])', "", line)
+                ####
+            ####
             if FORBIDDEN.search(PUBLIC_GUIDE.sub("", line)):
                 errors.append(f"{relative}:{line_number}: forbidden ignored-source or document reference")
             ####

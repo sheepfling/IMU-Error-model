@@ -187,6 +187,11 @@ def check(path: Path, channel: str | None) -> None:
         page.locator("#finder").press("Enter")
         page.wait_for_selector(".photo img")
         assert page.locator(".photo img").evaluate("e=>e.naturalWidth") == 726
+        page.get_by_text("Supplementary research · 18 records", exact=True).click()
+        with page.expect_download() as research_file:
+            page.get_by_text("Export research evidence", exact=True).click()
+        ####
+        assert research_file.value.suggested_filename == "hg5700aa01-research.json"
         page.locator(".siblings").get_by_text("HG5700BA01").click()
         page.wait_for_url("**/device/hg5700ba01")
         page.get_by_role("heading",name="HG5700BA01",exact=True).wait_for()
@@ -213,7 +218,7 @@ def check(path: Path, channel: str | None) -> None:
         assert all(c["data"][-1][0]<1 for c in host.evaluate(read)["series"])
         page.get_by_text("Compare variants →").click()
         page.wait_for_selector(".metric")
-        assert page.locator(".metric b").all_text_contents() == ["0.025","0.012","0.0062"]
+        assert page.locator(".metric b").all_text_contents() == ["0.025","0.012","0.006"]
         page.locator("nav").get_by_text("Methodology").click()
         page.get_by_text("Additive errors", exact=True).click()
         page.locator("#signals select").first.select_option("Gauss–Markov")
@@ -313,9 +318,9 @@ def check(path: Path, channel: str | None) -> None:
         )
         browser.close()
     ####
-
-
 ####
+
+
 
 
 if __name__ == "__main__":

@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from imu_error_model import AxisConfig, catalog
 
 HERE = Path(__file__).parent
-# Honeywell N61-2474-000-001 p. 2 prints one-sigma values for each grade.
+# Honeywell N61-2474-000-001 p. 1 prints one-sigma values for each grade.
 HG5700 = {"hg5700aa01": (0.04, 50.0), "hg5700ba01": (0.02, 50.0), "hg5700ca01": (0.01, 35.0)}
 
 
@@ -140,7 +140,7 @@ def audit() -> list[Coverage]:
                     sources=list(dict.fromkeys(urls)),
                     source_revision=spec.source.revision
                     if spec and spec.source
-                    else "N61-2474-000-001 p.2"
+                    else "N61-2474-000-001 p.1"
                     if name in HG5700
                     else sheets.get(name),
                     profile_revision=p.metadata.revision,

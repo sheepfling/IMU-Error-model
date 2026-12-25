@@ -117,7 +117,7 @@ def test_hg5700_ca01_prefers_detailed_brochure_arw(
         hardware_profiles: dict[str, LoadedProfile],
 ) -> None:
     profile = load_example("hg5700ca01.yaml", hardware_profiles)
-    assert isclose(profile.config.gyroscope.white_noise_density, deg2rad(0.0062) / 60.0)
+    assert isclose(profile.config.gyroscope.white_noise_density, deg2rad(0.006) / 60.0)
 ####
 
 

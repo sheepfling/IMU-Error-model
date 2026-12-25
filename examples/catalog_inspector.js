@@ -684,7 +684,7 @@ function modelNotes(box,r){
  }
  if(id.startsWith('hg5700')&&baselineSelected)
   note('Bias uncertainty','The baseline uses repeatability for startup spread and stability for the standard deviation of a correlated bias. The time constants are modeling choices.');
- if(id==='hg5700ca01')note('Axis approximation','The CA01 angular random walk describes a three-axis root mean square. The model assigns that value to each axis because individual values are unavailable.');
+ if(id==='hg5700ca01')note('Axis approximation','The June 2021 performance table gives 0.006 °/√h. Superscript 2 marks a footnote defining the three-axis RMS. The model assigns that value to each axis because individual values are unavailable.');
  if(id==='hg9900'&&baselineSelected){
   note('Drift during a run','The baseline uses repeatability (0.0041 °/h and 25 µg) for startup. It uses in-run stability (0.0021 °/h and 25 µg) to estimate the standard deviation of correlated drift. The one-hour correlation time is assumed. Matching these inputs does not establish the same Allan stability.');
   note('Scale error','The brochure specifies less than 100 ppm for acceleration and less than 5 ppm for angular rate at one sigma. The baseline tests the positive boundary of each limit. Actual errors may be smaller or negative.');
@@ -701,16 +701,46 @@ function modelNotes(box,r){
 }
 function sourceNotes(box,id){
  const notes={
+  ADIS16500:'Rev. A, page 4 gives unfiltered accelerometer noise densities of 880 (X/Y) and 732 (Z) µm/s²/√Hz at 10–40 Hz. Converting the 1σ velocity random walks with the model convention gives 650 and 550 µm/s²/√Hz. The baseline uses the latter pair. The band density profile uses the former. The table does not establish a unique conversion between these measurements.',
   hg9900:'Honeywell’s product page gives angular random walk of 0.0021 °/√h. Both profiles use that figure and the page’s velocity random walk of 0.0025 ft/s/√h (0.000762 m/s/√h). The December 2018 brochure N61-1638-001-002, page 2, specifies angular random walk below 0.002 °/√h. It gives no corresponding velocity random walk. The reason for the angular difference is unresolved.',
   hg1700ag58:'This configuration follows NovAtel D10152 v15, page 2 (±37 g, ±1074 °/s, 100 Hz). The general listing gives ±50 g and ±1000 °/s. The baseline uses the sheet’s velocity random walk of 0.020 m/s/√h. Random walk uses Honeywell’s maximum of 0.065 ft/s/√h (0.019812 m/s/√h).',
   sbg_pulse_20:'The August 2026 performance table gives velocity random walk of 0.03 m/s/√h and gyro and accelerometer bandwidths of 125 and 203 Hz. The preliminary MK072EN v1.1 lists 0.02 m/s/√h and 133 and 390 Hz. The catalog follows the support table.',
   sbg_pulse_40:'For V1, the catalog uses the firmware 3.x support table’s 250 Hz gyro bandwidth. The support table gives 25 ppm full-scale nonlinearity for both sensors. The older leaflet lists 480 Hz and 50 ppm. The model uses the support-table magnitudes as positive radial coefficients, an assumed curve shape. Its live link can redirect to V2, so use the archived leaflet for the original hardware.',
   sbg_pulse_40_v2:'SBG released V2 in June 2026. The August sheet MK012EN v2.1 and the current table both give 0.08 °/√h for all axes. The October revision history says preliminary status was removed, though the table still carries it. The figure has no test date tying it to a particular revision.',
  };
+ if(id.startsWith('hg1700'))node(box,'p','Honeywell’s June 2018 table (N61-1619-000-001, p. 2) prints a maximum velocity random walk of 0.65 ft/s/√h. The February 2022 revision (N61-1619-000-002, p. 2) prints 0.065 ft/s/√h. The catalog uses the later value for Honeywell-based walk coefficients. The reason for the change is unresolved.','explain');
  const text=notes[id]||(id.startsWith('sbg_pulse_80')?'The catalog uses 0.010 °/√h angular random walk and 100 Hz bandwidth on both channels from the support tables and MK062EN v2.1. The series overview gives 0.012 °/√h. The family brochure MK062EN v1.2 (March 2025) lists 0.012 °/√h and 0.05 °/h. The selected support table gives 0.010 °/√h and 0.1 °/h. The revisions cannot be combined to infer a drift process.':
   id.startsWith('ADIS16505-')?'The gyro noise density rows on page 4 of Rev C do not align clearly with the ordering suffixes. The catalog therefore uses the published random walks and omits a direct density profile.':'');
  if(text)node(box,'p',text,'explain');
 }
+function researchNotes(box,id){
+ const records=research.devices[id];
+ if(!records)return;
+ const panel=fold(box,'Supplementary research · '+records.length+' records');
+ node(panel,'p','Research of '+research.date+' · These source claims and conversions await individual review. They do not override the selected profile. Unknown means this study did not establish a value.');
+ const sources=[...new Set(records.map(r=>r.source_id).filter(Boolean))];
+ const body=tableHead(panel,['Parameter','Reported value','Conditions and notes','Evidence']);
+ for(const r of records){
+  const tr=node(body,'tr','');
+  node(tr,'th',human(r.parameter));
+  const value=Array.isArray(r.value)?r.value.map(v=>v??'Unknown').join(' / '):r.value;
+  const cell=node(tr,'td',value==null?'Unknown':value+' '+r.unit);
+  if(r.axis!=='all/unspecified')node(cell,'small',r.axis);
+  node(tr,'td',[r.condition,r.notes].filter(Boolean).join(' · ')||'—');
+  const ref=node(tr,'td',human(r.evidence));
+  if(r.source_id)node(ref,'span',' ['+(1+sources.indexOf(r.source_id))+']');
+ }
+ for(const [j,key] of sources.entries()){
+  const s=research.sources[key],p=node(panel,'p','['+(j+1)+'] ');
+  link(p,s.url,s.title+' ↗');
+  node(p,'span',' · '+[s.revision,s.locator].filter(Boolean).join(' · '));
+  if(s.archive_url)link(p,s.archive_url,' Archive index match (replay unverified) ↗');
+ }
+ node(panel,'button','Export research evidence').onclick=()=>download({
+  device:id,as_of:research.date,parameters:records,sources:Object.fromEntries(sources.map(k=>[k,research.sources[k]]))
+ },id+'-research.json');
+}
+
 function devicePage(box,r){
  const d=record(r),i=d.identity,a=assembly(r),base=baseline(d);
  box.classList.add('reference');
@@ -833,13 +863,14 @@ function devicePage(box,r){
   };
   node(more,'p',assemblyNotes[a.part]||a.note);
  }
+ if(/^hg4930[abc]a51$/.test(i.name))node(more,'p','The baseline uses factory-fresh walk coefficients. The ten-year profile uses the full-life table. These are distinct operating conditions. The model does not simulate aging between them.');
  if(i.name.startsWith('hg1930')){
   const grade=i.name.slice(6,7).toUpperCase(),index='ABC'.indexOf(grade);
   node(more,'h3','HG1930 configuration evidence');
   node(more,'p','The 2015 family table lists ±30 g and ±1,000 °/s. Honeywell also offers configuration-dependent ranges. Both profiles leave clipping disabled. The catalog uses 100 Hz guidance output. A 600 Hz control mode is also documented.');
   node(more,'p','Historical 1σ repeatability · gyro '+[1000,800,600][index]+' ppm · accelerometer '+[1000,1000,750][index]+' ppm. Non-orthogonality '+[750,750,500][index]+' µrad on both triads. A fixed gain and a rigid mounting rotation would represent different errors.');
   link(more,'https://insidegnss.com/assets/webinar/201512/Inside-GNSS_Case-Studies-in-GNSS-INS-Integration_20151215.pdf#page=15','Case Studies in GNSS/INS Integration · p. 15 ↗');
-  node(more,'p','The printed December 2018 brochure (N61-1637-001-002) takes precedence over the family page’s 0.095 °/√h pitch and yaw entry. The cause of the discrepancy is unconfirmed.');
+  if(grade!=='A')node(more,'p','The December 2018 brochure (N61-1637-001-002, p. 2) gives standard maxima of 0.125 °/√h for roll and 0.09 °/√h for pitch and yaw. Superscripts 4 and 5 identify the axes. The family page lists 0.095 °/√h without resolving the discrepancy.');
   link(more,'https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1930-inertial-measurement-unit','Honeywell family listing ↗');
   if(grade==='C'){
    node(more,'p','NovAtel confirms these ranges and 100 Hz raw output for its CA50 integration. The ungraded Honeywell web figures of 0.025 °/h and 0.05 mg differ from the CA50 typical gyro instability of 0.25 °/h and acceleration repeatability of 0.5 mg.');
@@ -870,6 +901,7 @@ function devicePage(box,r){
  matrix(more,[r],rest);
  const unknown=rest.filter(k=>available[k].default==null);
  if(unknown.length)node(fold(more,'Undocumented or omitted parameters ('+unknown.length+')'),'p',unknown.map(k=>available[k].description).join(' · '));
+ researchNotes(box,i.name);
  bibliography(box,d.profiles);
  if(location.hash.endsWith('?model'))model.scrollIntoView();
 }

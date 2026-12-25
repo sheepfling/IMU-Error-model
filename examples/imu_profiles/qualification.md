@@ -141,9 +141,11 @@ split. The tests check the combined budget and both contributions.
   gives ±50 g and ±1000 °/s. Its applicability to the same assembly
   is unresolved. Other suffix-specific spans remain unconfirmed.
 
-- HG5700 68905700-AA01/BA01/CA01 use N61-2474-000-001 p. 2,
+- HG5700 68905700-AA01/BA01/CA01 use N61-2474-000-001 p. 1,
   −54 to 85 °C, 600 Hz control, ±37 g and ±1074 °/s. The walk and
-  bias conversions match the grade rows. Repeatability as startup sigma,
+  bias conversions match the grade rows. The CA01 entry is 0.006 °/√h.
+  Superscript 2 identifies the composite three-axis RMS. Both profiles
+  assume equal axes. Repeatability as startup sigma,
   stability as drift sigma and 250/300 s time constants are assumptions.
 
 - The [HG9900 performance table](https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit)

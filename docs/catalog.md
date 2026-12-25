@@ -484,6 +484,15 @@ density convention before comparing. Display labels are rounded, while exported 
 float64 precision. Full-scale residuals isolate the single-axis cubic term before
 clipping. The browser renders SVG without Matplotlib.
 
+### Supplementary research
+
+Open **Supplementary research** above a device’s references to inspect
+reported values, units, conditions and source revisions. Use **Export research
+evidence** for the original arrays, nulls and source metadata. These records
+are separate from the active profile. An archive index match alone does
+not establish successful replay. The [research register](../research/evidence/README.md)
+also covers historical variants without active profiles.
+
 ### Model coverage and datasheet fits
 
 See the [profile coverage audit and figure study](../research/allan/README.md)

@@ -300,6 +300,31 @@ def supplemental(name: str) -> dict:
 ####
 
 
+def research_notes() -> dict:
+    """Only exact hardware matches enter the supplemental reading list."""
+    path = Path(__file__).resolve().parents[1] / "research/evidence/register.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    devices = {}
+    for label, key in data["matches"].items():
+        if key is not None:
+            if key not in catalog or key in devices:
+                raise ValueError(f"Invalid research mapping for {label}")
+            ####
+            devices[key] = data["devices"][label]
+        ####
+    ####
+    keys = {r["source_id"] for rows in devices.values() for r in rows if r["source_id"]}
+    sources = {k: data["sources"][k] for k in sorted(keys)}
+    for source in sources.values():
+        archive = source["archive_url"]
+        if not source["url"].startswith("https://") or (archive and not archive.startswith("https://web.archive.org/")):
+            raise ValueError("Unexpected research link")
+        ####
+    ####
+    return dict(date=data["as_of"], devices=devices, sources=sources)
+####
+
+
 def local_pdfs(directory: Path) -> list[str]:
     checks, _ = registers()
     verified = []
@@ -392,6 +417,7 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
         "editions": supplemental("pdf_editions"),
         "alternatePages": supplemental("alternate_pages"),
         "studies": figure_studies(),
+        "research": research_notes(),
         "datasetDir": dataset_dir.name if dataset_dir else None,
         "local": local_pdfs(Path("artifacts/source-pdfs")) if dataset_dir else [],
         "devices": [pack_device(device) for device in device_records(rows)],

@@ -43,7 +43,7 @@ def test_isolated_studies_match_native_units() -> None:
     for name, arw, vrw in [
         ("hg1700ag58", .125, .065), ("hg1700ag59", .20, .065), ("hg1700ag60", .30, .065),
         ("hg1700ag61", .50, .065), ("hg1700ag71", .125, .065), ("hg5700aa01", .025, .065),
-        ("hg5700ba01", .012, .065), ("hg5700ca01", .0062, .065), ("hg9900", .0021, .0025),
+        ("hg5700ba01", .012, .065), ("hg5700ca01", .006, .065), ("hg9900", .0021, .0025),
     ]:
         device = catalog[name]
         row, = catalog.offerings(model=name, white_noise_only=True)

@@ -239,10 +239,10 @@
       ],
       "study": {
         "kind": "random_walk",
-        "arw_deg_sqrt_h": 0.0062,
+        "arw_deg_sqrt_h": 0.006,
         "vrw": 0.065,
         "vrw_unit": "ft/s/√h",
-        "description": "N61-2474-000-001 p. 2, full operating temperature range. Independent white noise only."
+        "description": "N61-2474-000-001 p. 1, full operating temperature range. Independent white noise only."
       }
     },
     "hg5700ba01": {
@@ -258,7 +258,7 @@
         "arw_deg_sqrt_h": 0.012,
         "vrw": 0.065,
         "vrw_unit": "ft/s/√h",
-        "description": "N61-2474-000-001 p. 2, full operating temperature range. Independent white noise only."
+        "description": "N61-2474-000-001 p. 1, full operating temperature range. Independent white noise only."
       }
     },
     "hg5700aa01": {
@@ -274,7 +274,7 @@
         "arw_deg_sqrt_h": 0.025,
         "vrw": 0.065,
         "vrw_unit": "ft/s/√h",
-        "description": "N61-2474-000-001 p. 2, full operating temperature range. Independent white noise only."
+        "description": "N61-2474-000-001 p. 1, full operating temperature range. Independent white noise only."
       }
     },
     "hg1700ag71": {

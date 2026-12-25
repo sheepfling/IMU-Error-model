@@ -224,7 +224,7 @@ def test_legacy_honeywell_estimates() -> None:
     for grade, arw, gr, gs, ar, ast in [
         ("A", 0.025, 0.14, 0.04, 300, 50),
         ("B", 0.012, 0.07, 0.02, 300, 50),
-        ("C", 0.0062, 0.035, 0.01, 200, 35),
+        ("C", 0.006, 0.035, 0.01, 200, 35),
     ]:
         name = f"hg5700{grade.lower()}a01"
         check_order(name, f"68905700-{grade}A01")

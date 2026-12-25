@@ -25,7 +25,7 @@ The audit found reported nonzero stability with no dynamic bias in
 | --- | ---: | --- |
 | ADIS16475, 16477, 16500, 16501, 16505, 16507, 16575, 16576, 16577 variants | 19 | White noise from published walks. Experimental figure comparisons below. |
 | HG1120, HG1125, HG1930, HG4930 variants | 21 | Parameter tables describe grade and conditions. They do not fix the process spectrum. |
-| Pulse-20, Pulse-40 V2, Pulse-80 and Pulse-80 OEM | 4 | White contribution only. No applicable time-series characterization recovered in the local archive. |
+| Pulse-20, Pulse-40 V2, Pulse-80 and Pulse-80 OEM | 4 | White contribution only. Published figures recovered. No fitted dynamics applied. |
 
 The other six are ADIS16470, HG5700AA01, BA01 and CA01, HG9900 and
 Pulse-40 V1. Their noise isolation options omit dynamics included in
@@ -125,6 +125,45 @@ factor of about 1.26. Short and long time residuals can differ substantially.
   The earlier local MK062EN v1.2 (March 2025) reports 0.012 °/√h and
   0.05 °/h. No August 2025 edition was verified here. Neither combination
   identifies a correlation time or flicker band. No fit was generated.
+
+## Characterization clips
+
+The [crop manifest](clips.json) records the source SHA-256, edition, direct
+URL, archived copy where available, and the exact image or PDF rectangle.
+Page numbers start at one. Both rectangles use the original top-left origin.
+The crop includes labels. The frame identifies the inner plotting area
+where recorded. The SBG log ticks pair a source pixel coordinate with a
+printed value. The two-pixel reading allowance concerns grid placement
+only. It does not quantify uncertainty in a digitized trace.
+
+With PyMuPDF installed, run from the repository root.
+
+```sh
+python -m research.allan.clip --fetch
+```
+
+Omit `--fetch` for offline use with cached files under `artifacts/source-pdfs`
+and `artifacts/source-images`. A changed edition fails hash verification.
+Open `artifacts/characterization-clips/index.html` or unpack the adjacent
+ZIP. Its copy of the manifest adds output hashes. PDF rendering at 216 dpi
+can vary by renderer version. Native attachments are copied byte for byte.
+
+- **SBG** supplies separate gyro and accelerometer Allan deviation figures
+  in the Pulse-20, Pulse-40 OEM and Pulse-80 guides. The Box and OEM
+  Pulse-80 guides link to the same files. Count those figures once.
+  These are mean and spread traces by axis. Test records and the statistical
+  population behind the spread remain unverified. Two archived Pulse-40
+  V1 leaflets are separate legacy evidence. Their variance heading and
+  unsquared units require clarification.
+
+- **Honeywell** tables cover the 21 related catalog variants across HG1120,
+  HG1125, HG1930 and HG4930. A device list indicates relevance only.
+  The June 2017 HG4930 guide figures 2–5 show gain and phase versus
+  frequency. They cannot identify bias dynamics. No grade-specific Allan
+  curves were verified in these sources.
+
+- **Analog Devices** crops use the original frames in [points.json](points.json).
+  The figure study below documents interpretation and fitting limits.
 
 ## Reproduction
 

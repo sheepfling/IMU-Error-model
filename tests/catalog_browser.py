@@ -38,6 +38,7 @@ def check(path: Path, channel: str | None) -> None:
         page.locator(".previewChart").evaluate("""e=>echarts.getInstanceByDom(e).dispatchAction(
             {type:'showTip',seriesIndex:0,dataIndex:0})""")
         preview = page.locator(".previewChart").evaluate("e=>echarts.getInstanceByDom(e).getOption().series")
+        assert "Angular rate (rad/s)" in page.locator(".previewChart svg text").all_text_contents()
         traces = {line["name"]: line["data"] for line in preview}
         assert set(traces) == {"Combined", "Simulation", "White", "Gauss–Markov", "Flicker", "Walk"}
         for key in ("Combined", "Simulation"):
@@ -98,9 +99,9 @@ def check(path: Path, channel: str | None) -> None:
         page.wait_for_url("**/band_density?model&view=Gyro+XYZ")
         chart.scroll_into_view_if_needed()
         assert initial != host.evaluate(read)["series"][0]["data"]
-        chart.get_by_text("Gyro Y", exact=False).first.click()
+        chart.get_by_role("button", name="━ Y", exact=True).click()
         assert len(host.evaluate(read)["series"]) == 6
-        chart.get_by_text("Gyro Y", exact=False).first.click()
+        chart.get_by_role("button", name="━ Y", exact=True).click()
         assert "0.008" in page.locator("#model tbody:visible").inner_text()
         with page.expect_download() as download:
             page.get_by_text("Export profile JSON").click()
@@ -118,6 +119,11 @@ def check(path: Path, channel: str | None) -> None:
                 chart.get_by_text(kind, exact=True).click()
             ####
             assert download.value.path().stat().st_size > 0
+            if kind == "SVG":
+                svg = download.value.path().read_text()
+                assert "ADIS16470 · Band density · Gyroscope X/Y/Z" in svg
+                assert "Angular rate (°/s)" in svg
+            ####
         ####
         axes = json.loads(download.value.path().read_text())
         assert axes["ylabel"] == "°/s"
@@ -178,6 +184,35 @@ def check(path: Path, channel: str | None) -> None:
         assert chart.locator("svg").count() == 1
         page.locator(".compareTable .links button").last.click()
         page.wait_for_function("document.querySelectorAll('.choose').length === 2")
+        page.goto(path.resolve().as_uri() + "#/compare/ADIS16470~nominal/ADIS16475-1~nominal")
+        page.get_by_text("Baseline · Gyroscope X", exact=False).first.wait_for()
+        chart.scroll_into_view_if_needed()
+        assert host.evaluate(read)["yAxis"][0]["name"] == "Angular rate (°/s)"
+        assert chart.locator(".legend").first.locator("button").all_text_contents() == [
+            "━ ADIS16470", "━ ADIS16475-1"
+        ]
+        page.get_by_label("Sensor", exact=True).select_option("Accelerometer")
+        density = page.locator('[data-title="Amplitude spectral density"]')
+        density.scroll_into_view_if_needed()
+        spectral = density.locator(".chartHost").evaluate(read)
+        assert spectral["yAxis"][0]["name"] == "Acceleration (µg/√Hz)"
+        density.locator(".menu summary").click()
+        with page.expect_download() as original:
+            density.get_by_text("Arrays", exact=True).click()
+        ####
+        raw = json.loads(original.value.path().read_text())
+        assert raw["ylabel"] == "m/s²/√Hz"
+        expected = np.asarray(raw["lines"][0]["y"]) * (1e6 / 9.80665)
+        points = spectral["series"][0]["data"]
+        assert points[0] is None and raw["lines"][0]["x"][0] == 0
+        np.testing.assert_allclose(np.array(points[1:])[:, 1], expected[1:])
+        rate.scroll_into_view_if_needed()
+        assert rate.locator("h3").inner_text() == "Acceleration error"
+        assert rate.locator(".chartHost").evaluate(read)["yAxis"][0]["name"] == "Acceleration (m/s²)"
+        page.get_by_text("Chart options", exact=True).click()
+        page.get_by_label("Allan variance", exact=True).check()
+        chart.scroll_into_view_if_needed()
+        assert host.evaluate(read)["yAxis"][0]["name"] == "Acceleration variance ((m/s²)²)"
         page.goto(path.resolve().as_uri() + "#/catalog/TDK%20InvenSense/icm42688p")
         page.wait_for_url("**/device/ICM-42688-P")
         assert "65 / 65 / 70" in page.locator("#model").inner_text()
@@ -209,7 +244,7 @@ def check(path: Path, channel: str | None) -> None:
         family_host = page.locator(".previewChart")
         series = family_host.evaluate(read)["series"]
         assert len(series) == 3 + 2 * 7
-        assert {"0.01", "0.1", "1", "10", "100", "1e3", "1e4"}.issubset(
+        assert {"10⁻²", "10⁻¹", "1", "10¹", "10²", "10³", "10⁴"}.issubset(
             family_host.locator("svg text").all_text_contents()
         )
         assert sum(t["lineStyle"].get("type") == "dashed" for t in series) == 3

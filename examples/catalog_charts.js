@@ -35,20 +35,58 @@ function disposePlots(){
  for(const cleanup of activeCharts.values())cleanup();
  activeCharts.clear();
 }
+function powerOfTen(exponent){
+ return '10'+String(exponent).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(c)]).join('');
+}
 function numberLabel(value){
  if(!Number.isFinite(value))return '—';
- return value!==0&&(Math.abs(value)<.001||Math.abs(value)>=10000)?value.toExponential(2):String(+value.toPrecision(4));
+ if(value===0)return '0';
+ if(Math.abs(value)>=.001&&Math.abs(value)<10000)return String(+value.toPrecision(4));
+ const [mantissa,exponent]=value.toExponential(2).split('e');
+ return (Number(mantissa)===1?'':Number(mantissa)+' × ')+powerOfTen(Number(exponent));
 }
 function tickLabel(value){
- if(value>0&&(value<.01||value>=1000))return value.toExponential(1).replace('.0e','e').replace('e+','e');
+ const exponent=Math.log10(value);
+ if(Number.isFinite(exponent)&&Math.abs(exponent-Math.round(exponent))<1e-8){
+  return Math.abs(exponent)<.5?'1':powerOfTen(Math.round(exponent));
+ }
  return numberLabel(value);
+}
+function linearTick(value){
+ return Math.abs(value)>=.00001&&Math.abs(value)<1000000?String(+value.toPrecision(6)):numberLabel(value);
+}
+const chartTitle=(title,view)=>title==='Rate error'&&view.startsWith('Accel')?'Acceleration error':title;
+const joinLabel=(...parts)=>parts.filter(Boolean).join(' · ');
+function channelName(view){
+ return view.replace('Gyro ','Gyroscope ').replace('Accel ','Accelerometer ').replace('XYZ','X/Y/Z');
+}
+// Display conversions never change source arrays, CSV columns or model units.
+function ordinate(title,raw,sensor){
+ const gyro=sensor.startsWith('Gyro');
+ let quantity=gyro?'Angular rate':'Acceleration',unit=raw,factor=1;
+ if(title==='Integrated drift')quantity=gyro?'Angle':'Velocity';
+ if(title==='Allan variance')quantity+=' variance';
+ if(title==='Full-scale residual')quantity='Residual';
+ if(title==='Amplitude spectral density'){
+  if(raw==='m/s²/√Hz'){unit='µg/√Hz';factor=1e6/9.80665}
+  else unit=raw.replace(/^(.+)\/√Hz$/,'($1)/√Hz');
+ }
+ return {unit,factor,label:quantity+' ('+unit+')'};
+}
+function plotIdentity(rows,view){
+ const sameDevice=rows.every(r=>r.identity.name===rows[0].identity.name);
+ const sameProfile=rows.every(r=>labelFor(r)===labelFor(rows[0]));
+ const context=joinLabel(sameDevice&&displayName(rows[0]),sameProfile&&labelFor(rows[0]),channelName(view));
+ const owner=r=>joinLabel(!sameDevice&&displayName(r),!sameProfile&&labelFor(r));
+ const label=(r,channel)=>joinLabel(owner(r),view.endsWith('XYZ')&&channel.at(-1));
+ return {context,owner,label};
 }
 function crosshair(){
  return {type:'cross',label:{formatter:p=>numberLabel(Number(p.value))}};
 }
 function axisOptions(name,type,side){
  return {name,type:type==='linear'?'value':type,nameLocation:'middle',nameGap:side==='x'?29:60,
-  nameTextStyle:{fontSize:12,color:'#354e60'},axisLabel:{fontSize:11,color:'#425969',formatter:type==='log'?tickLabel:numberLabel,hideOverlap:true},
+  nameTextStyle:{fontSize:12,color:'#354e60'},axisLabel:{fontSize:11,color:'#425969',formatter:type==='log'?tickLabel:linearTick,hideOverlap:true},
   splitNumber:type==='log'?12:4,logBase:10,scale:true,axisLine:{show:false},axisTick:{show:false},
   splitLine:{show:true,lineStyle:{color:'#dae5e9'}},minorTick:{show:type==='log'}};
 }
@@ -125,14 +163,15 @@ function previewChart(fig,rows){
   tooltip:{trigger:'axis',confine:true,renderMode:'richText',
    formatter:items=>items.map(p=>p.seriesName+' · '+numberLabel(p.value[0])+' s · '+numberLabel(p.value[1])+' °/s').join('\n'),
    axisPointer:crosshair()},
-  xAxis:axisOptions('Averaging time (s)','log','x'),yAxis:axisOptions('°/s','log','y'),series});
+  xAxis:axisOptions('Averaging time (s)','log','x'),yAxis:axisOptions(ordinate('Allan deviation','°/s','Gyro').label,'log','y'),series});
  const detail=node(fig,'small',rows.some(r=>r.median_y.length)?
   'Dashed · analytical prediction. Solid · native simulation. Dots · median of 21 simulated runs per scale, before clipping and rounding.':
   'Dashed · analytical prediction only.');
  controls.before(detail);
- saveChart(node(menu,'div','','links'),chart,{chart:'Allan deviation',channel:'Gyro X',xlabel:'Averaging time (s)',ylabel:'°/s',lines},hidden);
+ saveChart(node(menu,'div','','links'),chart,{chart:'Allan deviation',channel:'Gyro X',context:'Baseline · Gyroscope X',xlabel:'Averaging time (s)',ylabel:'°/s',lines},hidden);
 }
 function tracesFor(rows,datasets,title,view,extended){
+ const identity=plotIdentity(rows,view);
  const selected=view.endsWith('XYZ')?channels.filter(c=>c.startsWith(view.split(' ')[0])):[view];
  const lines=[];
  const sources=[];
@@ -141,14 +180,14 @@ function tracesFor(rows,datasets,title,view,extended){
   const r=rows[i],f=figures.find(g=>g.title===title);
   if(!f)return;
   figure=f;
-  sources.push({...metadata,selection:key(r),...(f.prediction?{multiscale,landmarks:f.prediction.landmarks,
+  sources.push({...metadata,owner:identity.owner(r),selection:key(r),...(f.prediction?{multiscale,landmarks:f.prediction.landmarks,
    parameters:r.document,profileLabel:labelFor(r),nativeTau:f.x,nativeEstimator:'Overlapping · stride one native sample · single realization'}:{}),revision:r.document.metadata.revision,condition:r.offering.condition,
    assumptions:r.offering.description,caveats:r.offering.caveats,sources:r.citations.map(c=>c.source.url),
    controls:record(r).controls,draws:r.draws});
   selected.forEach((channel,j)=>{
    const index=rows.length===1?channels.indexOf(channel)%3:i*selected.length+j;
    const color=colors[index]||'hsl('+((index*137)%360)+',65%,35%)';
-   const label=(rows.length===1?'':displayName(r)+' · '+labelFor(r)+' · ')+channel;
+   const label=identity.label(r,channel);
    for(const trace of f.traces){
     const optional=Boolean(f.prediction&&trace.name!=='Simulated');
     if(optional&&(!extended||trace.name==='White model'))continue;
@@ -206,7 +245,7 @@ function tracesFor(rows,datasets,title,view,extended){
   });
  });
  const {xlabel,xunit,scale,units,note}=figure;
- return {chart:title,channel:view,xlabel:xlabel+' ('+xunit+')',xunit,ylabel:units[view.split(' ')[0]],scale,note,sources,lines};
+ return {chart:chartTitle(title,view),context:identity.context,channel:view,xlabel:xlabel+' ('+xunit+')',xunit,ylabel:units[view.split(' ')[0]],scale,note,sources,lines};
 }
 function saveChart(menu,chart,model,hidden){
  const {chart:title,channel,xlabel,ylabel,lines}=model;
@@ -217,15 +256,15 @@ function saveChart(menu,chart,model,hidden){
  }
  function vector(){
   const svg=new DOMParser().parseFromString(chart.renderToSVGString(),'image/svg+xml').documentElement;
-  const captions=[title+' · '+channel,...new Set(lines.filter(l=>!hidden.has(l.label)&&!hidden.has(l.name)).map(l=>l.label+' · '+l.name))];
-  const width=Math.max(chart.getWidth(),600),height=chart.getHeight()+captions.length*18+18;
+  const captions=[joinLabel(title,model.context),...new Set(lines.filter(l=>!hidden.has(l.label)&&!hidden.has(l.name)).map(l=>joinLabel(l.label,l.name)))];
+  const width=Math.max(chart.getWidth(),600,...captions.map(c=>c.length*8+24)),height=chart.getHeight()+captions.length*18+18;
   svg.setAttribute('viewBox','0 0 '+width+' '+height);
   svg.setAttribute('width',width*2);svg.setAttribute('height',height*2);
   captions.forEach((text,i)=>{
    const t=document.createElementNS(svg.namespaceURI,'text');
    t.setAttribute('x','12');t.setAttribute('y',chart.getHeight()+18*(i+1));t.setAttribute('font-size',12);
    t.setAttribute('font-family','sans-serif');
-   t.setAttribute('fill',lines.find(l=>text===l.label+' · '+l.name)?.color||'#172e3b');
+   t.setAttribute('fill',lines.find(l=>text===joinLabel(l.label,l.name))?.color||'#172e3b');
    t.textContent=text;svg.append(t);
   });
   return new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'});
@@ -270,6 +309,8 @@ function displayPoints(points,extent,width){
 }
 function renderFigure(box,model,visibility){
  const {lines,xlabel,ylabel,xunit,scale,chart:title}=model;
+ const yDisplay=ordinate(title,ylabel,model.channel);
+ if(yDisplay.factor!==1)model.display=yDisplay;
  const row=node(box,'div','','row');node(row,'h3',title);
  const actions=node(row,'div','','links');
  expandControl(actions,box,title);
@@ -277,7 +318,7 @@ function renderFigure(box,model,visibility){
  menu.firstChild.setAttribute('aria-label',title+' options and downloads');
  const tools=node(menu,'div','','links');
  const host=node(box,'div','','chartHost');
- host.setAttribute('role','img');host.setAttribute('aria-label',title+' · '+model.channel+' · '+ylabel+' versus '+xlabel+' · '+scale+' axes');
+ host.setAttribute('role','img');host.setAttribute('aria-label',joinLabel(title,model.context,yDisplay.label)+' versus '+xlabel+' · '+scale+' axes');
  const chart=chartInstance(host),hidden=new Set(['Low assumption','High assumption']);
  const allan=title.startsWith('Allan');
  const keys=new Set(lines.map(l=>l.label));
@@ -287,7 +328,7 @@ function renderFigure(box,model,visibility){
   return a.profile===b.profile&&a.name===b.name&&a.y.length===b.y.length&&a.y.every((y,i)=>y===b.y[i]);
  }
  for(const l of lines)if(l.optional)hidden.add(l.name);
- const points=lines.map(l=>l.x.map((x,i)=>[x,l.y[i]]));
+ const points=lines.map(l=>l.x.map((x,i)=>[x,l.y[i]==null?null:l.y[i]*yDisplay.factor]));
  const log=scale==='log';
  const positive=([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&(!log||x>0&&y>0);
  const valid=points.map(values=>values.map(p=>positive(p)?p:null));
@@ -310,7 +351,7 @@ function renderFigure(box,model,visibility){
    // Draw intervals at the sampled τ only. Adjacent scales are independent.
    if(l.name==='Simulation P90'){
     const low=lines.find(r=>r.label===l.label&&r.name==='Simulation P10');
-    return [{name:label+' · Simulation P10–P90',type:'custom',color:l.color,
+    return [{name:joinLabel(label,'Simulation P10–P90'),type:'custom',color:l.color,
      encode:{x:0,y:[1,2]},clip:true,
      data:l.x.flatMap((x,j)=>low.y[j]>0?[[x,low.y[j],l.y[j]]]:[]),
      renderItem:(_,api)=>{
@@ -321,7 +362,7 @@ function renderFigure(box,model,visibility){
    }
    const extent=zoom.map(z=>xmin+(xmax-xmin)*z/100);
    const data=!log&&l.name==='Simulated'?displayPoints(points[i],extent,host.clientWidth):valid[i];
-   return [{name:label+' · '+l.name,type:l.markers?'scatter':'line',symbol:l.published?'diamond':'circle',symbolSize:l.published?7:4,showSymbol:false,connectNulls:false,
+   return [{name:joinLabel(label,l.name),type:l.markers?'scatter':'line',symbol:l.published?'diamond':'circle',symbolSize:l.published?7:4,showSymbol:false,connectNulls:false,
     color:l.color,lineStyle:{type:l.dash,width:l.component?1.4:l.dash==='solid'?1.6:2.2},data}];
   }).flat();
   return visible;
@@ -334,11 +375,11 @@ function renderFigure(box,model,visibility){
   empty.textContent=available?'':!lines.length?'No full-scale range configured.':!traces.length?'Select a legend entry to show a series.':'No positive values on logarithmic axes.';
   if(!available){chart.clear();return}
   chart.resize();
-  const x=axisOptions(xlabel,scale,'x'),y=axisOptions(ylabel,scale,'y');
+  const x=axisOptions(xlabel,scale,'x'),y=axisOptions(yDisplay.label,scale,'y');
   x.min=xmin;x.max=xmax;
   const tooltip={trigger:'axis',confine:true,renderMode:'richText',axisPointer:crosshair(),
    formatter:items=>items.filter(p=>p.value&&p.value.length>=2).map(p=>p.seriesName+'\n'+
-    numberLabel(p.value[0])+' '+xunit+'  ·  '+numberLabel(p.value[1])+(p.value.length===3?'–'+numberLabel(p.value[2]):'')+' '+ylabel).join('\n'),
+    numberLabel(p.value[0])+' '+xunit+'  ·  '+numberLabel(p.value[1])+(p.value.length===3?'–'+numberLabel(p.value[2]):'')+' '+yDisplay.unit).join('\n'),
    textStyle:{fontSize:11}};
   chart.setOption({animation:false,grid:{left:75,right:20,top:18,bottom:51},
    tooltip,xAxis:x,yAxis:y,series:traces,
@@ -424,9 +465,12 @@ function renderFigure(box,model,visibility){
   const labels=new Set();
   for(const s of model.sources){
    for(const [key,marks] of Object.entries(s.landmarks)){
-    if(!lines.some(l=>l.profile===s.selection&&l.channel===key&&l.name==='Analytical prediction'))continue;
+    const prediction=lines.find(l=>l.profile===s.selection&&l.channel===key&&l.name==='Analytical prediction');
+    if(!prediction)continue;
     const label=marks.map(m=>m.label.replace('White model','White noise')+' ≈ '+numberLabel(m.seconds)+' s').join(' · ');
-    if(label)labels.add((model.sources.length>1?s.device+' · '+s.profileLabel+' · ':'')+(identical?'':key+' · ')+label);
+    const common=shared.some(l=>l!==prediction&&sameReference(l,prediction));
+    const owner=common?s.owner:prediction.label;
+    if(label)labels.add(joinLabel(owner,label));
    }
   }
   for(const text of labels)node(box,'small',text);
@@ -450,6 +494,7 @@ function renderFigure(box,model,visibility){
   node(notes,'small','Each scale preserves the native additive state and block average covariance. Constant startup bias cancels. Peaks and minima are grid estimates. Arrows mark changes in the largest modeled contribution.');
  }
  node(notes,'small',model.note);
+ if(model.display)node(notes,'small','CSV and arrays retain '+ylabel+'. Display uses 1 g = 9.80665 m/s².');
  if(log)node(notes,'small','Nonpositive coordinates are omitted from the log plot and retained in numerical exports.');
  node(notes,'small','Ctrl + wheel or pinch to zoom. Drag to pan. CSV and arrays include all points for the selected channels.');
  for(const basis of new Set(lines.map(l=>l.basis)))node(notes,'small',basis);
@@ -503,6 +548,7 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
   if(shared)options.querySelector('summary').after(label);
   else controls.insertBefore(label,options);
   axisNote.replaceChildren();
+  if(rows.length>1)node(axisNote,'strong',plotIdentity(rows,plotView).context+' — ');
   summaries.forEach(({configured,different},i)=>{
    if(shared&&i)return;
    const prefix=rows.length>1&&!shared?displayName(rows[i])+' · ':'';
@@ -510,7 +556,7 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
    const model=configured?'The selected model uses axis-specific parameters.':shared&&rows.length>1?'Each model uses the same parameters across its axes.':'The model uses the same parameters for X, Y and Z.';
    node(axisNote,'span',prefix+spec+model+' ');
   });
-  if(shared)node(axisNote,'span',axis==='XYZ'?'Separate simulation draws can differ.':'Showing '+axis+' as a representative axis. See Chart options for other axes.');
+  if(shared)node(axisNote,'span',axis==='XYZ'?'Separate simulation draws can differ.':(rows.length===1?'Showing '+axis+' as a representative axis. ':'')+'See Chart options for other axes.');
   const figure=rows.length===1&&studies[rows[0].identity.name]?.fits[sensor==='Gyro'?'gyro':'accel']?.figure;
   if(figure&&!figure.values.unspecified)node(axisNote,'span',' Diamonds show the manufacturer’s observations for each selected axis.');
  }
@@ -549,7 +595,7 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
   choices.forEach((title,i)=>{
    const box=node(i<4?grid:extra,'div','','plot');
    box.dataset.title=title;if(!i)box.classList.add('principal');
-   node(box,'h3',title);observer.observe(box);
+   node(box,'h3',chartTitle(title,plotView));observer.observe(box);
   });
  }
 

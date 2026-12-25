@@ -790,7 +790,8 @@ function sourceChart(panel,slot,group,sensor,family,trials){
   const first=group[0];
   const host=node(slot,'div','','chartHost');
   host.setAttribute('role','img');
-  host.setAttribute('aria-label',sensor+' · '+first.edition+' · '+first.unit+' versus '+first.x_unit);
+  const quantity=family||first.unit==='°/s'?ordinate('Allan deviation',first.unit,sensor).label:'Gain error ('+first.unit+')';
+  host.setAttribute('aria-label',sensor+' · '+first.edition+' · '+quantity+' versus '+first.x_unit);
   panel.addEventListener('toggle',function render(){
    if(!panel.open)return;
    panel.removeEventListener('toggle',render);
@@ -807,7 +808,7 @@ function sourceChart(panel,slot,group,sensor,family,trials){
    chartInstance(host).setOption({animation:false,color:colors,grid:{left:76,right:22,top:35,bottom:52},
     legend:{type:"scroll",show:series.length>1,top:0,bottom:"auto"},series,
     xAxis:axisOptions(family?'Averaging time ('+first.x_unit+')':first.temperature+' (°C)',scale,'x'),
-    yAxis:axisOptions(first.unit,scale,'y'),tooltip:{trigger:'axis',renderMode:'richText',confine:true,axisPointer:crosshair(),
+    yAxis:axisOptions(quantity,scale,'y'),tooltip:{trigger:'axis',renderMode:'richText',confine:true,axisPointer:crosshair(),
      formatter:items=>items.map(a=>a.seriesName+' · '+numberLabel(a.value[0])+' '+first.x_unit+' → '+numberLabel(a.value[1])+' '+first.unit).join('\n')}});
   });
 }
@@ -1407,7 +1408,11 @@ function comparison(box,ids){
  check.onchange=()=>{update(rows,true);fill()};
  fill();
  const response=section(box,'Model response');
- for(const r of rows)node(response,'small',displayName(r)+' · '+labelFor(r)+' · '+coverageLabel(r));
+ const {owner}=plotIdentity(rows,plotView);
+ for(const group of groups(rows,coverageLabel)){
+  const names=group.length===rows.length?'':group.map(owner).join(', ');
+  node(response,'small',joinLabel(names,coverageLabel(group[0])));
+ }
  plotPanel(response,rows);
 }
 function methodology(box,target){

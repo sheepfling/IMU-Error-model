@@ -50,9 +50,13 @@ function experiment(parent,id,preview=false){
    const component=name=>id==='analysis'&&!['Combined','Simulation'].includes(name);
    charts=plots.map((p,index)=>{
     const slot=node(panel,'div','');
-    if(id==='analysis'&&!preview)node(slot,'h3',index?settings.Spectrum==='PSD'?'Power spectral density':'Amplitude spectral density':'Allan deviation');
+    const title=id==='analysis'?(index?settings.Spectrum==='PSD'?'Power spectral density':'Amplitude spectral density':'Allan deviation'):'';
+    if(title&&!preview)node(slot,'h3',title);
+    const raw=p.unit==='Allan deviation (rad/s)'?'rad/s':p.unit;
+    const yDisplay=title||['°/s','rad/s','m/s²'].includes(raw)?ordinate(title,raw,raw==='m/s²'?'Accel':'Gyro'):
+     {label:raw==='rad'?'Angle (rad)':raw,unit:raw};
     const host=node(slot,'div','',preview?'chartHost previewChart':'chartHost');
-    host.setAttribute('role','img');host.setAttribute('aria-label',p.unit+' versus '+p.xlabel+' · '+Object.keys(p.lines).join(', '));
+    host.setAttribute('role','img');host.setAttribute('aria-label',joinLabel(title,yDisplay.label)+' versus '+p.xlabel+' · '+Object.keys(p.lines).join(', '));
     const chart=chartInstance(host);
     const vector=id==='frames',fixed=vector||p.scatter;
     const axis=(label,side)=>({...axisOptions(label,p.log?'log':'linear',side),...(vector&&side==='y'?{nameGap:34}:{}),...(fixed?{min:vector?-1.1:-4,max:vector?1.1:4}:{})});
@@ -70,9 +74,9 @@ function experiment(parent,id,preview=false){
      series.unshift({type:'line',silent:true,showSymbol:false,data:current.mount_outline,
       lineStyle:{color:'#617187',width:1.5,type:'dashed'},tooltip:{show:false}});
     }
-    chart.setOption({animation:false,grid:vector?{left:54,right:26,top:22,bottom:58}:{left:73,right:22,top:18,bottom:51},xAxis:{...axis(p.xlabel,'x'),...(p.log?{min:'dataMin',max:'dataMax'}:{})},yAxis:{...axis(p.unit,'y'),...(id==='analysis'&&!index?{min:'dataMin',max:'dataMax'}:{})},
+    chart.setOption({animation:false,grid:vector?{left:54,right:26,top:22,bottom:58}:{left:73,right:22,top:18,bottom:51},xAxis:{...axis(p.xlabel,'x'),...(p.log?{min:'dataMin',max:'dataMax'}:{})},yAxis:{...axis(yDisplay.label,'y'),...(id==='analysis'&&!index?{min:'dataMin',max:'dataMax'}:{})},
      tooltip:{trigger:fixed?'item':'axis',renderMode:'richText',confine:true,axisPointer:crosshair(),
-      formatter:items=>[items].flat().map(a=>a.seriesName+' · '+p.xlabel+' '+numberLabel(a.value[0])+' → '+numberLabel(a.value[1])+' '+p.unit).join('\n')},
+      formatter:items=>[items].flat().map(a=>a.seriesName+' · '+p.xlabel+' '+numberLabel(a.value[0])+' → '+numberLabel(a.value[1])+' '+yDisplay.unit).join('\n')},
      legend:{show:false},series,dataZoom:fixed?[]:[{type:'inside',zoomOnMouseWheel:'ctrl',preventDefaultMouseMove:false}]});
     return chart;
    });

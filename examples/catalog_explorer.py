@@ -20,12 +20,14 @@ from imu_error_model.quantities import Specification
 
 
 if __package__:
+    from .calibration import qualification as calibration_checks
     from .catalog_experiments import experiments
     from .catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
     from .cat_specs import ASSEMBLIES, GS520Sheet
     from .qualify_catalog import OUTPUT, Run
     from .source_review import Inspection, PublicCheck, registers
 else:
+    from calibration import qualification as calibration_checks
     from catalog_experiments import experiments
     from catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
     from cat_specs import ASSEMBLIES, GS520Sheet
@@ -418,6 +420,10 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
         "alternatePages": supplemental("alternate_pages"),
         "studies": figure_studies(),
         "research": research_notes(),
+        "calibrations": {
+            name: {key: [item.model_dump() for item in items] for key, items in profiles.items()}
+            for name, profiles in calibration_checks().items()
+        },
         "datasetDir": dataset_dir.name if dataset_dir else None,
         "local": local_pdfs(Path("artifacts/source-pdfs")) if dataset_dir else [],
         "devices": [pack_device(device) for device in device_records(rows)],

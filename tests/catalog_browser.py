@@ -253,6 +253,20 @@ def check(path: Path, channel: str | None) -> None:
         ####
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth") == 390
+        page.goto(path.resolve().as_uri() + "#/device/hg4930ca51")
+        checks = page.get_by_text("Calibration evidence and sensitivity", exact=True)
+        checks.click()
+        assert "Factory fresh · grade C" in checks.locator("..").inner_text()
+        page.locator("#model select").first.select_option("Ten year table")
+        page.wait_for_url("**/ten_year?model")
+        checks.click()
+        assert "Full life (10 years) · grade C" in checks.locator("..").inner_text()
+        assert page.evaluate("document.documentElement.scrollWidth") == 390
+        with page.expect_download() as calibration:
+            page.get_by_text("Export calibration checks", exact=True).click()
+        ####
+        exported = json.loads(calibration.value.path().read_text())
+        assert exported["profile"] == "ten_year" and exported["rows"][0]["value"] == 600
         paths = [f"/device/{d.name}/{name}" for d in devices for name in d.profiles]
         result = page.evaluate(
             """async paths => {

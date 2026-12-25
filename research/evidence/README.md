@@ -54,3 +54,63 @@ replay. Existing catalog capture checks remain separate.
 No time constants, process distributions, clipping behavior or independent
 axis performance are inferred from this import. Dataset leads and proposed
 changes remain research items.
+
+## Calibration review
+
+Run `python -m examples.calibration` to regenerate the [review matrix](calibration.csv).
+The catalog invokes the same Python function at build time. Open **Detailed
+specifications** and **Calibration evidence and sensitivity** on a reviewed
+device. Choose a profile to see the applicable source conditions and export
+the individual checks. The raw research register remains unchanged.
+
+The matrix covers 34 devices and 65 profile selections. Its 461 rows include
+repeated specifications when different profiles share hardware. The 113 gain
+checks each exercise both signs in the production rate transformation with
+all other effects off. Positive inputs are 1 °/s or 1 g, converted to SI
+before applying the gain. Output errors are in rad/s or m/s². These are
+sensitivity calculations, with no probability assigned to either sign.
+The normalized columns convert units without asserting that the simulator
+has a matching coefficient. Empty error columns indicate no applicable
+gain check.
+
+### Decisions by family
+
+- HG4930 uses N61-3380-000-000, page 2, with separate grade and lifetime
+  columns. The source specifies gyro repeatability and acceleration accuracy.
+  Static gyro scale sensitivity to acceleration is separate from fixed gain.
+  The existing mapping to grades covers nine configurations. It does not
+  extend to the three S-Class configurations.
+
+- HG1120 uses the July 2017 tables on pages 5–7. The retrieved PDF matches
+  the h1120m digest in the register. The acceleration linearity row prints
+  percent of full scale alongside a conflicting units column. Preserve the
+  stated test conditions and leave the radial coefficient disabled.
+  HG1930 retains historical grade evidence with unresolved applicability.
+  HG9900 nominal uses the positive boundaries of strict limits as stress
+  cases. No individual calibration is established by these bounds.
+
+- ADIS16500, ADIS16501, ADIS16505 and ADIS16507 distinguish error over
+  temperature from repeatability. The ADIS16575/76/77 values use the
+  checked Rev. 0 PDF, pages 4–7. The supplementary register cites a
+  different revision. No equivalence between editions is assumed.
+
+- Pulse uses each configuration’s performance table. On Pulse-80 the
+  current Box and OEM tables agree. Earlier brochures remain available
+  separately. Pulse-40 V1 nominal retains its existing positive gain and
+  radial assumptions. Other profiles do not inherit those settings.
+
+### Why there are no new baseline coefficients
+
+For a single-axis stimulus at fraction f of range, the isolated radial term
+produces an error of k × f³ relative to full scale. Setting k to the
+ADIS16576-2 gyro full-scale figure of 0.45% would give 0.05625% at half
+scale. The table gives 0.035% against a best-fit line. The reference
+lines differ, so this comparison illustrates the risk of direct substitution.
+Fitting would require signed residuals and the reference-line procedure.
+
+A rigid reset rotation preserves angles between axes. Non-orthogonality
+cannot be reproduced by that rotation. A package alignment magnitude alone
+does not establish a distribution over the three rotation components.
+Scale repeatability gives no fixed gain sign. Temperature-span errors give
+no signed coefficient per degree. These distinctions also apply to the
+hardware evidence shown alongside white-noise-only profiles.

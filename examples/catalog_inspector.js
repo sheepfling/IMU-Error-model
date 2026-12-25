@@ -713,6 +713,51 @@ function sourceNotes(box,id){
   id.startsWith('ADIS16505-')?'The gyro noise density rows on page 4 of Rev C do not align clearly with the ordering suffixes. The catalog therefore uses the published random walks and omits a direct density profile.':'');
  if(text)node(box,'p',text,'explain');
 }
+function calibrationEvidence(box,r){
+ const id=r.identity.name,profile=r.offering.profile;
+ const rows=calibrations[id]?.[profile];
+ if(!rows?.length)return;
+ const panel=fold(box,'Calibration evidence and sensitivity');
+ const active=[];
+ for(const [name,a] of [['Gyro',r.document.gyroscope],['Accel',r.document.accelerometer]]){
+  for(const [label,key] of [['fixed gain','scale_factor'],['radial gain','nonlinear_factor']]){
+   const v=a[key];
+   if(v)active.push(name+' '+label+' '+numberLabel(v*1e6)+' ppm');
+  }
+ }
+ node(panel,'p',profileLabel(r)+' · '+(active.length?active.join(' · ')+'. These signed settings are assumptions.':'Fixed and radial gain errors are disabled.')+' Reset rotation is disabled.');
+ if(id.startsWith('hg4930'))node(panel,'p','The grade table distinguishes gyro scale repeatability from accelerometer scale accuracy. A repeatability figure describes variation across calibrations.');
+ if(id.startsWith('sbg_pulse_80'))node(panel,'p','The current SBG performance table takes precedence here. Separate preliminary brochure values remain in Supplementary research.');
+ if(id.startsWith('hg1930'))node(panel,'p','These are historical family figures. Confirm the hardware configuration before using them for a specific unit.');
+ if(id.startsWith('ADIS1657'))node(panel,'p','These values come from the archived Rev. 0. Half-scale and full-scale errors refer to a fitted straight line. A single radial gain cannot be read directly from either value.');
+ const table=tableHead(panel,['Channel','Characteristic','Source value','Conditions','Model interpretation']);
+ const refs=new Map();
+ for(const row of rows){
+  if(!refs.has(row.url))refs.set(row.url,{title:row.source,index:refs.size+1});
+  const tr=node(table,'tr','');
+  node(tr,'td',row.channel);
+  node(tr,'th',row.quantity);
+  node(tr,'td',(row.quantity==='Scale limit'?'< ':'')+numberLabel(row.value)+' '+row.unit).sortKey=row.value;
+  node(tr,'td',row.condition+' ['+refs.get(row.url).index+']');
+  node(tr,'td',row.interpretation);
+ }
+ for(const [url,ref] of refs)link(node(panel,'p',''),url,'['+ref.index+'] '+ref.title+' ↗');
+ const trials=rows.filter(v=>v.stimulus);
+ if(trials.length){
+  node(panel,'h4','Gain sensitivity');
+  node(panel,'p','Each test applies the specified magnitude once with each sign. All other errors are off. The results illustrate sensitivity and do not estimate the calibration of a particular unit.');
+  const body=tableHead(panel,['Channel','Positive input','Gain magnitude','Error at negative gain','Error at positive gain']);
+  for(const v of trials){
+   const tr=node(body,'tr','');
+   node(tr,'th',v.channel);
+   node(tr,'td',v.stimulus);
+   node(tr,'td',numberLabel(v.normalized*1e6)+' ppm');
+   for(const error of [v.negative_error,v.positive_error])node(tr,'td',numberLabel(error)+' '+v.error_unit).sortKey=error;
+  }
+ }
+ node(panel,'button','Export calibration checks').onclick=()=>download({device:id,profile,rows},id+'-'+profile+'-calibration.json');
+}
+
 function researchNotes(box,id){
  const records=research.devices[id];
  if(!records)return;
@@ -722,7 +767,8 @@ function researchNotes(box,id){
  const body=tableHead(panel,['Parameter','Reported value','Conditions and notes','Evidence']);
  for(const r of records){
   const tr=node(body,'tr','');
-  node(tr,'th',human(r.parameter));
+  const term=r.source_id==='h4930'&&r.parameter==='gyro_scale_accuracy'?'Gyro scale repeatability (corrected label)':human(r.parameter);
+  node(tr,'th',term);
   const value=Array.isArray(r.value)?r.value.map(v=>v??'Unknown').join(' / '):r.value;
   const cell=node(tr,'td',value==null?'Unknown':value+' '+r.unit);
   if(r.axis!=='all/unspecified')node(cell,'small',r.axis);
@@ -851,6 +897,7 @@ function devicePage(box,r){
  advanced(model,r);
  const more=section(box,'Detailed specifications');
  rangeVariants(more,r);
+ calibrationEvidence(more,r);
  if(a){
   const assemblyNotes={
    '333-8538':'The listing specifies CAN. It does not identify the higher-level protocol.',
@@ -889,7 +936,7 @@ function devicePage(box,r){
  if(source){
   node(more,'p',[human(source.condition),source.temperature_bounds_c&&source.temperature_bounds_c.join(' to ')+' °C',
    'Walk ('+source.walk_statistic+') · '+source.arw_deg_sqrt_h+' °/√h and '+source.vrw+' '+source.vrw_unit,
-   'Bias · '+source.bias_statistic,source.method,source.calibration].filter(Boolean).join(' · '));
+   'Bias · '+source.bias_statistic,source.method].filter(Boolean).join(' · '));
   if(source.vrw_unit==='ft/s/√h')node(more,'small','Velocity random walk converts from ft/s/√h to m/s/√h by multiplying by 0.3048.');
  }
  if(a?.part==='470-4959'){

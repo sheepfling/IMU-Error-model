@@ -240,7 +240,7 @@ IMU Error Model Catalog</a>
 async function start(){
 const bytes=Uint8Array.from(atob('/*DATA*/'),c=>c.charCodeAt(0));
 const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-const {research,studies,devices,assemblies,gs520,local,editions,alternatePages,datasetDir,familyWalk}=await new Response(stream).json();
+const {calibrations,research,studies,devices,assemblies,gs520,local,editions,alternatePages,datasetDir,familyWalk}=await new Response(stream).json();
 const el=id=>document.getElementById(id);
 const records=new Map(devices.map(d=>[d.identity.name,d]));
 const record=r=>records.get(r.identity.name);

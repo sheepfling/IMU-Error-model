@@ -408,7 +408,7 @@ function feature(box){
  if(!rows.length)return;
  const fig=node(box,'figure','');
  node(fig,'h3','Gyroscope Allan deviation');
- node(fig,'small',(rows[0].curves?'Stationary simulation':'Analytical white noise')+' · X axis · log scales');
+ node(fig,'small','Baseline predictions · X axis · independent additive terms');
  previewChart(fig,rows);
 }
 function walkRanges(box,rows,individual){
@@ -654,6 +654,11 @@ function modelNotes(box,r){
   const p=node(box,'p','');
   node(p,'strong',title+' · ');p.append(text);
  }
+ if(id.startsWith('hg1930')){
+  note('Walk limits','Honeywell labels both tables as maximum walk coefficients. The typical table covers the full operating temperature range. Both catalog profiles isolate the white contribution.');
+  if(!baselineSelected&&id!=='hg1930aa50')note('Pitch and yaw','The printed standard table gives 0.125 °/√h on roll and 0.09 °/√h on pitch and yaw. The raised 5 identifies the pitch and yaw footnote.');
+  note('Bias','Repeatability includes thermal and tumble-test residuals. The published instability coefficient alone cannot determine a correlation time or flicker band. Neither bias term is simulated here.');
+ }
  if(id==='ICM-42688-P'){
   if(baselineSelected){
    note('Accelerometer noise','At 25 °C and 10 Hz, DS-000347 Rev 1.8 gives 65 µg/√Hz on X and Y and 70 µg/√Hz on Z. Both profiles use these values. The baseline also includes bias and calibration errors.');
@@ -780,6 +785,19 @@ function devicePage(box,r){
   };
   node(more,'p',assemblyNotes[a.part]||a.note);
  }
+ if(i.name.startsWith('hg1930')){
+  const grade=i.name.slice(6,7).toUpperCase(),index='ABC'.indexOf(grade);
+  node(more,'h3','HG1930 configuration evidence');
+  node(more,'p','The 2015 family table lists ±30 g and ±1,000 °/s. Honeywell also offers configuration-dependent ranges. Both profiles leave clipping disabled. The catalog uses 100 Hz guidance output. A 600 Hz control mode is also documented.');
+  node(more,'p','Historical 1σ repeatability · gyro '+[1000,800,600][index]+' ppm · accelerometer '+[1000,1000,750][index]+' ppm. Non-orthogonality '+[750,750,500][index]+' µrad on both triads. A fixed gain and a rigid mounting rotation would represent different errors.');
+  link(more,'https://insidegnss.com/assets/webinar/201512/Inside-GNSS_Case-Studies-in-GNSS-INS-Integration_20151215.pdf#page=15','Case Studies in GNSS/INS Integration · p. 15 ↗');
+  node(more,'p','The printed December 2018 brochure (N61-1637-001-002) takes precedence over the family page’s 0.095 °/√h pitch and yaw entry. The cause of the discrepancy is unconfirmed.');
+  link(more,'https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1930-inertial-measurement-unit','Honeywell family listing ↗');
+  if(grade==='C'){
+   node(more,'p','NovAtel confirms these ranges and 100 Hz raw output for its CA50 integration. The ungraded Honeywell web figures of 0.025 °/h and 0.05 mg differ from the CA50 typical gyro instability of 0.25 °/h and acceleration repeatability of 0.5 mg.');
+   link(more,'https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/OEM-HG1930/OEM-HG1930.pdf#page=2','OEM-HG1930 · CA50 configuration, p. 2 ↗');
+  }
+ }
  if(i.name==='hg9900')node(more,'p','The available documentation identifies the HG9900 but does not establish the ordering suffix for this estimate.');
  const audit=fold(more,'Model revision and research notes');
  node(audit,'small',r.document.metadata.revision+' · '+r.offering.profile);
@@ -872,6 +890,16 @@ function collection(box,rows,isFamily){
     node(node(line,'div',''),'span','','rangeScale').style.width=100*values[j]/peak+'%';
     node(line,'b',fmt(values[j]));
    });
+  }
+  if(family(first)==='hg1930'){
+   node(intro,'p','These suffixes identify performance grades. The standard BA50 and CA50 walk limits coincide, while their published bias limits differ. The two white-noise profiles cannot reproduce that bias difference.');
+   anchor(intro,'Compare standard limits →','#/compare/'+rows.map(r=>record(r).profiles.find(p=>p.offering.profile==='standard')).map(selectionId).join('/'));
+  }
+  const modeled=rows.filter(r=>r.preview_y.some(y=>y>0));
+  if(modeled.length>1){
+   node(intro,'h3','Gyroscope Allan deviation');
+   node(intro,'small','X axis · baseline additive predictions. Identical inputs overlap. '+(rows.some(isProxy)?'Includes GS520 proxies.':''));
+   previewChart(node(intro,'figure',''),modeled);
   }
   node(intro,'h3','Hardware variants');
   familyComparison(intro,rows);

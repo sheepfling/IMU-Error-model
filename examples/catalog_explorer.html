@@ -216,6 +216,9 @@ footer{padding:25px 0;margin-top:20px;border-top:1px solid var(--line);font-size
 .variants th,.variants td:first-child{overflow-wrap:normal}
 .reader [tabindex="-1"]:focus{outline:none}
 @media(min-width:960px) and (max-width:1160px){.scroll:has(.list){overflow-x:auto}}
+.principal{grid-column:1/-1}.principal .chartHost{height:clamp(290px,32vw,410px)}
+.principal small{margin:5px 0}.principal .legend{flex-wrap:wrap}
+.plots>.plot:last-child:nth-child(even){grid-column:1/-1}
 </style>
 <header><div class="wrap"><a class="brand" href="#/catalog">
 <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#00695c" stroke-width="2"><path d="M16 2 29 9v14l-13 7L3 23V9zM3 9l13 7 13-7M16 16v14"/><path d="M9 6l14 7v7" opacity=".55"/></svg>

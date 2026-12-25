@@ -64,39 +64,52 @@ function previewChart(fig,rows){
    formatter:items=>items.map(p=>p.seriesName+' · '+numberLabel(p.value[0])+' s · '+numberLabel(p.value[1])+' °/s').join('\n'),
    axisPointer:crosshair()},
   xAxis:axisOptions('Averaging time (s)','log','x'),yAxis:axisOptions('°/s','log','y'),
-  series:rows.map((r,i)=>({name:displayName(r),type:'line',color:colors[i],showSymbol:false,
+  series:rows.map((r,i)=>({name:displayName(r),type:'line',color:colors[i%colors.length],showSymbol:false,
    data:r.preview_x.map((x,j)=>[x,r.preview_y[j]]).filter(([x,y])=>x>0&&y>0)}))});
  const legend=node(fig,'figcaption','','links');
- rows.forEach((r,i)=>anchor(legend,'━ '+displayName(r),deviceUrl(r)).style.color=colors[i]);
+ rows.forEach((r,i)=>anchor(legend,'━ '+displayName(r),deviceUrl(r)).style.color=colors[i%colors.length]);
 }
 function tracesFor(rows,datasets,title,view,extended){
  const selected=view.endsWith('XYZ')?channels.filter(c=>c.startsWith(view.split(' ')[0])):[view];
  const lines=[];
  const sources=[];
  let figure;
- datasets.forEach(({figures,...metadata},i)=>{
+ datasets.forEach(({figures,multiscale,...metadata},i)=>{
   const r=rows[i],f=figures.find(g=>g.title===title);
   if(!f)return;
   figure=f;
-  sources.push({...metadata,revision:r.document.metadata.revision,condition:r.offering.condition,
+  sources.push({...metadata,...(f.prediction?{multiscale,landmarks:f.prediction.landmarks,
+   parameters:r.document,nativeEstimator:'Overlapping · stride one native sample · single realization'}:{}),revision:r.document.metadata.revision,condition:r.offering.condition,
    assumptions:r.offering.description,caveats:r.offering.caveats,sources:r.citations.map(c=>c.source.url),
    controls:record(r).controls,draws:r.draws});
   selected.forEach((channel,j)=>{
    const index=rows.length===1?channels.indexOf(channel)%3:i*selected.length+j;
    const color=colors[index]||'hsl('+((index*137)%360)+',65%,35%)';
    const label=(rows.length===1?'':displayName(r)+' · '+labelFor(r)+' · ')+channel;
-   if(extended&&f.prediction?.values[channel]){
-    lines.push({profile:key(r),channel,label,color,dash:'dashed',name:'Additive prediction',
-     basis:'Continuous independent white, drift and finite-band flicker terms before clipping and quantization. Paper §6.2–6.3.',
-     x:f.prediction.tau,y:f.prediction.values[channel]});
-   }
    for(const trace of f.traces){
-    if(extended&&f.prediction?.values[channel]&&trace.name!=='Simulated')continue;
+    const optional=extended&&f.prediction?.values[channel]&&trace.name!=='Simulated';
+    if(optional&&trace.name==='White model')continue;
     const y=trace.values[channel];
     if(!y)continue;
     const dash=trace.name==='From published walk'?'dotted':trace.name==='White model'||trace.name.endsWith('assumption')?'dashed':'solid';
-    lines.push({profile:key(r),channel,label,color,dash,name:trace.name,basis:trace.basis,x:f.x,y});
+    lines.push({profile:key(r),channel,label,color,dash,name:trace.name,basis:trace.basis,x:f.x,y,optional});
    }
+   const prediction=f.prediction;
+   if(!extended||!prediction?.values[channel])return;
+   const common={profile:key(r),channel,label,color};
+   const analytic={...common,color:rows.length===1&&selected.length===1?'#344250':color,dash:'dashed',x:prediction.tau,
+    basis:'Continuous independent additive processes before clipping and rounding · paper §6.2–6.3.'};
+   lines.push({...analytic,name:'Additive prediction',y:prediction.values[channel]});
+   const samples=multiscale?.[title==='Allan variance'?'variance':'deviation'][channel];
+   if(samples){
+    for(const [idx,name] of [[1,'Block median'],[0,'Block P10'],[2,'Block P90']]){
+     lines.push({...common,name,color:rows.length===1&&selected.length===1?(idx===1?'#245abb':'#925111'):color,dash:'dotted',markers:true,optional:idx!==1,x:multiscale.tau,y:samples[idx],basis:multiscale.scope});
+    }
+   }
+   const terms=Object.entries(prediction.components[channel]);
+   if(terms.length>1)terms.forEach(([name,y],t)=>{
+    lines.push({...analytic,name,y,optional:true,color:rows.length===1&&selected.length===1?colors[(t+2)%colors.length]:color});
+   });
   });
  });
  const {xlabel,xunit,scale,units,note}=figure;
@@ -180,6 +193,7 @@ function renderFigure(box,model,shared){
   });
   for(const key of shared.hidden)hidden.add(key);
  }
+ for(const l of lines)if(l.optional)hidden.add(l.name);
  const points=lines.map(l=>l.x.map((x,i)=>[x,l.y[i]]));
  const log=scale==='log';
  const positive=([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&(!log||x>0&&y>0);
@@ -194,7 +208,7 @@ function renderFigure(box,model,shared){
    if(hidden.has(l.name)||hidden.has(l.label))return [];
    const extent=zoom.map(z=>xmin+(xmax-xmin)*z/100);
    const data=!log&&l.name==='Simulated'?displayPoints(points[i],extent,host.clientWidth):valid[i];
-   return [{name:l.label+' · '+l.name,type:'line',showSymbol:false,connectNulls:false,
+   return [{name:l.label+' · '+l.name,type:l.markers?'scatter':'line',symbolSize:4,showSymbol:false,connectNulls:false,
     color:l.color,lineStyle:{type:l.dash,width:l.dash==='solid'?1.6:2.2},data}];
   }).flat();
   return visible;
@@ -252,11 +266,12 @@ function renderFigure(box,model,shared){
    }
    continue;
   }
-  const legend=node(box,'div','','legend axes');
+   const legend=node(box,'div','','legend axes');
+  const more=field==='name'&&lines.some(l=>l.optional)?node(fold(box,'Components and run spread'),'div','','legend axes'):null;
   for(const key of keys){
    const line=lines.find(l=>l[field]===key);
-   const button=node(legend,'button',(field==='name'?styles[line.dash]:'━')+' '+key);
-   if(field==='label')button.style.color=line.color;
+   const button=node(more&&line.optional?more:legend,'button',(field==='name'?styles[line.dash]:'━')+' '+key);
+   if(field==='label'||line.optional||line.markers)button.style.color=line.color;
    button.setAttribute('aria-pressed',String(!hidden.has(key)));
    button.onclick=()=>{
     if(hidden.has(key))hidden.delete(key);else hidden.add(key);
@@ -265,7 +280,23 @@ function renderFigure(box,model,shared){
   }
  }
 
+ if(lines.some(l=>l.name==='Additive prediction')){
+  const active=new Set(lines.map(l=>l.channel));
+  if(lines.some(l=>l.markers))node(box,'small','Solid · one native run. Dots · median of '+model.sources.find(s=>s.multiscale).multiscale.runs+' runs per scale before clipping and rounding. Dashed · continuous model. No hardware measurements.');
+  for(const s of model.sources){
+   for(const [key,marks] of Object.entries(s.landmarks)){
+    if(!active.has(key)||!marks.length)continue;
+    node(box,'small',(model.sources.length>1?s.device+' · ':'')+key+' · '+marks.map(m=>m.label+' ≈ '+numberLabel(m.seconds)+' s').join(' · '));
+   }
+  }
+ }
  const notes=fold(box,'Values and assumptions');
+ for(const s of model.sources){
+  const m=s.multiscale;
+  if(!m)continue;
+  node(notes,'small',s.device+' · '+m.runs+' runs per scale · '+m.blocks+' blocks per run · longest record '+numberLabel(Math.max(...m.duration_s))+' s · largest τ '+numberLabel(m.tau.at(-1))+' s. P10 and P90 describe the spread of runs. Overlapping differences are dependent.');
+  node(notes,'small','Separate block ensembles preserve native additive state and average covariance. They omit output electronics. Local minima and component peaks are grid estimates. Crossover times mark changes in the largest modeled contribution.');
+ }
  node(notes,'small',model.note);
  if(log)node(notes,'small','Nonpositive coordinates are omitted from the log plot and retained in numerical exports.');
  node(notes,'small','Ctrl + wheel or pinch to zoom. Drag to pan. CSV and arrays include all points for the selected channels.');
@@ -276,7 +307,7 @@ function renderFigure(box,model,shared){
 }
 function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
  const simulated=rows.every(r=>r.curves);
- node(parent,'small',simulated?'Stationary simulation · Short records cannot establish long-term stability.':'Analytical preview');
+ node(parent,'small',simulated?'Stationary input · Long-term predictions depend on the configured drift and flicker assumptions.':'Analytical preview');
  const metadata=fold(parent,simulated?'Simulation and evidence':'Model evidence');
  for(const r of rows)node(metadata,'small',displayName(r)+' · '+labelFor(r)+' · '+(isProxy(r)?'GS520 proxy · ':'')+human(r.offering.noise_evidence)+' noise · '+rate(r)+
   (r.curves?' · '+r.curves.samples+' samples · '+fmt(r.curves.duration_s)+' s · seed '+r.curves.seed:''));
@@ -289,17 +320,22 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
  const additional=fold(parent,'More plots · power spectrum, FFT, full-scale residual and Allan variance');
  additional.hidden=!simulated;
  const extra=node(additional,'div','','plots');
- let datasets,extended=false;
- const horizon=node(controls,'button','1 h prediction');
- horizon.hidden=!simulated||rows.every(r=>r.identity.name==='ideal');
+ let datasets,extended=true;
+ const horizon=node(controls,'button','Native only');
+ horizon.hidden=!simulated;
  horizon.setAttribute('aria-pressed','false');
  horizon.onclick=()=>{
   extended=!extended;
-  horizon.setAttribute('aria-pressed',String(extended));
-  explanation.hidden=!extended;redraw();
+  horizon.setAttribute('aria-pressed',String(!extended));
+  redraw();
  };
- const explanation=node(parent,'small','Dashed Allan prediction to 1 h · Independent additive noise and drift before clipping or quantization. Only the solid curve uses simulated samples.');
- parent.insertBefore(explanation,grid);explanation.hidden=true;
+ const variance=node(controls,'button','Show Allan variance');
+ variance.onclick=()=>{
+  const last=choices.length-1;
+  [choices[0],choices[last]]=[choices[last],choices[0]];
+  variance.textContent='Show '+choices[last];redraw();
+ };
+ additional.firstChild.textContent='More plots and alternate Allan statistic';
  const observer=new IntersectionObserver(entries=>{
   for(const entry of entries){
    if(!entry.isIntersecting||!entry.target.isConnected)continue;
@@ -308,7 +344,7 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
    datasets??=Promise.all(rows.map(unpack));
    datasets.then(values=>{
     if(!box.isConnected)return;
-    box.replaceChildren();renderFigure(box,tracesFor(rows,values,box.dataset.title,plotView,extended),choices.slice(0,2).includes(box.dataset.title)&&simulated?shared:null);
+    box.replaceChildren();renderFigure(box,tracesFor(rows,values,box.dataset.title,plotView,extended),!extended&&choices.slice(0,2).includes(box.dataset.title)&&simulated?shared:null);
    }).catch(error=>{box.textContent='Chart data unavailable. Keep the matching catalog-data folder beside the HTML file.';console.error(error)});
   }
  },{rootMargin:'160px'});
@@ -320,7 +356,7 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
   grid.replaceChildren();extra.replaceChildren();
   choices.forEach((title,i)=>{
    const box=node(i<4?grid:extra,'div','','plot');
-   box.dataset.title=title;
+   box.dataset.title=title;if(!i)box.classList.add('principal');
    node(box,'h3',title);observer.observe(box);
   });
  }

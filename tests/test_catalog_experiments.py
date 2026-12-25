@@ -101,7 +101,7 @@ def test_catalog_prediction_ends_independently_of_sampled_record() -> None:
     )
     prediction = data.figures[0].prediction
     variance = data.figures[1].prediction
-    assert prediction and variance and prediction.tau[-1] == 3600.0
+    assert prediction and variance and prediction.tau[-1] == 3000.0
     cfg = profile.config.gyroscope
     assert cfg.bias_correlation_time and isinstance(cfg.bias_std, float)
     tau = prediction.tau[-1]

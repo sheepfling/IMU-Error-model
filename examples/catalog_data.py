@@ -9,14 +9,13 @@ from imu_error_model.config import ImuConfig
 from imu_error_model.analysis import analyze_rates
 from imu_error_model.distortions import apply_distortions
 from imu_error_model.quantities import Specification
-from imu_error_model.processes import flicker_component_parameters
 from imu_error_model.thermal import ThermalState
 
 if __package__:
-    from .catalog_experiments import ou_variance
+    from .catalog_allan import Ensemble, Prediction, predictions, ensemble
     from .qualify_catalog import density, record
 else:
-    from catalog_experiments import ou_variance
+    from catalog_allan import Ensemble, Prediction, predictions, ensemble
     from qualify_catalog import density, record
 ####
 
@@ -75,12 +74,6 @@ class Trace(Specification):
 ####
 
 
-
-
-class Prediction(Specification):
-    tau: list[float]
-    values: dict[str, list[float]]
-####
 
 
 class Figure(Specification):
@@ -150,6 +143,7 @@ class Channel(Specification):
 
 
 class ChartData(Specification):
+    multiscale: Ensemble | None
     device: str
     profile: str
     seed: int | None
@@ -227,22 +221,7 @@ def chart_data(
     ####
 
 
-    # Independent additive terms before saturation and rounding (paper §6.2–6.3).
-    horizon = np.geomspace(dt, max(3600., tau[-1]), 96)
-    total = noise[:, None] ** 2 / horizon
-    for index, axis in enumerate(axes.values()):
-        times, stds = flicker_component_parameters(axis)
-        bias = np.broadcast_to(axis.bias_std, (3,))
-        for j, sigma in enumerate(bias):
-            i = index * 3 + j
-            time = axis.bias_correlation_time
-            drift = ou_variance(horizon, time, sigma) if time else sigma**2 * horizon / 3
-            for t, std in zip(times, stds, strict=True):
-                drift += ou_variance(horizon, t, std)
-            ####
-            total[i] += factors[i]**2 * drift
-        ####
-    ####
+    allan_models = predictions(profile.config, dt)
     for variance in (False, True):
         power = 2 if variance else 1
         traces = []
@@ -288,10 +267,7 @@ def chart_data(
         figures.append(
             Figure(
                 title="Allan variance" if variance else "Allan deviation",
-                prediction=Prediction(tau=horizon.tolist(), values={
-                    key: (row if variance else np.sqrt(row)).tolist()
-                    for key, row in zip(channels, total, strict=True) if row.any()
-                }),
+                prediction=allan_models[int(variance)],
                 x=tau.tolist(),
                 xlabel="Averaging time",
                 xunit="s",
@@ -300,7 +276,7 @@ def chart_data(
                 units={k: f"({v})²" if variance else v for k, v in rate.items()},
                 note="Overlapping clusters. Short records cannot establish long-term bias stability."
                 if curves
-                else "Analytical white-noise prediction only.",
+                else "Analytical prediction only.",
             )
         )
     ####
@@ -389,6 +365,7 @@ def chart_data(
         )
     )
     return ChartData(
+        multiscale=ensemble(profile.config, dt, curves.seed) if curves and allan_models[0].values else None,
         device=device,
         profile=name,
         seed=curves.seed if curves else None,

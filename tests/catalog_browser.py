@@ -34,7 +34,8 @@ def check(path: Path, channel: str | None) -> None:
         ]
         assert page.locator(".hero svg").count() == 1
         assert page.evaluate("echarts.version") == "6.0.0"
-        page.locator(".previewChart").hover(position={"x": 123, "y": 110})
+        page.locator(".previewChart").evaluate("""e=>echarts.getInstanceByDom(e).dispatchAction(
+            {type:'showTip',seriesIndex:0,dataIndex:0})""")
         page.wait_for_function("""() => Array.from(document.querySelectorAll('.previewChart svg text'))
             .some(t=>t.textContent.includes('5.00e-4 s'))""")
         assert "0.00" not in page.locator(".previewChart svg text").all_text_contents()
@@ -156,12 +157,24 @@ def check(path: Path, channel: str | None) -> None:
         assert page.locator(".photo img").evaluate("e=>e.naturalWidth") == 726
         page.locator(".siblings").get_by_text("HG5700BA01").click()
         page.wait_for_url("**/device/hg5700ba01")
-        page.get_by_text("1 h prediction", exact=True).click()
+        page.get_by_role("heading",name="HG5700BA01",exact=True).wait_for()
+        page.get_by_text("Native only", exact=True).wait_for()
         chart.scroll_into_view_if_needed()
         page.get_by_text("Additive prediction", exact=False).wait_for()
         curves = host.evaluate(read)["series"]
-        assert curves[0]["data"][-1][0] == 3600
-        assert curves[1]["data"][-1][0] < 1
+        assert curves[1]["data"][-1][0] == 3000
+        assert curves[0]["data"][-1][0] < 1
+        assert curves[2]["type"] == "scatter"
+        assert curves[2]["data"][-1][0] >= 3000
+        page.get_by_text("Show Allan variance", exact=True).click()
+        page.wait_for_selector('.principal[data-title="Allan variance"] svg')
+        np.testing.assert_allclose(host.evaluate(read)["series"][1]["data"][-1][1],curves[1]["data"][-1][1]**2)
+        chart.get_by_text("Components and run spread").click()
+        chart.get_by_text("Block P90",exact=False).first.click()
+        assert len(host.evaluate(read)["series"]) == 4
+        page.get_by_text("Native only", exact=True).click()
+        page.wait_for_selector('.principal svg')
+        assert all(c["data"][-1][0]<1 for c in host.evaluate(read)["series"])
         page.get_by_text("Compare variants →").click()
         page.wait_for_selector(".metric")
         assert page.locator(".metric b").all_text_contents() == ["0.025","0.012","0.0062"]
@@ -211,6 +224,10 @@ def check(path: Path, channel: str | None) -> None:
             });
             if(!document.querySelector('#model') || document.documentElement.scrollWidth>390 ||
                /NaN|Infinity|undefined/.test(document.querySelector('main').innerHTML))throw Error(path);
+            if(path.startsWith('/device/hg1930')){
+              const ppm={a:1000,b:800,c:600}[path.split('/')[2][6]];
+              if(!document.querySelector('main').textContent.includes('gyro '+ppm+' ppm'))throw Error(path);
+            }
             if(path.startsWith('/device/cat_')&&!document.querySelector('.warn')?.textContent.includes('proxy'))
               throw Error('Missing proxy warning '+path);
             if(document.querySelector('thead th:not(:has(button))') ||

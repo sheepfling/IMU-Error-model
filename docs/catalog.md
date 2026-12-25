@@ -462,7 +462,7 @@ Dense series use bucket minima and maxima for display and recover detail
 as you zoom. The full-resolution rate record subtracts stationary truth.
 Integrated drift accumulates the rate errors without attitude or navigation
 corrections. The single-sided FFT uses the first 64 centered rate residuals.
-The Allan reference assumes white noise at the stated random walk.
+The native white reference uses the configured rate density.
 The simulation uses a stationary input at standard gravity, seed 117 for
 device draws and a fixed measurement seed per device. Overlapping cluster
 lengths extend to one sixteenth of the record. Record duration varies with
@@ -475,6 +475,60 @@ one-sided ASD is √2 times the simulator density at interior bins. Check the ma
 density convention before comparing. Display labels are rounded, while exported samples preserve
 float64 precision. Full-scale residuals isolate the single-axis cubic term before
 clipping. The browser renders SVG without Matplotlib.
+
+### Reading the multiscale Allan plots
+
+**Show Allan variance** switches from rate units to squared rate units.
+**Native only** returns to the short full-simulator record and its original
+reference traces. The default figure uses three sources.
+
+- **Solid** shows the actual seeded measurement record including configured
+  output processing. Cluster starts advance by one native sample.
+
+- **Dashed** gives the continuous-time additive expectation from sections
+  4 and 6 of the paper. White noise, stationary or wandering bias and
+  individual finite-band terms contribute independent variances. The
+  square root is taken after summation. The flicker total already includes
+  its individual components. Constant startup error cancels.
+
+- **Dots** give the median of 21 independent additive simulations at each
+  block scale. **Components and run spread** includes the 10th and 90th
+  percentiles across runs. These describe finite-record scatter. No
+  confidence interval or effective degrees of freedom is inferred.
+
+The analytical grid starts at the native period and spans at least 60 s
+and 128 native periods. It covers ten times the longest active stationary
+decay time or flicker time. With unbounded random-walk bias it also covers
+ten times the continuous white/walk intersection. The empirical end
+rounds up to a realizable block multiple. Peak and local minimum labels
+use grid points. Dominance changes use log interpolation between adjacent
+points. A local minimum alone cannot establish a bias-instability coefficient.
+
+Each scale has 1,024 equal blocks. An overlapping pair advances one block
+and averages at most 64 blocks per side. This leaves at least 16 complete
+averaging intervals. Overlapping differences share information. The
+number of differences per realization is 1,025 minus twice the cluster
+size in blocks. The exported JSON includes both the block size in native
+samples and the cluster size in blocks, plus durations, seeds, version,
+quantiles, settings and evidence.
+
+For the linear Gaussian model, the block generator propagates the last
+state and the sum of post-update states jointly. Doubling a block with
+transition A and innovation covariance Q gives transition A² and
+covariance AQAᵀ + Q. Dividing the sum by block length preserves the
+dependence of the mean on the next starting state. White covariance
+scales inversely with block duration. Each scale starts a fresh ensemble.
+The dots do not form a continuous trajectory. Continuous predictions
+can differ from sampled block statistics near the native interval.
+
+Both extended products describe additive processes upstream of output
+clipping and quantization. They cannot establish the behavior of a
+saturated channel, undocumented filtering or physical hardware. Profiles
+without additive terms have no ensemble. The light build skips simulations.
+
+The builder caches reduced ensembles under `artifacts/allan-cache/`.
+Keys include the configuration, period, seed, generator and package source
+digests, settings and NumPy version. Deleting the cache forces regeneration.
 
 ### Check the offline interface
 
@@ -516,12 +570,6 @@ The build embeds compressed datasets produced by
 `examples/catalog_experiments.py`. Controls select reproducible Python
 results. Expand **Figure data and controls** to download the selected
 example, including its settings, units and paper section.
-
-On device and comparison pages, **1 h prediction** switches the Allan
-reference to the sum of independent white, correlated or wandering bias
-and finite-band flicker variances before clipping and rounding. Constant
-offsets cancel. The simulation keeps its original duration. These
-continuous predictions cannot establish hardware stability.
 
 The HG5700 family photograph comes from Honeywell brochure
 N61-2474-000-001 (June 2021), page 1. The catalog embeds the original

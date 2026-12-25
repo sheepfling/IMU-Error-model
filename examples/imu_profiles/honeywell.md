@@ -67,8 +67,33 @@ repeatability. CA50 in the selected full-range table has 0.25 °/h and
 0.5 mg. Its VRW limit is 0.10 ft/s/√h, or 0.03048 m/s/√h.
 Both walk columns have maximum labels even in the typical table.
 The standard table separates roll from pitch and yaw on BA50 and CA50.
-The simulation assigns roll to X. The brochure supplies configuration
-maxima for individual axes. A scalar clipping range remains unset.
+The simulation assigns roll to X. The standard BA50 and CA50 limits
+are 0.125 °/√h on X and 0.09 °/√h on Y and Z. The raised 5 in the
+[printed brochure, page 2](https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf#page=2)
+points to the pitch and yaw footnote. Its printed number is
+N61-1637-001-002 despite the N61-1637-000-000 filename. The
+[family listing](https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1930-inertial-measurement-unit)
+gives 0.095. The source of the disagreement is unresolved.
+
+The [December 2015 engineering presentation, slide 15](https://insidegnss.com/assets/webinar/201512/Inside-GNSS_Case-Studies-in-GNSS-INS-Integration_20151215.pdf#page=15)
+lists ±30 g and ±1,000 °/s. It separates repeatability from in-run
+scale stability (150 ppm accelerometer, 250 ppm gyro). Its 1σ values are
+historical calibration evidence.
+
+| Grade | Gyro repeatability (ppm) | Accel repeatability (ppm) | Non-orthogonality (µrad) |
+| --- | ---: | ---: | ---: |
+| AA50 | 1,000 | 1,000 | 750 |
+| BA50 | 800 | 1,000 | 750 |
+| CA50 | 600 | 750 | 500 |
+
+[NovAtel OEM-HG1930, page 2](https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/OEM-HG1930/OEM-HG1930.pdf#page=2)
+corroborates those ranges and 100 Hz raw output for its CA50 integration.
+Honeywell lists other configurable ranges and a 600 Hz control output.
+The two white-noise profiles per grade retain disabled clipping.
+Non-orthogonality cannot be reproduced by a rigid rotation. Neither
+repeatability nor the published instability coefficient determines a
+unique stochastic process. An assumed plateau conversion alone cannot
+establish a flicker band, a correlation time or a measured crossover.
 
 ### HG4930
 

@@ -31,6 +31,12 @@ class RateAnalysis:
     ####
 
     @property
+    def amplitude_spectral_density(self) -> np.ndarray:
+        """One-sided Welch ASD in input units per square root Hz."""
+        return np.sqrt(self.psd)
+    ####
+
+    @property
     def white_noise_density(self) -> np.ndarray:
         """Equivalent density at each tau assuming white noise, in rate units times sqrt(s)."""
         tau = self.tau_s[:, None] if self.allan_variance.ndim == 2 else self.tau_s

@@ -75,6 +75,12 @@ def test_plot_ideal_and_measured_rates() -> None:
         assert len(figure.axes) == 3
         assert len(figure.axes[0].lines) == (3 if rates.ndim == 2 else 1)
         plt.close(figure)
+        figure = plot_analysis(analysis, unit="rad/s", spectrum="asd")
+        plotted = figure.axes[2].lines[0].get_ydata()
+        expected = analysis.psd.reshape(len(analysis.frequency_hz), -1)[1:, 0]
+        np.testing.assert_allclose(np.square(plotted), expected)
+        assert figure.axes[2].get_ylabel() == "rad/s/√Hz"
+        plt.close(figure)
     ####
 ####
 

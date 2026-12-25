@@ -64,11 +64,13 @@ print(noise.unit, noise.distribution, noise.evidence.kind)
 model = device.create("nominal", gyro_noise=0.015)
 ```
 
-Run `python scripts/ci.py catalog` and open `artifacts/catalog.html`
+Run `python -m scripts.ci catalog` and open `artifacts/catalog.html`
 to search by part number, compare profiles and download a runnable JSON
 profile. Choose **Evidence** on any row for source links, archive dates
-and available qualification results. **Hardware sources** and **Cat & Trimble sliders**
-are in the same file. Rerun the command after extending the catalog. See [profile discovery](docs/catalog.md#find-a-runnable-profile)
+and available qualification results. **Families & groups** compares configured
+random walk with documented figures. Pin one estimate and select another. Choose a channel to overlay
+their simulated curves. Use `--light` for a quick analytical preview or
+`--full` for longer records. Rerun the command after extending the catalog. See [profile discovery](docs/catalog.md#find-a-runnable-profile)
 and [numerical qualification](examples/imu_profiles/qualification.md).
 
 The [Trimble Earthworks study](examples/imu_profiles/trimble.md) includes
@@ -108,6 +110,10 @@ print(np.rad2deg(result.random_walk_per_sqrt_hour))  # degrees/√h
 fig = plot_analysis(result, unit="rad/s", title="Gyroscope")
 fig.savefig("gyro.png", bbox_inches="tight")
 ```
+
+Use `plot_analysis(result, unit="rad/s", spectrum="asd")` to display the
+one-sided amplitude spectral density in the third panel. The same values
+are available as `result.amplitude_spectral_density`.
 
 For Allan curves alone, `allan_variance` and `allan_deviation` from
 `imu_error_model.analysis` return `(tau_s, values)`. Set `cluster_sizes=[1, 10, 100]`

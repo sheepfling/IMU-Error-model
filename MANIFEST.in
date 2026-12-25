@@ -11,3 +11,4 @@ include examples/trimble_catalog.html
 include docs/catalog.md
 include examples/imu_profiles/*.json
 include examples/catalog_explorer.html
+include examples/catalog_charts.js

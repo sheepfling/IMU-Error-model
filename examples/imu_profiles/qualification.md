@@ -13,7 +13,7 @@ From a checkout with development dependencies installed, run
 ```bash
 python -m pytest -q tests/test_numerical_qualification.py tests/test_analog_devices.py tests/test_honeywell.py tests/test_pulse.py
 python examples/qualify_catalog.py
-python scripts/ci.py catalog
+python -m scripts.ci catalog
 ```
 
 Open `artifacts/qualification/results.csv` for one row per configuration.

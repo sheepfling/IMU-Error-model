@@ -1,13 +1,18 @@
 """Build an offline catalog with reproducible profile downloads."""
 
+import argparse
 import base64
 import gzip
 import json
 from pathlib import Path
+from zlib import crc32
+
+import numpy as np
 
 from pydantic import TypeAdapter, ValidationError
 
-from imu_error_model import DeviceKind, DeviceIdentity, LoadedProfile, ProfileOffering, ProfileSource, SourceRole, catalog
+from imu_error_model import DeviceKind, DeviceIdentity, LoadedProfile, ProfileOffering, ProfileSource, PublishedPerformance, SourceRole, catalog
+from imu_error_model.analysis import analyze_rates
 from imu_error_model.config import ProfileDocument
 from imu_error_model.quantities import Specification
 
@@ -15,12 +20,12 @@ from imu_error_model.quantities import Specification
 if __package__:
     from .cat_specs import ASSEMBLIES, GS520Sheet
     from .trimble_catalog import build_page as sensitivity_page
-    from .qualify_catalog import OUTPUT, Run
+    from .qualify_catalog import OUTPUT, Run, record
     from .source_review import Inspection, PublicCheck, registers, render
 else:
     from cat_specs import ASSEMBLIES, GS520Sheet
     from trimble_catalog import build_page as sensitivity_page
-    from qualify_catalog import OUTPUT, Run
+    from qualify_catalog import OUTPUT, Run, record
     from source_review import Inspection, PublicCheck, registers, render
 ####
 
@@ -108,7 +113,41 @@ def qualification(path: Path, row: ProfileOffering, profile: LoadedProfile) -> R
 ####
 
 
+class Curves(Specification):
+    """Display samples in SI, ordered acceleration XYZ then angular rate XYZ."""
+
+    samples: int
+    seed: int
+    segment: int
+    tau: list[float]
+    deviation: list[list[float]]
+    frequency: list[float]
+    asd: list[list[float]]
+####
+
+
+def simulate(profile: LoadedProfile, seed: int, samples: int) -> Curves:
+    dt = profile.sample_period_s
+    values = record(profile.config, dt, seed, samples)
+    segment = min(samples // 8, 1024)
+    sizes = np.unique(np.geomspace(1, samples // 16, 24).astype(int))
+    result = analyze_rates(values, dt, sizes, overlapping=True, segment_length=segment)
+    # Keep actual Welch bins, excluding DC and the undoubled Nyquist endpoint.
+    bins = np.unique(np.geomspace(1, segment // 2 - 1, 40).astype(int))
+
+    def compact(matrix: np.ndarray) -> list[list[float]]:
+        return [[float(f"{v:.5g}") for v in row] for row in matrix]
+    ####
+
+    return Curves(samples=samples, seed=seed, segment=segment, tau=result.tau_s.tolist(),
+                  deviation=compact(result.allan_deviation), frequency=result.frequency_hz[bins].tolist(),
+                  asd=compact(result.amplitude_spectral_density[bins]))
+####
+
+
 class Entry(Specification):
+    published: PublishedPerformance | None
+    curves: Curves | None
     identity: DeviceIdentity
     offering: ProfileOffering
     document: ProfileDocument
@@ -118,7 +157,7 @@ class Entry(Specification):
 ####
 
 
-def entries(output: Path = OUTPUT) -> list[Entry]:
+def entries(output: Path = OUTPUT, *, samples: int = 0) -> list[Entry]:
     checks, public = registers()
     result = []
     for row in catalog.offerings():
@@ -133,7 +172,10 @@ def entries(output: Path = OUTPUT) -> list[Entry]:
             model_name=profile.model_name, sample_period_s=profile.sample_period_s, metadata=profile.metadata,
             accelerometer=config.accelerometer, gyroscope=config.gyroscope,
         )
-        result.append(Entry(identity=device.identity, offering=row, document=document, seed=seed,
+        estimate = device.estimates.get(row.profile, device.estimates["nominal"])
+        published = estimate.published or device.published
+        curves = simulate(profile, crc32(row.device.encode()), samples) if samples else None
+        result.append(Entry(published=published, curves=curves, identity=device.identity, offering=row, document=document, seed=seed,
                             citations=citations(row, checks, public),
                             run=qualification(output / f"{row.device}-{row.profile}.json", row, profile)))
     ####
@@ -141,9 +183,9 @@ def entries(output: Path = OUTPUT) -> list[Entry]:
 ####
 
 
-def build_page() -> str:
+def build_page(*, samples: int = 0) -> str:
     """Compress repeated evidence and configurations once for offline use."""
-    rows = entries()
+    rows = entries(samples=samples)
     parts = {part.number for row in rows for part in row.identity.part_numbers if part.issuer == "Caterpillar"}
     if any(spec.part not in parts for spec in ASSEMBLIES):
         raise ValueError("Assembly facts must match catalog part numbers")
@@ -157,13 +199,20 @@ def build_page() -> str:
     }, ensure_ascii=False, separators=(",", ":")).encode()
     packed = base64.b64encode(gzip.compress(payload, mtime=0)).decode("ascii")
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    return template.replace("/*DATA*/", packed)
+    charts = Path(__file__).with_name("catalog_charts.js").read_text(encoding="utf-8")
+    return template.replace("/*CHARTS*/", charts).replace("/*DATA*/", packed)
 ####
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--light", dest="samples", action="store_const", const=0)
+    modes.add_argument("--plots", dest="samples", action="store_const", const=2048)
+    modes.add_argument("--full", dest="samples", action="store_const", const=16384)
+    parser.set_defaults(samples=2048)
     path = Path("artifacts/catalog.html")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(build_page(), encoding="utf-8")
+    path.write_text(build_page(samples=parser.parse_args().samples), encoding="utf-8")
     print(path.resolve())
 ####

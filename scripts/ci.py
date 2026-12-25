@@ -181,8 +181,8 @@ def package_smoke() -> None:
 ####
 
 
-def catalog() -> None:
-    run("examples/catalog_explorer.py")
+def catalog(mode: str = "--plots") -> None:
+    run("examples/catalog_explorer.py", mode)
 ####
 
 
@@ -232,6 +232,14 @@ def main() -> int:
     for name in ("test", "verify", "coverage", "lint", "format", "markdown", "typecheck", "build", "package", "allan", "showcase",
                  "analysis", "catalog", "all"):
         subparsers.add_parser(name)
+    ####
+    modes = subparsers.choices["catalog"].add_mutually_exclusive_group()
+    for mode, help_text in (
+        ("--light", "analytical plots only"),
+        ("--plots", "include 2,048 simulated samples per profile (default)"),
+        ("--full", "include 16,384 simulated samples per profile"),
+    ):
+        modes.add_argument(mode, dest="mode", action="store_const", const=mode, help=help_text)
     ####
     allan_parser = subparsers.choices["allan"]
     allan_parser.add_argument("--duration", type=float, default=120.0, help="all-profile record duration in seconds")
@@ -295,7 +303,7 @@ def main() -> int:
     elif args.task == "package":
         package_smoke()
     elif args.task == "catalog":
-        catalog()
+        catalog(args.mode or "--plots")
     elif args.task == "docs":
         docs(args.build)
     else:

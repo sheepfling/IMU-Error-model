@@ -146,3 +146,30 @@ def test_offline_catalog_and_cat_sources() -> None:
     assert sheet.output_period_s == gs520.resolve().sample_period_s
     assert {sheet.sheet, sheet.rate_source} <= {str(s.url) for s in gs520.sources()}
 ####
+
+
+def test_catalog_simulation_and_source_conditions() -> None:
+    from examples.catalog_explorer import simulate
+    from examples.qualify_catalog import record
+    from imu_error_model.analysis import analyze_rates
+
+    profile = catalog["ADIS16470"].resolve()
+    curves = simulate(profile, 42, 2048)
+    values = record(profile.config, profile.sample_period_s, 42, 2048)
+    clusters = np.rint(np.asarray(curves.tau) / profile.sample_period_s).astype(int)
+    result = analyze_rates(values, profile.sample_period_s, clusters, overlapping=True, segment_length=256)
+    np.testing.assert_allclose(curves.deviation, result.allan_deviation, rtol=5e-5)
+    bins = np.searchsorted(result.frequency_hz, curves.frequency)
+    assert bins.min() > 0 and bins.max() < 128
+    np.testing.assert_allclose(curves.asd, np.sqrt(result.psd[bins]), rtol=5e-5)
+    rows = entries()
+    assert all(r.curves is None for r in rows)
+    for row in rows:
+        if row.published and row.published.original and row.offering.condition:
+            assert row.published.original.condition == row.offering.condition
+        ####
+        if row.offering.device.startswith("cat_"):
+            assert row.published is None
+        ####
+    ####
+####

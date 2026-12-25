@@ -355,15 +355,47 @@ A stochastic row shows nominal values. Pass a seed to resolve an actual
 draw. A fixed device can still generate a different noise sequence on
 every run. Use a separate measurement RNG for replay.
 
-Run `python scripts/ci.py catalog` to build `artifacts/catalog.html`.
+Run `python -m scripts.ci catalog` to build `artifacts/catalog.html`.
 Each row has an **Evidence** button. It opens sources for that estimate,
 the ordering codes and reported hardware relationships. Original links
 are paired with archive history, dated captures and edition warnings
 where available. **Hardware sources** filters the index by
 device, ordering code or host. **Cat & Trimble sliders** opens the paired
-sensitivity study. All three views share one file. Use a current browser
+sensitivity study. All views share one file. Use a current browser
 with gzip decompression support. No web server or JavaScript packages
 are needed.
+
+### Compare estimates and families
+
+| Command | Embedded plots |
+|---|---|
+| `python -m scripts.ci catalog --light` | Analytical white noise, nonlinear response and group comparisons |
+| `python -m scripts.ci catalog` | Also simulate 2,048 samples per profile. Explicit `--plots` selects this default. |
+| `python -m scripts.ci catalog --full` | Simulate 16,384 samples per profile |
+
+Choose **Families & groups** to browse by family, manufacturer, part
+issuer, grade, technology, profile type, tag or noise evidence. Select
+**Part issuer** and **Caterpillar** for Cat assemblies and cross-references.
+The bars show one axis at a time. Orange markers use published ARW or VRW
+where available. A dash means no matching published value. Check the
+source revision, statistical definition and temperature before ranking grades.
+
+Select a row, pin the profile and select another to overlay both estimates.
+The Allan reference assumes white noise at the stated random walk.
+The simulation uses a stationary input at standard gravity, seed 117 for
+device draws and a fixed measurement seed per device. Overlapping cluster
+lengths extend to one sixteenth of the record. Record duration varies with
+output rate. Short records cannot establish long-term bias stability.
+
+Spectra use mean-removed Welch segments of 256 or 1,024 samples with
+50% overlap. The browser displays selected positive bins below Nyquist.
+One-sided ASD is the square root of PSD. For ideal white noise, the
+one-sided ASD is √2 times the simulator density. Check the manufacturer's
+density convention before comparing. Display samples retain five significant
+digits. Full-scale residuals isolate the single-axis cubic term before
+clipping. The plots use embedded data and SVG without Matplotlib.
+
+### Regenerate after changes
 
 After editing a profile or catalog declaration, rerun the same command
 from an editable checkout. It reads the catalog, source checks and
@@ -371,7 +403,7 @@ available numerical results locally. The comparison and index pick up
 new devices automatically. The slider study includes devices that share
 the GS520 controls and declare a uses-estimate relationship to it.
 Optional Cat assembly details live in `examples/cat_specs.py`.
-The full `python scripts/ci.py all` run generates the same page. GitHub
+The full `python -m scripts.ci all` run generates the same page. GitHub
 Actions uploads it as `imu-catalog` from the Python 3.12 job. A clean
 checkout builds the page without saved numerical results.
 Opening an external reference requires internet access.

@@ -136,12 +136,12 @@ def theoretical(axis: AxisConfig, dt: float) -> np.ndarray:
 ####
 
 
-def record(config: ImuConfig, dt: float, seed: int) -> np.ndarray:
+def record(config: ImuConfig, dt: float, seed: int, count: int = COUNT) -> np.ndarray:
     model = ImuModel(config, rng=np.random.default_rng(seed))
     rotation = np.eye(3)
     model.measure(0.0, np.zeros(3), rotation)
-    samples = np.empty((COUNT, 6))
-    for i in range(COUNT):
+    samples = np.empty((count, 6))
+    for i in range(count):
         t = (i + 1) * dt
         output = model.measure(t, np.array([0.0, 0.0, 9.80665 * t]), rotation).to_si(config)
         samples[i, :3] = output.acceleration

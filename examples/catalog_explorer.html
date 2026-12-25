@@ -50,12 +50,28 @@ nav button[aria-pressed=true]{background:#006658;color:white;border-color:#00665
 iframe{border:0;width:100%;height:77vh;background:white;border-radius:10px}
 .facts{background:#f0f6fa;padding:12px;border-radius:6px;margin:10px 0;font-size:14px}
 .facts p{margin:5px 0}
+.plot,#groups{background:#f7fafb;padding:14px;border:1px solid #d9e0e6;border-radius:10px;margin:12px 0}
+.plot svg{width:100%;display:block;margin-top:12px}
+.legend{white-space:pre-wrap;display:block}
+.trace{padding-left:9px;margin:12px 0;border-left:4px solid;font-size:14px;overflow-wrap:anywhere}
+.trace small,.groupRow small{display:block}
+.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.controls label{min-width:120px;flex:1}
+.controls label:first-child{flex:1.45}
+.groupRow{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:20px;align-items:center;border-top:1px solid #dde6ed;padding:12px 0;font-size:14px;overflow-wrap:anywhere}
+.groupRow button{padding:0;font-weight:600;color:#095d72;background:none;border:0}
+.groupRow button:hover{text-decoration:underline}
+.track{height:12px;background:#dfebed;position:relative;border-radius:4px}
+.bar{background:#007866;height:100%;border-radius:4px}
+.marker{position:absolute;top:-5px;height:22px;border-left:3px solid #c35312}
+@media(max-width:720px){.groupRow{grid-template-columns:1fr;gap:9px}.plot{padding:8px}.controls label{min-width:105px}.controls select{padding:5px;font-size:14px}}
 </style>
 <main>
 <header><div><strong>IMU ERROR MODEL &nbsp; / &nbsp; OFFLINE REFERENCE</strong><h1>IMU catalog</h1></div><span id="total">Loading profiles…</span></header>
-<nav aria-label="Catalog views"><button id="compare" aria-pressed="true">Compare profiles</button><button id="review">Hardware sources</button><button id="study">Cat &amp; Trimble sliders</button></nav>
+<nav aria-label="Catalog views"><button id="compare" aria-pressed="true">Compare profiles</button><button id="collections">Families &amp; groups</button><button id="review">Hardware sources</button><button id="study">Cat &amp; Trimble sliders</button></nav>
 <iframe id="sourcesFrame" hidden title="Hardware sources"></iframe>
 <iframe id="studyFrame" hidden title="Cat and Trimble sliders"></iframe>
+<div id="groups" hidden></div>
 <div id="profiles">
 <p>Choose an estimate to inspect its assumptions and export a simulation input. Pin one to compare it with another.</p>
 <div id="filters">
@@ -84,9 +100,11 @@ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzi
 const {rows:data,assemblies,gs520,sliders,review}=await new Response(stream).json();
 const el=id=>document.getElementById(id);
 function navigate(){
- const view=['#review','#study'].includes(location.hash)?location.hash.slice(1):'compare';
+ const view=['#review','#study','#collections'].includes(location.hash)?location.hash.slice(1):'compare';
  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.id===view));
  el('profiles').hidden=view!=='compare';
+ el('groups').hidden=view!=='collections';
+ if(view==='collections')groups();
  for(const [id,frame,html] of [['review',el('sourcesFrame'),review],['study',el('studyFrame'),sliders]]){
   frame.hidden=view!==id;
   if(!frame.hidden&&!frame.srcdoc)frame.srcdoc=html;
@@ -94,7 +112,6 @@ function navigate(){
 }
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>location.hash=b.id;
 window.addEventListener('hashchange',navigate);
-navigate();
 const fmt=n=>n==null?'—':String(+n.toPrecision(5));
 const key=r=>r.offering.device+' / '+r.offering.profile;
 const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -102,7 +119,8 @@ const maker=r=>r.identity.manufacturer || (r.identity.kind==='hardware'?'Unknown
 const options=(id,values)=>[...new Set(values)].sort().forEach(v=>el(id).add(new Option(v,v)));
 options('maker',data.map(maker));options('family',data.map(r=>r.identity.family));options('profile',data.map(r=>r.offering.profile));
 el('total').textContent=new Set(data.map(r=>r.identity.name)).size+' devices  ·  '+data.length+' profiles';
-let selected=null,pinned=null;
+let selected=data.find(r=>r.published&&r.offering.profile==='nominal'),pinned=null;
+/*CHARTS*/
 function node(parent,tag,text,cls=''){
  const child=document.createElement(tag);child.textContent=text;child.className=cls;parent.append(child);return child;
 }
@@ -240,6 +258,8 @@ function detail(){
  for(const warning of o.caveats)node(box,'p',warning,'warn');
  const table=node(box,'table',''),head=node(table,'tr','');
  const columns=pinned&&pinned!==r?[r,pinned]:[r];
+ const plot=node(box,'div','');
+ plotPanel(plot,columns);box.insertBefore(plot,table);
  node(head,'th','Parameter');columns.forEach(x=>node(head,'th',x===r?'Selected':'Pinned'));
  const vals=columns.map(metrics);
  ['Output Hz','Accel ±g','Gyro ±°/s','Accel µg/√Hz','Gyro °/s/√Hz','Implied VRW m/s/√h','Implied ARW °/√h','White noise only','Catalog status'].forEach((label,j)=>{
@@ -249,6 +269,7 @@ function detail(){
  node(actions,'button',pinned?'Unpin':'Pin for comparison').onclick=()=>{pinned=pinned?null:r;detail()};
  const save=node(actions,'button','Download JSON');save.id='save';
  save.onclick=()=>download(r.document,o.device+'-'+o.profile+'.json');
+ box.insertBefore(actions,plot);
  node(box,'pre','from imu_error_model import catalog\nfrom numpy.random import default_rng\n\nmodel = catalog['+JSON.stringify(o.device)+'].create(\n    '+JSON.stringify(o.profile)+(o.requires_seed?', seed='+r.seed:'')+', rng=default_rng(42)\n)');
 
 }
@@ -278,9 +299,9 @@ function render(){
  }
  detail();
 }
-document.querySelectorAll('select,input').forEach(x=>x.oninput=render);
-el('clear').onclick=()=>{document.querySelectorAll('select,input').forEach(x=>x.value='');selected=pinned=null;render()};
-render();
+document.querySelectorAll('#filters select,#filters input').forEach(x=>x.oninput=render);
+el('clear').onclick=()=>{document.querySelectorAll('#filters select,#filters input').forEach(x=>x.value='');selected=pinned=null;render()};
+render();navigate();
 }
 start().catch(error=>{
  document.getElementById('total').textContent='Could not load catalog. Open in a current browser with gzip support.';

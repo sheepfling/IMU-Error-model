@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import numpy as np
 
@@ -17,7 +17,7 @@ __all__ = ["plot_analysis"]
 
 
 def plot_analysis(result: RateAnalysis, *, unit: str, title: str = "IMU rate analysis",
-                  labels: Sequence[str] | None = None) -> Figure:
+                  labels: Sequence[str] | None = None, spectrum: Literal["psd", "asd"] = "psd") -> Figure:
     """Return an open figure without selecting a backend, showing or saving it."""
     try:
         import matplotlib.pyplot as plt
@@ -26,6 +26,9 @@ def plot_analysis(result: RateAnalysis, *, unit: str, title: str = "IMU rate ana
             raise
         ####
         raise ImportError("Install plotting with pip install 'imu-error-model[plot]'") from exc
+    ####
+    if spectrum not in ("psd", "asd"):
+        raise ValueError("spectrum must be psd or asd")
     ####
     channels = result.mean.size
     if labels is None:
@@ -45,6 +48,8 @@ def plot_analysis(result: RateAnalysis, *, unit: str, title: str = "IMU rate ana
     panels = (
         ("Allan deviation", result.tau_s, result.allan_deviation, tau, unit),
         ("Allan variance", result.tau_s, result.allan_variance, tau, f"({unit})²"),
+        ("Amplitude spectral density", result.frequency_hz[1:], result.amplitude_spectral_density[1:], "Frequency (Hz)", f"{unit}/√Hz")
+        if spectrum == "asd" else
         ("Power spectral density", result.frequency_hz[1:], result.psd[1:], "Frequency (Hz)", f"({unit})²/Hz"),
     )
     for ax, (name, x, y, xlabel, ylabel) in zip(axes, panels):

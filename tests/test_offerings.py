@@ -65,3 +65,45 @@ def test_all_explorer_downloads_round_trip() -> None:
         assert actual.sample_period_s == pytest.approx(1 / row.output_hz)
     ####
 ####
+
+
+def test_catalog_evidence_covers_sources_and_distinguishes_proxies(tmp_path) -> None:
+    rows = entries(tmp_path)
+    for entry in rows:
+        assert entry.run is None
+        urls = [str(c.source.url) for c in entry.citations]
+        assert len(urls) == len(set(urls))
+        assert set(str(s.url) for s in entry.offering.sources) <= set(urls)
+        for claim in (*entry.identity.relationships, *entry.identity.part_numbers):
+            assert all(str(s.url) in urls for s in claim.evidence.sources)
+        ####
+        for c in entry.citations:
+            assert c.history == c.source.wayback_history
+            assert bool(c.capture) == bool(c.timestamp)
+            if c.capture:
+                assert c.capture == str(c.source.snapshot_url)
+            ####
+        ####
+    ####
+    proxy = next(r for r in rows if r.offering.device == "trimble_gs510")
+    assert all(c.source.role == "reference" for c in proxy.citations if c.capture)
+    pulse = next(r for r in rows if r.offering.device == "sbg_pulse_40_v2")
+    assert any(c.inspection and c.inspection.warning and c.public_check for c in pulse.citations)
+####
+
+
+def test_evidence_requires_matching_run(tmp_path) -> None:
+    from examples.catalog_explorer import qualification
+    from examples.qualify_catalog import run
+
+    device = catalog["ideal"]
+    row, = device.offerings
+    path = tmp_path / "ideal-nominal.json"
+    path.write_text("{}", encoding="utf-8")
+    assert qualification(path, row, device.resolve()) is None
+    result = run(("ideal", "nominal"))
+    path.write_text(result.model_dump_json(), encoding="utf-8")
+    assert qualification(path, row, device.resolve()) == result
+    assert qualification(path, row, catalog["human"].resolve()) is None
+    assert qualification(path, row.model_copy(update={"profile": "other"}), device.resolve()) is None
+####

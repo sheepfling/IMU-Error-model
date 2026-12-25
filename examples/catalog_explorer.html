@@ -28,10 +28,26 @@ aside table{margin:14px 0}aside td,aside th{padding:7px 4px}aside td:first-child
 .warn{padding:10px;background:#fff5df;border-left:3px solid #c98620;color:#734816;font-size:14px}
 #save{background:#006658;color:white;border-color:#006658}summary{cursor:pointer}footer{margin-top:15px}
 @media(max-width:950px){#filters{grid-template-columns:1fr 1fr}#layout{display:block}section{max-height:35vh}aside{margin-top:14px}}
-@media(max-width:540px){th,td{font-size:12px;padding:7px}aside{padding:12px}h1{font-size:26px}section td:last-child,section th:last-child{display:none}}
+@media(max-width:540px){th,td{font-size:12px;padding:7px}aside{padding:12px}h1{font-size:26px}}
+.links{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.links a,.links button,#review,.evidenceBtn{font:600 14px system-ui;color:#075e77;text-underline-offset:3px}
+.links button,.evidenceBtn{background:#e6f3f5;border:none;padding:7px 10px;border-radius:5px}
+#evidence{color:inherit;border:0;padding:0;width:min(700px,94vw);max-height:90vh;border-radius:12px}
+#evidence::backdrop{background:#10263699}
+#evidence header{position:sticky;top:0;padding:14px 20px;background:#f3f8fa;border-bottom:1px solid #d9e0e6}
+#evidence h2{margin:0;font-size:19px;flex:1;min-width:0}
+#evidenceBody{padding:18px 22px;overflow-wrap:anywhere}
+article{border-top:1px solid #d9e0e6;padding:15px 0}
+article:first-of-type{margin-top:12px}
+article summary{color:#395b72;font-size:13px;margin-top:5px}
+article code{display:block;margin-top:5px}
+.run{background:#ecf6f3;border-radius:6px;padding:12px;margin-top:14px}
+.run button{display:block;margin-top:8px;font-size:13px}
+#pinInfo button{margin-left:6px}
+@media(max-width:540px){.evidenceBtn{font-size:12px;padding:5px}section td{overflow-wrap:anywhere}section table{table-layout:fixed}section th:first-child{width:32%}section th:nth-child(3){width:15%}}
 </style>
 <main>
-<header><div><strong>IMU ERROR MODEL &nbsp; / &nbsp; OFFLINE REFERENCE</strong><h1>Compare sensor profiles</h1></div><span id="total"></span></header>
+<header><div><strong>IMU ERROR MODEL &nbsp; / &nbsp; OFFLINE REFERENCE</strong><h1>Compare sensor profiles</h1></div><div><span id="total"></span> · <a id="review" target="_blank" rel="noreferrer">All hardware sources ↗</a></div></header>
 <p>Choose an estimate to inspect its assumptions and export a simulation input. Pin one to compare it with another.</p>
 <div id="filters">
 <label>Model or part number<input id="query" type="search" placeholder="Try AG58 or 470-4959"></label>
@@ -48,9 +64,14 @@ aside table{margin:14px 0}aside td,aside th{padding:7px 4px}aside td:first-child
 </div>
 <footer><small>XYZ values use the configured amplitudes. Stochastic entries show the realized device for seed 117. Downloads include provenance. No physical calibration is implied.</small></footer>
 </main>
+<dialog id="evidence" aria-labelledby="evidenceTitle">
+<header><h2 id="evidenceTitle"></h2><form method="dialog"><button autofocus>Close</button></form></header>
+<div id="evidenceBody"></div>
+</dialog>
 <script>
 const data=/*DATA*/;
 const el=id=>document.getElementById(id);
+el('review').href=URL.createObjectURL(new Blob([/*REVIEW*/],{type:'text/html;charset=utf-8'}));
 const fmt=n=>n==null?'—':String(+n.toPrecision(5));
 const key=r=>r.offering.device+' / '+r.offering.profile;
 const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -72,13 +93,103 @@ function metrics(r){
  fmt(g.measurement_range===null?null:g.measurement_range*180/Math.PI),xyz(a,1e6/9.80665),xyz(g,180/Math.PI),
  xyz(a,60),xyz(g,60*180/Math.PI),r.offering.white_noise_only?'Yes':'No',d.metadata.active?'Active':'Inactive'];
 }
+function link(parent,url,title){
+ const a=node(parent,'a',title);a.href=url;a.target='_blank';a.rel='noreferrer';return a;
+}
+function role(c){return {datasheet:'Datasheet',specification:'Specifications',part_listing:'Parts listing',reference:'Reference'}[c.source.role]}
+function direct(r){
+ return r.citations.filter(c=>c.source.role!=='reference');
+}
+function sourceLinks(bar,r){
+ const docs=direct(r);
+ const main=docs.find(c=>c.source.role==='specification')||
+            docs.find(c=>c.public_check?.result==='PDF')||docs[0];
+ if(main)link(bar,main.source.url,role(main)+' ↗');
+ const archived=main?.capture?main:docs.find(c=>c.capture);
+ if(archived){
+  const a=link(bar,archived.capture,(main===archived?'Archived ':'Archived '+role(archived).toLowerCase()+' ')+archived.timestamp.slice(0,10)+' ↗');
+  a.title=archived.inspection?.edition||archived.timestamp;
+ }
+ if(!main&&r.citations.length)link(bar,r.citations[0].source.url,'Reference ↗');
+ return archived;
+}
+function shortcuts(box,r){
+ const bar=node(box,'div','','links');
+ const archived=sourceLinks(bar,r);
+ const button=node(bar,'button','Evidence ('+r.citations.length+')');
+ button.onclick=()=>showEvidence(r);
+ if(archived?.inspection?.warning)node(box,'p',archived.inspection.warning,'warn');
+}
+function showEvidence(r){
+ const dialog=el('evidence'),body=el('evidenceBody'),i=r.identity;
+ el('evidenceTitle').textContent=key(r);
+ body.replaceChildren();
+ const nav=node(body,'div','','links');
+ sourceLinks(nav,r);
+ const jump=node(nav,'button','Qualification ↓');
+ jump.onclick=()=>{report.focus();report.scrollIntoView({block:'nearest'})};
+ node(body,'p',r.offering.description);
+ if(i.kind==='hardware'&&direct(r).every(c=>c.source.role==='part_listing'))
+  node(body,'p','Only assembly identification is available. Borrowed specifications do not verify this device.','warn');
+ for(const part of i.part_numbers){
+  const line=[part.issuer,part.number,part.variant,part.evidence.kind].filter(Boolean).join(' · ');
+  node(body,'div',line,'tag');
+  if(part.evidence.rationale)node(body,'p',part.evidence.rationale);
+ }
+ for(const rel of i.relationships){
+  node(body,'div',rel.kind.replaceAll('_',' ')+' '+rel.target+' · '+rel.evidence.kind,'tag');
+  if(rel.evidence.rationale)node(body,'p',rel.evidence.rationale);
+ }
+ for(const warning of r.offering.caveats)node(body,'p',warning,'warn');
+ const report=document.createElement('div');report.className='run';report.tabIndex=-1;
+ if(r.run){
+  const run=r.run;
+  node(report,'strong','Numerical qualification');
+  node(report,'div',run.sample_count.toLocaleString()+' simulated intervals · '+run.cluster_sizes.join(', ')+' samples per cluster');
+  node(report,'div','Max Allan deviation error · white '+fmt(100*run.worst_relative_error)+'% · combined '+fmt(100*run.combined_error)+'%');
+  if(run.bias)node(report,'div',run.bias.resets.toLocaleString()+' simulated resets · max standard deviation error '+fmt(100*run.bias.worst_std_error)+'%');
+  node(report,'small','Checks the simulator against the selected configuration. Physical calibration remains open.');
+  node(report,'button','Download run JSON').onclick=()=>download(run,r.offering.device+'-'+r.offering.profile+'-run.json');
+ }else node(report,'small','No matching numerical run included. Generate qualification results and rebuild the catalog to include them.');
+ node(body,'h3','Sources and captures');
+ node(body,'small','History searches the archive. A dated link opens a specific capture. Check the edition and test conditions.');
+ for(const c of [...direct(r),...r.citations.filter(c=>c.source.role==='reference')]){
+  const card=node(body,'article','');
+  const url=new URL(c.source.url);
+  const filename=url.pathname.split('/').filter(Boolean).pop()||url.hostname;
+  node(card,'strong',role(c)+' · '+url.hostname);
+  node(card,'div',c.supports.join(' • '));
+  const bar=node(card,'div','','links');
+  const publicLink=link(bar,c.source.url,'Open original ↗');
+  publicLink.title=filename;
+  if(c.capture)link(bar,c.capture,'Capture '+c.timestamp+' ↗');
+  else node(bar,'small','No dated capture recorded');
+  link(bar,c.history,'History ↗');
+  if(c.inspection){
+   node(card,'div',c.inspection.edition);
+   if(c.inspection.warning)node(card,'p',c.inspection.warning,'warn');
+  }
+  const check=c.public_check;
+  node(card,'small','Reviewed '+c.source.date+(check?' · '+check.result+' on '+check.checked_on:''));
+  const meta=node(card,'details','');node(meta,'summary','Source URL'+(c.inspection?' and file hash':''));
+  node(meta,'code',c.source.url);
+  if(c.inspection)node(meta,'code','Inspected '+c.inspection.inspected_on+' · SHA-256 '+c.inspection.sha256);
+ }
+ body.append(report);dialog.showModal();dialog.scrollTop=0;
+}
+function download(obj,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
+ a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
 function detail(){
  const box=el('detail');box.replaceChildren();
  el('pinInfo').textContent=pinned?'Pinned · '+key(pinned):'';
+ if(pinned)node(el('pinInfo'),'button','Pinned evidence','evidenceBtn').onclick=()=>showEvidence(pinned);
  if(!selected){node(box,'p','No matches. Clear a filter or reset the catalog.');return;}
  const r=selected,o=r.offering,i=r.identity;
  node(box,'small',maker(r)+'  /  '+i.family+'  /  '+i.kind);
  node(box,'h2',key(r));
+ shortcuts(box,r);
  node(box,'p',o.description);
  const parts=i.part_numbers.map(p=>p.issuer+' '+p.number);
  if(parts.length)node(box,'p',parts.join('  ·  '),'tag');
@@ -94,16 +205,9 @@ function detail(){
  const actions=node(box,'div','','row');
  node(actions,'button',pinned?'Unpin':'Pin for comparison').onclick=()=>{pinned=pinned?null:r;detail()};
  const save=node(actions,'button','Download JSON');save.id='save';
- save.onclick=()=>{
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(r.document,null,2)],{type:'application/json'}));
-  a.download=o.device+'-'+o.profile+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
- };
+ save.onclick=()=>download(r.document,o.device+'-'+o.profile+'.json');
  node(box,'pre','from imu_error_model import catalog\nfrom numpy.random import default_rng\n\nmodel = catalog['+JSON.stringify(o.device)+'].create(\n    '+JSON.stringify(o.profile)+(o.requires_seed?', seed='+r.seed:'')+', rng=default_rng(42)\n)');
- const links=node(box,'details','');node(links,'summary','Sources and archive captures');
- function link(url,title){const a=node(links,'a',title);a.href=url;a.target='_blank';a.rel='noreferrer';links.append(document.createElement('br'))}
- o.sources.forEach(s=>link(s.url,s.role+' · '+new URL(s.url).hostname+' · reviewed '+s.date));
- r.snapshots.forEach(url=>link(url,'Capture · '+url.split('/')[4]+' UTC'));
- node(links,'small','Check edition and suffix before using an archived figure. References can include proxies.');
+
 }
 function render(){
  const q=normalize(el('query').value),mode=el('mode').value;
@@ -122,7 +226,11 @@ function render(){
  for(const r of visible){
   const tr=node(list,'tr','',selected===r?'selected':'');
   const td=node(tr,'td','');node(td,'button',r.identity.name);node(td,'span',maker(r),'tag');
-  node(tr,'td',r.offering.profile);node(tr,'td',fmt(r.offering.output_hz));node(tr,'td',r.offering.noise_evidence);
+  node(tr,'td',r.offering.profile);node(tr,'td',fmt(r.offering.output_hz));const proof=node(tr,'td','');
+  const button=node(proof,'button','Evidence','evidenceBtn');
+  button.setAttribute('aria-label','Evidence for '+key(r));
+  button.onclick=e=>{e.stopPropagation();showEvidence(r)};
+  node(proof,'span',r.offering.noise_evidence,'tag');
   tr.onclick=()=>{selected=r;list.querySelector('.selected')?.classList.remove('selected');tr.classList.add('selected');detail();if(innerWidth<=950)el('detail').scrollIntoView()};
  }
  detail();

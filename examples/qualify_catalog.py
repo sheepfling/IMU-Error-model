@@ -79,6 +79,9 @@ def check_bias(config: ImuConfig, seed: int) -> BiasCheck | None:
 
 
 class Run(BaseModel):
+    config: ImuConfig
+    sample_count: int
+    cluster_sizes: tuple[int, ...]
     bias: BiasCheck | None
     device: str
     profile: str
@@ -172,6 +175,7 @@ def run(key: tuple[str, str]) -> Run:
         np.testing.assert_allclose(samples, np.broadcast_to([0, 0, 9.80665, 0, 0, 0], samples.shape), atol=1e-9)
     ####
     return Run(
+        config=config, sample_count=COUNT, cluster_sizes=CLUSTERS,
         bias=check_bias(config, seed),
         device=name,
         profile=profile,

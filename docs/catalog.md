@@ -357,6 +357,20 @@ draw. A fixed device can still generate a different noise sequence on
 every run. Use a separate measurement RNG for replay.
 
 Run `python examples/catalog_explorer.py` to build `artifacts/catalog.html`.
+Each row has an **Evidence** button. It opens sources for that estimate,
+the ordering codes and reported hardware relationships. Original links
+are paired with archive history, dated captures and edition warnings
+where available. **All hardware sources** opens the embedded source
+index. The generator also writes `artifacts/source-review.html`.
+Opening an external reference requires internet access.
+
+Run `python examples/qualify_catalog.py` before building the browser
+to include per-profile numerical evidence. The browser builder checks
+the device, profile, period and resolved configuration before embedding
+a run. Choose **Qualification** inside the evidence panel to inspect the
+summary and download its JSON. Missing or incompatible results are
+marked unavailable. The catalog can be shared as a single HTML file.
+
 Filter by part, manufacturer, family or estimate. Pin a profile to compare
 it across searches. The browser displays and exports seed 117 for a
 stochastic selection. Load a downloaded JSON file with

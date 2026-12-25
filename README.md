@@ -65,8 +65,9 @@ model = device.create("nominal", gyro_noise=0.015)
 ```
 
 Run `python examples/catalog_explorer.py` and open `artifacts/catalog.html`
-to search by part number, compare profiles side by side and download
-a runnable JSON profile. See [profile discovery](docs/catalog.md#find-a-runnable-profile)
+to search by part number, compare profiles and download a runnable JSON
+profile. Choose **Evidence** on any row for source links, archive dates
+and available qualification results. See [profile discovery](docs/catalog.md#find-a-runnable-profile)
 and [numerical qualification](examples/imu_profiles/qualification.md).
 
 The [Trimble Earthworks study](examples/imu_profiles/trimble.md) includes

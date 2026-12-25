@@ -27,12 +27,18 @@ def link(url: str, label: str) -> str:
 ####
 
 
-def render() -> str:
+def registers() -> tuple[dict[str, Inspection], dict[str, PublicCheck]]:
     register = Path(__file__).with_name("imu_profiles") / "archive_checks.json"
     checks = TypeAdapter(dict[str, Inspection]).validate_json(register.read_bytes())
     public_checks = TypeAdapter(dict[str, PublicCheck]).validate_json(
         register.with_name("public_checks.json").read_bytes()
     )
+    return checks, public_checks
+####
+
+
+def render() -> str:
+    checks, public_checks = registers()
     devices = catalog.search(kind=DeviceKind.HARDWARE)
     rows = []
     for device in devices:

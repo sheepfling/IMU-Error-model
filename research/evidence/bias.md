@@ -60,3 +60,64 @@ Equal coefficients on X, Y and Z are an assumption. Select warming and
 cooling fits separately. The model does not switch automatically, reproduce
 thermal history or enforce the study interval. Keep inputs within the
 indicated interval. These profiles remain separate from sensitivity fits.
+
+## Does a nonlinear response explain the withheld curves?
+
+Two of the nine withheld figures support further study of curvature.
+The ADIS16505-1 and ADIS16507-1 gyro means bend enough for a quadratic
+to outperform both a straight line and a constant. The other seven
+withheld curves do not clear the graphical threshold consistently.
+The quadratic also improves two already screened accelerometer fits
+during cooling. The four figures appear in two very similar pairs.
+Treat them as two patterns, without assuming four independent tests.
+
+Use ΔT = T − 25 °C and fit the change as a ΔT + b ΔT² with no free
+offset. Repeat the blocked test on 5 °C and 10 °C grids, starting at the
+lower endpoint and always including the upper endpoint. For ADIS16470
+the coarse grid ends with a 5 °C interval. Compare RMS errors on the
+same held-out temperatures. The margin below is the smallest reduction
+from the better of constant and linear prediction in each of six checks.
+
+| Device and figure | Unit | a per °C | b per °C² | Margin | Half stroke |
+| --- | --- | ---: | ---: | ---: | ---: |
+| ADIS16505-1 gyro Fig. 10 | °/s | 0.001338 | 0.00001777 | 0.00779 | 0.00435 |
+| ADIS16507-1 gyro Fig. 10 | °/s | 0.001339 | 0.00001782 | 0.00782 | 0.00435 |
+| ADIS16500 accel Fig. 17 | mm/s² | 0.06125 | −0.0009981 | 0.485 | 0.347 |
+| ADIS16507 accel Fig. 25 | mm/s² | 0.06125 | −0.0009981 | 0.485 | 0.347 |
+
+In `bias-study.json`, each `curvature` record contains the full-grid
+5 °C coefficients [a, b] in source units and the six scores. A negative
+margin means the quadratic lost at least one comparison. These checks
+share the same artwork and calibration point. Grid spacing tests sensitivity
+to interpolation, without adding observations. The simulator's linear
+thermal model cannot represent b. No quadratic fit changes an export or
+authorizes using its linear term alone.
+
+## What is lost by ignoring sweep direction?
+
+In ADIS16500 Figs. 16–17 and ADIS16507 Figs. 24–25, subtract the warming
+accelerometer mean from the cooling mean at each temperature from −20 to
++60 °C in 5 °C steps. Both pairs give the following approximate gaps.
+
+| Temperature | −10 °C | 0 °C | 25 °C | 40 °C | 60 °C |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Cooling minus warming (mm/s²) | 2.54 | 2.28 | 2.19 | 1.46 | 0.26 |
+
+The sum of the two half strokes is 0.69 mm/s². The gap at 25 °C exceeds
+that graphical scale, while the 60 °C difference falls below it.
+For equal weights the best single prediction at each temperature is
+the midpoint of the two means. Its RMS error across both branches is
+half the RMS gap, **0.97 mm/s²**. Even an unrestricted function of
+temperature alone cannot do better on these absolute means. Subtracting
+each branch's own 25 °C mean reduces this bound to **0.41 mm/s²**.
+That calculation presupposes knowledge of the direction at calibration.
+The warming record stores the paired results under `sweep_gap`.
+
+The figures alone cannot separate thermal lag, calibration history and
+repeatable hysteresis. Avoid switching profiles at a reversal. To test
+for hysteresis, log chamber and sensor temperature alongside stationary
+output at fixed orientation. Repeat full and partial cycles at multiple
+rates, hold at matched temperatures until equilibrated and compare the
+same units after warming and cooling. Preserve power state across each
+loop and repeat across starts to isolate startup offsets. Reserve complete
+cycles and units for validation before introducing a stateful correction.

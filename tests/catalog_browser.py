@@ -315,6 +315,12 @@ def check(path: Path, channel: str | None) -> None:
             assert page.evaluate("document.documentElement.scrollWidth") == 390
             exports = panel.get_by_role("button", name="Export experimental bias")
             assert exports.count() == count
+            if device_id == "ADIS16507-3":
+                assert "cooling minus warming is 2.19" in panel.inner_text()
+            ####
+            if device_id == "ADIS16505-1":
+                assert "A quadratic fit" in panel.inner_text()
+            ####
             for button in exports.all():
                 with page.expect_download() as saved:
                     button.click()

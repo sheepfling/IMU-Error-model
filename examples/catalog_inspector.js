@@ -779,7 +779,10 @@ function biasTrial(slot,id,t){
  }
  node(block,'div','Trial slope '+fmt(f.slope)+' '+t.unit+'/°C · '+f.domain_c.join(' to ')+' °C');
  node(block,'small','Prediction RMS · constant '+fmt(f.baseline_rms)+' → linear '+fmt(Math.max(...Object.values(f.blocked_rms)))+' '+t.unit);
+ const c=t.curvature;
+ if(c.clears_stroke)node(block,'p','A quadratic fit predicted held-out temperatures more accurately in all six checks. The exported study includes the coefficients for research. Simulator profiles use linear temperature response only.');
  const checks=fold(block,'Fit details');
+ node(checks,'p','Quadratic fit · smallest RMS improvement over both constant and linear bias across 5 and 10 °C grids with 3, 4 and 5 blocks each: '+fmt(c.worst_improvement)+' '+t.unit+'. Negative values indicate a worse prediction in at least one check.');
  node(checks,'p','Mean at 25 °C · '+fmt(f.reference_at_25)+' '+t.unit+'. This offset is shown on the chart only.');
  node(checks,'p','RMS with 3, 4 and 5 temperature blocks · '+['3','4','5'].map(k=>fmt(f.blocked_rms[k])).join(' / ')+' '+t.unit+'. Half a printed stroke · '+fmt(t.half_stroke.y)+' '+t.unit+'.');
 }
@@ -795,6 +798,11 @@ function biasEvidence(box,id){
   const slot=node(figures,'div','');
   node(slot,'h4',sensor+' bias error');
   sourceChart(panel,slot,group,sensor,false,group.map(t=>({label:t.sweep||'Linear',curve:t.fit.curve})));
+  const pair=group.find(t=>t.sweep_gap);
+  if(pair){
+   const gap=pair.sweep_gap;
+   node(slot,'p','At 25 °C, cooling minus warming is '+gap.at_25.toPrecision(3)+' '+pair.unit+' in the published means. Referencing each sweep to itself removes this offset. The figures alone cannot distinguish thermal lag from hysteresis.');
+  }
   for(const t of group){
    figureSource(slot,t);
    biasTrial(slot,id,t);

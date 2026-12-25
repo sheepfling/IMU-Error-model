@@ -132,6 +132,81 @@ def experiment(name: str, row: dict, fit: dict) -> dict:
 
 
 
+def curvature(row: dict) -> dict:
+    """Challenge both constant and linear bias with one additional degree of freedom."""
+    fit = row["fit"]
+    x, y = np.asarray(sorted(row["series"]["Mean"]), dtype=float).T
+    low, high = fit["domain_c"]
+    scores = {}
+    coefficients = []
+    for step in (5, 10):
+        grid = np.unique(np.append(np.arange(low, high + 1, step), high))
+        t = grid[grid != REFERENCE]
+        u = t - REFERENCE
+        response = np.interp(t, x, y) - fit["reference_at_25"]
+        design = np.column_stack((u, u**2))
+        if step == 5:
+            coefficients = np.linalg.lstsq(design, response, rcond=None)[0].tolist()
+        ####
+        for k in (3, 4, 5):
+            residual = np.empty((2, len(t)))
+            for test in np.array_split(np.arange(len(t)), k):
+                train = np.ones(len(t), dtype=bool)
+                train[test] = False
+                for i in range(2):
+                    terms = design[:, : i + 1]
+                    params = np.linalg.lstsq(terms[train], response[train], rcond=None)[0]
+                    residual[i, test] = response[test] - terms[test] @ params
+                ####
+            ####
+            constant, line, quadratic = rms(response), rms(residual[0]), rms(residual[1])
+            scores[f"{step}C_{k}fold"] = dict(
+                constant=constant, linear=line, quadratic=quadratic, improvement=min(constant, line) - quadratic
+            )
+        ####
+    ####
+    worst = min(s["improvement"] for s in scores.values())
+    return dict(
+        coefficients=coefficients, scores=scores, worst_improvement=worst, clears_stroke=worst > row["half_stroke"]["y"]
+    )
+####
+
+
+
+
+def sweep_gap(warm: dict, cool: dict) -> dict:
+    """Compare absolute means before each branch is anchored at its own reference."""
+    if any(warm[key] != cool[key] for key in ("device", "channel", "unit", "edition", "sha256")):
+        raise ValueError("Incompatible sweep pair")
+    ####
+    if (warm["sweep"], cool["sweep"]) != ("Cold to hot", "Hot to cold"):
+        raise ValueError("Expected heating followed by cooling")
+    ####
+    grid = np.arange(-20, 61, 5)
+    traces = []
+    for row in (warm, cool):
+        x, y = np.asarray(sorted(row["series"]["Mean"]), dtype=float).T
+        if x[0] > grid[0] or x[-1] < grid[-1]:
+            raise ValueError("Incomplete sweep coverage")
+        ####
+        traces.append(np.interp(grid, x, y))
+    ####
+    gap = traces[1] - traces[0]
+    ref = float(gap[grid == REFERENCE].item())
+    return dict(
+        figures=[warm["figure"], cool["figure"]],
+        temperature_c=grid.tolist(),
+        cooling_minus_warming=gap.tolist(),
+        at_25=ref,
+        minimum_possible_rms=rms(gap) / 2,
+        centered_minimum_rms=rms(gap - ref) / 2,
+        reading_scale=warm["half_stroke"]["y"] + cool["half_stroke"]["y"],
+    )
+####
+
+
+
+
 def bias_studies() -> list[dict]:
     rows = json.loads((EVIDENCE / "bias_traces.json").read_text(encoding="utf-8"))
     for row in rows:
@@ -139,8 +214,19 @@ def bias_studies() -> list[dict]:
         names = TARGETS.get(target, (target,))
         fit = screen(row)
         row["fit"] = fit
+        row["curvature"] = curvature(row)
         row["devices"] = names
         row["documents"] = {name: experiment(name, row, fit) for name in names if fit["status"] == "Experimental"}
+    ####
+    for warm in rows:
+        if warm["sweep"] == "Cold to hot":
+            (cool,) = [
+                r
+                for r in rows
+                if r["device"] == warm["device"] and r["channel"] == warm["channel"] and r["sweep"] == "Hot to cold"
+            ]
+            warm["sweep_gap"] = sweep_gap(warm, cool)
+        ####
     ####
     return rows
 ####

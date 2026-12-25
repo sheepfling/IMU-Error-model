@@ -6,7 +6,7 @@ from io import StringIO
 import numpy as np
 import pytest
 
-from examples.bias_study import bias_studies, screen, ROOT
+from examples.bias_study import bias_studies, curvature, screen, sweep_gap, ROOT
 from imu_error_model import ImuModel, catalog, load_profile_document_stream
 
 
@@ -76,6 +76,54 @@ def test_screen_rejects_extrapolation_and_incompatible_units() -> None:
     for override in ({"unit": "%"}, {"unit": "mg"}, {"series": {"Mean": [[0, 0], [55, 1]]}}):
         with pytest.raises(ValueError):
             screen({**row, **override})
+        ####
+    ####
+####
+
+
+
+
+def test_quadratic_challenge() -> None:
+    rows = bias_studies()
+    assert {(r["device"], r["figure"]) for r in rows if r["curvature"]["clears_stroke"]} == {
+        ("ADIS16505-1", 10),
+        ("ADIS16507-1", 10),
+        ("ADIS16507", 25),
+        ("ADIS16500", 17),
+    }
+    for r in rows:
+        scores = r["curvature"]["scores"]
+        assert len(scores) == 6
+        for k in ("3", "4", "5"):
+            assert scores[f"5C_{k}fold"]["linear"] == pytest.approx(r["fit"]["blocked_rms"][k])
+        ####
+    ####
+    row = rows[0]
+    row["series"]["Mean"] = [[t, 7 + 0.01 * (t - 25) - 0.002 * (t - 25) ** 2] for t in range(-5, 61, 5)]
+    row["fit"] = screen(row)
+    result = curvature(row)
+    np.testing.assert_allclose(result["coefficients"], [0.01, -0.002])
+    assert max(s["quadratic"] for s in result["scores"].values()) < 1e-12
+####
+
+
+
+
+def test_direction_blind_bias_bound() -> None:
+    rows = bias_studies()
+    pairs = [r for r in rows if "sweep_gap" in r]
+    assert len(pairs) == 2
+    for warm in pairs:
+        (cool,) = [r for r in rows if r["device"] == warm["device"] and r["sweep"] == "Hot to cold"]
+        gap = warm["sweep_gap"]
+        assert gap["at_25"] == pytest.approx(cool["fit"]["reference_at_25"] - warm["fit"]["reference_at_25"])
+        assert gap["minimum_possible_rms"] == pytest.approx(0.97218, abs=1e-5)
+        assert gap["centered_minimum_rms"] == pytest.approx(0.41416, abs=1e-5)
+        with pytest.raises(ValueError):
+            sweep_gap(cool, warm)
+        ####
+        with pytest.raises(ValueError):
+            sweep_gap(warm, {**cool, "unit": "mg"})
         ####
     ####
 ####

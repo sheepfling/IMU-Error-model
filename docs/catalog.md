@@ -356,23 +356,29 @@ draw. A fixed device can still generate a different noise sequence on
 every run. Use a separate measurement RNG for replay.
 
 Run `python -m scripts.ci catalog` to build `artifacts/catalog.html`.
-Select a row and open **Evidence** to inspect sources for that estimate,
-the ordering codes and reported hardware relationships. Original links
-are paired with archive history, dated captures and edition warnings
-where available. **Sources** filters the index by
-device, ordering code or host. **Simulation** opens the paired
-sensitivity study. All views share one file. Use a current browser
-with gzip decompression support. No web server or JavaScript packages
-are needed.
+The catalog shows one row per device. Variants retain separate rows.
+Select **Hardware** for baseline specifications and communication,
+**Error model** for plots and model settings, or **Sources** for
+dated evidence and edition warnings. Use a current browser with gzip
+decompression support. No server or JavaScript packages are required.
+
+The Sources tab distinguishes dated PDF captures, live references and
+archive history searches. The builder checks any files already cached in
+`artifacts/source-pdfs/` against the inspection register. A **Local PDF**
+link requires a matching SHA-256 file named `<digest>.pdf`. Keep that
+folder beside the HTML to use these links offline. No PDFs are embedded.
 
 ### Inspect a device
 
-Drag the divider or focus it and use the arrow keys. Double-click to
-restore the 35% catalog width. The inspector keeps its tabs visible while
-you scroll. **Parameters** shows engineering units and parameter-specific
-provenance. Expand a badge to inspect supporting links and dependencies.
-**Communication** lists documented interfaces and flags gaps in protocol
-coverage. **Stochastic** shows covariance and available distribution bounds.
+Drag the divider or use its arrow keys. Double-click to restore the 35%
+catalog width. Under **Error model**, select a parameterization or a
+published measurement condition. Only supported choices appear. For the
+paired sensitivity study choose an uncertainty scenario or the saved
+device draw. Use **Adjust parameters or draw a device** to preview white
+noise and export an adjusted configuration. Precomputed plots still
+represent the saved selection. Scroll through all plots with one channel
+selector. Parameter evidence, distributions and SI settings follow the plots.
+
 For profiles with adjustable controls, simulated builds include 256 seeded
 draws and approximate 95% confidence intervals on their means. These
 intervals describe sampling error under the chosen model only.
@@ -385,18 +391,18 @@ intervals describe sampling error under the chosen model only.
 | `python -m scripts.ci catalog` | Also simulate 2,048 samples per profile. Explicit `--plots` selects this default. |
 | `python -m scripts.ci catalog --full` | Simulate 16,384 samples per profile |
 
-Choose **Families** to browse by family, manufacturer, part
-issuer, grade, technology, profile type, tag or noise evidence. Select
-**Part issuer** and **Caterpillar** for Cat assemblies and cross-references.
-The bars show one axis at a time. Orange markers use published ARW or VRW
-where available. A dash means no matching published value. Check the
-source revision, statistical definition and temperature before ranking grades.
+Select **Rollups** for the minimum and maximum nominal walk across
+the filtered groups. Each device contributes once. Choose a group name
+to compare individual devices with published ARW or VRW. Change the
+grouping to manufacturer, grade, part issuer, technology or noise evidence.
+Search also matches tags and part numbers. An orange marker in a device
+comparison represents a published value. A dash indicates a missing value.
 
-Check rows to pin profiles across searches. **Plots** overlays the
-selection and pins. In **Compare**, use **Hardware** to match pinned
-devices to the selected scenario, **Scenarios** for every estimate of
-one device, or **Pinned profiles** to mix estimates. **Differences only**
-filters the matrix by displayed value. Missing matches are flagged.
+Pin devices across searches and open **Compare**. Choose **Hardware**
+to match the selected profile, **Device profiles** to compare all
+saved configurations of one device, or **Pinned profiles** for mixed
+configurations. **Differences only** filters the comparison matrix.
+Missing matches are flagged.
 
 Use the chart cursor to inspect the nearest sample on each curve. Export
 SVG, PNG, CSV or JSON arrays of the displayed values. Rate error and

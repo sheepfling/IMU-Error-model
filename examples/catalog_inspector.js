@@ -1,6 +1,13 @@
 const pins=new Set();
-let tab='Overview',comparison='Hardware',differences=false;
-const human=s=>s? s.charAt(0).toUpperCase()+s.slice(1).replaceAll('_',' '):'Unknown';
+const countLabel=(n,label)=>n+' '+label+(n===1?'':'s');
+let tab='Hardware',comparison='Hardware',differences=false;
+function human(s){
+ if(!s)return 'Unknown';
+ if(/^(adis|hg|icm)\d/.test(s))return s.replace(/^[a-z]+/,m=>m.toUpperCase());
+ if(/^cat_\d{7}$/.test(s))return 'Cat '+s.slice(4,7)+'-'+s.slice(7);
+ if(s==='sbg_pulse')return 'SBG Pulse';
+ return s.charAt(0).toUpperCase()+s.slice(1).replaceAll('_',' ');
+}
 const assembly=r=>assemblies.find(a=>r.identity.part_numbers.some(p=>p.issuer==='Caterpillar'&&p.number===a.part));
 const displayName=r=>r.identity.name.startsWith('cat_')?'Cat '+assembly(r)?.part:
  r.identity.model_name.startsWith('SBG_')?r.identity.aliases[0]:r.identity.model_name.replaceAll('_',' ');
@@ -29,7 +36,8 @@ function openTab(name){
  if(innerWidth<=920)el('detail').scrollIntoView();
 }
 function togglePin(r){
- if(pins.has(r))pins.delete(r);else pins.add(r);
+ const old=[...pins].find(p=>record(p)===record(r));
+ if(old)pins.delete(old);else pins.add(r);
  const top=el('results').scrollTop;render();el('results').scrollTop=top;
 }
 function fields(r){
@@ -81,7 +89,7 @@ function proof(box,r,k,p){
   const item=node(d,'div','','links');
   const page=new URL(url).hash.replace('#page=','p. ');
   link(item,url,new URL(url).hostname+' '+page+' ↗');
-  if(c?.capture)link(item,c.capture,c.timestamp.slice(0,10)+' ↗');
+  historical(item,c);
   if(c?.inspection?.warning)node(d,'small',c.inspection.warning);
   if(url===r.published?.source?.url)node(d,'small',r.published.source.revision);
  }
@@ -105,20 +113,74 @@ function matrix(parent,rows,only){
  }
  if(!count)node(parent,'p','No differences in the displayed parameters.');
 }
+function showRollup(name){
+ rollup=name;comparing=false;
+ if(location.hash==='#compare')history.replaceState(null,'','#catalog');
+ el('catalog').setAttribute('aria-pressed','true');el('compare').setAttribute('aria-pressed','false');
+ detail();
+ if(innerWidth<=920)el('detail').scrollIntoView();
+}
+function ranges(parent,groups){
+ const all=[...groups.values()].flat();
+ if(!all.length)return;
+ const gyro=channel<3;
+ const stats=rows=>{
+  const v=rows.map(r=>walk(r,channel).configured);
+  return [Math.min(...v),Math.max(...v)];
+ };
+ const positive=all.map(r=>walk(r,channel).configured).filter(v=>v>0);
+ const min=Math.min(...positive),max=Math.max(...positive);
+ const position=v=>v===0?0:min===max?50:5+93*Math.log(v/min)/Math.log(max/min);
+ node(parent,'small',' Log scale for positive values. Zero at left.');
+ const head=node(parent,'div','','rollup');
+ node(head,'strong',countLabel(groups.size,'group'));node(head,'strong',gyro?'ARW · °/√h':'VRW · m/s/√h');node(head,'strong','Min – max');
+ for(const [name,rows] of groups){
+  const div=node(parent,'div','','rollup'),label=node(div,'div','');
+  node(label,'button',human(name)).onclick=()=>showRollup(name);
+  node(label,'small',countLabel(rows.length,'device')+' · '+countLabel(rows.reduce((n,r)=>n+record(r).profiles.length,0),'profile'));
+  const [low,high]=stats(rows),track=node(div,'div','','track');
+  const interval=node(track,'div','','interval');
+  interval.style.left=position(low)+'%';
+  interval.style.width=(position(high)-position(low))+'%';
+  node(div,'div',low===high?fmt(low):fmt(low)+' – '+fmt(high));
+ }
+}
+function rollupBody(body){
+ const rows=grouped.get(rollup);
+ node(body,'h2',rows?human(rollup):el('groupBy').value+' rollups');
+ const controls=node(body,'div','','controls');
+ selectControl(controls,'Channel',channels,channels[channel],v=>{channel=channels.indexOf(v);detail()});
+ node(body,'small','One nominal configuration per device. Ranges describe the models in the filtered catalog.');
+ if(!rows){ranges(body,grouped);return}
+ node(controls,'button','All groups').onclick=()=>showRollup('*');
+ const max=Math.max(...rows.flatMap(r=>{const w=walk(r,channel);return [w.configured,w.published||0]}))||1;
+ node(body,'h3',walk(rows[0],channel).unit);
+ node(body,'small','Green · configured     Orange · published');
+ for(const r of rows){
+  const w=walk(r,channel),row=node(body,'div','','groupRow');
+  node(row,'button',displayName(r)).onclick=()=>choose(r);
+  const track=node(row,'div','','track');
+  node(track,'div','','bar').style.width=100*w.configured/max+'%';
+  if(w.published!=null)node(track,'div','','marker').style.left=100*w.published/max+'%';
+  const info=node(row,'div',fmt(w.configured)+' / '+fmt(w.published));
+  reference(info,r);
+ }
+}
 function comparisonPanel(parent,r){
  const controls=node(parent,'div','','controls');
- selectControl(controls,'Comparison',['Hardware','Scenarios','Pinned profiles'],comparison,v=>{comparison=v;detail()});
+ selectControl(controls,'Comparison',['Hardware','Device profiles','Pinned profiles'],comparison,v=>{comparison=v;detail()});
  const toggle=node(node(controls,'label','Differences only','inline'),'input','');
  toggle.type='checkbox';toggle.checked=differences;toggle.onchange=()=>{differences=toggle.checked;detail()};
  const rows=[r];
- if(comparison==='Scenarios')rows.push(...data.filter(s=>s.identity.name===r.identity.name&&s!==r));
+ if(comparison==='Device profiles')rows.push(...record(r).profiles.filter(s=>s!==r));
  else for(const item of pins){
-  const match=comparison==='Hardware'?data.find(s=>s.identity.name===item.identity.name&&s.offering.profile===r.offering.profile):item;
-  if(!match)node(parent,'small',displayName(item)+' has no '+r.offering.profile+' profile. ');
+  if(record(item)===record(r)&&comparison==='Hardware')continue;
+  const match=comparison==='Hardware'?record(item).profiles.find(s=>s.offering.profile===r.offering.profile):item;
+  if(!match)node(parent,'p',displayName(item)+' has no '+r.offering.profile+' profile.');
   else if(!rows.includes(match))rows.push(match);
  }
  if(rows.length===1){
-  node(parent,'p',comparison==='Scenarios'?'Only one scenario is available.':'Pin another device in the list. Hardware comparison uses the selected scenario.');
+  node(parent,'p',comparison==='Device profiles'?'Only one profile is available.':'Check another device in the list, or choose Device profiles.');
   return;
  }
  plotPanel(parent,rows);matrix(parent,rows);
@@ -130,21 +192,28 @@ function overview(body,r){
   ['Gyroscope',valueText(r.parameters.gyro_range),r.parameters.gyro_range.evidence]]){
   const tile=node(tiles,'div','','tile');node(tile,'small',label);node(tile,'b',value);badge(tile,kind);
  }
- node(body,'p',r.offering.description);
+ node(body,'small','Baseline configuration · '+countLabel(record(r).profiles.length,'profile')+' · '+r.document.metadata.revision);
  const info=node(body,'div','','links');sourceLinks(info,r);
- node(info,'button','Evidence · '+r.citations.length).onclick=()=>openTab('Evidence');
+ node(info,'button','Sources · '+r.citations.length).onclick=()=>openTab('Sources');
  if(r.citations.length)node(body,'small','Dated captures · '+r.citations.filter(c=>c.capture).length+' / '+r.citations.length+' references');
  const ids=r.identity.part_numbers;
  if(ids.length)node(body,'p',ids.map(p=>p.issuer+' '+p.number).join(' · '),'tag');
  assemblyFacts(body,r);
- node(body,'h3','Simulation profile');
- const options=node(body,'div','','links');
- for(const item of data.filter(x=>x.identity.name===r.identity.name)){
-  const b=node(options,'button',human(item.offering.profile));
-  b.disabled=item===r;
-  b.onclick=()=>{selected=item;el('profile').value='';el('mode').value='';render();document.querySelector('#list .selected')?.scrollIntoView({block:'nearest'})};
+ const familyBox=node(body,'div','');
+ node(body,'h3','Communication');
+ matrix(body,[r],['voltage','interface','connector','protocol','latency']);
+ node(body,'small','No verified device-specific pinout, PGNs, SPNs or payload scaling recorded.');
+ const family=visible.filter(item=>item.identity.family===r.identity.family);
+ if(family.length){
+  node(familyBox,'h3',human(r.identity.family)+' · '+countLabel(family.length,'device'));
+  const links=node(familyBox,'div','','links');
+  const v=family.map(s=>walk(s,channel).configured);
+  node(links,'small','Nominal '+channels[channel]+' · '+walk(r,channel).unit+' · '+fmt(Math.min(...v))+' – '+fmt(Math.max(...v)));
+  node(links,'button','View family').onclick=()=>{el('groupBy').value='Family';render();showRollup(r.identity.family)};
+  node(links,'button','All family rollups').onclick=()=>{el('groupBy').value='Family';render();showRollup('*')};
  }
- node(body,'small','Revision '+r.document.metadata.revision+' · '+(r.offering.active?'Active':'Inactive')+' · '+(r.offering.condition||'Conditions unspecified'));
+}
+function pythonUsage(body,r){
  const code=node(body,'details','');node(code,'summary','Use in Python');
  node(code,'pre','from imu_error_model import catalog\nfrom numpy.random import default_rng\n\nmodel = catalog['+JSON.stringify(r.offering.device)+'].create(\n    '+JSON.stringify(r.offering.profile)+(r.offering.requires_seed?', seed='+r.seed:'')+', rng=default_rng(42)\n)');
 }
@@ -168,7 +237,7 @@ function stochastic(parent,r){
     node(summary,'div',p.description+' · '+fmt(draw.mean)+' ± '+fmt(draw.half_width)+' '+p.unit);
    }
   }
-  node(parent,'button','Open sensitivity sliders').onclick=()=>{location.hash='study'};
+
  }
  for(const name of ['accelerometer','gyroscope']){
   const axis=r.document[name];
@@ -181,51 +250,111 @@ function stochastic(parent,r){
   }
  }
 }
+function profileChoice(body,r){
+ const device=record(r),profiles=device.profiles;
+ const methods=profiles.filter(p=>!p.offering.requires_seed&&!['optimistic','pessimistic'].includes(p.offering.profile));
+ const options=node(body,'div','','controls');
+ const labels=methods.map(p=>p.offering.condition?human(p.offering.condition):p.offering.profile==='nominal'?'Baseline':human(p.offering.profile));
+ if(methods.length>1){
+  selectControl(options,methods.some(p=>p.offering.condition)?'Measurement condition':'Parameterization',labels,
+   labels[methods.indexOf(r)],v=>choose(methods[labels.indexOf(v)]));
+ }else node(options,'small','Parameterization · '+labels[0]);
+ if(!device.seeds_si.length)return;
+ const scenarios=node(body,'div','','links');
+ node(scenarios,'strong','Scenario');
+ for(const item of profiles.filter(p=>!p.offering.requires_seed)){
+  const btn=node(scenarios,'button',human(item.offering.profile));
+  btn.disabled=r===item;btn.onclick=()=>choose(item);
+ }
+ const sample=profiles.find(p=>p.offering.requires_seed);
+ const draw=node(scenarios,'button',r===sample?'Selected · seed '+r.seed:'Use draw · seed '+sample.seed);
+ draw.disabled=r===sample;draw.onclick=()=>choose(sample);
+ const custom=node(body,'details','');node(custom,'summary','Adjust parameters or draw a device');
+ controlsPanel(custom,device);
+}
+function controlsPanel(parent,d){
+ const base=baseline(d),controls=Object.entries(d.controls);
+ const tools=node(parent,'div','','links'),box=node(parent,'div','','sliders');
+ const sliders=[],outputs=[];
+ let seed=-1,doc;
+ const status=node(parent,'p','');
+ function preview(){
+  doc=structuredClone(base.document);
+  doc.metadata.revision+='-scenario-'+(seed<0?'custom':'sample-'+seed);
+  controls.forEach(([id,s],i)=>{
+   const value=seed<0?Number(sliders[i].value):d.seeds_si[seed][i]/s.si_factor;
+   outputs[i].textContent=fmt(value)+' '+s.unit;
+   const [sensor,k]=s.field.split('.');
+   for(const name of sensor==='both'?['accelerometer','gyroscope']:[sensor])doc[name][k]=seed<0?value*s.si_factor:d.seeds_si[seed][i];
+  });
+  const a=doc.accelerometer.white_noise_density,g=doc.gyroscope.white_noise_density*180/Math.PI;
+  status.textContent=(seed<0?'Custom':'Draw '+seed)+' · ARW '+fmt(60*g)+' °/√h · VRW '+fmt(60*a)+' m/s/√h';
+ }
+ for(const [,s] of controls){
+  const label=node(box,'label',s.description+' · ');
+  outputs.push(node(label,'output',''));
+  const input=node(label,'input','');input.type='range';input.min=s.anchors[0];input.max=s.anchors[2];input.step='any';input.value=s.anchors[1];
+  input.oninput=()=>{seed=-1;preview()};sliders.push(input);
+ }
+ node(tools,'button','Draw device').onclick=()=>{
+  seed=(seed+1)%d.seeds_si.length;sliders.forEach((s,i)=>s.value=d.seeds_si[seed][i]/controls[i][1].si_factor);preview();
+ };
+ node(tools,'button','Download adjusted JSON').onclick=()=>download(doc,d.identity.name+'-'+doc.metadata.revision+'.json');
+ node(parent,'small','This adjustment previews white noise and exports a separate configuration. The plots below use the selected saved scenario.');
+ preview();
+}
 function detail(){
  const box=el('detail'),r=selected;
- box.replaceChildren();box.scrollTop=0;box.classList.remove('wide');
- el('pinInfo').textContent=pins.size?'Compare · '+pins.size+' pinned':'';
- el('pinInfo').hidden=!pins.size;el('pinInfo').onclick=()=>openTab('Compare');
+ box.replaceChildren();box.scrollTop=0;
+ el('pinInfo').textContent=pins.size?'Compare · '+pins.size:'';
+ el('pinInfo').hidden=!pins.size;el('pinInfo').onclick=()=>{location.hash='compare';navigate()};
  if(!r){node(box,'p','No matches. Clear a filter or reset the catalog.','content');return}
- const title=node(box,'div','','identity');
- node(title,'small',[maker(r),human(r.identity.family),human(r.offering.profile)].join(' / '));
+ if(rollup&&!comparing){rollupBody(node(box,'div','','content'));return}
+ const title=node(box,'div','','identity'),d=record(r);
+ node(title,'small',[maker(r),human(r.identity.family)].join(' / '));
  const row=node(title,'div','','row'),name=node(row,'div','');
- node(name,'h2',displayName(r));node(name,'code',r.identity.name+' · '+r.offering.profile);
- const actions=node(row,'div','','actions');
- badge(actions,r.offering.noise_evidence).title='Noise evidence';
- node(actions,'button',pins.has(r)?'Unpin':'Pin').onclick=()=>togglePin(r);
- const copy=node(actions,'button','Copy ID');
+ node(name,'h2',displayName(r));
+ const copy=node(name,'button',r.identity.name+' ⧉','textBtn');copy.title='Copy device ID';
  copy.onclick=async()=>{try{await navigator.clipboard.writeText(r.identity.name);copy.textContent='Copied'}catch{window.prompt('Copy device ID',r.identity.name)}};
- const save=node(actions,'button','JSON');save.id='save';save.title='Download profile JSON';
- save.onclick=()=>download(r.document,r.identity.name+'-'+r.offering.profile+'.json');
- const tabs=node(title,'div','','tabs');
- for(const t of ['Overview','Parameters','Plots','Stochastic','Communication','Evidence','Compare']){
-  const b=node(tabs,'button',t);b.setAttribute('aria-pressed',String(t===tab));b.onclick=()=>openTab(t);
+ const actions=node(row,'div','','actions');
+ node(actions,'button',[...pins].some(p=>record(p)===d)?'Unpin':'Pin').onclick=()=>togglePin(r);
+ if(tab==='Error model'||comparing){
+  const save=node(actions,'button','Export '+human(r.offering.profile)+' JSON');save.id='save';
+  save.onclick=()=>download(r.document,r.identity.name+'-'+r.offering.profile+'.json');
+ }
+ if(!comparing){
+  const tabs=node(title,'div','','tabs');
+  for(const t of ['Hardware','Error model','Sources']){
+   const b=node(tabs,'button',t);b.setAttribute('aria-pressed',String(t===tab));b.onclick=()=>openTab(t);
+  }
  }
  const body=node(box,'div','','content');
+ if(comparing){profileChoice(body,r);comparisonPanel(body,r);return}
+ if(tab==='Hardware'){overview(body,baseline(d));return}
  const warnings=[...new Set([...r.offering.caveats,...r.citations.map(c=>c.inspection?.warning).filter(Boolean)])];
  if(warnings.length){
-  const d=node(body,'details','','warn');
-  const summary=node(d,'summary',warnings.length+' source or model notes · '+warnings[0].split('.')[0]+' ');
-  if(r.citations.some(c=>c.inspection?.warning))badge(summary,'edition warning');
-  warnings.forEach(w=>node(d,'p',w));
+  const note=node(body,'details','','warn');
+  node(note,'summary',warnings.length===1?'Model note':'Review '+warnings.length+' source and model notes');
+  warnings.forEach(w=>node(note,'p',w));
+  note.open=tab==='Sources';
  }
- if(tab==='Overview')overview(body,r);
- if(tab==='Parameters'){
-  node(body,'small','Expand a badge for the supporting references. Dashes indicate missing data.');
-  matrix(body,[r]);
-  const raw=node(body,'details','');node(raw,'summary','Complete simulation settings · SI');
-  node(raw,'pre',JSON.stringify({accelerometer:r.document.accelerometer,gyroscope:r.document.gyroscope},null,2));
+ if(tab==='Sources'){
+  if(d.profiles.length>1){
+   const choices=node(body,'div','','controls');
+   selectControl(choices,'Sources for',d.profiles.map(p=>p.offering.profile),r.offering.profile,v=>choose(d.profiles.find(p=>p.offering.profile===v)));
+  }
+  evidence(body,r);return;
  }
- if(tab==='Plots')plotPanel(body,[r,...[...pins].filter(x=>x!==r)]);
- if(tab==='Stochastic')stochastic(body,r);
- if(tab==='Communication'){
-  matrix(body,[r],['voltage','interface','connector','protocol','latency']);
-  node(body,'p','No verified device-specific pinout, PGNs, SPNs or payload scaling in this catalog.');
+ profileChoice(body,r);
+ node(body,'p',r.offering.description);
+ const cfg=r.document,info=node(body,'div','','links');
+ badge(info,r.offering.noise_evidence);node(info,'small','Noise · '+rate(r)+' · clipping A/G '+[cfg.accelerometer,cfg.gyroscope].map(a=>a.apply_clipping?'on':'off').join('/')+(r.curves?' · '+r.curves.samples+' samples · '+fmt(r.curves.samples*cfg.sample_period_s)+' s · seed '+r.curves.seed:''));
+ plotPanel(body,[r]);
+ for(const label of ['Parameters and provenance','Distributions and covariance','Simulation settings · SI']){
+  const panel=node(body,'details','');node(panel,'summary',label);
+  if(label.startsWith('Parameters'))matrix(panel,[r]);
+  else if(label.startsWith('Distributions'))stochastic(panel,r);
+  else node(panel,'pre',JSON.stringify({accelerometer:cfg.accelerometer,gyroscope:cfg.gyroscope},null,2));
  }
- if(tab==='Evidence')evidence(body,r);
- if(tab==='Compare')comparisonPanel(body,r);
+ pythonUsage(body,r);
 }
-document.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&el('detail').classList.contains('wide'))detail();
-});

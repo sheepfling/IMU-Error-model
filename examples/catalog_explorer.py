@@ -3,6 +3,7 @@
 import argparse
 import base64
 import gzip
+import hashlib
 import json
 from dataclasses import replace
 from math import degrees
@@ -11,9 +12,9 @@ from zlib import crc32
 
 import numpy as np
 
-from pydantic import TypeAdapter, ValidationError
+from pydantic import ValidationError
 
-from imu_error_model import DeviceKind, DeviceIdentity, LoadedProfile, Parameter, ProfileOffering, ProfileSource, PublishedPerformance, SourceRole, catalog
+from imu_error_model import DeviceKind, DeviceIdentity, LoadedProfile, Parameter, ProfileOffering, ProfileSource, PublishedPerformance, ScenarioParameter, SourceRole, catalog
 from imu_error_model.analysis import analyze_rates
 from imu_error_model.config import ProfileDocument
 from imu_error_model.quantities import Specification
@@ -21,14 +22,12 @@ from imu_error_model.quantities import Specification
 
 if __package__:
     from .cat_specs import ASSEMBLIES, GS520Sheet
-    from .trimble_catalog import build_page as sensitivity_page
     from .qualify_catalog import OUTPUT, Run, record
-    from .source_review import Inspection, PublicCheck, registers, render
+    from .source_review import Inspection, PublicCheck, registers
 else:
     from cat_specs import ASSEMBLIES, GS520Sheet
-    from trimble_catalog import build_page as sensitivity_page
     from qualify_catalog import OUTPUT, Run, record
-    from source_review import Inspection, PublicCheck, registers, render
+    from source_review import Inspection, PublicCheck, registers
 ####
 
 
@@ -219,6 +218,73 @@ def entries(output: Path = OUTPUT, *, samples: int = 0) -> list[Entry]:
 ####
 
 
+class DeviceRecord(Specification):
+    identity: DeviceIdentity
+    profiles: tuple[Entry, ...]
+    controls: dict[str, ScenarioParameter]
+    seeds_si: tuple[tuple[float, ...], ...]
+####
+
+
+def device_records(rows: list[Entry]) -> list[DeviceRecord]:
+    grouped: dict[str, list[Entry]] = {}
+    for row in rows:
+        grouped.setdefault(row.identity.name, []).append(row)
+    ####
+    records = []
+    for name, profiles in grouped.items():
+        device = catalog[name]
+        base = device.estimates["nominal"]
+        controls = base.controls
+        seeds = ()
+        if controls and any(p.offering.requires_seed for p in profiles):
+            bindings = [s.field.value.split(".") for s in controls.sliders().values()]
+
+            def sample_si(seed: int) -> tuple[float, ...]:
+                config = base.characterization.sample(seed)
+                return tuple(getattr(config.gyroscope if axis == "gyroscope" else config.accelerometer, field)
+                             for axis, field in bindings)
+            ####
+            seeds = tuple(sample_si(seed) for seed in range(64))
+        ####
+        records.append(DeviceRecord(identity=device.identity, profiles=tuple(profiles),
+                                    controls=controls.sliders() if controls else {}, seeds_si=seeds))
+    ####
+    return records
+####
+
+
+def pack_device(device: DeviceRecord) -> dict:
+    """Store shared identity and common axis settings once per device."""
+    data = device.model_dump(mode="json", exclude={"profiles": {"__all__": {"identity"}}})
+    profiles = data["profiles"]
+    base = next(p for p in profiles if p["offering"]["profile"] == "nominal")
+    for profile in profiles:
+        if profile is base:
+            continue
+        ####
+        for axis in ("accelerometer", "gyroscope"):
+            fields = profile["document"][axis]
+            profile["document"][axis] = {k: v for k, v in fields.items() if v != base["document"][axis][k]}
+        ####
+    ####
+    return data
+####
+
+
+def local_pdfs(directory: Path) -> list[str]:
+    checks, _ = registers()
+    verified = []
+    for inspection in checks.values():
+        path = directory / f"{inspection.sha256}.pdf"
+        if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == inspection.sha256:
+            verified.append(inspection.sha256)
+        ####
+    ####
+    return verified
+####
+
+
 def build_page(*, samples: int = 0) -> str:
     """Compress repeated evidence and configurations once for offline use."""
     rows = entries(samples=samples)
@@ -227,11 +293,10 @@ def build_page(*, samples: int = 0) -> str:
         raise ValueError("Assembly facts must match catalog part numbers")
     ####
     payload = json.dumps({
-        "rows": TypeAdapter(list[Entry]).dump_python(rows, mode="json"),
+        "local": local_pdfs(Path("artifacts/source-pdfs")),
+        "devices": [pack_device(device) for device in device_records(rows)],
         "assemblies": [spec.model_dump() for spec in ASSEMBLIES],
         "gs520": GS520Sheet().model_dump(),
-        "sliders": sensitivity_page(),
-        "review": render(),
     }, ensure_ascii=False, separators=(",", ":")).encode()
     packed = base64.b64encode(gzip.compress(payload, mtime=0)).decode("ascii")
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")

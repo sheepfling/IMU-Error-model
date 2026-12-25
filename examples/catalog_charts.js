@@ -2,9 +2,9 @@
 const channels=['Gyro X','Gyro Y','Gyro Z','Accel X','Accel Y','Accel Z'];
 const colors=['#006958','#974819','#2659b0','#893b86','#7a6011','#256a85'];
 let guides=false;
-let channel=0,chart='Allan deviation';
-const spectral=()=>chart==='Amplitude spectral density'||chart==='Power spectral density';
-const squared=()=>chart==='Power spectral density'||chart==='Allan variance';
+let channel=0;
+const spectral=chart=>chart==='Amplitude spectral density'||chart==='Power spectral density';
+const squared=chart=>chart==='Power spectral density'||chart==='Allan variance';
 function selectControl(parent,label,items,current,onChange){
  const select=node(node(parent,'label',label),'select','');
  for(const item of items)select.add(new Option(item,item));
@@ -26,12 +26,14 @@ function reference(parent,r){
  if(!spec)return;
  const original=spec.original;
  const sheet=spec.source||direct(r).find(c=>c.source.role==='datasheet')?.source;
- if(sheet)link(parent,sheet.url,(sheet.revision||'Datasheet')+' ↗');
+ const archived=direct(r).find(c=>c.capture&&c.source.url===sheet?.url)||direct(r).find(c=>c.capture);
+ if(archived)historical(parent,archived);
+ else if(sheet)link(parent,sheet.url,(sheet.revision||'Datasheet')+' ↗');
  const note=[original?.condition||r.offering.condition,original?.temperature_bounds_c&&original.temperature_bounds_c.join(' to ')+' °C',
   original?.walk_statistic,spec.source?.preliminary?'preliminary':''].filter(Boolean);
  if(note.length)node(parent,'small',' · '+note.join(' · ').replaceAll('_',' '));
 }
-function series(r){
+function series(r,chart){
  const gyro=channel<3,axis=channel%3,k=gyro?axis+3:axis;
  const cfg=gyro?r.document.gyroscope:r.document.accelerometer;
  const c=r.curves,w=walk(r,channel),factor=gyro?180/Math.PI:1;
@@ -39,7 +41,7 @@ function series(r){
  const lines=[];
  const ideal=r.offering.device==='ideal';
  function add(name,x,y,dash=''){
-  lines.push({name,x,y:squared()?y.map(v=>v*v):y,dash});
+  lines.push({name,x,y:squared(chart)?y.map(v=>v*v):y,dash});
  }
  if(c&&['Rate error','Integrated drift','FFT amplitude'].includes(chart)){
   const drift=chart==='Integrated drift',fft=chart==='FFT amplitude';
@@ -65,21 +67,21 @@ function series(r){
   }
   return {lines,xlabel:'Input (% FS)',ylabel:'Nonlinearity (% FS)',log:false};
  }
- if(spectral()){
+ if(spectral(chart)){
   if(c){
    if(!ideal)add('Simulated',c.frequency,c.asd.map(a=>a[k]*factor));
    add('White model',c.frequency,c.frequency.map(()=>Math.SQRT2*w.configured/60),'6 4');
   }
-  return {lines,xlabel:'Frequency (Hz)',ylabel:squared()?'('+unit+')²/Hz':unit+'/√Hz',log:true};
+  return {lines,xlabel:'Frequency (Hz)',ylabel:squared(chart)?'('+unit+')²/Hz':unit+'/√Hz',log:true};
  }
  const tau=c?.tau||Array.from({length:22},(_,i)=>dt*2**(i/3));
  if(c&&!ideal)add('Simulated',tau,c.deviation.map(a=>a[k]*factor));
  add('White model',tau,tau.map(t=>w.configured/(60*Math.sqrt(t))),'6 4');
  if(w.published!=null)add('From published walk',tau,tau.map(t=>w.published/(60*Math.sqrt(t))),'1 5');
- return {lines,xlabel:'Averaging time (s)',ylabel:squared()?'('+unit+')²':unit,log:true};
+ return {lines,xlabel:'Averaging time (s)',ylabel:squared(chart)?'('+unit+')²':unit,log:true};
 }
-function drawPlot(box,rows,refresh){
- const sets=rows.map(series),{log,xlabel,ylabel}=sets[0];
+function drawPlot(box,rows,chart,refresh){
+ const sets=rows.map(r=>series(r,chart)),{log,xlabel,ylabel}=sets[0];
  const lines=sets.flatMap((s,i)=>s.lines.map(l=>({...l,profile:key(rows[i]),color:rows.length===1&&l.dash?(l.dash==='1 5'?'#974819':'#476588'):colors[i%colors.length]})));
  const x=lines.flatMap(l=>l.x),y=lines.flatMap(l=>l.y).filter(v=>!log||v>0);
  if(!y.length){node(box,'p',log?'No positive values on this logarithmic scale.':'Full scale is unspecified.');return}
@@ -101,7 +103,7 @@ function drawPlot(box,rows,refresh){
   svg.append(n);return n;
  }
  function label(x,y,text,anchor='middle'){
-  shape('text',{x,y,'text-anchor':anchor,fill:'#304e61','font-size':14},text);
+  shape('text',{x,y,'text-anchor':anchor,fill:'#304e61','font-size':15},text);
  }
  label(82,17,ylabel,'start');label(275,253,xlabel);
  const tick=v=>Number(v.toPrecision(2)).toString();
@@ -110,9 +112,9 @@ function drawPlot(box,rows,refresh){
   shape('path',{d:'M'+X.at(a)+' 28V207M82 '+Y.at(b)+'H468',stroke:'#d2e1e7',fill:'none'});
   label(X.at(a),228,tick(a));label(74,Y.at(b)+5,tick(b),'end');
  }
- if(guides&&log&&!spectral()){
+ if(guides&&log&&!spectral(chart)){
   for(const slope of [-.5,0,.5]){
-   const start=X.tick(1),end=X.tick(3),power=squared()?slope*2:slope;
+   const start=X.tick(1),end=X.tick(3),power=squared(chart)?slope*2:slope;
    const left=Y.at(Y.tick(2)*(start/X.tick(2))**power),right=Y.at(Y.tick(2)*(end/X.tick(2))**power);
    if(Math.min(left,right)>=28&&Math.max(left,right)<=207){
     shape('path',{d:'M'+X.at(start)+' '+left+'L'+X.at(end)+' '+right,stroke:'#8899a2','stroke-dasharray':'3 3'});
@@ -150,6 +152,7 @@ function drawPlot(box,rows,refresh){
  }
  function vector(){
   const clone=svg.cloneNode(true);clone.lastChild.remove();
+  clone.querySelectorAll('text').forEach(t=>t.setAttribute('font-size',14));
   const height=312+rows.length*16;
   clone.setAttribute('viewBox','0 -25 504 '+height);
   clone.setAttribute('width',1008);clone.setAttribute('height',2*height);
@@ -176,22 +179,42 @@ function drawPlot(box,rows,refresh){
   save(new Blob([csv.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n')],{type:'text/csv'}),'csv');
  };
  node(tools,'button','Arrays').onclick=()=>download({chart,channel:channels[channel],xlabel,ylabel,lines},filename+'.json');
- if(log&&!spectral())node(tools,'button',guides?'Hide slopes':'Slope guides').onclick=()=>{guides=!guides;refresh()};
- const expand=node(tools,'button',el('detail').classList.contains('wide')?'Restore':'Expand');
- expand.onclick=()=>{expand.textContent=el('detail').classList.toggle('wide')?'Restore':'Expand'};
+ if(log&&!spectral(chart))node(tools,'button',guides?'Hide slopes':'Slope guides').onclick=()=>{guides=!guides;refresh()};
+ const expand=node(tools,'button','Expand');
+ expand.onclick=()=>{
+  expand.textContent=box.classList.toggle('big')?'Restore':'Expand';
+  svg.querySelectorAll('text').forEach(t=>t.setAttribute('font-size',box.classList.contains('big')?11:15));
+  box.scrollIntoView({block:'center'});
+ };
  node(box,'small',[...new Set(lines.map(l=>(l.dash==='1 5'?'··· ':l.dash?'– – ':'━━ ')+l.name))].join('     '),'legend');
 }
 function plotPanel(parent,rows){
- const box=node(parent,'div','','plot');
- function update(){
-  box.replaceChildren();
-  const controls=node(box,'div','','controls');
-  const choices=['Allan deviation','Allan variance','Full-scale residual'];
-  if(rows[0].curves)choices.splice(2,0,'Amplitude spectral density','Power spectral density');
-  if(rows[0].curves)choices.push('Rate error','FFT amplitude','Integrated drift');
-  selectControl(controls,'Plot',choices,chart,v=>{chart=v;update()});
-  selectControl(controls,'Channel',channels,channels[channel],v=>{channel=channels.indexOf(v);update()});
-  drawPlot(box,rows,update);
+ const controls=node(parent,'div','','controls');
+ const choices=['Allan deviation','Full-scale residual','Allan variance'];
+ if(rows.every(r=>r.curves)){
+  choices.splice(1,0,'Amplitude spectral density','Rate error','Integrated drift','Power spectral density','FFT amplitude');
+ }
+ const grid=node(parent,'div','','plots');
+ const redraw=()=>{
+  grid.replaceChildren();
+  for(const chart of choices){
+   const box=node(grid,'div','','plot');
+   function update(){
+    box.replaceChildren();node(box,'h3',chart);
+    drawPlot(box,rows,chart,update);
+    const notes=node(box,'details','');
+    node(notes,'summary','Values and assumptions');
+    plotNotes(notes,rows,chart);
+   }
+   update();
+  }
+ };
+ selectControl(controls,'Channel',channels,channels[channel],v=>{channel=channels.indexOf(v);redraw()});
+ const names=node(controls,'div','','legend');
+ rows.forEach((r,i)=>node(names,'div','━━ '+key(r)).style.color=colors[i%colors.length]);
+ redraw();
+}
+function plotNotes(box,rows,chart){
   rows.forEach((r,i)=>{
    const w=walk(r,channel),c=r.curves,info=node(box,'div','','trace');
    info.style.borderColor=colors[i%colors.length];
@@ -203,7 +226,7 @@ function plotPanel(parent,rows){
     if(ppm!=null)reference(info,r);
    }else if(['Rate error','FFT amplitude','Integrated drift'].includes(chart)){
     node(info,'small','Stationary input · '+fmt(r.offering.output_hz)+' Hz');
-   }else if(spectral()){
+   }else if(spectral(chart)){
     const cfg=channel<3?r.document.gyroscope:r.document.accelerometer;
     const a=channel%3;
     const density=cfg.noise_covariance?Math.sqrt(cfg.noise_covariance[a][a]):cfg.white_noise_density;
@@ -216,61 +239,11 @@ function plotPanel(parent,rows){
     reference(info,r);
    }
    if(r.offering.device==='ideal')node(info,'small','Ideal zero noise. Floating-point roundoff omitted.');
-   else if(c&&chart!=='Full-scale residual')node(info,'small',c.samples+' samples · '+fmt(c.samples*r.document.sample_period_s)+' s · seed '+c.seed+(spectral()?' · Welch '+c.segment:''));
+   else if(c&&chart!=='Full-scale residual')node(info,'small',c.samples+' samples · '+fmt(c.samples*r.document.sample_period_s)+' s · seed '+c.seed+(spectral(chart)?' · Welch '+c.segment:''));
   });
   const notes={'Rate error':'First 64 rate residuals after subtracting stationary truth.','FFT amplitude':'One-sided Fourier amplitudes of the first 64 centered residuals, rectangular window.','Integrated drift':'Cumulative rate error × sample period. Displayed at 64 endpoints without attitude propagation.'};
   node(box,'small',notes[chart]||(chart==='Full-scale residual'?'Single-axis cubic term before clipping. Other distortions excluded.':
-   spectral()?'One-sided Welch estimate, selected bins. White PSD is twice the squared configured density.':
+   spectral(chart)?'One-sided Welch estimate, selected bins. White PSD is twice the squared configured density.':
    'White Allan deviation uses walk / (60 √τ). The published reference assumes white noise.'+
    (rows[0].curves?' Stationary simulation, overlapping clusters. Short records cannot establish long-term stability.':' Analytical preview.')));
- }
- update();
-}
-
-const groupFields={
- Family:r=>[r.identity.family],
- Manufacturer:r=>[maker(r)],
- 'Part issuer':r=>r.identity.part_numbers.map(p=>p.issuer),
- Grade:r=>[r.document.metadata.grade],
- Technology:r=>r.identity.technologies,
- 'Profile type':r=>[r.offering.profile],
- Tag:r=>r.document.metadata.tags,
- 'Noise evidence':r=>[r.offering.noise_evidence]
-};
-let grouping='Family',group='',groupChannel=0,nominal=true;
-function groups(){
- const box=el('groups');box.replaceChildren();
- const controls=node(box,'div','','controls');
- const members=r=>groupFields[grouping](r).filter(Boolean);
- const names=[...new Set(data.flatMap(members))].sort();
- if(!names.includes(group))group=names[0];
- selectControl(controls,'Group by',Object.keys(groupFields),grouping,v=>{grouping=v;group='';groups()});
- selectControl(controls,'Collection',names,group,v=>{group=v;groups()});
- selectControl(controls,'Channel',channels,channels[groupChannel],v=>{groupChannel=channels.indexOf(v);groups()});
- if(grouping!=='Profile type')selectControl(controls,'Estimates',['Nominal','All profiles'],nominal?'Nominal':'All profiles',v=>{nominal=v==='Nominal';groups()});
- const rows=data.filter(r=>members(r).includes(group)&&(!nominal||grouping==='Profile type'||r.offering.profile==='nominal'));
- if(!rows.length){
-  node(box,'p','No nominal profile in this group. Choose All profiles to inspect the estimates.');
-  return;
- }
- const values=rows.map(r=>walk(r,groupChannel));
- node(box,'h2',group+' · '+new Set(rows.map(r=>r.identity.name)).size+' devices');
- node(box,'p',values[0]?.unit+' · '+channels[groupChannel]+' · '+rows.length+' profiles');
- node(box,'small','Green bars show configured white noise converted to random walk. Orange markers show published figures. Check conditions and limits before comparing. Select a row to inspect it.');
- const max=Math.max(...values.flatMap(v=>[v.configured,v.published||0]))||1;
- for(const [i,r] of rows.entries()){
-  const w=values[i],row=node(box,'div','','groupRow');
-  const name=node(row,'div','');
-  node(name,'button',key(r)).onclick=()=>{
-   document.querySelectorAll('#filters select,#filters input').forEach(x=>x.value='');selected=r;el('query').value=r.identity.name;el('profile').value=r.offering.profile;
-   channel=groupChannel;tab="Overview";render();location.hash='compare';window.scrollTo(0,0);
-  };
-  node(name,'small',r.offering.noise_evidence+' · '+r.document.metadata.revision);
-  const track=node(row,'div','','track');
-  node(track,'div','','bar').style.width=100*w.configured/max+'%';
-  if(w.published!=null)node(track,'div','','marker').style.left=100*w.published/max+'%';
-  const stats=node(row,'div','');
-  node(stats,'div','Model '+fmt(w.configured)+' · published '+fmt(w.published));
-  reference(stats,r);
- }
 }

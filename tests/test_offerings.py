@@ -125,11 +125,40 @@ def test_offline_catalog_and_cat_sources() -> None:
     page = build_page()
     encoded = page.split("atob('", 1)[1].split("'", 1)[0]
     data = json.loads(gzip.decompress(base64.b64decode(encoded)))
-    assert len(data["rows"]) == len(catalog.offerings())
-    assert "github.com/sheepfling" not in data["review"].lower()
+    devices = data["devices"]
+    assert len(devices) == len(catalog.devices())
+    assert sum(len(d["profiles"]) for d in devices) == len(catalog.offerings())
+    assert len({d["identity"]["name"] for d in devices}) == len(devices)
+    for device in devices:
+        target = catalog[device["identity"]["name"]]
+        profiles = device["profiles"]
+        assert tuple(p["offering"]["profile"] for p in profiles) == target.profiles
+        base = next(p["document"] for p in profiles if p["offering"]["profile"] == "nominal")
+        for item in profiles:
+            assert "identity" not in item
+            doc = item["document"]
+            for axis in ("accelerometer", "gyroscope"):
+                doc[axis] = {**base[axis], **doc[axis]}
+            ####
+            restored = load_profile_document_stream(StringIO(json.dumps(doc)), fmt="json")
+            assert restored.config == target.resolve(item["offering"]["profile"], seed=item["seed"]).config
+        ####
+        if device["seeds_si"]:
+            assert len(device["seeds_si"]) == 64 and target.supports_sampling
+            controls = target.estimates["nominal"].controls
+            assert controls
+            sampled = target.resolve("stochastic", seed=7).config
+            for parameter, value in zip(controls.sliders().values(), device["seeds_si"][7], strict=True):
+                axis, field = parameter.field.value.split(".")
+                for channel in ("accelerometer", "gyroscope") if axis == "both" else (axis,):
+                    assert getattr(getattr(sampled, channel), field) == value
+                ####
+            ####
+        ####
+    ####
     for spec in ASSEMBLIES:
         device = catalog.find(issuer="Cat", part_number=spec.part)
-        assert spec.source in data["review"]
+        assert any(s["source"] == spec.source for s in data["assemblies"])
         assert any(str(s.url) == spec.source for s in device.sources())
     ####
     parts = {s.part: s for s in ASSEMBLIES}
@@ -192,4 +221,21 @@ def test_inspector_draw_values_and_stationary_errors() -> None:
     error[:, 2] -= 9.80665
     np.testing.assert_allclose(curves.residual, error[:64], rtol=5e-5)
     np.testing.assert_allclose(curves.drift, np.cumsum(error, axis=0)[31::32] * profile.sample_period_s, rtol=5e-5)
+####
+
+def test_local_pdf_requires_inspected_hash(tmp_path, monkeypatch) -> None:
+    from hashlib import sha256
+
+    from examples import catalog_explorer as explorer
+    from examples.source_review import Inspection
+
+    content = b"%PDF-1.7"
+    digest = sha256(content).hexdigest()
+    record = Inspection(sha256=digest, edition="Test", inspected_on="2026-12-24", warning="")
+    monkeypatch.setattr(explorer, "registers", lambda: ({"test": record}, {}))
+    path = tmp_path / f"{digest}.pdf"
+    path.write_bytes(b"incorrect edition")
+    assert not explorer.local_pdfs(tmp_path)
+    path.write_bytes(content)
+    assert explorer.local_pdfs(tmp_path) == [digest]
 ####

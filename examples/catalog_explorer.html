@@ -73,10 +73,9 @@ article{border-top:1px solid #d9e0e6;padding:15px 0}article code{display:block}a
  #filters{gap:5px;padding:8px}.tabs button{padding:8px 6px}#detail.wide{overflow:auto}
  .tile{padding:8px}.tile b{font-size:14px}.tiles{gap:5px}#total{font-size:11px}
 }
-iframe{border:0;width:100%;height:77vh;background:white;border-radius:10px}
 .facts{background:#f0f6fa;padding:12px;border-radius:6px;margin:10px 0;font-size:14px}
 .facts p{margin:5px 0}
-.plot,#groups{background:#f7fafb;padding:14px;border:1px solid #d9e0e6;border-radius:10px;margin:12px 0}
+.plot{background:#f7fafb;padding:14px;border:1px solid #d9e0e6;border-radius:10px;margin:12px 0}
 .plot svg{width:100%;display:block;margin-top:12px}
 .legend{white-space:pre-wrap;display:block}
 .trace{padding-left:9px;margin:12px 0;border-left:4px solid;font-size:14px;overflow-wrap:anywhere}
@@ -91,25 +90,54 @@ iframe{border:0;width:100%;height:77vh;background:white;border-radius:10px}
 .bar{background:#007866;height:100%;border-radius:4px}
 .marker{position:absolute;top:-5px;height:22px;border-left:3px solid #c35312}
 @media(max-width:720px){.groupRow{grid-template-columns:1fr;gap:9px}.plot{padding:8px}.controls label{min-width:105px}.controls select{padding:5px;font-size:14px}}
+.interval{position:absolute;min-width:4px;height:12px;background:#007866;border-radius:4px}
+.content>.controls{margin:6px 0}
+.content>.controls label{display:flex;align-items:center;gap:8px}
+.content>.controls select{max-width:260px}
+.content>.controls .legend{font-size:12px}
+.content>.warn{margin:0 0 8px;padding:6px 12px}
+.content>.links{margin:6px 0}
+.plots .plot>svg{font-family:system-ui,sans-serif}
+.plots .plot.big>svg{max-height:62vh}
+section .groupHead td{background:#eaf0f4;padding:6px 10px}
+#list .groupHead button{color:#425c6e;width:100%}
+#list tr:not(.groupHead) td{height:40px}
+#list td:nth-child(3){text-align:center}
+#list td:last-child{white-space:nowrap}
+#list td:first-child{width:32px}
+#list .groupHead td{white-space:normal}
+#filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+#filters input,#filters select{padding:5px}
+#filters label:first-child{grid-column:1/-1}
+.rollup{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #dae3ea;align-items:center}
+.rollup button{text-align:left}.rollup small{display:block}
+.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:10px;align-items:start}
+.plots .plot{margin:0;padding:10px;background:white;min-width:0}
+.plots .plot h3{margin:0}.plots .plot svg{margin:0}
+.plots .plot.big{grid-column:1/-1;grid-row:auto}
+.plots .plot button{padding:3px 6px;font-size:12px}
+.plots .links{gap:4px}.plots .trace{font-size:12px}
+.plots .plot small{font-size:11px}
+#detail .controls select{margin-top:4px}
+#detail input[type=range]{padding:0;accent-color:#00695c}
+#detail .sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+@media(max-width:550px){.rollup{gap:6px;font-size:12px}.rollup button{padding:4px}}
 </style>
 <main>
-<header><h1>IMU catalog</h1>
-<nav aria-label="Catalog views"><button id="compare" aria-pressed="true">Catalog</button><button id="collections">Families</button><button id="review">Sources</button><button id="study">Simulation</button></nav>
-<span id="total">Loading profiles…</span></header>
-<iframe id="sourcesFrame" hidden title="Hardware sources"></iframe>
-<iframe id="studyFrame" hidden title="Cat and Trimble sliders"></iframe>
-<div id="groups" hidden></div>
+<header><h1>IMU workbench</h1>
+<nav aria-label="Workspace"><button id="catalog">Catalog</button><button id="compare">Compare</button></nav>
+<span id="total">Loading devices…</span></header>
 <div id="profiles">
 <div id="layout"><section>
 <div id="filters">
-<label><span>Model or part number</span><input id="query" type="search" placeholder="Search model, ID or part number"></label>
+<label><span>Model or part number</span><input id="query" type="search" placeholder="Search devices, families or parts"></label>
 <label><span>Manufacturer</span><select id="maker"><option value="">All manufacturers</option></select></label>
 <label><span>Family</span><select id="family"><option value="">All families</option></select></label>
-<label><span>Profile</span><select id="profile"><option value="">All profiles</option></select></label>
+<label><span>Group by</span><select id="groupBy" aria-label="Group by"></select></label>
 <label><span>Show</span><select id="mode"><option value="">All entries</option><option value="hardware">Hardware</option><option value="debug">Debug references</option><option value="white">White noise only</option><option value="seed">Seeded draws</option><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
 </div>
-<div class="row" id="countbar"><strong id="count" aria-live="polite"></strong><button id="pinInfo"></button><button id="clear">Reset</button></div>
-<div id="results"><table><thead><tr><th>Pin</th><th>Device / profile</th><th>Rate</th><th>Noise</th></tr></thead><tbody id="list"></tbody></table></div></section>
+<div class="row" id="countbar"><strong id="count" aria-live="polite"></strong><button id="pinInfo"></button><button id="rollups">Rollups</button><button id="clear">Reset</button></div>
+<div id="results"><table><thead><tr><th>Pin</th><th>Device</th><th>Profiles</th><th>Rate</th></tr></thead><tbody id="list"></tbody></table></div></section>
 <div id="divider" role="separator" aria-label="Catalog width" aria-orientation="vertical" aria-valuemin="25" aria-valuemax="55" aria-valuenow="35" tabindex="0"></div>
 <aside id="detail"></aside>
 </div></div></main>
@@ -117,27 +145,34 @@ iframe{border:0;width:100%;height:77vh;background:white;border-radius:10px}
 async function start(){
 const bytes=Uint8Array.from(atob('/*DATA*/'),c=>c.charCodeAt(0));
 const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-const {rows:data,assemblies,gs520,sliders,review}=await new Response(stream).json();
+const {devices,assemblies,gs520,local}=await new Response(stream).json();
 const el=id=>document.getElementById(id);
-function navigate(){
- const view=['#review','#study','#collections'].includes(location.hash)?location.hash.slice(1):'compare';
- for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.id===view));
- el('profiles').hidden=view!=='compare';
- el('groups').hidden=view!=='collections';
- if(view==='collections')groups();
- for(const [id,frame,html] of [['review',el('sourcesFrame'),review],['study',el('studyFrame'),sliders]]){
-  frame.hidden=view!==id;
-  if(!frame.hidden&&!frame.srcdoc)frame.srcdoc=html;
+const records=new Map(devices.map(d=>[d.identity.name,d]));
+const record=r=>records.get(r.identity.name);
+const baseline=d=>d.profiles.find(p=>p.offering.profile==='nominal');
+const data=devices.flatMap(d=>{
+ const base=baseline(d).document;
+ for(const p of d.profiles){
+  p.identity=d.identity;
+  for(const axis of ['accelerometer','gyroscope'])p.document[axis]={...base[axis],...p.document[axis]};
  }
+ return d.profiles;
+});
+let comparing=false,rollup=null,visible=[],grouped=new Map();
+function navigate(){
+ comparing=location.hash==='#compare';rollup=null;
+ el('catalog').setAttribute('aria-pressed',String(!comparing));
+ el('compare').setAttribute('aria-pressed',String(comparing));
+ detail();
 }
-for(const b of document.querySelectorAll('nav button'))b.onclick=()=>location.hash=b.id;
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{location.hash=b.id;navigate()};
 window.addEventListener('hashchange',navigate);
 const fmt=n=>n==null?'—':String(+n.toPrecision(5));
 const key=r=>r.offering.device+' / '+r.offering.profile;
 const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
-const maker=r=>r.identity.manufacturer || (r.identity.kind==='hardware'?'Unknown':'Debug');
+const maker=r=>r.identity.manufacturer || (r.identity.kind==='hardware'?r.identity.vendor||'Unknown':'References');
 const options=(id,values)=>[...new Set(values)].sort().forEach(v=>el(id).add(new Option(v,v)));
-options('maker',data.map(maker));options('family',data.map(r=>r.identity.family));options('profile',data.map(r=>r.offering.profile));
+options('maker',data.map(maker));options('family',data.map(r=>r.identity.family));
 el('total').textContent=new Set(data.map(r=>r.identity.name)).size+' devices  ·  '+data.length+' profiles  ·  Offline';
 let selected=data.find(r=>r.published&&r.offering.profile==='nominal');
 /*CHARTS*/
@@ -151,18 +186,19 @@ function role(c){return {datasheet:'Datasheet',specification:'Specifications',pa
 function direct(r){
  return r.citations.filter(c=>c.source.role!=='reference');
 }
+function historical(bar,c){
+ if(!c?.capture)return;
+ const label=c.inspection?.edition||c.timestamp.slice(0,10);
+ const hash=c.inspection?.sha256;
+ if(location.protocol==='file:'&&local.includes(hash))link(bar,'source-pdfs/'+hash+'.pdf','Local PDF · '+label+' ↗');
+ link(bar,c.capture,(hash?'Archived PDF':'Archived page')+' · '+label+' ↗').title=c.timestamp;
+}
 function sourceLinks(bar,r){
- const docs=direct(r);
- const main=docs.find(c=>c.source.role==='specification')||docs.find(c=>c.source.role==='datasheet'&&new URL(c.source.url).pathname.toLowerCase().endsWith('.pdf'))||
-            docs.find(c=>c.public_check?.result==='PDF')||docs[0];
- if(main)link(bar,main.source.url,role(main)+(new URL(main.source.url).pathname.toLowerCase().endsWith('.pdf')?' PDF':'')+' ↗');
- const archived=main?.capture?main:docs.find(c=>c.capture);
- if(archived){
-  const a=link(bar,archived.capture,(main===archived?'Archived ':'Archived '+role(archived).toLowerCase()+' ')+archived.timestamp.slice(0,10)+' ↗');
-  a.title=archived.inspection?.edition||archived.timestamp;
- }
- if(!main&&r.citations.length)link(bar,r.citations[0].source.url,'Reference ↗');
- return archived;
+ const docs=direct(r),archived=docs.find(c=>c.inspection)||docs.find(c=>c.capture);
+ historical(bar,archived);
+ const main=docs.find(c=>c.source.role==='specification')||docs.find(c=>c.source.role==='datasheet')||docs[0];
+ if(main)link(bar,main.source.url,'Live '+role(main).toLowerCase()+' ↗');
+ else if(r.citations.length)link(bar,r.citations[0].source.url,'Reference ↗');
 }
 function assemblyFacts(box,r){
  const spec=assemblies.find(a=>r.identity.part_numbers.some(p=>p.issuer==='Caterpillar'&&p.number===a.part));
@@ -222,10 +258,10 @@ function evidence(body,r){
   node(card,'strong',role(c)+' · '+url.hostname);
   node(card,'div',c.supports.join(' • '));
   const bar=node(card,'div','','links');
-  const publicLink=link(bar,c.source.url,'Open original ↗');
+  historical(bar,c);
+  const publicLink=link(bar,c.source.url,'Live source ↗');
   publicLink.title=filename;
-  if(c.capture)link(bar,c.capture,'Capture '+c.timestamp+' ↗');
-  else node(bar,'small','No dated capture recorded');
+  if(!c.capture)node(bar,'small','No dated capture recorded');
   link(bar,c.history,'History ↗');
   if(c.inspection){
    node(card,'div',c.inspection.edition);
@@ -244,34 +280,62 @@ function download(obj,name){
  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 /*INSPECTOR*/
+const groupFields={
+ Family:r=>r.identity.family,Manufacturer:maker,Grade:r=>r.document.metadata.grade,
+ 'Part issuer':r=>r.identity.part_numbers[0]?.issuer||'No part issuer',
+ 'Noise evidence':r=>r.offering.noise_evidence,
+ Technology:r=>r.identity.technologies.join(' + ')||'Unspecified',
+};
+for(const name of Object.keys(groupFields))el('groupBy').add(new Option('Group by '+name.toLowerCase(),name));
+function choose(r){
+ selected=r;rollup=null;
+ const top=el('results').scrollTop;render();el('results').scrollTop=top;
+ if(innerWidth<=920)el('detail').scrollIntoView();
+}
 function render(){
  const q=normalize(el('query').value),mode=el('mode').value;
- const visible=data.filter(r=>{
-  const i=r.identity,o=r.offering;
-  const names=[i.name,i.model_name,...i.aliases,...i.part_numbers.flatMap(p=>[p.number,p.issuer+' '+p.number,...(p.issuer==='Caterpillar'?['Cat '+p.number]:[])])];
+ visible=devices.map(baseline).filter(r=>{
+  const i=r.identity,profiles=record(r).profiles;
+  const names=[i.name,i.model_name,maker(r),i.family,...i.aliases,...r.document.metadata.tags,...i.technologies,
+   ...i.part_numbers.flatMap(p=>[p.number,p.issuer+' '+p.number,...(p.issuer==='Caterpillar'?['Cat '+p.number]:[])])];
   return names.some(n=>normalize(n).includes(q))&&(!el('maker').value||maker(r)===el('maker').value)
-   &&(!el('family').value||i.family===el('family').value)&&(!el('profile').value||o.profile===el('profile').value)
-   &&(!mode||({hardware:i.kind==='hardware',debug:i.kind!=='hardware',white:o.white_noise_only,
-   seed:o.requires_seed,active:o.active,inactive:!o.active})[mode]);
+   &&(!el('family').value||i.family===el('family').value)
+   &&(!mode||({hardware:i.kind==='hardware',debug:i.kind!=='hardware',white:profiles.some(p=>p.offering.white_noise_only),
+    seed:profiles.some(p=>p.offering.requires_seed),active:r.offering.active,inactive:!r.offering.active})[mode]);
  });
+ const group=groupFields[el('groupBy').value];
+ const sort=(a,b)=>a.localeCompare(b,'en',{numeric:true});
+ visible.sort((a,b)=>group(a).localeCompare(group(b),'en')||sort(displayName(a),displayName(b)));
+ if(!selected||!visible.includes(baseline(record(selected))))selected=visible[0];
  const list=el('list');list.replaceChildren();
-
- el('results').scrollTop=0;
- el('count').textContent=visible.length+' matching profiles';
- visible.sort((a,b)=>displayName(a).localeCompare(displayName(b),'en',{numeric:true}));
- if(!visible.includes(selected))selected=visible[0];
+ el('count').textContent=countLabel(visible.length,'device');
+ grouped=new Map();
  for(const r of visible){
-  const tr=node(list,'tr','',selected===r?'selected':'');
-  const check=node(node(tr,'td',''),'input','');check.type='checkbox';check.checked=pins.has(r);
-  check.setAttribute('aria-label','Pin '+key(r));check.onclick=e=>{e.stopPropagation();togglePin(r);};
-  const td=node(tr,'td','');node(td,'button',displayName(r)).title=r.identity.name;node(td,'small',human(r.offering.profile));
-  node(tr,'td',rate(r));badge(node(tr,'td',''),r.offering.noise_evidence);
-  tr.onclick=()=>{selected=r;list.querySelector('.selected')?.classList.remove('selected');tr.classList.add('selected');detail();if(innerWidth<=920)el('detail').scrollIntoView()};
+  if(!grouped.has(group(r)))grouped.set(group(r),[]);
+  grouped.get(group(r)).push(r);
+ }
+ for(const [name,rows] of grouped){
+  const heading=node(node(list,'tr','','groupHead'),'td','');heading.colSpan=4;
+  node(heading,'button',human(name)+' · '+rows.length+'  ›').onclick=()=>showRollup(name);
+  for(const r of rows){
+   const d=record(r),active=record(selected)===d;
+   const tr=node(list,'tr','',active?'selected':'');
+   const check=node(node(tr,'td',''),'input','');check.type='checkbox';check.checked=[...pins].some(p=>record(p)===d);
+   check.setAttribute('aria-label','Pin '+displayName(r));
+   check.onclick=e=>{e.stopPropagation();togglePin(active?selected:r)};
+   node(node(tr,'td',''),'button',displayName(r)).title=r.identity.name;
+   node(tr,'td',d.profiles.length);node(tr,'td',rate(r));
+   tr.onclick=()=>choose(active?selected:r);
+  }
  }
  detail();
 }
-document.querySelectorAll('#filters select,#filters input').forEach(x=>x.oninput=render);
-el('clear').onclick=()=>{document.querySelectorAll('#filters select,#filters input').forEach(x=>x.value='');selected=null;pins.clear();tab='Overview';render()};
+el('rollups').onclick=()=>showRollup('*');
+document.querySelectorAll('#filters select,#filters input').forEach(x=>x.oninput=()=>{if(rollup)rollup='*';render()});
+el('clear').onclick=()=>{
+ for(const x of document.querySelectorAll('#filters select,#filters input'))x.value=x.id==='groupBy'?'Family':'';
+ selected=null;rollup=null;pins.clear();tab='Hardware';render();
+};
 render();navigate();
 }
 start().catch(error=>{

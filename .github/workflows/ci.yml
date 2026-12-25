@@ -27,6 +27,12 @@ jobs:
           path: |
             dist/
             coverage.xml
+      - uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
+        with:
+          name: imu-catalog
+          path: artifacts/catalog.html
+          if-no-files-found: error
 
   docs:
     name: Documentation PDF
@@ -72,12 +78,6 @@ jobs:
           cache: pip
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[dev]"
-      - run: python examples/catalog_explorer.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: imu-catalog
-          path: artifacts/catalog.html
-          if-no-files-found: error
       - run: python scripts/ci.py analysis --duration 120 --reconstruction-duration 30
       - uses: actions/upload-artifact@v4
         with:

@@ -64,7 +64,7 @@ print(noise.unit, noise.distribution, noise.evidence.kind)
 model = device.create("nominal", gyro_noise=0.015)
 ```
 
-Run `python examples/catalog_explorer.py` and open `artifacts/catalog.html`
+Run `python scripts/ci.py catalog` and open `artifacts/catalog.html`
 to search by part number, compare profiles and download a runnable JSON
 profile. Choose **Evidence** on any row for source links, archive dates
 and available qualification results. **Hardware sources** and **Cat & Trimble sliders**
@@ -338,7 +338,7 @@ target without the source tree on `PYTHONPATH`, and runs the packaged-profile
 pytest suite, including the packaged-profile smoke test. `scripts/ci.py all`
 includes this check after the regular distribution build.
 `scripts/ci.py all` runs Ruff linting, Pyright type checking, Markdown checks,
-regression tests, coverage, distribution builds, and the isolated wheel smoke
+regression tests, coverage, catalog generation, distribution builds, and the isolated wheel smoke
 test.
 `scripts/ci.py format` is the canonical auto-fix command: it runs Ruff's
 autofixes and formatter, then inserts the repository's required `####` scope

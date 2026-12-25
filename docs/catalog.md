@@ -355,7 +355,7 @@ A stochastic row shows nominal values. Pass a seed to resolve an actual
 draw. A fixed device can still generate a different noise sequence on
 every run. Use a separate measurement RNG for replay.
 
-Run `python examples/catalog_explorer.py` to build `artifacts/catalog.html`.
+Run `python scripts/ci.py catalog` to build `artifacts/catalog.html`.
 Each row has an **Evidence** button. It opens sources for that estimate,
 the ordering codes and reported hardware relationships. Original links
 are paired with archive history, dated captures and edition warnings
@@ -371,8 +371,9 @@ available numerical results locally. The comparison and index pick up
 new devices automatically. The slider study includes devices that share
 the GS520 controls and declare a uses-estimate relationship to it.
 Optional Cat assembly details live in `examples/cat_specs.py`.
-The analysis workflow builds an `imu-catalog` artifact on pushes and pull
-requests. That lightweight build skips numerical simulation.
+The full `python scripts/ci.py all` run generates the same page. GitHub
+Actions uploads it as `imu-catalog` from the Python 3.12 job. A clean
+checkout builds the page without saved numerical results.
 Opening an external reference requires internet access.
 
 Run `python examples/qualify_catalog.py` before building the browser

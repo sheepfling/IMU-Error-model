@@ -181,6 +181,11 @@ def package_smoke() -> None:
 ####
 
 
+def catalog() -> None:
+    run("examples/catalog_explorer.py")
+####
+
+
 def docs(build_pdf: bool) -> None:
     sources = [
         ROOT / "docs" / "imu_error_model.tex",
@@ -225,7 +230,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="task", required=True)
     for name in ("test", "verify", "coverage", "lint", "format", "markdown", "typecheck", "build", "package", "allan", "showcase",
-                 "analysis", "all"):
+                 "analysis", "catalog", "all"):
         subparsers.add_parser(name)
     ####
     allan_parser = subparsers.choices["allan"]
@@ -289,6 +294,8 @@ def main() -> int:
         build()
     elif args.task == "package":
         package_smoke()
+    elif args.task == "catalog":
+        catalog()
     elif args.task == "docs":
         docs(args.build)
     else:
@@ -297,6 +304,7 @@ def main() -> int:
         typecheck()
         verify()
         coverage()
+        catalog()
         build()
         package_smoke()
     ####

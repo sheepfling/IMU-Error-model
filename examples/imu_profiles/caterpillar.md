@@ -54,7 +54,7 @@ weighing system. It establishes neither supersession nor common electronics.
 
 ## Simulation and characterization
 
-Run `python examples/catalog_explorer.py` and open **Cat & Trimble sliders** in `artifacts/catalog.html`.
+Run `python scripts/ci.py catalog` and open **Cat & Trimble sliders** in `artifacts/catalog.html`.
 The five profiles share the [GS520 study](trimble.md) controls. At equal
 seeds their simulated parameters match. The 100 Hz output, ±20 g and
 ±250 °/s ranges are assumptions. Clipping is off. Ranges still normalize

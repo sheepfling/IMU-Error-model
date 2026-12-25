@@ -240,6 +240,14 @@ def check(path: Path, channel: str | None) -> None:
             item.scroll_into_view_if_needed()
             item.locator("svg").first.wait_for()
         ####
+        page.locator("#triad").scroll_into_view_if_needed()
+        page.locator("#triad select").first.select_option("Run gain")
+        caption = page.locator("#triad figcaption")
+        first_draw = caption.inner_text()
+        page.locator("#triad select").last.select_option("33")
+        assert caption.inner_text() != first_draw
+        page.locator("#triad select").first.select_option("Quadratic")
+        assert "both input signs" in caption.inner_text()
         page.wait_for_selector(".paper-index")
         assert page.locator("main math[display=block]").count() >= 8
         page.locator(".paper-index").get_by_text("Scale factor and radial nonlinearity").click()

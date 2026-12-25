@@ -124,6 +124,9 @@ function readingGuide(box){
  text(response,'At zero input a fixed offset remains. A scale error changes the slope. Enable radial gain and add a Y input to see why the X response depends on the whole vector. These exaggerated settings isolate the effect. The offset represents one fixed startup realization.');
  experiment(response,'transfer');
  guideLink(response,'Scale factor and radial nonlinearity · §3.3','scale-factor-and-radial-nonlinearity');
+ node(response,'h3','What happens when the input reverses?');
+ text(response,'Apply acceleration along X only. Change the calibration term to see cross-axis leakage, a gain drawn once per run, or curvature confined to one axis. This example uses exaggerated coefficients and a 4 m/s² range with clipping off.');
+ experiment(response,'triad');
  node(response,'h3','What changes with temperature?');
  text(response,'The temperature ramp uses +0.001 rad/s per °C of bias, +0.002 per °C of gain and +0.01 per °C of noise amplitude. Reverse the input to separate the gain contribution from the offset. Omitting temperature bypasses these corrections.');
  experiment(response,'thermal');

@@ -30,6 +30,7 @@ def _readonly_matrix(value: tuple[tuple[float, float, float], ...] | ndarray | N
 class CompiledAxisConfig:
     """Immutable NumPy representation of configuration-derived axis values."""
 
+    projection: ndarray | None
     scale_factor: ndarray
     turn_on_bias_std: ndarray
     bias_std: ndarray
@@ -48,6 +49,8 @@ def _compile_axis_config_cached(config_json: str) -> CompiledAxisConfig:
     noise_covariance = _readonly_matrix(config.noise_covariance)
     quantization_step = None if config.quantization_step is None else _vector3(config.quantization_step)
     return CompiledAxisConfig(
+        projection=_readonly_matrix(config.calibration.projection())
+        if config.calibration and any(config.calibration.nonorthogonality_rad) else None,
         scale_factor=_vector3(config.scale_factor),
         turn_on_bias_std=_vector3(config.turn_on_bias_std),
         bias_std=_vector3(config.bias_std),

@@ -8,7 +8,7 @@ from itertools import product
 import numpy as np
 from pydantic import BaseModel
 
-from imu_error_model import AxisConfig, ImuConfig, ImuModel
+from imu_error_model import AxisCalibration, AxisConfig, ImuConfig, ImuModel
 from imu_error_model.analysis import analyze_rates
 from imu_error_model.distortions import apply_distortions, clip, quantize
 from imu_error_model.processes import flicker_component_parameters, white_noise
@@ -122,6 +122,47 @@ def transfer(scale: int, bias: float, radial: int, transverse: int) -> Example:
         plots=[
             plot(x=x, xlabel="Input X (°/s)", unit="°/s", lines={"Ideal": x, "Output": y}),
             plot(x=x, xlabel="Input X (°/s)", unit="Residual (°/s)", lines={"Output − ideal": y - x}),
+        ],
+    )
+####
+
+
+def triad(effect: str, seed: int = 31) -> Example:
+    """Single-axis sweep from the production increment sampler."""
+    options = {
+        "Axis angle": AxisCalibration(nonorthogonality_rad=(float(np.deg2rad(3)), 0, 0)),
+        "Run gain": AxisCalibration(scale_factor_std=(0.05, 0, 0)),
+        "Quadratic": AxisCalibration(quadratic_factor=(0.1, 0, 0)),
+        "Cubic": AxisCalibration(cubic_factor=(0.1, 0, 0)),
+    }
+    cfg = AxisConfig(calibration=options[effect], measurement_range=4, apply_clipping=False)
+    model = ImuModel(ImuConfig(accelerometer=cfg), np.random.default_rng(seed))
+    x = np.linspace(-4, 4, 65)
+    dt = 0.125
+    velocity = np.zeros(3)
+    model.measure(0, velocity, np.eye(3))
+    output = []
+    for k, value in enumerate(x, start=1):
+        velocity[0] += value * dt
+        output.append(model.measure(k * dt, velocity, np.eye(3)).delta_v / dt)
+    ####
+    measured = np.asarray(output)
+    settings = {"Calibration": effect}
+    if effect == "Run gain":
+        settings["Reset seed"] = str(seed)
+    ####
+    explanation = {
+        "Axis angle": "A 93° X–Y separation sends part of X into Y. The Y input stays zero.",
+        "Run gain": f"The same X gain error ({measured[-1,0]/4 - 1:+.2%}) applies to every sample. Reset spread is 5%.",
+        "Quadratic": "The +0.1 quadratic coefficient produces a positive X residual for both input signs.",
+        "Cubic": "The +0.1 cubic coefficient reverses the X residual when the input changes sign.",
+    }
+    return Example(
+        settings=settings, seed=seed, samples=len(x), dt=dt, paper="3.3–3.4", caption=explanation[effect],
+        plots=[
+            plot(x=x, xlabel="Input X (m/s²)", unit="m/s²", lines={"Ideal": x, "Output X": measured[:,0]}),
+            plot(x=x, xlabel="Input X (m/s²)", unit="Error (m/s²)",
+                 lines={"X error": measured[:,0]-x, "Y error": measured[:,1]}),
         ],
     )
 ####
@@ -397,6 +438,7 @@ def experiments() -> dict[str, list[Example]]:
     return {
         "frames": [frames(*p) for p in product([45, 0, -45, 90], [0, 15, 30])],
         "transfer": [transfer(*p) for p in product([10, 0, -10], [0.4, 0.0, -0.4], [0, 10], [0, 3])],
+        "triad": [triad("Axis angle"), triad("Quadratic"), triad("Cubic"), *[triad("Run gain", seed) for seed in (31, 32, 33)]],
         "thermal": [thermal(i) for i in (2, 0, -2)],
         "electronics": [electronics(*p) for p in product([5, 2], [3, 2], [0.5, 0.0, 0.8], [True, False])],
         "correlation": [covariance(i) for i in (0.8, 0.0, -0.8)],

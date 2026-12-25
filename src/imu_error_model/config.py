@@ -1,9 +1,11 @@
 from datetime import date, datetime, timezone
 from enum import StrEnum
 import re
+from math import pi, sin
 from typing import Annotated, Self
 
-from numpy import all as all_values, allclose, asarray, isfinite, linalg
+from numpy import all as all_values, allclose, asarray, isfinite, linalg, ndarray
+from pydantic import SerializerFunctionWrapHandler, model_serializer
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, ValidationInfo, field_validator, model_validator
 
 
@@ -16,10 +18,67 @@ Covariance3 = tuple[
     tuple[float, float, float],
 ]
 
+class AxisCalibration(BaseModel):
+    """Optional calibration of a triad. Coefficients are signed fractions unless specified."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
+
+    scale_factor_std: AxisValue = Field(default=0.0, description="Independent fractional gain sigma at reset.")
+    nonorthogonality_rad: tuple[float, float, float] = Field(
+        default=(0., 0., 0.), description="Signed departures from 90 degrees in radians, XY, XZ, YZ. Positive means obtuse."
+    )
+    quadratic_factor: AxisValue = Field(default=0.0, description="Coefficient of input squared divided by range.")
+    cubic_factor: AxisValue = Field(default=0.0, description="Coefficient of input cubed divided by range squared.")
+
+    @property
+    def has_curve(self) -> bool:
+        return bool(asarray(self.quadratic_factor).any() or asarray(self.cubic_factor).any())
+    ####
+
+    @property
+    def draws_gain(self) -> bool:
+        return bool(asarray(self.scale_factor_std).any())
+    ####
+
+    def projection(self) -> ndarray:
+        """Unit sensing rows with X fixed, Y in XY and a right-handed triad."""
+        xy, xz, yz = (-sin(a) for a in self.nonorthogonality_rad)
+        return linalg.cholesky([[1., xy, xz], [xy, 1., yz], [xz, yz, 1.]])
+    ####
+
+    @model_validator(mode="after")
+    def check_calibration(self) -> Self:
+        if (asarray(self.scale_factor_std) < 0).any():
+            raise ValueError("scale_factor_std must be non-negative")
+        ####
+        if any(abs(a) >= pi / 2 for a in self.nonorthogonality_rad):
+            raise ValueError("Pair separations must lie strictly between zero and pi")
+        ####
+        try:
+            self.projection()
+        except linalg.LinAlgError as exc:
+            raise ValueError("Pair separations must define a nondegenerate triad") from exc
+        ####
+        return self
+    ####
+####
+
+
 class AxisConfig(BaseModel):
     """Noise and deterministic error parameters for one 3-axis channel."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
+
+    calibration: AxisCalibration | None = None
+
+    @model_serializer(mode="wrap")
+    def serialize_axis(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        if self.calibration is None:
+            data.pop("calibration", None)
+        ####
+        return data
+    ####
 
     white_noise_density: Annotated[
         float,
@@ -241,6 +300,14 @@ class AxisConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_relationships(self) -> Self:
+        if self.calibration and self.calibration.has_curve:
+            if self.nonlinear_factor:
+                raise ValueError("Choose either radial or per-axis nonlinearity")
+            ####
+            if self.measurement_range is None or not isfinite(self.measurement_range):
+                raise ValueError("A finite measurement_range is required for per-axis nonlinearity")
+            ####
+        ####
         if self.nonlinear_factor and self.measurement_range is None:
             raise ValueError("measurement_range is required when nonlinear_factor is non-zero")
         ####

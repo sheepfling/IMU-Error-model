@@ -267,6 +267,36 @@ The gain is shared across axes. For example, inputs `(3, 4, 0)` and
 establish a per-axis response curve or a bound for mixed-axis inputs.
 At 1 g on the ±40 g ADIS16470 estimate, this term adds 9.375 ppm.
 
+For signed calibration data, use the optional `AxisCalibration` block.
+This synthetic example uses a 200 ppm run-to-run gain spread, a 50 µrad
+increase in the X–Y angle and a quadratic response on X.
+
+```python
+from imu_error_model import AxisCalibration, AxisConfig
+
+channel = AxisConfig(
+    measurement_range=40.0,  # m/s² for acceleration
+    calibration=AxisCalibration(
+        scale_factor_std=200e-6,
+        nonorthogonality_rad=(50e-6, 0, 0),
+        quadratic_factor=(0.001, 0, 0),
+    ),
+)
+```
+
+Each reset adds an independent zero-mean Gaussian gain draw per axis to
+the fixed scale error. Checkpoints preserve those draws. The response
+multiplier on each scaled axis is `1 + q*x + c*x²`, with signed input
+`x = rate / measurement_range` and coefficients `quadratic_factor` and
+`cubic_factor`. Choose this response or the shared radial law. After rigid
+rotation the sensor projects onto unit axes with signed departures from
+90° in XY, XZ, YZ order. Positive values widen the angle.
+
+Pass `nominal_acceleration` (m/s²) or `nominal_angular_rate` (rad/s) to
+`characterize_imu_error_process` to include the input-dependent gain
+contribution in marginal covariance. Both inputs default to zero. This
+calculation holds the rigid rotation at identity and omits clipping.
+
 Clipping acts on individual rate components before quantization. Rounding
 can therefore exceed a limit by up to half a step. Both increments and
 their rate properties retain the product of channel and global output

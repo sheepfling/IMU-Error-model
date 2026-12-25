@@ -10,7 +10,7 @@ from .characterization import (
 )
 from .checkpoint import ImuModelCheckpoint
 from .checkpoint_codecs import CheckpointCodecProtocol, PydanticJsonCheckpointCodec
-from .config import DEFAULT_REFERENCE_TEMPERATURE_C, AxisConfig, ImuConfig, ProfileMetadata, ProfileSource, SourceRole
+from .config import DEFAULT_REFERENCE_TEMPERATURE_C, AxisCalibration, AxisConfig, ImuConfig, ProfileMetadata, ProfileSource, SourceRole
 from .discovery import (
     Company, CompanyLink, CompanyRole, DeviceKind, DeviceRelationship, PartNumber, Product, RelationshipKind,
     SensorTechnology,
@@ -162,6 +162,7 @@ __all__ = [
     "ImuModelFactoryProtocol",
     "ImuPopulationProtocol",
     "ScenarioParameter", "profile_families", "profile_scenario", "scenario_parameters",
+    "AxisCalibration",
     "AxisConfig", "ImuConfig", "ImuModel", "ImuOutput", "DEFAULT_REFERENCE_TEMPERATURE_C",
     "ImuModelProtocol", "CheckpointableImuModelProtocol", "ImuModelCheckpoint",
     "SerializableCheckpointableImuModelProtocol",

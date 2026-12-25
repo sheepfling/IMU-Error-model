@@ -159,6 +159,7 @@ def _apply(base: AxisConfig, axis: AxisCharacterization, overrides: AxisOverride
     step = _value(axis.quantization_step, overrides.quantization_step, rng, boundary)
     thermal = axis.thermal
     return AxisConfig(
+        calibration=base.calibration,
         white_noise_density=base.white_noise_density if noise is None else noise,
         bias_std=base.bias_std if bias is None else bias,
         turn_on_bias_std=base.turn_on_bias_std if startup is None else startup,

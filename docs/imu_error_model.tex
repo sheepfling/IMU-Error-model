@@ -581,7 +581,7 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
 
 
     \section{Scale factor and radial nonlinearity}
-    With identity sensitivity, zero sensitivity drift and zero fixed bias, the deterministic channel map is
+    With the optional per-axis calibration disabled, the deterministic channel map is
     \begin{equation}
         \vect d_s(\vect u_{s,k},T_k)=
         \vect u_{s,k}\Had
@@ -623,6 +623,31 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
     why a large input can amplify even a modest nonlinear coefficient.
 
 
+    \subsection{Optional gain draws and per-axis response}
+    The optional \software{AxisCalibration} block extends each triad
+    independently. The field \field{scale\_factor\_std} supplies a
+    dimensionless nonnegative standard deviation for each axis. At reset draw
+    \(\vect g\sim\Normal(\vect0,\diag(\vect\sigma_g^2))\) once and replace
+    \(\vect s_s\) by \(\vect s_s+\vect g\) throughout the run. Here the
+    square is componentwise. A scalar standard deviation specifies three
+    independent draws. Zero spread consumes no random numbers. A manufacturer's
+    repeatability figure alone does not establish this distribution.
+
+    The signed fields \field{quadratic\_factor} and \field{cubic\_factor}
+    select a separate axis response instead of the radial law. For one axis
+    let \(z_i=u_i/L_s\), with finite positive range \(L_s\). Then
+    \begin{equation}
+        h_i=1+q_i z_i+c_i z_i^2,\qquad
+        d_i=(1+s_i+g_i+\kappa_{T,i})u_i h_i+\beta_{T,i}.
+        \label{eq:axis-response}
+    \end{equation}
+    The input Jacobian is diagonal with entries
+    \((1+s_i+g_i+\kappa_{T,i})(1+2q_i z_i+3c_i z_i^2)\).
+    The quadratic residual retains its sign on reversal of the input.
+    The cubic residual reverses. Neither coefficient follows from a single
+    unsigned deviation from a best-fit line. Nonzero per-axis coefficients
+    exclude a nonzero radial coefficient. Clipping remains independent.
+
     \section{Run-level misalignment}
     At reset, the channel samples a small rotation vector
     \begin{equation}
@@ -653,6 +678,20 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
     others; this is physically different from independent scale-factor error.
 
 
+    \subsection{Fixed non-orthogonality}
+    The optional \field{nonorthogonality\_rad} triplet lists signed
+    departures from a right angle in XY, XZ, YZ order. A positive departure
+    means an obtuse angle. With unit diagonal and symmetric off-diagonal
+    entries \(G_{ij}=-\sin\delta_{ij}\), the Gram matrix must be positive
+    definite. Its lower triangular Cholesky factor \(\mat P_s\) has unit
+    rows, fixes X and places Y in the XY plane. This defines an orientation
+    convention independently of the random rigid rotation \(\mat M_s\).
+    The combined linear map satisfies
+    \( (\mat P_s\mat M_s)(\mat P_s\mat M_s)^\transpose=\mat G_s \).
+    Apply it to the distorted rate including thermal bias, before additive
+    noise. The identity projection recovers the original model.
+    A bound on angular error does not specify the three signed departures.
+
     \section{Additive stochastic rate error}
     After deterministic distortion and run-level misalignment, the model adds
     \begin{equation}
@@ -666,7 +705,7 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
     which gives the pre-output rate
     \begin{equation}
         \vect r_{s,k}
-        =\mat M_s\vect d_s(\vect u_{s,k},T_k)+\vect e_{s,k}.
+        =\mat P_s\mat M_s\vect d_s(\vect u_{s,k},T_k)+\vect e_{s,k}.
         \label{eq:pre-output-rate}
     \end{equation}
     The stochastic terms are defined in \cref{chap:stochastic}. They are sampled in
@@ -1034,7 +1073,7 @@ Flicker-like bias $\vect f_k$ & Persistent, stationary sum & Finite-band approxi
     fixed seed should reproduce the full reset state and subsequent sample sequence
     for an identical call history. Reproducibility requires more than reseeding
     white noise: turn-on bias, misalignment, Gauss--Markov initialization, and every
-    flicker component must draw from the same defined lifecycle.
+    flicker component must draw from the same defined lifecycle. Optional gain draws follow both rigid rotations, accelerometer first and then gyroscope.
 
     Changing the sample schedule changes both the number of random draws and the
     exact transition covariance. Therefore two runs with the same seed but different
@@ -1709,7 +1748,7 @@ estimator.propagate(
     A checkpoint taken between completed \software{measure} calls contains the
     canonical configuration, NumPy bit-generator class and state, turn-on bias,
     current Gauss--Markov/random-walk bias, every finite-band flicker component,
-    sampled misalignment, and the previous timestamp, velocity, and orientation.
+    sampled misalignment, optional per-channel gain draws, and the previous timestamp, velocity, and orientation.
     Restoring all of these values is necessary: restoring only a seed would not
     reproduce a run after the random stream had advanced, and restoring only the
     latent biases would lose the interval baseline.
@@ -1867,13 +1906,22 @@ Known and omitted terms & metadata & Makes temperature context and signal-depend
             \vect b_{\mathrm{on},s}^{\mathsf T} &
             \vect b_s^{\mathsf T} &
             \vect x_{1,s}^{\mathsf T} &\cdots&
-            \vect x_{K,s}^{\mathsf T}
+            \vect x_{K,s}^{\mathsf T} & \vect g_s^{\mathsf T}
         \end{bmatrix}^{\mathsf T}.
         \label{eq:characterization-state}
     \end{equation}
     Disabled blocks are omitted. The blocks that remain are respectively the
-    turn-on bias, the in-run Gauss--Markov or random-walk bias, and the finite-band
-    OU components used to approximate flicker bias. The returned
+    turn-on bias, the in-run Gauss--Markov or random-walk bias, the finite-band
+    OU components used to approximate flicker bias, and the optional gain draw.
+    The gain block has identity transition, zero process covariance and
+    initial covariance \(\diag(\vect\sigma_g^2)\). At the nominal body rate,
+    let \(h_i\) denote the selected radial or per-axis gain. Its columns in
+    the measurement matrix are \(\mat P_s\diag(\vect u\Had\vect h)\)
+    at identity rigid rotation. Thus changing the input changes the
+    measurement matrix without resampling the state. The cross-time rate
+    covariance contribution is
+    \(\mat H_{g,i}\diag(\vect\sigma_g^2)\mat H_{g,j}^{\mathsf T}\).
+    The returned
     \software{state\_block\_labels}, \software{state\_block\_slices}, and
     \software{measurement\_matrix} make the state layout explicit:
     \begin{equation}
@@ -2108,11 +2156,12 @@ estimator.propagate_imu(
 
     \section{Deliberate exclusions and filter ownership}
     The function characterizes effects that can be determined from configuration,
-    time, and the explicitly supplied temperature. It identifies the following
+    time, temperature and optional \field{nominal\_acceleration} and
+    \field{nominal\_angular\_rate} in body axes. Both inputs default to
+    zero. The deterministic rate offset is \(\mat P_s\vect d_s-\vect u\)
+    at zero gain draw and identity rigid rotation. It identifies the following
     effects in metadata rather than inventing a covariance:
     \begin{itemize}
-        \item scale factor and radial nonlinearity, which depend on nominal input
-        rate;
         \item misalignment covariance, which depends on the current deterministic
         signal;
         \item clipping, which is nonlinear and signal-dependent;

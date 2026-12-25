@@ -114,3 +114,8 @@ does not establish a distribution over the three rotation components.
 Scale repeatability gives no fixed gain sign. Temperature-span errors give
 no signed coefficient per degree. These distinctions also apply to the
 hardware evidence shown alongside white-noise-only profiles.
+
+The optional `AxisCalibration` block can represent signed pair angles,
+independent Gaussian reset gain spreads and signed response coefficients.
+A tolerance alone supplies neither the signs nor the distribution. The
+Methodology sweep uses illustrative inputs. No catalog device inherits them.

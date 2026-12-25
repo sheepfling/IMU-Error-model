@@ -27,14 +27,6 @@ jobs:
           path: |
             dist/
             coverage.xml
-      - uses: actions/upload-artifact@v4
-        if: matrix.python-version == '3.12'
-        with:
-          name: imu-catalog
-          path: |
-            artifacts/catalog.html
-            artifacts/catalog-data/*.js
-          if-no-files-found: error
 
   docs:
     name: Documentation PDF
@@ -62,6 +54,14 @@ jobs:
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -e ".[dev]"
       - run: python scripts/build_docs.py
+      - run: python -m scripts.ci catalog
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imu-catalog
+          path: |
+            artifacts/catalog.html
+            artifacts/catalog-data/*.js
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: imu-error-model-documentation

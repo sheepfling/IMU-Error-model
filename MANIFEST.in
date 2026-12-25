@@ -10,6 +10,7 @@ include docs/measurement-v1.md
 include docs/catalog.md
 include examples/imu_profiles/*.json
 include examples/catalog_explorer.html
+include examples/catalog_paper.html
 include examples/catalog_charts.js
 include examples/catalog_inspector.js
 recursive-include examples/vendor echarts.min.js LICENSE NOTICE

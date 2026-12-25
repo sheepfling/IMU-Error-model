@@ -114,6 +114,22 @@ def test_evidence_requires_matching_run(tmp_path) -> None:
 ####
 
 
+def test_catalog_reading_guide_matches_paper() -> None:
+    import hashlib
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    digest = hashlib.sha256()
+    for name in ("imu_error_model.tex", "imu_style.tex", "imu_error_model_references.bib"):
+        digest.update((root / "docs" / name).read_bytes().replace(b"\r\n", b"\n"))
+    ####
+    guide = (root / "examples/catalog_paper.html").read_text(encoding="utf-8")
+    assert digest.hexdigest() in guide, "Recompile the paper and run python scripts/catalog_paper.py"
+    assert '<math display="block"' in guide and 'id="ref-allan1966"' in guide
+    assert 'data-equations="3.7"' in guide and 'id="scale-factor-and-radial-nonlinearity"' in guide
+####
+
+
 def test_offline_catalog_and_cat_sources() -> None:
     import base64
     import gzip

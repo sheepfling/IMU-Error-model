@@ -34,6 +34,10 @@ def check(path: Path, channel: str | None) -> None:
         ]
         assert page.locator(".hero svg").count() == 1
         assert page.evaluate("echarts.version") == "6.0.0"
+        page.locator(".previewChart").hover(position={"x": 123, "y": 110})
+        page.wait_for_function("""() => Array.from(document.querySelectorAll('.previewChart svg text'))
+            .some(t=>t.textContent.includes('5.00e-4 s'))""")
+        assert "0.00" not in page.locator(".previewChart svg text").all_text_contents()
         headers = page.locator(".list thead th")
         for column in [4, 2, 3, 5]:
             header = headers.nth(column)
@@ -73,7 +77,7 @@ def check(path: Path, channel: str | None) -> None:
         host = chart.locator(".chartHost")
         read = "e=>echarts.getInstanceByDom(e).getOption()"
         initial = host.evaluate(read)["series"][0]["data"]
-        page.locator("#model select").select_option("Band density")
+        page.locator("#model select").first.select_option("Band density")
         page.wait_for_url("**/band_density?model")
         chart.scroll_into_view_if_needed()
         assert initial != host.evaluate(read)["series"][0]["data"]
@@ -127,7 +131,34 @@ def check(path: Path, channel: str | None) -> None:
         assert chart.locator("svg").count() == 1
         page.locator(".pick button").last.click()
         page.wait_for_function("document.querySelectorAll('.pick').length === 2")
+        page.goto(path.resolve().as_uri() + "#/catalog/TDK%20InvenSense/icm42688p")
+        page.wait_for_url("**/device/ICM-42688-P")
+        assert "7.7%" in page.locator("#model").inner_text()
+        page.locator("#model select").first.select_option("Band density")
+        page.wait_for_url("**/band_density?model")
+        assert "7.7%" not in page.locator("#model").inner_text()
+        page.goto(path.resolve().as_uri() + "#/device/hg9900")
+        page.wait_for_selector(".refs .explain")
+        assert "0.0021 °/√h" in page.locator(".refs .explain").inner_text()
+        assert "0.0041 °/h" in page.locator("#model").inner_text()
+        page.goto(path.resolve().as_uri() + "#/catalog/Analog%20Devices/adis1647x")
+        page.wait_for_selector(".variants")
+        assert page.locator(".variants tbody tr").count() == 7
+        assert page.locator(".variants .rangeScale").count() == 7
+        page.locator("nav").get_by_text("Methodology").click()
+        page.wait_for_selector(".paper-index")
+        assert page.locator("main math[display=block]").count() >= 8
+        page.locator(".paper-index").get_by_text("Scale factor and radial nonlinearity").click()
+        page.wait_for_url("**/methodology/scale-factor-and-radial-nonlinearity")
+        assert page.locator("main h1").count() == 1
+        if page.locator("main a[download]").count():
+            with page.expect_download() as paper:
+                page.locator("main a[download]").click()
+            ####
+            assert paper.value.path().read_bytes().startswith(b"%PDF-")
+        ####
         page.set_viewport_size({"width": 390, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth") == 390
         paths = [f"/device/{d.name}/{name}" for d in devices for name in d.profiles]
         result = page.evaluate(
             """async paths => {

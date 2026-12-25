@@ -506,3 +506,26 @@ The browser displays and exports seed 117 for a
 stochastic selection. Load a downloaded JSON file with
 `load_profile_document(path)`. The [qualification guide](../examples/imu_profiles/qualification.md)
 explains the limits of each comparison.
+
+## Paper and offline methodology
+
+The methodology guide contains opening passages from eight sections of
+[the mathematical specification](imu_error_model.tex). The catalog renders
+the equations as native MathML. The paper describes non-overlapping Allan
+estimates in section 6.1. The catalog requests overlapping estimates from
+the same Python analysis API. The number of contributing pairs differs.
+
+A normal `python -m scripts.ci catalog` build uses the checked-in guide.
+To include the PDF, run `python scripts/build_docs.py` first. The builder
+embeds a current `docs/artifacts/imu_error_model.pdf` and otherwise links
+to the LaTeX source. The documentation job builds the PDF before the
+catalog. Standalone files link to archived hardware documents because
+they travel without the local source PDF directory.
+
+After changing the paper, style file or bibliography, rebuild the PDFs,
+then run `python scripts/catalog_paper.py` with Pandoc 3 on PATH. This reads
+the LaTeX syntax tree, resolves equation numbers from the compiled auxiliary
+file and renders citations from the paper bibliography. Review and commit
+`examples/catalog_paper.html` with the source changes. A test checks the
+source digest. The PDF contains the complete derivations, figures, tables
+and references.

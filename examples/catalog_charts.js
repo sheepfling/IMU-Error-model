@@ -39,6 +39,9 @@ function numberLabel(value){
  if(!Number.isFinite(value))return '—';
  return value!==0&&(Math.abs(value)<.001||Math.abs(value)>=10000)?value.toExponential(2):String(+value.toPrecision(4));
 }
+function crosshair(){
+ return {type:'cross',label:{formatter:p=>numberLabel(Number(p.value))}};
+}
 function axisOptions(name,type,side){
  return {name,type:type==='linear'?'value':type,nameLocation:'middle',nameGap:side==='x'?29:60,
   nameTextStyle:{fontSize:12,color:'#354e60'},axisLabel:{fontSize:11,color:'#425969',formatter:numberLabel,hideOverlap:true},
@@ -57,9 +60,11 @@ function previewChart(fig,rows){
  host.setAttribute('role','img');host.setAttribute('aria-label','Gyro X Allan deviation in degrees per second versus averaging time in seconds');
  const chart=chartInstance(host);
  chart.setOption({animation:false,grid:{left:70,right:24,top:16,bottom:50},
-  tooltip:{trigger:'axis',confine:true,valueFormatter:v=>numberLabel(v)+' °/s',axisPointer:{type:'cross'}},
+  tooltip:{trigger:'axis',confine:true,renderMode:'richText',
+   formatter:items=>items.map(p=>p.seriesName+' · '+numberLabel(p.value[0])+' s · '+numberLabel(p.value[1])+' °/s').join('\n'),
+   axisPointer:crosshair()},
   xAxis:axisOptions('Averaging time (s)','log','x'),yAxis:axisOptions('°/s','log','y'),
-  series:rows.map((r,i)=>({name:displayName(r),type:'line',color:colors[i],symbol:'circle',symbolSize:5,
+  series:rows.map((r,i)=>({name:displayName(r),type:'line',color:colors[i],showSymbol:false,
    data:r.preview_x.map((x,j)=>[x,r.preview_y[j]]).filter(([x,y])=>x>0&&y>0)}))});
  const legend=node(fig,'figcaption','','links');
  rows.forEach((r,i)=>anchor(legend,'━ '+displayName(r),deviceUrl(r)).style.color=colors[i]);
@@ -191,7 +196,7 @@ function renderFigure(box,model){
   chart.resize();
   const x=axisOptions(xlabel,scale,'x'),y=axisOptions(ylabel,scale,'y');
   x.min=xmin;x.max=xmax;
-  const tooltip={trigger:'axis',confine:true,renderMode:'richText',axisPointer:{type:'cross'},
+  const tooltip={trigger:'axis',confine:true,renderMode:'richText',axisPointer:crosshair(),
    formatter:items=>items.filter(p=>p.value&&p.value.length===2).map(p=>p.seriesName+'\n'+
     numberLabel(p.value[0])+' '+xunit+'  ·  '+numberLabel(p.value[1])+' '+ylabel).join('\n'),
    textStyle:{fontSize:11}};
@@ -247,7 +252,7 @@ function renderFigure(box,model){
 function plotPanel(parent,rows){
  const controls=node(parent,'div','','controls');
  const simulated=rows.every(r=>r.curves);
- node(controls,'small',simulated?'Stationary simulation · short records cannot establish long-term stability.':'Analytical preview');
+ node(controls,'small',simulated?'Stationary simulation · Short records cannot establish long-term stability.':'Analytical preview');
  const choices=['Allan deviation','Full-scale residual','Allan variance'];
  if(simulated)choices.splice(1,0,'Amplitude spectral density','Rate error','Integrated drift','Power spectral density','FFT amplitude');
  const grid=node(parent,'div','','plots');

@@ -319,7 +319,7 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
     payload = json.dumps({
         "familyWalk": family_walk,
         "datasetDir": dataset_dir.name if dataset_dir else None,
-        "local": local_pdfs(Path("artifacts/source-pdfs")),
+        "local": local_pdfs(Path("artifacts/source-pdfs")) if dataset_dir else [],
         "devices": [pack_device(device) for device in device_records(rows)],
         "assemblies": [spec.model_dump() for spec in ASSEMBLIES],
         "gs520": GS520Sheet().model_dump(),
@@ -333,6 +333,13 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
     attribution = "\n".join((vendor / f).read_text(encoding="utf-8") for f in ("NOTICE", "LICENSE"))
     blocks = "\n".join(f'<script type="application/octet-stream" id="dataset-{r.chart_index}">{r.chart_blob}</script>'
                        for r in rows if r.chart_blob)
+    guide = Path(__file__).with_name("catalog_paper.html").read_text(encoding="utf-8")
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    pdf = docs / "artifacts/imu_error_model.pdf"
+    sources = [docs / name for name in ("imu_error_model.tex", "imu_style.tex", "imu_error_model_references.bib")]
+    current = pdf.is_file() and all(source.stat().st_mtime <= pdf.stat().st_mtime for source in sources)
+    paper = base64.b64encode(pdf.read_bytes()).decode("ascii") if current else ""
+    template = template.replace("<!--PAPER-->", guide).replace("<!--PDF-->", paper)
     page = template.replace("/*CHARTS*/", charts).replace("/*INSPECTOR*/", inspector).replace("/*DATA*/", packed)
     return page.replace("/*ECHARTS*/", library).replace("/*ATTRIBUTION*/", attribution).replace("<!--DATASETS-->", blocks)
 ####

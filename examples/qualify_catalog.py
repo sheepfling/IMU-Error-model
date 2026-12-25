@@ -208,27 +208,27 @@ def basis(name: str, profile: str) -> str:
     ####
     if name.startswith("sbg_"):
         if name == "sbg_pulse_40" and profile == "nominal":
-            return "V1 legacy density and assumed drift. Accelerometer startup unresolved."
+            return "V1 support-table densities and calibration magnitudes. Accelerometer startup unresolved."
         ####
         return "Support table by generation. No ordering code verified."
     ####
     if name.startswith("hg1700"):
         if name == "hg1700ag58":
-            return "Rounded VRW. Ranges differ from NovAtel. Combined bias reused twice."
+            return "NovAtel D10152 v15, p. 2. Equal share of combined bias variance per process."
         ####
-        return "Maximum walks. Combined bias reused twice. Mode unverified."
+        return "Maximum walks. Equal share of combined bias variance per process. Mode unverified."
     ####
     if name.startswith("hg5700"):
         return "Grade row. Bias values used as startup and stationary sigma proxies."
     ####
     if name == "hg9900":
-        return "Product-page walks. Drift exceeds page stability. Brochure differs. No suffix verified."
+        return "Product-page walks, repeatability and stability proxies. Scale limits as stress points. Suffix unverified."
     ####
     if name.startswith("hg"):
         return "Grade row. White only."
     ####
     if name == "ICM-42688-P":
-        return "10 Hz density. Z value applied to X and Y. Assumed drift."
+        return "Rev 1.8 Tables 1–2, XYZ densities at 10 Hz. Assumed drift."
     ####
     if name == "trimble_gs520":
         return "Documented ranges. Assumed stochastic envelope."
@@ -302,14 +302,20 @@ def summary(results: list[Run], path: Path) -> None:
             elif name.startswith("hg5700"):
                 condition = "Full temperature −54 to 85 °C"
             elif name.startswith("hg1700"):
-                condition = "Walk maxima, combined bias 1σ"
+                condition = "Walk maxima" if profile == "random_walk" else (
+                    "UIMU, 100 Hz, combined bias 1σ" if name == "hg1700ag58" else "Walk maxima, combined bias 1σ"
+                )
+            elif name == "ICM-42688-P":
+                condition = "25 °C, 10 Hz density"
+            elif name == "hg9900":
+                condition = "300 Hz configuration, product-page walks"
             ####
             public = source or next(iter(device.documentation), None)
             if name.startswith("hg1700") and profile == "random_walk":
                 public = next(s for s in device.documentation if s.snapshot_url)
             ####
-            if name == "hg9900" or (name == "hg1700ag58" and profile == "nominal"):
-                public = next(s for s in device.sources() if ("novatel.com" if name=="hg1700ag58" else "/us/en/") in str(s.url))
+            if name == "hg1700ag58" and profile == "nominal":
+                public = next(s for s in device.documentation if str(s.url).endswith("/HG1700-SPAN58.pdf"))
             ####
             archived = next((s.snapshot_url for s in device.documentation if s.snapshot_url), None)
             bias = result.bias

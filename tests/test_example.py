@@ -2,7 +2,7 @@ from numpy import ones, testing
 
 from examples.allan_variance import allan_deviation, cluster_sizes_for_scale, collect_profile_rates
 from examples.dead_reckoning import run_case
-from imu_error_model import LoadedProfile
+from imu_error_model import LoadedProfile, catalog
 
 
 def test_dead_reckoning_example_runs_one_profile(hg9900_profile: LoadedProfile) -> None:
@@ -10,6 +10,15 @@ def test_dead_reckoning_example_runs_one_profile(hg9900_profile: LoadedProfile) 
     assert result["model_name"] == "HG9900"
     assert result["final_position_error_m"] >= 0
 ####
+
+def test_allan_metadata_uses_recorded_axis_density() -> None:
+    profile = catalog["ICM-42688-P"].resolve()
+    *_, parameters = collect_profile_rates(profile, .01, 42)
+    density = parameters["accelerometer"]["white_noise_density"]
+    assert density is not None
+    testing.assert_allclose(density, 65e-6 * 9.80665)
+####
+
 
 def test_allan_deviation_white_noise_returns_expected_shape() -> None:
     tau, deviation = allan_deviation(ones(32), .01)

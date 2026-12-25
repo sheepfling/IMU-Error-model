@@ -15,6 +15,7 @@ const rate=r=>r.offering.output_hz>=1000?fmt(r.offering.output_hz/1000)+' kHz':f
 const badge=(box,kind)=>node(box,'span',human(kind),'badge '+kind);
 function fields(r){
  const result={...r.parameters};
+ const honeywellPage=r.identity.name==='hg9900';
  function add(id,description,value,unit='',url=null,kind='published'){
   result[id]={description,unit,default:value,evidence:value==null?'unknown':kind,sources:url?[{url}]:[]};
  }
@@ -40,7 +41,7 @@ function fields(r){
    ['accel_density_ug_sqrt_hz','Specified accel density','µg/√Hz'],['arw_deg_sqrt_h','Source angular random walk','°/√h'],
    ['vrw_m_s_sqrt_h','Source velocity random walk','m/s/√h']
   ]){
-   if(spec[id]!=null)add(id,title,spec[id],unit,url,id==='vrw_m_s_sqrt_h'&&spec.original?.vrw_unit==='ft/s/√h'?'derived':'published');
+   if(spec[id]!=null)add(id,title,spec[id],unit,url,id==='vrw_m_s_sqrt_h'&&(honeywellPage||spec.original?.vrw_unit==='ft/s/√h')?'derived':'published');
   }
   if(spec.gyro_ranges_deg_s.length)add('gyro_modes','Documented gyro ranges',spec.gyro_ranges_deg_s.map(v=>'±'+fmt(v)).join(' or '),'°/s',url);
  }
@@ -52,8 +53,8 @@ function fields(r){
  const mass=a?.mass_kg!=null?a.mass_kg*1000:pkg?.mass_g;
  add('mass','Mass',mass==null?null:(pkg?.mass_upper_bound?'< ':'')+fmt(mass),'g',a?.source||pkg?.source?.url);
  add('power','Power',pkg?.power_w==null?null:(pkg.power_upper_bound?'< ':'')+fmt(pkg.power_w),'W',pkg?.source?.url);
- add('gyro_repeat','Gyro bias repeatability',spec?.gyro_repeatability_deg_s,'°/s',url,spec?.original?'derived':'published');
- add('accel_repeat','Accel bias repeatability',spec?.accel_repeatability_mg,'mg',url);
+ add('gyro_repeat','Gyro bias repeatability',spec?.gyro_repeatability_deg_s,'°/s',url,spec?.original||honeywellPage?'derived':'published');
+ add('accel_repeat','Accel bias repeatability',spec?.accel_repeatability_mg,'mg',url,honeywellPage?'derived':'published');
  add('gyro_quant','Gyro quantization step',r.document.gyroscope.quantization_step,'rad/s',null,'configured');
  add('accel_quant','Accel quantization step',r.document.accelerometer.quantization_step,'m/s²',null,'configured');
  add('connector','Connector',a?.connector,'',a?.source);
@@ -140,7 +141,8 @@ function methodGuide(body,r){
    let purpose=p.offering.description;
    if(p===base&&white)purpose='Use the published random walks to set the white noise level.';
    if(p===base&&!white&&effects.length)purpose='Start with white noise plus '+effects.join(', ')+'.';
-   if(p.offering.profile==='band_density')purpose='Test the published noise densities directly. '+(p.offering.white_noise_only?
+   if(p.offering.profile==='band_density'&&r.identity.name==='ICM-42688-P')purpose='Keep the same XYZ densities and remove bias and calibration errors.';
+   else if(p.offering.profile==='band_density')purpose='Test the published noise densities directly. '+(p.offering.white_noise_only?
      (white?'Both choices omit bias and calibration errors.':'This also removes baseline bias and calibration errors.'):'All other baseline settings stay fixed.');
    if(p.offering.profile==='random_walk')purpose='Isolate white noise from the published random walks. Bias and calibration errors are off.';
    node(line,'span',purpose);
@@ -161,7 +163,7 @@ function methodGuide(body,r){
  node(details,'small','Configured white noise, shown as X / Y / Z or one shared value. The per-sample standard deviation is density × √(sample rate in Hz).');
  if(d.profiles.some(p=>p.offering.white_noise_only&&p.offering.profile!=='band_density'))
   node(details,'p','Divide angle and velocity random walks per √hour by 60 to obtain densities in degrees and m/s units. Divide the acceleration result by 9.80665 × 10⁻⁶ to display µg/√Hz.');
- if(d.profiles.some(p=>p.offering.profile==='band_density'))
+ if(r.identity.name!=='ICM-42688-P'&&d.profiles.some(p=>p.offering.profile==='band_density'))
   node(details,'p','Band density replaces the noise input. It does not add noise or simulate a band-pass filter. Measurement bandwidth and one-sided versus two-sided spectral conventions can change the result. Use this as a sensitivity test.');
  if(d.seeds_si.length)
   node(details,'p','Each adjustable parameter uses a triangular distribution with the nominal value as its mode. The device seed fixes that draw. The plot seed separately controls measurement noise.');
@@ -440,6 +442,7 @@ function bibliography(box,rows,shared=false){
   const item=node(refs,'article','');item.id='ref-'+(index+1);
   const u=new URL(c.source.url);
   const name=c.inspection?.edition||[...editions][0]||
+   (u.pathname.endsWith('/HG1700-SPAN58.pdf')?'NovAtel UIMU-HG1700-AG58 · D10152 v15, May 2023':null)||
    (u.hostname==='parts.cat.com'?'Cat '+u.pathname.split('/').pop():
     u.pathname.includes('hg9900-inertial-measurement-unit')?'Honeywell HG9900 inertial measurement unit':u.hostname);
   node(item,'strong','['+(index+1)+'] '+role(c)+' · '+name);
@@ -594,7 +597,7 @@ function modelNotes(box,r){
  }
  if(id==='ICM-42688-P'){
   if(baselineSelected){
-   note('Accelerometer noise','At 25 °C and 10 Hz, DS-000347 Rev 1.8 gives 65 µg/√Hz on X and Y and 70 µg/√Hz on Z. The baseline uses 70 on all axes, about 7.7% higher on X and Y. Band density uses the three individual values.');
+   note('Accelerometer noise','At 25 °C and 10 Hz, DS-000347 Rev 1.8 gives 65 µg/√Hz on X and Y and 70 µg/√Hz on Z. Both profiles use these values. The baseline also includes bias and calibration errors.');
    note('Startup and drift','The baseline treats initial tolerances as startup standard deviations and assumes a 300 s bias correlation time.');
   }
   note('Filtering','Neither profile reproduces the internal filter or bandwidth. The simulated output can therefore differ from filtered measurements.');
@@ -603,15 +606,14 @@ function modelNotes(box,r){
   note('Long-term bias','This profile combines a correlated bias with a 32 s time constant and a flicker model. Both may represent some of the same drift. Choose Random walk to study short-term noise alone.');
  }
  if(id.startsWith('hg1700')&&baselineSelected){
-  note('Bias uncertainty','Honeywell combines stability and repeatability in one budget. The baseline assigns the full budget independently to startup and drift. Their combined standard deviation at reset is about 1.41 times that budget, before white noise.');
-  if(id==='hg1700ag58')note('Velocity random walk','The baseline rounds the brochure’s 0.065 ft/s/√h (0.019812 m/s/√h) to 0.020 m/s/√h.');
+  note('Bias uncertainty','Honeywell combines stability and repeatability in one budget. The baseline assigns half the variance to startup and half to drift. Their independent contributions combine to the listed standard deviation at reset. The split is an assumption.');
  }
  if(id.startsWith('hg5700')&&baselineSelected)
   note('Bias uncertainty','The baseline uses repeatability for startup spread and stability for the standard deviation of a correlated bias. The time constants are modeling choices.');
  if(id==='hg5700ca01')note('Axis approximation','The CA01 angular random walk describes a three-axis root mean square. The model assigns that value to each axis because individual values are unavailable.');
  if(id==='hg9900'&&baselineSelected){
-  note('Drift during a run','The baseline uses gyro repeatability (0.0041 °/h) for both startup and correlated bias. It sets accelerometer drift to 100 µg. Honeywell lists in-run stability of 0.0021 °/h and 25 µg. The modeled drift values are standard deviations of a process with a one-hour correlation time. They do not predict the published stability statistic.');
-  note('Accelerometer scale','The configured 117 ppm exceeds the 2018 brochure’s one-sigma limit of 100 ppm. Treat it as an estimate.');
+  note('Drift during a run','The baseline uses repeatability (0.0041 °/h and 25 µg) for startup. It uses in-run stability (0.0021 °/h and 25 µg) to estimate the standard deviation of correlated drift. The one-hour correlation time is assumed. Matching these inputs does not establish the same Allan stability.');
+  note('Scale error','The brochure specifies less than 100 ppm for acceleration and less than 5 ppm for angular rate at one sigma. The baseline tests the positive boundary of each limit. Actual errors may be smaller or negative.');
  }
  if(id==='sbg_pulse_40'&&baselineSelected)
   note('Accelerometer startup','The V1 model assumes a 1.375 mg startup standard deviation. The support table lists multiple repeatability values without establishing which applies to this configuration.');
@@ -626,9 +628,9 @@ function modelNotes(box,r){
 function sourceNotes(box,id){
  const notes={
   hg9900:'Honeywell’s product page gives angular random walk of 0.0021 °/√h. Both profiles use that figure and the page’s velocity random walk of 0.0025 ft/s/√h (0.000762 m/s/√h). The December 2018 brochure N61-1638-001-002, page 2, specifies angular random walk below 0.002 °/√h. It gives no corresponding velocity random walk. The reason for the angular difference is unresolved.',
-  hg1700ag58:'NovAtel describes an AG58 installation with ±50 g and ±1000 °/s. The catalog retains ±37 g and ±1074 °/s as configuration assumptions. The installation does not establish the ranges of every AG58.',
+  hg1700ag58:'This configuration follows NovAtel D10152 v15, page 2 (±37 g, ±1074 °/s, 100 Hz). The general listing gives ±50 g and ±1000 °/s. The baseline uses the sheet’s velocity random walk of 0.020 m/s/√h. Random walk uses Honeywell’s maximum of 0.065 ft/s/√h (0.019812 m/s/√h).',
   sbg_pulse_20:'The August 2026 performance table gives velocity random walk of 0.03 m/s/√h and gyro and accelerometer bandwidths of 125 and 203 Hz. The preliminary MK072EN v1.1 lists 0.02 m/s/√h and 133 and 390 Hz. The catalog follows the support table.',
-  sbg_pulse_40:'For V1, the catalog uses the firmware 3.x support table’s 250 Hz gyro bandwidth. The older leaflet lists 480 Hz. Its live link can redirect to V2, so use the archived leaflet for the original hardware.',
+  sbg_pulse_40:'For V1, the catalog uses the firmware 3.x support table’s 250 Hz gyro bandwidth. The support table gives 25 ppm full-scale nonlinearity for both sensors. The older leaflet lists 480 Hz and 50 ppm. The model uses the support-table magnitudes as positive radial coefficients, an assumed curve shape. Its live link can redirect to V2, so use the archived leaflet for the original hardware.',
   sbg_pulse_40_v2:'The V2 performance table and MK012EN v2.1 give angular random walk of 0.08 °/√h, which the catalog uses. The product comparison lists 0.18 °/√h. The performance page still marks the figures preliminary. The archived 2022 leaflet shows V1 hardware.',
  };
  const text=notes[id]||(id.startsWith('sbg_pulse_80')?'The catalog uses 0.010 °/√h angular random walk and 100 Hz bandwidth on both channels from the support tables and MK062EN v2.1. The series overview gives 0.012 °/√h. The archive predates v2.1.':

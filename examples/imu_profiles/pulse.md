@@ -41,8 +41,14 @@ Additional Pulse-40 ranges in `gyro_ranges_deg_s` are published options.
 The packaged profiles select the first range only.
 
 The four new inactive profiles derive independent white noise from
-constant-temperature Allan random walks. The original V1 nominal profile
-keeps its historical scale, nonlinearity, thermal and bias assumptions.
+constant-temperature Allan random walks. The V1 baseline takes scale magnitudes
+of 300 ppm (acceleration) and 1000 ppm (gyro) from the
+[legacy performance specifications](https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications).
+Both channels use 25 ppm full-scale nonlinearity from that revision
+instead of 50 ppm from the 2022 leaflet. The figures describe one year
+of accelerated aging, with acceleration specified over ±1 g. Using
+positive fixed coefficients and a radial curve across the entire
+range is an assumption. The thermal and bias dynamics remain estimates.
 Use its inactive `random_walk` estimate for a like-for-like comparison.
 The optional `band_density` estimate substitutes spectral densities
 directly after unit conversion. Pulse-20 lacks a complete published

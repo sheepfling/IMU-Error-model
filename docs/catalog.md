@@ -52,8 +52,10 @@ spectral convention may differ from the simulator's.
 
 **ADIS16475 and ADIS16477** already use white noise alone in their baselines,
 so a separate Random walk choice would duplicate them. For **ICM-42688-P**
-and **legacy Pulse-40**, Band density also drops other modeled errors.
-Comparing those runs against baseline changes more than the density.
+and **legacy Pulse-40**, Band density keeps the baseline noise amplitudes
+and drops other modeled errors. The ICM-42688-P accelerometer uses a
+diagonal density covariance. Read `device.offerings[0].accel_noise_ug_sqrt_hz`
+for the baseline X, Y and Z amplitudes.
 Use **How the noise inputs compare** to see the configured values per axis.
 
 **Measurement conditions** select different published walk tables for the

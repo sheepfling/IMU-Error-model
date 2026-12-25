@@ -4,7 +4,14 @@
 
 - Discover typed profile offerings and compare or export them from an
   offline catalog. Add ten isolated walk studies and an axis-specific
-  ICM-42688-P density study. Nominal simulator settings are unchanged.
+  ICM-42688-P density study.
+
+- Revise eight packaged baselines. ICM-42688-P uses XYZ density covariance,
+  Pulse-40 V1 follows its firmware 3.x calibration table, five HG1700
+  variants share a single combined bias budget per channel, and HG9900
+  separates startup and drift inputs. See the
+  [baseline reconciliation](examples/imu_profiles/qualification.md#baseline-reconciliation)
+  before comparing seeded results across revisions.
 
 - Audit archived references, grade and temperature rows, conversion
   assumptions, Allan deviation and reset statistics across the catalog.

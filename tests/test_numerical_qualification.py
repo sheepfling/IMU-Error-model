@@ -201,7 +201,7 @@ def test_honeywell_mems_rows() -> None:
 
 
 def test_legacy_honeywell_estimates() -> None:
-    # N61-1619-000-002, p. 2. Mode selections are assumptions. AG58 rounds VRW.
+    # N61-1619-000-002, p. 2. AG58 uses the NovAtel D10152 v15 configuration.
     for suffix, hz, span, limit, arw, mg, dph in [
         (58, 100, 37, 1074, 0.125, 1, 1),
         (59, 600, 12, 358, 0.2, 1, 2),
@@ -213,10 +213,12 @@ def test_legacy_honeywell_estimates() -> None:
         assert catalog.find(model=f"HG1700-AG{suffix}").name == name
         check_mode(name, hz, span * G, limit)
         check_walk(name, "nominal", arw, 0.020 if suffix == 58 else 0.065 * 0.3048)
+        check_walk(name, "random_walk", arw, 0.065 * 0.3048)
         cfg = catalog[name].resolve().config
-        # Legacy sensitivity assumption applies the combined budget to each process.
+        # Independent processes share one combined standard deviation at reset.
         for axis, sd in [(cfg.accelerometer, mg * G / 1000), (cfg.gyroscope, np.radians(dph) / 3600)]:
-            np.testing.assert_allclose([axis.bias_std, axis.turn_on_bias_std], sd)
+            np.testing.assert_allclose([axis.bias_std, axis.turn_on_bias_std], sd / np.sqrt(2))
+            np.testing.assert_allclose(np.hypot(axis.bias_std, axis.turn_on_bias_std), sd)
         ####
     ####
     for grade, arw, gr, gs, ar, ast in [
@@ -233,7 +235,7 @@ def test_legacy_honeywell_estimates() -> None:
         np.testing.assert_allclose(np.degrees([g.turn_on_bias_std, g.bias_std]) * 3600, [gr, gs])
         np.testing.assert_allclose(np.array([a.turn_on_bias_std, a.bias_std]) * 1e6 / G, [ar, ast])
     ####
-    # Historical scenario only. N61-1638-001-002 gives a stricter upper bound.
+    # Product page. N61-1638-001-002 gives a stricter angular walk limit.
     check_mode("hg9900", 300, 20 * G, 550)
     check_walk("hg9900", "nominal", 0.0021, 0.000762)
 ####
@@ -257,8 +259,16 @@ def test_pulse_and_tdk_band_assumptions() -> None:
     check_mode("sbg_pulse_20", 2000, 40 * G, 1000)
     check_order("ICM-42688-P", "ICM-42688-P")
     check_mode("ICM-42688-P", 1000, 16 * G, 2000)
-    # DS-000347 uses 65/65/70. This estimate applies the highest value to XYZ.
-    check_band("ICM-42688-P", 0.0028, 70, "nominal")
+    # DS-000347 Rev 1.8, Tables 1 and 2. Both profiles retain the same density inputs.
+    for mode in ("nominal", "band_density"):
+        check_band("ICM-42688-P", 0.0028, [65, 65, 70], mode)
+        accel = catalog["ICM-42688-P"].resolve(mode).config.accelerometer
+        expected = np.diag(np.square(np.array([65, 65, 70]) * G * 1e-6))
+        assert accel.noise_covariance is not None
+        np.testing.assert_allclose(accel.noise_covariance, expected)
+        assert accel.white_noise_density == 0
+        assert bool(accel.bias_std) == (mode == "nominal")
+    ####
 ####
 
 

@@ -4,8 +4,8 @@
 # NOTIONAL EXAMPLE ONLY: all values below are approximate modeling estimates,
 # not official manufacturer settings, specifications, certification data, or
 # performance guarantees. The references provide provenance, not authority.
-# The brochure combines bias stability and repeatability. Applying that budget
-# independently to startup and drift inflates the combined standard deviation by sqrt(2).
+# N61-1619-000-002 p. 2 combines bias stability and repeatability.
+# Assume independent equal variances: each sigma is the listed budget / sqrt(2).
 schema_version: 1
 model_name: HG1700AG71
 sample_period_s: 0.01
@@ -14,8 +14,8 @@ metadata:
   family: hg1700
   vendor: "Honeywell"
   grade: tactical
-  revision: AG71
-  source_date: "2026-07-19"
+  revision: AG71-budget-v2
+  source_date: "2026-12-24"
   sources:
     - url: "https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit"
       date: "2026-07-19"
@@ -57,9 +57,9 @@ accelerometer:
   # AG71 inertial channel output noise is 0.008 ft/sec max; its 500 urad
   # alignment stability, 100 urad non-orthogonality, and 500 ug VRE are
   # documented but intentionally not mapped into this noise-only profile.
-  # AG71 inertial channel: 1 mg bias, used as a conservative 1-sigma proxy.
-  turn_on_bias_std: 0.00980665
-  bias_std: 0.00980665
+  # AG71 inertial channel: 1 mg bias, combined 1-sigma budget before splitting.
+  turn_on_bias_std: 0.006934348715723056
+  bias_std: 0.006934348715723056
   bias_correlation_time: 250.0
   apply_clipping: false
   misalignment_std: 0.0
@@ -77,9 +77,9 @@ gyroscope:
   white_noise_density: 3.63610260832152e-5
   # AG71 inertial channel output noise is 80 urad max; its 500 urad alignment
   # stability and 100 urad non-orthogonality are documented but not mapped.
-  # AG71 inertial channel: 1 deg/hr bias, used as a conservative 1-sigma proxy.
-  turn_on_bias_std: 4.84813681109536e-6
-  bias_std: 4.84813681109536e-6
+  # AG71 inertial channel: 1 deg/hr bias, combined 1-sigma budget before splitting.
+  turn_on_bias_std: 3.4281504152456526e-06
+  bias_std: 3.4281504152456526e-06
   bias_correlation_time: 300.0
   apply_clipping: false
   misalignment_std: 0.0

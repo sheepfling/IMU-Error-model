@@ -48,13 +48,19 @@ def test_pulse_comparison(model: str, limit: int, walk: float, vrw: float, stabi
 ####
 
 
-def test_pulse_generations_preserve_historical_configuration() -> None:
+def test_pulse_generations_use_revision_specific_calibration() -> None:
     assert len(catalog.manufacturer("SBG").family("sbg_pulse").devices) == 5
     legacy = catalog["sbg_pulse_40"]
     assert legacy is catalog.find(model="Pulse-40 V1") is catalog.find(model="Pulse-40")
-    assert legacy.resolve().metadata.active and legacy.resolve().metadata.revision == "May2025"
+    assert legacy.resolve().metadata.active and legacy.resolve().metadata.revision == "Pulse-40-V1-fw3-v2"
     assert legacy.resolve().config.accelerometer.turn_on_bias_std == pytest.approx(.01348414375)
     assert legacy.published and legacy.published.accel_repeatability_ug is None
+    # V1 performance table, one year accelerated aging. Use positive magnitudes.
+    cfg = legacy.resolve().config
+    for axis, ppm in [(cfg.accelerometer, 300), (cfg.gyroscope, 1000)]:
+        assert axis.scale_factor == pytest.approx(ppm * 1e-6)
+        assert axis.nonlinear_factor == pytest.approx(25e-6)
+    ####
     v2 = catalog.find(model="Pulse-40 OEM")
     assert v2 is catalog.find(model="Pulse-40 V2")
     assert v2.published and v2.published.source and v2.published.source.preliminary

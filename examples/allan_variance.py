@@ -7,6 +7,7 @@ import argparse
 import csv
 import json
 import os
+from math import sqrt
 from pathlib import Path
 
 import matplotlib
@@ -14,6 +15,7 @@ from numpy import asarray, eye, geomspace, ndarray, random, unique, zeros
 
 from imu_error_model.analysis import allan_deviation
 from imu_error_model import (
+    AxisConfig,
     ImuModel,
     LoadedProfile,
     list_example_profiles,
@@ -39,6 +41,12 @@ def cluster_sizes_for_scale(
         raise ValueError("maximum Allan period must be at least the minimum period")
     ####
     return unique(geomspace(minimum / sample_period, maximum / sample_period, num=points).astype(int).clip(1))
+####
+
+
+def x_density(axis: AxisConfig) -> float:
+    """Match the X component recorded below, including axis-specific profiles."""
+    return axis.white_noise_density if axis.noise_covariance is None else sqrt(axis.noise_covariance[0][0])
 ####
 
 
@@ -86,11 +94,11 @@ def collect_profile_rates(
     ####
     parameters = {
         "accelerometer": {
-            "white_noise_density": config.accelerometer.white_noise_density,
+            "white_noise_density": x_density(config.accelerometer),
             "bias_correlation_time": config.accelerometer.bias_correlation_time,
         },
         "gyroscope": {
-            "white_noise_density": config.gyroscope.white_noise_density,
+            "white_noise_density": x_density(config.gyroscope),
             "bias_correlation_time": config.gyroscope.bias_correlation_time,
         },
     }

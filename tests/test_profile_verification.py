@@ -154,10 +154,11 @@ def test_hg9900_uses_product_function_specification(
     gyro = profile.config.gyroscope
 
     assert isclose(profile.sample_period_s, 1.0 / 300.0)
-    assert isclose(accel.scale_factor, 117e-6)
+    assert isclose(accel.scale_factor, 100e-6)
     assert isclose(accel.white_noise_density, 0.0025 * 0.3048 / 60.0)
     assert isclose(accel.turn_on_bias_std, 25e-6 * standard_gravity)
-    assert isclose(accel.bias_std, 100e-6 * standard_gravity)
+    assert isclose(accel.bias_std, 25e-6 * standard_gravity)
+    assert isclose(gyro.bias_std, deg2rad(0.0021) / 3600.0)
     assert isclose(gyro.scale_factor, 5e-6)
     assert isclose(gyro.white_noise_density, deg2rad(0.0021) / 60.0)
     assert isclose(gyro.turn_on_bias_std, deg2rad(0.0041) / 3600.0)

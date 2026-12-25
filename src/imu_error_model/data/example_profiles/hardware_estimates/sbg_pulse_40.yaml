@@ -8,8 +8,8 @@ metadata:
   family: "sbg_pulse"
   vendor: "SBG Systems"
   grade: "tactical"
-  revision: "May2025"
-  source_date: "2025-05-01"
+  revision: "Pulse-40-V1-fw3-v2"
+  source_date: "2026-12-24"
   sources:
     - url: "https://www.sbg-systems.com/imu/pulse-40/"
       date: "2025-05-01"
@@ -32,12 +32,14 @@ metadata:
   tags: [ "baseline", "gyro_technology_mems_vibratory", "accel_technology_mems", "temperature_dependent" ]
   active: true
 accelerometer:
+  # Use V1 support-table magnitudes as positive sensitivity coefficients.
+  # A ppm FS specification does not determine the radial curve or its sign.
   # Measurement range +/-40 g
   measurement_range: 392.266
-  # Scale factor error 100 ppm, over +/-1g, one-year accelerated aging
-  scale_factor: 0.0001
-  # Non-linearity (ppm of FS) 50 ppm, over +/-1g
-  nonlinear_factor: 0.00005
+  # Scale factor error 300 ppm, over +/-1g, one-year accelerated aging
+  scale_factor: 0.0003
+  # Non-linearity (ppm of FS) 25 ppm, over +/-1g
+  nonlinear_factor: 0.000025
   # Velocity Random Walk / Noise spectral density
   # 40 ug/sqrt(Hz) = 3.92266e-4 m/s^1.5
   white_noise_density: 0.000392266
@@ -65,10 +67,10 @@ accelerometer:
 gyroscope:
   # Measurement range +/-490 deg/s
   measurement_range: 8.5521133348
-  # Scale factor error 1500 ppm
-  scale_factor: 0.0015
-  # Non-linearity 50 ppm
-  nonlinear_factor: 0.00005
+  # Scale factor error 1000 ppm
+  scale_factor: 0.001
+  # Non-linearity 25 ppm
+  nonlinear_factor: 0.000025
   # Noise spectral density
   # 5.0 deg/h/sqrt(Hz) = 2.4240684055e-5 rad/s/sqrt(Hz)
   white_noise_density: 0.000024240684055

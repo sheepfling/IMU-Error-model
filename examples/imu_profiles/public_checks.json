@@ -7,6 +7,10 @@
     "checked_on": "2026-12-24",
     "result": "HTTP 404"
   },
+  "https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1700-SPAN58/HG1700-SPAN58.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "D10152 Version 15, 04 May 2023, p. 2. SHA-256 b2385b85abb616021ed51e7aed43b1e241b39590a86d58858849ca86555a526e"
+  },
   "https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf": {
     "checked_on": "2026-12-24",
     "result": "HTTP 503"
@@ -138,6 +142,10 @@
   "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf": {
     "checked_on": "2026-12-24",
     "result": "PDF"
+  },
+  "https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit": {
+    "checked_on": "2026-12-24",
+    "result": "HG9900 specifications, Performance. Separate in-run stability and repeatability rows."
   },
   "https://www.sbg-systems.com/wp-content/uploads/Pulse-40_IMU-Leaflet.pdf": {
     "checked_on": "2026-12-24",

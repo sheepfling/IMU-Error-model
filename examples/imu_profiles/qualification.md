@@ -19,7 +19,7 @@ python -m scripts.ci catalog
 Open `artifacts/qualification/results.csv` for one row per configuration.
 Each JSON file contains the SI values for acceleration XYZ followed by
 angular rate XYZ. The three deviation rows correspond to clusters of
-1, 4 and 16 samples. Open **Sources** in `artifacts/catalog.html` for public links,
+1, 4 and 16 samples. Open each device’s **References** in `artifacts/catalog.html` for public links,
 capture dates and edition warnings. Compare the [inspection register](archive_checks.json)
 with the printed revision. A blank ordering field means no separate
 order code was established. A parts listing supports identification only.
@@ -70,10 +70,29 @@ AG58 uses the unrounded Honeywell walk maximum. HG9900 uses the
 product-page walk coefficients. HG5700 CA01 repeats the composite
 three-axis RMS on each axis as an explicit assumption.
 
-Select `band_density` for ICM-42688-P to use the 65/65/70 µg/√Hz
-row with 0.0028 °/s/√Hz gyro noise. This white-only comparison
-preserves the published axis differences. None of these studies
-establishes hardware equivalence or changes a nominal setting.
+Both ICM-42688-P profiles use the same axis densities. Select
+`band_density` to isolate white noise without calibration or bias errors.
+
+## Baseline reconciliation
+
+This review covers eight packaged baselines. The table records changes
+relative to commit `0e96f71`. For reproducibility, retain the configuration
+and revision alongside the seed. The same seed with new parameters can
+produce different measurements.
+
+| Baseline | Previous input | Revised input | Basis |
+|---|---|---|---|
+| ICM-42688-P | 70 µg/√Hz on all axes | 65 / 65 / 70 µg/√Hz | DS-000347 Rev 1.8, p. 12 |
+| Pulse-40 V1 | 100 / 1500 ppm scale, 50 ppm nonlinearity | 300 / 1000 ppm scale, 25 ppm nonlinearity | Accelerometer / gyro, firmware 3.x support table |
+| HG1700 AG58/59/60/61/71 | Full bias budget twice | Each independent σ equals the combined σ divided by √2 | Combined variance preserved, allocation assumed |
+| HG9900 | 100 µg and 0.0041 °/h drift σ | 25 µg and 0.0021 °/h | Product-page stability used as a proxy |
+| HG9900 | 117 ppm accelerometer scale | 100 ppm stress point | 2018 brochure limit, not a typical value |
+
+The HG1700 allocation uses Var(startup + drift) = Var(startup) + Var(drift)
+at reset. The previous independent draws produced √2 times the listed
+standard deviation. Equal variance is a sensitivity choice. A measured
+startup distribution or an in-run time series could justify a different
+split. The tests check the combined budget and both contributions.
 
 ## Source decisions and exceptions
 
@@ -95,7 +114,10 @@ establishes hardware equivalence or changes a nominal setting.
 
 - ICM-42688-P uses ±16 g, ±2000 °/s and 1 kHz. The DS-000347 Rev 1.8
   tables at 25 °C and 10 Hz give 65/65/70 µg/√Hz and 0.0028 °/s/√Hz.
-  The legacy v1.7 scenario uses 70 on XYZ, 7.69% above X/Y. Initial
+  [Tables 1 and 2](https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf#page=11)
+  supply density amplitudes. The independent-axis covariance diagonal
+  contains the squared SI amplitudes. Read `accel_noise_ug_sqrt_hz` on
+  the offering for XYZ rather than the unused scalar field. Initial
   tolerances serve as startup sigmas. The 300 s correlation is assumed.
 
 ### Honeywell
@@ -112,25 +134,27 @@ establishes hardware equivalence or changes a nominal setting.
 
 - HG1700 N61-1619-000-002 p. 2 lists AG58/59/60/61/71 with maximum
   ARW 0.125/0.2/0.3/0.5/0.125 °/√h. VRW 0.065 ft/s/√h converts to
-  0.019812 m/s/√h. AG58 rounds to 0.020. The NovAtel AG58 integration
-  specifies ±50 g and ±1000 °/s at 100 Hz. The profile retains ±37 g
-  and ±1074 °/s. Other suffix-specific spans remain unconfirmed.
-  The brochure combines stability and repeatability. Using the whole
-  budget for each independent draw gives √2 times that standard deviation
-  at reset, before sample noise. Treat all five as sensitivity cases.
+  0.019812 m/s/√h. For AG58, the [NovAtel UIMU sheet, D10152 v15, p. 2](https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1700-SPAN58/HG1700-SPAN58.pdf#page=2)
+  and [OEM7 performance table](https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/HG1700_IMU_Performance.htm)
+  give ±37 g, ±1074 °/s, 100 Hz and 0.020 m/s/√h. These values define
+  the selected configuration. The [general listing](https://novatel.com/products/gnss-inertial-navigation-systems/imus/hg1700-ag58)
+  gives ±50 g and ±1000 °/s. Its applicability to the same assembly
+  is unresolved. Other suffix-specific spans remain unconfirmed.
 
 - HG5700 68905700-AA01/BA01/CA01 use N61-2474-000-001 p. 2,
   −54 to 85 °C, 600 Hz control, ±37 g and ±1074 °/s. The walk and
   bias conversions match the grade rows. Repeatability as startup sigma,
   stability as drift sigma and 250/300 s time constants are assumptions.
 
-- HG9900 has no confirmed ordering suffix. The product page supports
-  300 Hz, ARW 0.0021 °/√h and VRW 0.0025 ft/s/√h. The older
-  N61-1638-001-002 p. 2 gives ARW below 0.002 °/√h. The profile assigns
-  0.0041 °/h repeatability to gyro drift too, versus 0.0021 °/h in-run.
-  Accelerometer drift is 100 µg versus 25 µg in-run. Its 117 ppm scale
-  exceeds the brochure's 100 ppm bound. Keep these discrepancies explicit
-  when selecting a baseline.
+- The [HG9900 performance table](https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit)
+  supplies ARW 0.0021 °/√h and VRW 0.0025 ft/s/√h (0.000762 m/s/√h).
+  Both profiles use this pair. The older N61-1638-001-002, p. 2 gives
+  ARW below 0.002 °/√h without a matching VRW. The ordering suffix
+  remains unverified. The baseline takes startup spread from repeatability
+  (0.0041 °/h and 25 µg) and maps stability to drift spread. A one-hour
+  correlation time is assumed. The brochure gives strict one-sigma limits
+  below 5 ppm and 100 ppm. The positive boundary values exercise scale
+  sensitivity and do not predict typical signed calibration errors.
 
 ### SBG, construction equipment and references
 

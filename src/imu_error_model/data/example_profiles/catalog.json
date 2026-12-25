@@ -156,12 +156,12 @@
   },
   "devices": {
     "ICM-42688-P": {
-      "description": "Legacy estimate using the Z-axis density for all three accelerometer axes.",
+      "description": "Rev 1.8 axis densities at 10 Hz with assumed startup and correlated bias.",
       "range_evidence": "published",
       "rate_evidence": "derived",
       "noise_evidence": "assumed",
       "caveats": [
-        "Nominal acceleration density is 7.69% above the Rev 1.8 X/Y values. Bandwidth and filtering are omitted."
+        "Direct density substitution assumes independent axes. Internal bandwidth and filtering are omitted."
       ],
       "study": {
         "kind": "band_density",
@@ -180,19 +180,51 @@
       }
     },
     "hg9900": {
-      "description": "Historical HG9900 estimate at 300 Hz.",
+      "description": "Honeywell HG9900 product-page walks and bias proxies at 300 Hz.",
       "range_evidence": "published",
       "rate_evidence": "published",
       "noise_evidence": "derived",
       "caveats": [
-        "Product-page walks differ from the archived brochure. Nominal drift exceeds the product-page in-run stability. No ordering suffix verified."
+        "The 2018 brochure gives a lower angular random walk limit. The exact ordering suffix is unverified.",
+        "The baseline uses in-run stability as a proxy for stationary drift spread and scale-factor limits as stress points."
       ],
-      "study": {
-        "kind": "random_walk",
-        "arw_deg_sqrt_h": 0.0021,
-        "vrw": 0.0025,
-        "vrw_unit": "ft/s/√h",
-        "description": "Honeywell product-page ARW and VRW at the selected 300 Hz output. Independent white noise only."
+      "isolate_walk": true,
+      "published": {
+        "source": {
+          "role": "specification",
+          "url": "https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit",
+          "date": "2026-12-24",
+          "archive_urls": [
+            "https://web.archive.org/web/*/https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit"
+          ],
+          "revision": "HG9900 product page, Performance, reviewed 2026-12-24"
+        },
+        "arw_deg_sqrt_h": [
+          0.0021,
+          0.0021,
+          0.0021
+        ],
+        "vrw_m_s_sqrt_h": [
+          0.0007620000000000001,
+          0.0007620000000000001,
+          0.0007620000000000001
+        ],
+        "gyro_stability_deg_h": [
+          0.0021,
+          0.0021,
+          0.0021
+        ],
+        "accel_stability_ug": [
+          25,
+          25,
+          25
+        ],
+        "gyro_repeatability_deg_s": [
+          1.138888888888889e-06,
+          1.138888888888889e-06,
+          1.138888888888889e-06
+        ],
+        "accel_repeatability_mg": 0.025
       }
     },
     "hg5700ca01": {
@@ -247,7 +279,8 @@
     "hg1700ag71": {
       "description": "AG71 sensitivity estimate with independent startup and in-run bias.",
       "caveats": [
-        "Nominal startup and drift each use the full combined bias budget. The selected ranges are configuration assumptions."
+        "The baseline divides the combined bias variance equally between independent startup and drift terms. Honeywell does not publish the split.",
+        "The selected measurement ranges are configuration assumptions."
       ],
       "study": {
         "kind": "random_walk",
@@ -260,7 +293,8 @@
     "hg1700ag61": {
       "description": "AG61 sensitivity estimate with independent startup and in-run bias.",
       "caveats": [
-        "Nominal startup and drift each use the full combined bias budget. The selected ranges are configuration assumptions."
+        "The baseline divides the combined bias variance equally between independent startup and drift terms. Honeywell does not publish the split.",
+        "The selected measurement ranges are configuration assumptions."
       ],
       "study": {
         "kind": "random_walk",
@@ -273,7 +307,8 @@
     "hg1700ag60": {
       "description": "AG60 sensitivity estimate with independent startup and in-run bias.",
       "caveats": [
-        "Nominal startup and drift each use the full combined bias budget. The selected ranges are configuration assumptions."
+        "The baseline divides the combined bias variance equally between independent startup and drift terms. Honeywell does not publish the split.",
+        "The selected measurement ranges are configuration assumptions."
       ],
       "study": {
         "kind": "random_walk",
@@ -286,7 +321,8 @@
     "hg1700ag59": {
       "description": "AG59 sensitivity estimate with independent startup and in-run bias.",
       "caveats": [
-        "Nominal startup and drift each use the full combined bias budget. The selected ranges are configuration assumptions."
+        "The baseline divides the combined bias variance equally between independent startup and drift terms. Honeywell does not publish the split.",
+        "The selected measurement ranges are configuration assumptions."
       ],
       "study": {
         "kind": "random_walk",
@@ -297,10 +333,10 @@
       }
     },
     "hg1700ag58": {
-      "description": "AG58 sensitivity estimate with independent startup and in-run bias.",
+      "description": "NovAtel UIMU-HG1700-AG58, D10152 v15, p. 2. Honeywell combined bias budget.",
       "caveats": [
-        "Nominal startup and drift each use the full combined bias budget. The selected ranges are configuration assumptions.",
-        "NovAtel lists ±50 g and ±1000 °/s. The configured ranges differ. Nominal VRW is rounded."
+        "The baseline divides the combined bias variance equally between independent startup and drift terms. Honeywell does not publish the split.",
+        "The generic NovAtel listing specifies different ranges. The isolated walk uses the Honeywell maximum of 0.065 ft/s/√h."
       ],
       "study": {
         "kind": "random_walk",
@@ -308,7 +344,10 @@
         "vrw": 0.065,
         "vrw_unit": "ft/s/√h",
         "description": "HG1700AG58 walk maxima from N61-1619-000-002 p. 2. Independent white noise only."
-      }
+      },
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "derived"
     },
     "trimble_gs520": {
       "description": "GS520 · Published ±20 g and ±250°/s. Reported 100 Hz output. Clipping enabled.",
@@ -849,7 +888,7 @@
       "caveats": [
         "V1 nominal accelerometer startup is assumed. The live leaflet link redirects to V2."
       ],
-      "description": "Legacy V1 study with historical drift and thermal assumptions.",
+      "description": "Pulse-40 V1 support-table densities and calibration magnitudes with assumed thermal and bias dynamics.",
       "range_evidence": "published",
       "rate_evidence": "published",
       "noise_evidence": "assumed",

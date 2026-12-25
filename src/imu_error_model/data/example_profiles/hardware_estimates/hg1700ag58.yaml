@@ -5,10 +5,10 @@
 # NOTIONAL EXAMPLE ONLY: all values below are approximate modeling estimates,
 # not official manufacturer settings, specifications, certification data, or
 # performance guarantees. The references provide provenance, not authority.
-# NovAtel lists 50 g and 1000 deg/s. The ranges here are scenario choices.
-# The generic 0.065 ft/s/sqrt(h) limit converts to 0.019812 m/s/sqrt(h), rounded here.
-# The brochure combines bias stability and repeatability. Applying that budget
-# independently to startup and drift inflates the combined standard deviation by sqrt(2).
+# UIMU-HG1700-AG58, NovAtel D10152 v15 p. 2, controls ranges, rate and walks.
+# The general product listing differs. The isolated walk uses the Honeywell maximum.
+# N61-1619-000-002 p. 2 combines bias stability and repeatability.
+# Assume independent equal variances: each sigma is the listed budget / sqrt(2).
 schema_version: 1
 model_name: HG1700AG58
 # The AG58 product sheet lists 100 Hz raw IMU data. The generic HG1700
@@ -20,9 +20,14 @@ metadata:
   family: hg1700
   vendor: "Honeywell"
   grade: tactical
-  revision: AG58
-  source_date: "2026-02-23"
+  revision: AG58-budget-v2
+  source_date: "2026-12-24"
   sources:
+    - url: "https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1700-SPAN58/HG1700-SPAN58.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/*/https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1700-SPAN58/HG1700-SPAN58.pdf"
     - url: "https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit"
       date: "2026-02-23"
       archive_urls:
@@ -65,8 +70,8 @@ accelerometer:
   nonlinear_factor: 0.0
   # AG58 product sheet: VRW 0.02 m/s/sqrt(hr) -> 0.02/60 SI density.
   white_noise_density: 3.333333333333333e-4
-  turn_on_bias_std: 0.00980665
-  bias_std: 0.00980665
+  turn_on_bias_std: 0.006934348715723056
+  bias_std: 0.006934348715723056
   bias_correlation_time: 250.0
   apply_clipping: false
   misalignment_std: 0.0
@@ -81,8 +86,8 @@ gyroscope:
   scale_factor: 0.0
   nonlinear_factor: 0.0
   white_noise_density: 3.63610260832152e-5
-  turn_on_bias_std: 4.84813681109536e-6
-  bias_std: 4.84813681109536e-6
+  turn_on_bias_std: 3.4281504152456526e-06
+  bias_std: 3.4281504152456526e-06
   bias_correlation_time: 300.0
   apply_clipping: false
   misalignment_std: 0.0

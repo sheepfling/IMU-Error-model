@@ -9,6 +9,18 @@ from examples.catalog_explorer import entries
 from imu_error_model import PerformanceCondition, ProfileOffering, catalog, load_profile_document_stream
 
 
+def test_hg9900_published_statistics_remain_distinct() -> None:
+    spec = catalog["hg9900"].published
+    assert spec and spec.source and "hg9900-inertial" in str(spec.source.url)
+    assert spec.gyro_repeatability_deg_h == pytest.approx([.0041] * 3)
+    assert spec.gyro_stability_deg_h == pytest.approx([.0021] * 3)
+    assert spec.accel_stability_ug == (25, 25, 25)
+    assert spec.accel_repeatability_ug == 25
+    assert spec.vrw_m_s_sqrt_h == pytest.approx([.0025 * .3048] * 3)
+    assert spec.arw_deg_sqrt_h == pytest.approx([.0021] * 3)
+####
+
+
 def test_discovery_filters_profiles_independently_of_device_defaults() -> None:
     rows = catalog.offerings()
     assert len(rows) == 139

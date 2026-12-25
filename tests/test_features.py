@@ -221,7 +221,7 @@ def test_white_noise_variance_matches_density() -> None:
 def test_yaml_profile_preserves_provenance(hg9900_profile: LoadedProfile) -> None:
     profile = hg9900_profile
     assert profile.model_name == "HG9900"
-    assert isclose(profile.sample_period_s, 0.0033333333)
+    assert isclose(profile.sample_period_s, 1 / 300)
     assert profile.metadata.vendor == "Honeywell"
     assert profile.metadata.sources
     output_scale = profile.config.accelerometer.output_scale

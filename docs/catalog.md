@@ -490,6 +490,12 @@ See the [profile coverage audit and figure study](../research/allan/README.md)
 for the full term inventory, digitization procedure and fit scores.
 On supported Analog Devices and SBG Pulse pages, diamonds trace the published figure.
 Use **Toggle experimental fit** to overlay a separate stationary model.
+The [long-term study](../research/allan/README.md#testing-long-term-growth)
+also compares flicker plus wandering bias against stationary drift.
+Magenta shows the walk candidate and simulation median inside figure support
+on baselines passing the study screen. Use **Error contributions and reference data**
+for the stationary alternative and candidate components. **Download figure study**
+includes both configurations, scores and simulation quantiles.
 Downloads of experimental profiles are separate from catalog exports.
 The homepage compares only the white contribution for all three devices.
 

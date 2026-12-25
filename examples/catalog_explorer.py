@@ -318,7 +318,12 @@ def local_pdfs(directory: Path) -> list[str]:
 def figure_studies() -> dict:
     """Convert independent research overlays to chart units without changing the profile."""
     path = Path(__file__).resolve().parents[1] / "research/allan/fits.json"
-    studies = json.loads(path.read_text(encoding="utf-8"))
+    source = path.read_text(encoding="utf-8").encode()
+    studies = json.loads(source)
+    growth = json.loads(path.with_name("growth.json").read_bytes())
+    if growth["fits_sha256"] != hashlib.sha256(source).hexdigest():
+        raise ValueError("Regenerate the long-term study with python -m research.allan.growth")
+    ####
     for name, study in studies.items():
         profile = catalog[name].resolve()
         if study.pop("baseline") != profile.config.model_dump(mode="json") or study["sample_period_s"] != profile.sample_period_s:
@@ -327,7 +332,9 @@ def figure_studies() -> dict:
         if study["document"]:
             ProfileDocument.model_validate(study["document"])
         ####
-        for fit in study["fits"].values():
+        experiment = growth["studies"][name]
+        study["growth"] = experiment
+        for sensor, fit in study["fits"].items():
             figure = fit["figure"]
             factor = {"°/h": 1 / 3600, "µg": 9.80665e-6, "µm/s²": 1e-6}[figure["unit"]]
             fit["overlays"] = {}
@@ -336,6 +343,22 @@ def figure_studies() -> dict:
                     axis: [(np.asarray(series) * factor).tolist(), np.square(np.asarray(series) * factor).tolist()]
                     for axis, series in values.items()
                 }
+            ####
+            trial = experiment["fits"][sensor]
+            if trial["tau_s"] != figure["tau_s"] or trial["source_sha256"] != figure["sha256"]:
+                raise ValueError(f"Long-term figure mismatch for {name} {sensor}")
+            ####
+            fit["growth_curves"] = {}
+            for label, values in (
+                ("Flicker + walk", trial["candidate"]),
+                ("Walk fit median", [q[1] for q in trial["simulation_quantiles"]]),
+                ("Flicker + GM drift", trial["stationary_alternative"]),
+                ("Fit · white", trial["candidate_terms"]["W"]),
+                ("Fit · flicker", trial["candidate_terms"]["F"]),
+                ("Fit · bias walk", trial["candidate_terms"]["R"]),
+            ):
+                converted = np.asarray(values) * factor
+                fit["growth_curves"][label] = [converted.tolist(), np.square(converted).tolist()]
             ####
         ####
     ####

@@ -123,6 +123,20 @@ function tracesFor(rows,datasets,title,view,extended){
       color:published?'#a34e16':'#71359b',markers:published||simulated,dash:published||simulated?'solid':'dashed',
       x:simulated?fit.simulation_tau_s:f.tau_s,y:series[axis][Number(title==='Allan variance')],basis});
     }
+    const trial=study.growth.fits[channel.startsWith('Gyro')?'gyro':'accel'];
+    const preferred=trial.screen&&r.offering.profile==='nominal';
+    const squared=Number(title==='Allan variance');
+    const palette=['#a82879','#a82879','#2c7058','#6b7280','#6757b0','#b45309'];
+    for(const [i,[name,curves]] of Object.entries(fit.growth_curves).entries()){
+     const median=i===1;
+     if(median&&!multiscale)continue;
+     const values=curves[squared];
+     lines.push({...common,name,optional:i>1||!preferred,growth:true,
+      color:palette[i],markers:median,dash:median?'solid':i>2?'dotted':'dashed',
+      x:median?trial.simulation_tau_s:f.tau_s,y:values[values.length===1?0:'XYZ'.indexOf(channel.at(-1))],
+      basis:basis+' Experimental comparison within sampled support. '+(median?study.growth.runs+' runs per scale.':'Independent variance sum.')});
+    }
+    sources.at(-1).growth={...trial,preferred,seed:study.growth.seed,runs:study.growth.runs,estimator:study.growth.estimator};
     sources.at(-1).figureStudy={figure:f,boundary:fit.boundary,seed:study.seed,runs:study.runs,process:fit.process,sigma_si:fit.sigma_si,correlation_s:fit.correlation_s};
    }
    const samples=multiscale?.[title==='Allan variance'?'variance':'deviation'][channel];
@@ -349,6 +363,12 @@ function renderFigure(box,model,visibility){
   if(shared.length&&shared.every(l=>l.processes.length===1&&l.processes[0]==='White model'))
    node(box,'small','Selected profile · white noise only. The falling prediction omits time-varying bias and cannot establish long-term accuracy.');
   if(lines.some(l=>l.published))node(box,'small','Digitized points are approximate. '+(model.sources[0].figureStudy.figure.values.unspecified?'The manufacturer did not label a specific axis.':'The figure reports separate axes.')+(model.sources[0].figureStudy.boundary?' The experimental fit reached a time-constant bound and is for diagnosis only.':''));
+  const growth=model.sources[0]?.growth;
+  if(growth){
+   const times=growth.tau_s;
+   node(box,'small',(growth.preferred?'Magenta · flicker + bias walk and its simulation median. ':'Optional flicker + walk comparison. ')+
+    'Figure support '+numberLabel(times[0])+'–'+numberLabel(times.at(-1))+' s. No manufacturer readings beyond this interval. A rising curve alone cannot identify random walk.');
+  }
   if(identical)node(box,'small','Axes with identical predictions share a dashed line. Each axis retains its own simulation.');
   if(lines.some(l=>l.markers))node(box,'small','Dots summarize independent simulations at each scale before clipping and rounding.');
   const labels=new Set();
@@ -367,6 +387,7 @@ function renderFigure(box,model,visibility){
   const m=s.multiscale;
   node(notes,'small',s.device+' · '+s.profileLabel+' · '+s.frequency_hz+' Hz · '+(s.proxy?'Proxy · ':'')+human(s.evidence)+' noise. '+s.assumptions);
   if(s.figureStudy)node(notes,'small','Diamonds show digitized values. Purple dots show candidate simulation medians. The candidate uses baseline white noise and '+s.figureStudy.process+' · '+s.figureStudy.runs+' runs per scale · seed '+s.figureStudy.seed+'. See Manufacturer curves and experimental fits below.');
+  if(s.growth)node(notes,'small','Walk fit · '+s.growth.runs+' runs per scale · seed '+s.growth.seed+'. Separate fits keep the baseline white noise fixed. GM drift uses a stationary Gauss–Markov process. The fit components belong to the flicker + walk candidate.');
   if(s.samples)node(notes,'small','Native simulation · '+s.samples+' samples over '+s.duration_s+' s · seed '+s.seed+' · overlapping Allan estimator, stride one sample · τ '+s.nativeTau[0]+'–'+s.nativeTau.at(-1)+' s.');
   const predictions=lines.filter(l=>l.profile===s.selection&&l.name==='Analytical prediction');
   if(!predictions.length)continue;

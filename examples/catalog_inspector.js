@@ -790,6 +790,18 @@ function devicePage(box,r){
   node(evidence,'p','Every second digitized point was reserved for comparison. Neighboring points share data. Printed line widths and unknown record statistics limit interpretation. These parameters are nonunique.');
   if(study.document)node(evidence,'button','Export experimental profile JSON').onclick=()=>download(study.document,r.identity.name+'-figure-fit.json');
   else node(evidence,'small','A fit failed the screening criteria. Export withheld.');
+  node(evidence,'h3','Long-term comparison');
+  node(evidence,'p','The JSON profile above, when available, uses one stationary bias process. The following research fits keep white noise fixed and test whether a second process explains the tail. They do not change the profile.');
+  const scores=tableHead(evidence,['Channel','Baseline','Flicker','Flicker + walk','Flicker + drift','Flicker + walk + drift']);
+  for(const [sensor,g] of Object.entries(study.growth.fits)){
+   const m=g.models,tr=node(scores,'tr','');
+   node(tr,'th',sensor==='gyro'?'Gyroscope':'Accelerometer');
+   for(const v of [g.baseline_test,m.F.test,m.FR.test,m.FG.test,m.FGR.test])node(tr,'td',numberLabel(v)).sortKey=v;
+   const unit=g.unit;
+   node(evidence,'p',(sensor==='gyro'?'Gyroscope':'Accelerometer')+' · '+(g.screen?'Walk fit passed the comparison screen.':'Walk fit for diagnosis only.')+
+    ' Flicker target '+numberLabel(m.FR.amplitudes.F)+' '+unit+' over an assumed 1–10,000 s bank. Walk strength '+numberLabel(m.FR.amplitudes.R)+' ('+unit+')/√s, or '+numberLabel(m.FR.early_amplitudes.R)+' when fit only through '+numberLabel(g.early_max_s)+' s. Tail error '+numberLabel(m.FR.tail)+' decades.');
+  }
+  node(evidence,'small','Lower log₁₀ RMS means closer agreement with alternating held-out figure points. Tail error uses the final quarter after fitting the earlier points. Drift denotes Gauss–Markov bias. The three-process bias fit is analytical only. Adjacent readings share data.');
   node(evidence,'button','Download figure study').onclick=()=>download(study,r.identity.name+'-study.json');
  }
  const related=node(model,'div','','links');

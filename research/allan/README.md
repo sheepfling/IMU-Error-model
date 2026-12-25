@@ -223,3 +223,73 @@ Device charts display the figure points as diamonds. Under **Error
 contributions and reference data**, select **Toggle experimental fit**.
 Under **Manufacturer curves and experimental fits**, download the study
 or a screened candidate in the existing profile JSON format.
+
+## Testing long-term growth
+
+Run `python -m research.allan.growth` after regenerating fits.json, before building
+the catalog. Only refitting requires SciPy. The catalog checks the input digest.
+The [scores](growth.csv) compare 48 channel configurations from 24 devices
+using 33 distinct figures. Shared figures are not independent replications.
+The [study](growth.json) contains input references, seeds, candidate configurations,
+component deviations and empirical quantiles. The original single-process
+experiment and hardware specifications remain separate.
+
+### Fit and validation
+
+- W holds the configured white term fixed in every model. Other letters
+  indicate additions to W. F uses 16 flicker components over an assumed
+  1–10,000 s correlation band, normalized at 100 s. G is stationary
+  Gauss–Markov drift. R is a wandering bias. F and G use the figure's rate
+  units, R uses those units per square root second. Times are seconds.
+
+- Fit common additional amplitudes across the labeled axes, preserving the
+  baseline white coefficients by axis. An unlabeled trace counts once.
+  Add independent variances before taking the square root. Minimize squared
+  log deviation ratios with positive magnitudes. Each component's peak
+  deviation on the training interval is bounded between exp(−16) and 10
+  times the median over the final three training times. A near-zero term
+  provides little evidence. Profile G over 25 log-spaced times from the
+  larger of 1 s and the first training time to ten times the last training
+  time. A boundary optimum or an unobserved turnover leaves the time uncertain.
+
+- Scores are RMS log₁₀ deviation ratios in decades. Fit even indices starting
+  at zero and score odd indices. Separately fit the first floor(0.75 × n)
+  points and predict the rest. Also repeat FR with a 1–1,000 s bank.
+  Adjacent figure readings share records. Neither check estimates confidence.
+
+- For FR and FG use the catalog's exact block sampler before clipping and
+  rounding. Each scale uses 21 independent seeded runs of 1,024 native
+  block averages and an overlapping estimator. Compare the median to theory
+  at simulated times inside figure support, and interpolate medians in log
+  coordinates only for figure readings inside simulation support. P10 and
+  P90 describe realization spread, not uncertainty in the fitted parameters.
+
+- Display FR initially on a baseline when its alternating error is below
+  0.15 decades and improves by over 20% against both baseline and best
+  W/F/G/R. Tail error must be at most 0.15 and no worse than the best
+  W/F/G/R tail. Median simulation error against theory must be below 0.06.
+  This exploratory screen passed 11 comparisons from eight figures. It
+  tests usefulness for interpolation, not superiority to FG or identification
+  of a physical walk.
+
+### ADIS16470 gyroscope
+
+The printed trace spans 0.0316–3,162 s. The baseline uses 0.34 °/√h white
+noise, 32 s stationary drift and a 1–1,000 s flicker bank. Both stationary
+terms eventually fall. Constant startup bias cancels in adjacent differences.
+At the last training point, the figure reads about 11.09 °/h versus 5.38
+for baseline, 11.12 for FR and 11.08 for FG. Alternating errors are 0.0710,
+0.0156 and 0.0155 decades respectively.
+
+FR fits a 7.736 °/h flicker target and 0.256 (°/h)/√s walk strength.
+Truncating training at 100 s gives 0.433, while shortening the bank alone
+gives 0.310. FG fits 7.706 °/h flicker and 27.37 °/h stationary spread
+at a correlation time around 20,535 s, beyond figure support. Neither
+long-term extrapolation is established.
+
+The sampler, checkpoint and covariance contract use one persistent bias
+state per channel, with correlation time selecting G and its absence
+selecting R. Flicker has separate state. GR and FGR therefore remain
+analytical diagnostics. Neither reduced alternating error by over 20%
+against the best representable alternative on any channel. The data do
+not justify changing the state contract or replacing baseline parameters.

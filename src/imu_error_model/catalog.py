@@ -317,6 +317,34 @@ class WalkStudy(Specification):
 ####
 
 
+class BiasWalkStudy(Specification):
+    """Experimental independent diffusion added to a white reference."""
+    kind: Literal["bias_walk"]
+    description: str = Field(min_length=1)
+    accel_m_s2_per_root_s: AxisTriplet
+    gyro_rad_s_per_root_s: AxisTriplet
+
+    def apply(self, base: LoadedProfile) -> LoadedProfile:
+        if "white_noise_only" not in base.metadata.tags:
+            raise ValueError("Bias walk study needs an isolated white reference")
+        ####
+        def channel(axis: AxisConfig, walk: AxisTriplet) -> AxisConfig:
+            return AxisConfig.model_validate(axis.model_dump() | {"bias_random_walk_density": walk})
+        ####
+        tags = tuple(t for t in base.metadata.tags if t != "white_noise_only")
+        return base.model_copy(update={
+            "config": base.config.model_copy(update={
+                "accelerometer": channel(base.config.accelerometer, self.accel_m_s2_per_root_s),
+                "gyroscope": channel(base.config.gyroscope, self.gyro_rad_s_per_root_s),
+            }),
+            "metadata": base.metadata.model_copy(update={
+                "tags": tags + (self.kind,), "revision": base.metadata.revision + "-walk", "active": False,
+            }),
+        })
+    ####
+####
+
+
 class DensityStudy(Specification):
     """Axis-specific density substitution, without interpreting a PSD convention."""
     kind: Literal["band_density"]
@@ -455,7 +483,7 @@ class PerformanceTable(Specification):
 
 
 class DeviceSpec(Specification):
-    study: WalkStudy | DensityStudy | None = Field(default=None, discriminator="kind")
+    study: WalkStudy | DensityStudy | BiasWalkStudy | None = Field(default=None, discriminator="kind")
     caveats: tuple[str, ...] = ()
     reported: PerformanceTable | None = None
     isolate_walk: bool = False
@@ -524,7 +552,7 @@ def packaged_manifest() -> CatalogManifest:
 def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: DeviceSpec) -> Characterization:
     """Promote fixed SI settings and shared estimates without changing the source profile."""
     a, g = profile.config.accelerometer, profile.config.gyroscope
-    white_only = "white_noise_only" in profile.metadata.tags
+    isolated_noise = bool({"white_noise_only", "bias_walk"}.intersection(profile.metadata.tags))
     estimate = Evidence(kind=EvidenceKind.ASSUMED if envelope else EvidenceKind.ESTIMATE)
     ranges = Evidence(kind=spec.range_evidence, sources=profile.metadata.sources)
     noise = Evidence(kind=spec.noise_evidence, sources=profile.metadata.sources)
@@ -542,7 +570,7 @@ def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: 
     ####
 
     def fraction(value: float) -> FractionEstimate:
-        if white_only:
+        if isolated_noise:
             return FractionEstimate(unit=FractionUnit.FRACTION, distribution=Unknown(), evidence=missing)
         ####
         return FractionEstimate(unit=FractionUnit.FRACTION, distribution=Fixed(value=value), evidence=estimate)
@@ -556,7 +584,7 @@ def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: 
     ####
 
     def angle(axis: AxisConfig) -> AngleEstimate:
-        if (envelope or white_only) and axis.misalignment_std == 0:
+        if (envelope or isolated_noise) and axis.misalignment_std == 0:
             return AngleEstimate(unit=AngleUnit.RADIAN, distribution=Unknown(), evidence=missing)
         ####
         return AngleEstimate(unit=AngleUnit.RADIAN, distribution=Fixed(value=axis.misalignment_std), evidence=estimate)
@@ -574,12 +602,12 @@ def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: 
         identity=profile.model_name, revision=profile.metadata.revision, description=spec.description, provenance=profile.metadata,
         baseline=profile.config, shared_scale=envelope is not None, shared_correlation=envelope is not None,
         accelerometer=AccelerometerCharacterization(
-            thermal=ThermalParameters.from_axis(a, missing if envelope or white_only else estimate),
+            thermal=ThermalParameters.from_axis(a, missing if envelope or isolated_noise else estimate),
             white_noise_density=envelope.accel_noise if envelope else AccelerationNoiseEstimate(
                 unit=AccelerationNoiseUnit.SI, distribution=Fixed(value=a.white_noise_density)
                 if a.noise_covariance is None else Unknown(), evidence=noise if a.noise_covariance is None else missing),
             turn_on_bias_std=envelope.accel_start if envelope else (
-                accel(a.turn_on_bias_std) if not white_only and isinstance(a.turn_on_bias_std, float) else None),
+                accel(a.turn_on_bias_std) if not isolated_noise and isinstance(a.turn_on_bias_std, float) else None),
             bias_std=envelope.accel_bias if envelope else (
                 accel(a.bias_std) if isinstance(a.bias_std, float) and a.bias_correlation_time else None),
             bias_correlation_time=duration(a), scale_factor=scale(a), nonlinear_factor=fraction(a.nonlinear_factor),
@@ -589,12 +617,12 @@ def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: 
             AccelerationEstimate(unit=AccelerationUnit.SI, distribution=Unknown(), evidence=missing) if envelope else None,
         ),
         gyroscope=GyroscopeCharacterization(
-            thermal=ThermalParameters.from_axis(g, missing if envelope or white_only else estimate),
+            thermal=ThermalParameters.from_axis(g, missing if envelope or isolated_noise else estimate),
             white_noise_density=envelope.gyro_noise if envelope else AngularRateNoiseEstimate(
                 unit=AngularRateNoiseUnit.SI, distribution=Fixed(value=g.white_noise_density)
                 if g.noise_covariance is None else Unknown(), evidence=noise if g.noise_covariance is None else missing),
             turn_on_bias_std=envelope.gyro_start if envelope else (
-                gyro(g.turn_on_bias_std) if not white_only and isinstance(g.turn_on_bias_std, float) else None),
+                gyro(g.turn_on_bias_std) if not isolated_noise and isinstance(g.turn_on_bias_std, float) else None),
             bias_std=envelope.gyro_bias if envelope else (
                 gyro(g.bias_std) if isinstance(g.bias_std, float) and g.bias_correlation_time else None),
             bias_correlation_time=duration(g), scale_factor=scale(g), nonlinear_factor=fraction(g.nonlinear_factor),

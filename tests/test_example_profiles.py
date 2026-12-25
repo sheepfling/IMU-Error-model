@@ -19,7 +19,7 @@ def test_packaged_example_profiles_are_discoverable() -> None:
 def test_all_profile_categories_and_qualified_names_are_discoverable() -> None:
     assert list_example_profile_categories() == ("baselines", "hardware_estimates", "research")
     names = list_example_profiles(None)
-    assert len(names) == 67
+    assert len(names) == 68
     assert names == tuple(sorted(names))
     assert "baselines/ideal.yaml" in names
     assert "hardware_estimates/ADIS16470.yaml" in names

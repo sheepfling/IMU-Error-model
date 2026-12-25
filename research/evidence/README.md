@@ -227,3 +227,19 @@ individual runs and reference uncertainty. Fit bias and slope separately
 per restart. Multiple input levels and independent triad directions are
 needed to distinguish curvature and angular coupling. A startup bias
 plot at zero input gives no gain sensitivity.
+
+## Phone studies
+
+[Phone evidence](iphone.json) contains the 123 Apple records from
+reference_model_evidence.json in imu_reference_model_research.zip.
+The digest covers the original JSON bytes. Rows retain the source,
+axis, conditions, units and qualifications. The three source IDs are
+phone2023, lago2023 and niu2015.
+
+The iPhone XR uses the N coefficients from Capuano et al. (2023),
+Tables 4 and 5. Its optional study treats K as independent bias diffusion.
+All 606 XR predictions in reference_allan_predictions.csv agree with
+the analytical N and K combination to floating-point precision. These
+predictions come from the same coefficients. The package contains no raw
+recordings for independent validation. The iPhone 4 and 13 Pro entries
+remain evidence only pending clarification of the coefficient units.

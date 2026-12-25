@@ -601,7 +601,8 @@ class PackagedProfiles:
                 estimates[study.kind] = Estimate(
                     study.apply(profile), study.description,
                     range_evidence=spec.range_evidence, rate_evidence=spec.rate_evidence,
-                    noise_evidence=EvidenceKind.DERIVED if study.kind == "random_walk" else EvidenceKind.ASSUMED,
+                    noise_evidence=spec.noise_evidence if study.kind == "bias_walk" else (
+                        EvidenceKind.DERIVED if study.kind == "random_walk" else EvidenceKind.ASSUMED),
                     unknown_bandwidth=True,
                 )
             ####

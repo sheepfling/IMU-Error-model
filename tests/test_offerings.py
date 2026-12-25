@@ -23,10 +23,10 @@ def test_hg9900_published_statistics_remain_distinct() -> None:
 
 def test_discovery_filters_profiles_independently_of_device_defaults() -> None:
     rows = catalog.offerings()
-    assert len(rows) == 139
+    assert len(rows) == 141
     assert [(r.device, r.profile) for r in rows] == [(d.name, p) for d in catalog.devices() for p in d.profiles]
     assert all(ProfileOffering.model_validate_json(row.model_dump_json()) == row for row in rows)
-    assert len(catalog.offerings(white_noise_only=True)) == 91
+    assert len(catalog.offerings(white_noise_only=True)) == 92
     assert len(catalog.offerings(requires_seed=True)) == 8
     assert len(catalog.offerings(manufacturer="Honeywell", condition=PerformanceCondition.TEN_YEAR)) == 9
     assert catalog.offerings(profile="random_walk", active=True) == ()

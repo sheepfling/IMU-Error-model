@@ -197,6 +197,9 @@ def run(key: tuple[str, str]) -> Run:
 
 def basis(name: str, profile: str) -> str:
     """Describe what a passing run can establish about the source row."""
+    if name == "iphone_xr":
+        return catalog[name].estimates[profile].description
+    ####
     if profile == "random_walk" or (name == "ICM-42688-P" and profile == "band_density"):
         return catalog[name].estimates[profile].description
     ####
@@ -296,6 +299,8 @@ def summary(results: list[Run], path: Path) -> None:
                 ####
             elif name.startswith("ADIS"):
                 condition = "10–40 Hz sensitivity" if profile == "band_density" else "Typical 1σ"
+            elif name == "iphone_xr":
+                condition = "Four-hour static phone study"
             elif name.startswith("sbg_"):
                 condition = (
                     "Constant temperature Allan"

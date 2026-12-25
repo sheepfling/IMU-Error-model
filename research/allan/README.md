@@ -1,7 +1,7 @@
 # Catalog model audit and Allan figure study
 
-The [coverage file](coverage.csv) records the 139 existing profiles for
-64 physical devices and three reference models. Each profile has separate
+The [coverage file](coverage.csv) records the 141 existing profiles for
+64 physical devices and four reference models. Each profile has separate
 gyro and acceleration rows. The [score table](scores.csv) and
 [fit data](fits.json) describe additional experimental candidates.
 They do not change the 136 physical-device profiles.
@@ -27,6 +27,11 @@ of the five. The phone-like and human references both have white noise,
 startup spread and stationary drift. The synthetic gyro in the homepage
 and paper guide enables all five and is separate from catalog hardware.
 Its configuration is available under **Figure data and controls**.
+
+The iPhone XR reference isolates the reported per-axis white coefficients
+in its baseline. Its optional `bias_walk` study interprets the reported K
+coefficients as independent bias diffusion. The reported instability B
+does not establish a flicker band or a stationary correlation time.
 
 ### Human vestibular approximation
 

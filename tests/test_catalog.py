@@ -131,5 +131,5 @@ def test_cross_reference_and_debug_browsing() -> None:
     assert sensor is catalog.find(part_number="433-6936", issuer="Cat")
     assert sensor is catalog.find(part_number="84420-10-625", issuer="Trimble")
     assert sensor.identity.part_numbers[1].evidence.kind == "reported"
-    assert {device.name for device in catalog.debug_devices()} == {"ideal", "human", "iphone_like"}
+    assert {device.name for device in catalog.debug_devices()} == {"ideal", "human", "iphone_like", "iphone_xr"}
 ####

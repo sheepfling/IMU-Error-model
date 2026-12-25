@@ -155,6 +155,27 @@
     }
   },
   "devices": {
+    "iphone_xr": {
+      "description": "Capuano et al. (2023), Tables 4–5. Axis-specific white coefficients N from four hours of stationary phone output.",
+      "range_evidence": "unknown",
+      "rate_evidence": "assumed",
+      "noise_evidence": "reported",
+      "unknown_bandwidth": true,
+      "study": {
+        "kind": "bias_walk",
+        "description": "Experimental N + K hypothesis. Treat the reported K coefficients as independent bias diffusion. No measured correlation times or flicker band.",
+        "accel_m_s2_per_root_s": [
+          0.000313525,
+          0.000124237,
+          5.0204e-05
+        ],
+        "gyro_rad_s_per_root_s": [
+          1.209e-06,
+          3.604e-06,
+          4.697e-06
+        ]
+      }
+    },
     "ICM-42688-P": {
       "description": "Rev 1.8 axis densities at 10 Hz with assumed startup and correlated bias.",
       "range_evidence": "published",
@@ -2851,6 +2872,10 @@
       },
       "human": {
         "kind": "biological"
+      },
+      "iphone_xr": {
+        "kind": "system_proxy",
+        "aliases": ["Apple iPhone XR"]
       },
       "iphone_like": {
         "kind": "system_proxy"

@@ -88,6 +88,13 @@ See **References** on a device page in the [offline catalog](#find-a-runnable-pr
 human and iPhone-like examples have no physical part to confirm. Use
 `device.sources()` for all references, including proxy assumptions.
 
+For a phone-level comparison, use `catalog["iphone_xr"].resolve("nominal")`
+for white noise or `catalog["iphone_xr"].resolve("bias_walk")` for an
+experimental bias walk as well. Both use the axis order in Capuano et al.
+(2023), Tables 4 and 5. Independent axes and 100 Hz are simulation choices.
+The [phone evidence](../research/evidence/iphone.json) records the study
+conditions. Use `iphone_like` to reproduce the older mean-axis benchmark.
+
 The review date records when a contributor consulted a source. A Wayback
 timestamp identifies a capture of that URL in UTC. A history link only
 searches the index. No network requests occur during catalog lookup.

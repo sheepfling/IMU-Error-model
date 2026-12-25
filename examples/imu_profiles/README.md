@@ -140,9 +140,9 @@ The noiseless profile is kept in the separate `baselines` category and is not
 included in the hardware-estimate listing.
 
 Included examples cover Honeywell HG1700/HG5700/HG9900 variants, ADIS16470,
-ICM-42688-P, SBG Pulse-40, an iPhone-like consumer-MEMS benchmark, and a
-human-vestibular reference profile. The latter two are comparison benchmarks,
-not directly comparable physical IMUs.
+ICM-42688-P, SBG Pulse-40, the iPhone XR study, the legacy iPhone-like
+benchmark and a human vestibular approximation. The last three are
+reference models for comparison.
 
 Before using an estimate, verify its units, parameter interpretation, source
 revision, and whether each value is measured data or a modeling assumption.

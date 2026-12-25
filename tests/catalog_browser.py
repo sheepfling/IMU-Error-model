@@ -346,6 +346,12 @@ def check(path: Path, channel: str | None) -> None:
         ####
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth") == 390
+        page.goto(path.resolve().as_uri() + "#/device/iphone_xr")
+        assert "Reported Allan coefficients" in page.locator("#model").inner_text()
+        page.locator("#model select").first.select_option(label="Experimental bias walk (N + K)")
+        page.wait_for_url("**/iphone_xr/bias_walk?model")
+        assert "independent bias diffusion" in page.locator("#model").inner_text()
+        assert page.evaluate("document.documentElement.scrollWidth") == 390
         page.goto(path.resolve().as_uri() + "#/device/hg4930ca51")
         checks = page.get_by_text("Calibration evidence and sensitivity", exact=True)
         checks.click()

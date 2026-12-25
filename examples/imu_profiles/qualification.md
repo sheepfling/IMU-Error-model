@@ -6,6 +6,13 @@ entries include engineering proxies. Ideal, human and iPhone-like are
 reference cases. All simulator checks passed. Physical calibration remains
 open for every device.
 
+On 2026-12-25, two additional iPhone XR runs used 16,384 samples each
+at 100 Hz. Across six axes and clusters of 1, 4 and 16 samples, maximum
+relative errors against predicted Allan deviation were 3.15% for white
+noise and 2.07% with bias walk enabled. These short intervals test the
+simulator. They cannot validate long-term phone drift. The original
+review totals below exclude these two runs.
+
 ## Reproduce the review
 
 From a checkout with development dependencies installed, run

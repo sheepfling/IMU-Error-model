@@ -8,7 +8,7 @@ function human(s){
 }
 const assembly=r=>assemblies.find(a=>r.identity.part_numbers.some(p=>p.issuer==='Caterpillar'&&p.number===a.part));
 const displayName=r=>r.identity.name.startsWith('cat_')?human(r.identity.name):
- r.identity.name==='human'?'Human vestibular model':r.identity.name==='iphone_like'?'iPhone-like model':
+ r.identity.name==='human'?'Human vestibular model':r.identity.name==='iphone_like'?'iPhone-like model (legacy)':
  r.identity.name.startsWith('trimble_')?r.identity.aliases[0]:
  r.identity.model_name.startsWith('SBG_')?r.identity.aliases[0]:r.identity.model_name.replaceAll('_',' ');
 const rate=r=>r.offering.output_hz>=1000?fmt(r.offering.output_hz/1000)+' kHz':fmt(r.offering.output_hz)+' Hz';
@@ -28,6 +28,11 @@ function fields(r){
    default:items.map(p=>p.default),dependencies:items.flatMap(p=>p.dependencies||[]),
    sources:items.flatMap(p=>p.sources||[])};
   for(const id of ids)delete result[id];
+ }
+ if(r.identity.name==='iphone_xr'){
+  for(const [key,sensor,units] of [['gyro','gyroscope','(rad/s)/√s'],['accel','accelerometer','(m/s²)/√s']]){
+   add(key+'_walk_drive',human(sensor)+' bias walk K',r.document[sensor].bias_random_walk_density,units,r.document.metadata.sources[0].url,'reported');
+  }
  }
  const a=assembly(r),spec=r.published,url=spec?.source?.url||direct(r).find(c=>c.source.role==='datasheet')?.source.url;
  // Retain the source values independently of configured rates, ranges and noise.
@@ -113,6 +118,7 @@ function stochastic(parent,r){
 }
 function profileLabel(p){
  const {condition,profile}=p.offering;
+ if(p.identity.name==='iphone_xr')return profile==='nominal'?'White noise (N)':'Experimental bias walk (N + K)';
  if(condition==='full_temperature'&&p.identity.family==='hg1930')return 'Typical';
  return condition?human(condition)+' table':profile==='nominal'?'Baseline':human(profile);
 }
@@ -126,7 +132,7 @@ function rangeVariants(body,r){
 }
 function methodGuide(body,r){
  const d=record(r),base=baseline(d);
- if(d.profiles.length<2)return;
+ if(d.profiles.length<2||r.identity.name==='iphone_xr')return;
  const guide=node(body,'div','','methodGuide');
  if(d.seeds_si.length){
   node(guide,'div','One device estimate. Optimistic and pessimistic use the low and high assumptions. A draw samples parameters once per device. These bounds are engineering choices, not measured percentiles.');
@@ -392,7 +398,7 @@ function searchDirectory(box){
   }else if(physical.length)directory(out,physical,sort);
   if(other.length){
    const line=node(out,'div','','links');node(line,'strong','Reference models');
-   other.forEach(r=>anchor(line,displayName(r),deviceUrl(r)));
+   other.sort((a,b)=>Number(a.identity.name==='iphone_like')-Number(b.identity.name==='iphone_like')).forEach(r=>anchor(line,displayName(r),deviceUrl(r)));
   }
   if(selecting)for(const a of out.querySelectorAll('td:first-child a')){
    const name=decodeURIComponent(a.hash.split('/')[2]),id=selectionId(baseline(records.get(name)));
@@ -593,7 +599,7 @@ function evidenceCell(td,r,k,p,numbered){
  }
  if(!links.childElementCount)node(links,'small','No specific citation attached.');
 }
-const core=['arw','vrw','gyro_noise','accel_noise','gyro_stability','accel_stability','gyro_start','accel_start','gyro_bias','accel_bias','gyro_scale','accel_scale','scale','gyro_quant','accel_quant'];
+const core=['arw','vrw','gyro_walk_drive','accel_walk_drive','gyro_noise','accel_noise','gyro_stability','accel_stability','gyro_start','accel_start','gyro_bias','accel_bias','gyro_scale','accel_scale','scale','gyro_quant','accel_quant'];
 const mainSpecs=['accel_range','gyro_range','output_rate','interface','temperature','voltage'];
 function parameterLabel(cell,key,title){
  const destination={arw:'allan',vrw:'allan',gyro_noise:'analysis',accel_noise:'analysis',gyro_stability:'processes',accel_stability:'processes',gyro_start:'signals',accel_start:'signals',gyro_bias:'signals',accel_bias:'signals',gyro_quant:'electronics',accel_quant:'electronics',gyro_scale:'transfer',accel_scale:'transfer',scale:'transfer'}[key];
@@ -982,11 +988,11 @@ function calibrationEvidence(box,r){
  node(panel,'button','Export calibration checks').onclick=()=>download({device:id,profile,rows},id+'-'+profile+'-calibration.json');
 }
 
-function researchNotes(box,id){
- const records=research.devices[id];
+function researchNotes(box,id,register=research){
+ const records=register.devices[id];
  if(!records)return;
- const panel=fold(box,'Supplementary research · '+records.length+' records');
- node(panel,'p','Research of '+research.date+' · These source claims and conversions await individual review. They do not override the selected profile. Unknown means this study did not establish a value.');
+ const panel=fold(box,(register===phones?id:'Supplementary research')+' · '+records.length+' records');
+ node(panel,'p','Research of '+(register.date||register.as_of)+' · These source claims and conversions await individual review. They do not override the selected profile. Unknown means this study did not establish a value.');
  const sources=[...new Set(records.map(r=>r.source_id).filter(Boolean))];
  const body=tableHead(panel,['Parameter','Reported value','Conditions and notes','Evidence']);
  for(const r of records){
@@ -996,18 +1002,19 @@ function researchNotes(box,id){
   const value=Array.isArray(r.value)?r.value.map(v=>v??'Unknown').join(' / '):r.value;
   const cell=node(tr,'td',value==null?'Unknown':value+' '+r.unit);
   if(r.axis!=='all/unspecified')node(cell,'small',r.axis);
-  node(tr,'td',[r.condition,r.notes].filter(Boolean).join(' · ')||'—');
+  node(tr,'td',[r.locator,r.condition,r.notes].filter(Boolean).join(' · ')||'—');
   const ref=node(tr,'td',human(r.evidence));
   if(r.source_id)node(ref,'span',' ['+(1+sources.indexOf(r.source_id))+']');
  }
  for(const [j,key] of sources.entries()){
-  const s=research.sources[key],p=node(panel,'p','['+(j+1)+'] ');
+  const s=register.sources[key],p=node(panel,'p','['+(j+1)+'] ');
   link(p,s.url,s.title+' ↗');
   node(p,'span',' · '+[s.revision,s.locator].filter(Boolean).join(' · '));
+  if(s.pdf_url)link(p,s.pdf_url,' Indexed PDF ↗');
   if(s.archive_url)link(p,s.archive_url,' Archive index match (replay unverified) ↗');
  }
  node(panel,'button','Export research evidence').onclick=()=>download({
-  device:id,as_of:research.date,parameters:records,sources:Object.fromEntries(sources.map(k=>[k,research.sources[k]]))
+  device:id,as_of:register.date||register.as_of,parameters:records,sources:Object.fromEntries(sources.map(k=>[k,register.sources[k]]))
  },id+'-research.json');
 }
 
@@ -1065,6 +1072,11 @@ function devicePage(box,r){
   }
  }
  proxyNote(intro,[r]);
+ if(i.name==='iphone_like')anchor(about,'See the axis-specific iPhone XR study →','#/device/iphone_xr');
+ if(i.name==='iphone_xr'){
+  node(about,'p','Experimental phone output · Four-hour stationary study by Capuano et al. (2023). The installed sensor, operating range and filtering are unknown.');
+  node(intro,'small','X / Y / Z follow the study axes. The simulation assumes 100 Hz and independent axes. Clipping is disabled.');
+ }
  if(i.name==='human')node(intro,'p','This 100 Hz comparison uses motion detection thresholds as rough noise scales. Its 7 s gyro and 10 s acceleration correlations are assumptions. It omits sensory adaptation and gravity sensing. No averaging interval has been validated for human performance.');
  const model=section(box);model.id='model';
  const row=node(model,'div','','row');
@@ -1072,7 +1084,27 @@ function devicePage(box,r){
  const controls=node(row,'div','','controls');
  node(controls,'small','Configured rate · '+rate(r)+(isProxy(r)?' (proxy)':''));
  profileSelect(controls,r,p=>{location.hash=plotView==='Gyro X'?deviceUrl(p)+'?model':withView(deviceUrl(p)+'?model')});
+ if(i.name==='iphone_xr')node(model,'p',r.offering.profile==='bias_walk'?
+  'This hypothesis adds each reported K as independent bias diffusion. Only Y has printed curves. Predictions beyond the four-hour study are extrapolations.':
+  'This profile isolates the reported white noise N. Select the experimental profile to explore the reported bias walk K.');
  plotPanel(model,[r],controls);
+ if(i.name==='iphone_xr'){
+  node(model,'h3','Reported Allan coefficients');
+  const body=tableHead(model,['Channel','Axis','White N','Instability B','Bias walk K']);
+  const evidence=phones.devices['Apple iPhone XR'];
+  for(const [sensor,unit] of [['gyro','rad/s'],['accel','m/s²']]){
+   for(const axis of 'XYZ'){
+    const row=node(body,'tr','');
+    node(row,'th',sensor==='gyro'?'Gyroscope':'Accelerometer');node(row,'td',axis);
+    for(const [suffix,units] of [['white_noise_density','/√Hz'],['bias_instability_coefficient',''],['rate_random_walk_coefficient','/√s']]){
+     const item=evidence.find(v=>v.axis===axis&&v.parameter===sensor+'_'+suffix);
+     node(row,'td',item.value+' ('+unit+')'+units);
+    }
+   }
+  }
+  node(model,'p','Tables 4 and 5 report fitted coefficients for one phone. B alone does not identify a correlation time or flicker band. The fixed calibration offsets do not establish a startup distribution.');
+  anchor(model,'Compare with the legacy mean-axis model →','#/compare/iphone_xr~'+r.offering.profile+'/iphone_like~nominal');
+ }
  const study=studies[r.identity.name];
  if(study){
   const evidence=fold(model,'Manufacturer curves and experimental fits');
@@ -1181,6 +1213,11 @@ function devicePage(box,r){
  const unknown=rest.filter(k=>available[k].default==null);
  if(unknown.length)node(fold(more,'Undocumented or omitted parameters ('+unknown.length+')'),'p',unknown.map(k=>available[k].description).join(' · '));
  researchNotes(box,i.name);
+ if(i.name==='iphone_xr'){
+  node(box,'h3','Phone studies');
+  node(box,'p','The 13 Pro thesis has inconsistent printed units. The historical iPhone 4 walk convention needs verification. Both remain evidence only.');
+  for(const phone of Object.keys(phones.devices))researchNotes(box,phone,phones);
+ }
  bibliography(box,d.profiles);
  if(queryState().has('model'))model.scrollIntoView();
 }

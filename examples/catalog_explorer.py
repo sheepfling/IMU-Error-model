@@ -300,7 +300,7 @@ def pack_device(device: DeviceRecord) -> dict:
         ####
         for axis in ("accelerometer", "gyroscope"):
             fields = profile["document"][axis]
-            profile["document"][axis] = {k: v for k, v in fields.items() if v != base["document"][axis][k]}
+            profile["document"][axis] = {k: v for k, v in fields.items() if k not in base["document"][axis] or v != base["document"][axis][k]}
         ####
     ####
     return data
@@ -439,6 +439,7 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
         "alternatePages": supplemental("alternate_pages"),
         "studies": figure_studies(),
         "research": research_notes(),
+        "phones": json.loads((evidence_dir / "iphone.json").read_text(encoding="utf-8")),
         "calibrations": {
             name: {key: [item.model_dump(exclude_none=True) for item in items] for key, items in profiles.items()}
             for name, profiles in calibration_checks().items()

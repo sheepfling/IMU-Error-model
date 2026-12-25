@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add an experimental iPhone XR reference with separate axis noise and
+  an optional bias walk. Preserve the original iPhone-like benchmark.
+
 - Support independent bias diffusion alongside stationary drift and
   finite-band flicker. Include the walk in checkpoints, covariance and
   Allan analysis. Demonstrate the combined processes with a synthetic

@@ -713,6 +713,66 @@ function sourceNotes(box,id){
   id.startsWith('ADIS16505-')?'The gyro noise density rows on page 4 of Rev C do not align clearly with the ordering suffixes. The catalog therefore uses the published random walks and omits a direct density profile.':'');
  if(text)node(box,'p',text,'explain');
 }
+function characterizationEvidence(box,id){
+ const records=traces.filter(t=>t.device===id||id.startsWith(t.device+'-')||
+  (t.device==='hg1930'&&['hg1930aa50','hg1930ba50','hg1930ca50'].includes(id)));
+ if(!records.length)return;
+ const family=records[0].device==='hg1930';
+ const panel=fold(box,family?'HG1930 family study · power cycles and Allan deviation':'Sensitivity error versus temperature');
+ const runs=family?ffiRuns:null;
+ if(runs){
+  node(panel,'p','FFI tested a single HG1930. The report cites an AA90 document and does not establish the tested suffix. These measurements cannot qualify the AA50, BA50 or CA50 profiles.');
+  node(panel,'h4','Five power-ons at the same orientation');
+  node(panel,'p','The first run followed extended storage. The reported means are vector magnitudes. The XYZ spreads describe samples within each run. Neither identifies gain variation between resets.');
+  const body=tableHead(panel,['Run','Mean norm (m/s²)','XYZ σ (m/s²)','Mean norm (°/s)','XYZ σ (°/s)']);
+  for(const [name,a,sa,g,sg] of runs.records){
+   const tr=node(body,'tr','');
+   node(tr,'th',name);
+   for(const v of [a,sa,g,sg])node(tr,'td',Array.isArray(v)?v.join(' / '):String(v)).sortKey=v;
+  }
+  const refs=node(panel,'p','');
+  link(refs,runs.publication,'FFI 2014/01970 ↗');
+  link(refs,records[0].url.split('#')[0]+'#page='+runs.pdf_pages[0],' · Tables 3.27–3.28 ↗');
+  node(panel,'h4','Static test after extended storage');
+  node(panel,'p','The vertical axes show root Allan variance (Allan deviation) after one-second pre-summing. Drift during warm-up and few long intervals limit interpretation. Gyro averaging time is in hours and accelerometer averaging time in seconds.');
+  node(panel,'p','The report lists Z gyro random walk as 0.60 °/√h while claiming compliance with a 0.09 or 0.125 °/√h limit. Some plotted tails also fall below the quoted minima. The discrepancy is unresolved. These traces are excluded from fitting.');
+ }else{
+  node(panel,'p','Mean traces digitized from Analog Devices figures. These describe the published population, without individual axis calibrations or repeated starts. Lines end where the printed traces end.');
+ }
+ const figures=node(panel,'div','','figures');
+ for(const sensor of ['Gyroscope','Accelerometer']){
+  const group=records.filter(t=>t.channel===sensor);
+  if(!group.length)continue;
+  const slot=node(figures,'div',''),first=group[0];
+  node(slot,'h4',sensor+(family?' Allan deviation':' sensitivity error'));
+  const host=node(slot,'div','','chartHost');
+  host.setAttribute('role','img');
+  host.setAttribute('aria-label',sensor+' · '+first.edition+' · '+first.unit+' versus '+first.x_unit);
+  panel.addEventListener('toggle',function render(){
+   if(!panel.open)return;
+   panel.removeEventListener('toggle',render);
+   const series=group.flatMap(t=>Object.entries(t.series).map(([label,data])=>({
+    name:t.sweep||label,type:'line',showSymbol:false,data,lineStyle:{width:2}
+   })));
+   const scale=family?'log':'linear';
+   chartInstance(host).setOption({animation:false,color:colors,grid:{left:76,right:22,top:35,bottom:52},
+    legend:{show:series.length>1,top:0,bottom:"auto"},series,
+    xAxis:axisOptions(family?'Averaging time ('+first.x_unit+')':first.temperature+' (°C)',scale,'x'),
+    yAxis:axisOptions(first.unit,scale,'y'),tooltip:{trigger:'axis',renderMode:'richText',confine:true,axisPointer:crosshair(),
+     formatter:items=>items.map(a=>a.seriesName+' · '+numberLabel(a.value[0])+' '+first.x_unit+' → '+numberLabel(a.value[1])+' '+first.unit).join('\n')}});
+  });
+  for(const t of group){
+   const line=node(slot,'p','');
+   link(line,t.url,t.edition+' · Fig. '+t.figure+' ↗');
+   if(local.includes(t.sha256))link(line,'source-pdfs/'+t.sha256+'.pdf#page='+t.pdf_page,' · Local PDF');
+   const fit=t.linear_fit;
+   if(fit)node(slot,'small',(t.sweep?t.sweep+' · ':'')+'Linear fit '+fit.slope_ppm_per_c.toFixed(1)+' ppm/°C · RMS residual '+Math.round(fit.rms_residual_ppm)+' ppm.');
+  }
+  if(first.unit==='°/s')node(slot,'small','The plot gives rate error without a reference rate. A fractional gain cannot be recovered.');
+ }
+ if(!family)node(panel,'p','For percent curves, a straight line fitted every 5 °C from −20 to +60 °C tests the linear approximation. Heating and cooling are separate. Slopes are descriptive and do not change the profile. Half a printed stroke corresponds to about 43 ppm on the gyro percent plots and 17 ppm on the accelerometer plots.');
+ node(panel,'button','Export characterization data').onclick=()=>download({records,runs},id+'-characterization.json');
+}
 function calibrationEvidence(box,r){
  const id=r.identity.name,profile=r.offering.profile;
  const rows=calibrations[id]?.[profile];
@@ -918,6 +978,7 @@ function devicePage(box,r){
  advanced(model,r);
  const more=section(box,'Detailed specifications');
  rangeVariants(more,r);
+ characterizationEvidence(more,r.identity.name);
  calibrationEvidence(more,r);
  if(a){
   const assemblyNotes={

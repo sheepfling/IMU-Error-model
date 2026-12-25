@@ -278,6 +278,24 @@ def check(path: Path, channel: str | None) -> None:
         assert "If all repeatability came from reset gain" in checks.locator("..").inner_text()
         assert exported["rows"][0]["trial_gain_sigma"] == 600e-6
         assert "trial_gain_sigma" not in exported["rows"][1]
+        for device_id, heading, count in (
+            ("hg1930ca50", "HG1930 family study · power cycles and Allan deviation", 2),
+            ("ADIS16475-1", "Sensitivity error versus temperature", 1),
+            ("ADIS16505-1", "Sensitivity error versus temperature", 2),
+        ):
+            page.goto(path.resolve().as_uri() + "#/device/" + device_id)
+            summary = page.get_by_text(heading, exact=True)
+            summary.click()
+            panel = summary.locator("..")
+            panel.locator(".chartHost svg").nth(count-1).wait_for()
+            assert page.evaluate("document.documentElement.scrollWidth") == 390
+            with page.expect_download() as traces_download:
+                panel.get_by_text("Export characterization data").click()
+            ####
+            data = json.loads(traces_download.value.path().read_text())
+            assert bool(data["runs"]) == device_id.startswith("hg")
+            assert data["records"][0]["device"] in device_id
+        ####
         paths = [f"/device/{d.name}/{name}" for d in devices for name in d.profiles]
         result = page.evaluate(
             """async paths => {

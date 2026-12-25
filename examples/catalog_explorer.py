@@ -332,6 +332,8 @@ def local_pdfs(directory: Path) -> list[str]:
     verified = []
     digests = {inspection.sha256 for inspection in checks.values()}
     digests.update(entry["sha256"] for entry in supplemental("pdf_editions").values())
+    runs_path = Path(__file__).resolve().parents[1] / "research/evidence/hg1930_runs.json"
+    digests.add(json.loads(runs_path.read_text(encoding="utf-8"))["sha256"])
     for digest in sorted(digests):
         path = directory / f"{digest}.pdf"
         if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest:
@@ -414,7 +416,12 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
             family_walk[family][axis] = (min(values), max(values))
         ####
     ####
+    evidence_dir = Path(__file__).resolve().parents[1] / "research/evidence"
+    traces = json.loads((evidence_dir / "traces.json").read_text(encoding="utf-8"))
+    runs = json.loads((evidence_dir / "hg1930_runs.json").read_text(encoding="utf-8"))
     payload = json.dumps({
+        "traces": traces,
+        "ffiRuns": runs,
         "familyWalk": family_walk,
         "editions": supplemental("pdf_editions"),
         "alternatePages": supplemental("alternate_pages"),

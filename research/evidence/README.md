@@ -153,3 +153,77 @@ The ADIS1647x entries retain the distinct test spans in ADIS16470 Rev. C
 page 3, ADIS16475 Rev. D page 3 and ADIS16477 Rev. E page 4. In particular,
 ADIS16475 full-range acceleration residuals differ between X and Y/Z.
 No gain spread is inferred from ADIS16470 error over temperature.
+
+## Signed thermal response and independent power-on evidence
+
+The offline catalog reads `traces.json` and `hg1930_runs.json`. To repeat
+the optional extraction, use NumPy and PyMuPDF with the exact PDFs stored
+as `artifacts/source-pdfs/<sha256>.pdf`. Each trace has a source URL and
+digest. Run `python research/evidence/trace.py` from the repository root.
+Keep the documents outside Git. The checksums guard the edition-specific
+path selections. Review rendered legends and frames before changing editions.
+
+Each figure records its PDF page, plot frame in points from the top left,
+drawing indices, axis bounds and units. Linear paths retain their vertices.
+Cubic Bézier segments use 16 subdivisions. These points describe ink,
+not independent samples. The half-stroke displacement in each coordinate
+gives a reading scale, in decades for log axes. It excludes experimental
+uncertainty and rounding of the original artwork.
+
+### Analog Devices sensitivity
+
+The six editions supply 22 mean curves. The 14 percent curves support a
+descriptive least-squares fit of error in ppm against temperature relative
+to 25 °C. Use equal weighting at 5 °C steps over the common interior
+interval −20 to +60 °C. This avoids weighting by PDF vertex density.
+The line describes the mean over the selected interval. RMS residual is
+a measure of departure from linearity, with no claim of statistical
+significance below the reading scale.
+
+| Gyro model | Mean slope (ppm/°C) | RMS residual (ppm) |
+| --- | ---: | ---: |
+| ADIS16475-1 | 5.3 | 17 |
+| ADIS16475-2 | 10.6 | 25 |
+| ADIS16475-3 | 8.8 | 53 |
+| ADIS16477-1 | 5.3 | 19 |
+| ADIS16477-2 | 10.6 | 26 |
+| ADIS16477-3 | 8.9 | 53 |
+
+The corresponding variants have nearly identical printed traces. Treat
+them as separate documents without claiming independent replication.
+The ADIS16500/01/05/07 gyro axes read °/second. A fractional gain fit
+would require a known input rate or clarification from ADI. The
+accelerometer percent figures retain separate heating and cooling traces.
+For ADIS16505 the two fitted errors at 25 °C differ by about 119 ppm.
+A single temperature coefficient cannot preserve that path dependence.
+
+### HG1930 power cycles
+
+FFI 2014/01970 reports testing in 2012. The [run table](hg1930_runs.json)
+links to the publisher and the [digitized figures](traces.json) include
+the direct PDF links with page numbers. The retrieved document
+has two pages before printed page 1. Tables 3.27 and 3.28 report five
+runs, with fixed orientation and no temperature sweep. The first record
+followed extended storage. Norms of mean vectors discard axis signs.
+Within-run standard deviations cannot establish across-reset gain variance.
+Reference 7 cites AA90 documentation. The exact test suffix remains open.
+
+Figures 3.143 and 3.156 show Allan deviation after one-second pre-summing.
+The acceleration abscissa uses seconds and the gyro abscissa hours.
+The original paths include repeated and slightly reversing abscissas
+at the resolution of the artwork. Preserve the drawing order for display.
+Do not fit the tail or equate its minimum to a bias coefficient.
+The text on printed page 117 gives Z angular random walk of 0.60 °/√h
+while describing compliance with a maximum of 0.125 °/√h or less.
+The discrepancy remains unresolved. No AA50, BA50 or CA50 parameters
+were taken from this study.
+
+### Evidence still needed
+
+For a reset-gain estimate, obtain signed responses at known positive and
+negative inputs for each axis, repeated after independent restarts of the
+same identified unit at matched temperature and warm-up time. Retain
+individual runs and reference uncertainty. Fit bias and slope separately
+per restart. Multiple input levels and independent triad directions are
+needed to distinguish curvature and angular coupling. A startup bias
+plot at zero input gives no gain sensitivity.

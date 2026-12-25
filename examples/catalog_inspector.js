@@ -101,13 +101,12 @@ function stochastic(parent,r){
 
  }
  for(const name of ['accelerometer','gyroscope']){
-  const axis=r.document[name];
   node(parent,'h3',human(name)+' noise covariance');
   node(parent,'small','Density covariance · '+(name==='gyroscope'?'(rad/s)²/Hz':'(m/s²)²/Hz'));
   const table=node(parent,'table','');
   for(let i=0;i<3;i++){
    const tr=node(table,'tr','');node(tr,'th','XYZ'[i]);
-   for(let j=0;j<3;j++)node(tr,'td',fmt(axis.noise_covariance?.[i][j]??(i===j?axis.white_noise_density**2:0)));
+   for(let j=0;j<3;j++)node(tr,'td',fmt(r.covariance[name][i][j]));
   }
  }
 }
@@ -157,7 +156,7 @@ function methodGuide(body,r){
   const title=d.seeds_si.length?human(p.offering.profile):profileLabel(p);
   node(row,'td',title+(p.seed!=null?' · seed '+p.seed:''));
   for(const start of [0,3]){
-   const values=[0,1,2].map(i=>fmt(walk(p,start+i).configured/60*(start?1e6/9.80665:1)));
+   const values=[0,1,2].map(i=>fmt(p.channels[channels[start+i]].density));
    node(row,'td',new Set(values).size===1?values[0]:values.join(' / '));
   }
  }
@@ -174,7 +173,7 @@ function controlsPanel(parent,d){
  const tools=node(parent,'div','','links'),box=node(parent,'div','','sliders');
  const sliders=[],outputs=[];
  let seed=-1,doc;
- const status=node(parent,'p',''),summary=node(parent,'small','');
+ const status=node(parent,'p','');
  function preview(){
   doc=structuredClone(base.document);
   doc.metadata.revision+='-scenario-'+(seed<0?'custom':'sample-'+seed);
@@ -184,16 +183,13 @@ function controlsPanel(parent,d){
    const [sensor,k]=s.field.split('.');
    for(const name of sensor==='both'?['accelerometer','gyroscope']:[sensor])doc[name][k]=seed<0?value*s.si_factor:d.seeds_si[seed][i];
   });
-  const a=doc.accelerometer.white_noise_density,g=doc.gyroscope.white_noise_density*180/Math.PI;
-  const accel=doc.accelerometer,gyro=doc.gyroscope,gravity=9.80665;
-  const change=axis=>axis.bias_std*Math.sqrt(-2*Math.expm1(-60/axis.bias_correlation_time));
-  const gain=(1+accel.scale_factor)*(1+accel.nonlinear_factor*(gravity/accel.measurement_range)**2);
-  const pair=(x,y)=>fmt(x)+' m/s² and '+fmt(y*180/Math.PI)+' °/s';
-  const factor=1/Math.sqrt(doc.sample_period_s);
-  summary.textContent='White noise σ per sample · '+pair(a*factor,gyro.white_noise_density*factor)+
-   ' · Startup σ · '+pair(accel.turn_on_bias_std,gyro.turn_on_bias_std)+
-   ' · 60 s bias change σ · '+pair(change(accel),change(gyro))+' · +1 g gain error · '+fmt(gravity*(gain-1))+' m/s²';
-  status.textContent=(seed<0?'Custom':'Draw '+seed)+' · ARW '+fmt(60*g)+' °/√h · VRW '+fmt(60*a)+' m/s/√h';
+  status.textContent='Custom configuration · export to evaluate in Python';
+  if(seed>=0){
+   const m=d.seed_metrics[seed],pair=v=>fmt(v[0])+' m/s² and '+fmt(v[1])+' °/s';
+   status.textContent='Draw '+seed+' · ARW '+fmt(m.arw)+' °/√h · VRW '+fmt(m.vrw)+' m/s/√h';
+   node(status,'small','White noise σ per sample · '+pair(m.white_sigma)+' · Startup σ · '+pair(m.startup_sigma)+
+    ' · 60 s bias change σ · '+pair(m.change_sigma)+' · +1 g gain error · '+fmt(m.gain_error)+' m/s²');
+  }
  }
  for(const [,s] of controls){
   const label=node(box,'label',s.description+' · ');
@@ -205,7 +201,7 @@ function controlsPanel(parent,d){
   seed=(seed+1)%d.seeds_si.length;sliders.forEach((s,i)=>s.value=d.seeds_si[seed][i]/controls[i][1].si_factor);preview();
  };
  node(tools,'button','Download adjusted JSON').onclick=()=>download(doc,d.identity.name+'-'+doc.metadata.revision+'.json');
- node(parent,'small','This adjustment previews white noise and exports a separate configuration. The plots above use the selected saved scenario.');
+ node(parent,'small','Export custom settings for simulation in Python. The charts and numerical estimates describe the selected saved profile.');
  preview();
 }
 
@@ -313,37 +309,7 @@ function feature(box){
  const fig=node(box,'figure','');
  node(fig,'h3','Gyroscope Allan deviation');
  node(fig,'small',(rows[0].curves?'Stationary simulation':'Analytical white noise')+' · X axis · log scales');
- const curves=rows.map(r=>series(r,'Allan deviation',0).lines[0]);
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('viewBox','0 0 510 238');svg.setAttribute('role','img');
- svg.setAttribute('aria-label','Baseline gyro X deviation in degrees per second versus averaging time in seconds');
- fig.append(svg);
- function shape(tag,attrs,text=''){
-  const e=document.createElementNS(svg.namespaceURI,tag);
-  for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);
-  e.textContent=text;svg.append(e);
- }
- function axis(key,from,to){
-  const values=curves.flatMap(l=>l[key]).map(Math.log10);
-  const lo=Math.min(...values),hi=Math.max(...values);
-  const pos=v=>from+(to-from)*(Math.log10(v)-lo)/(hi-lo);
-  for(let n=Math.ceil(lo);n<=hi;n++){
-   const v=10**n,x=key==='x'?pos(v):55,y=key==='y'?pos(v):210;
-   shape('path',{d:key==='x'?'M'+x+' 20V195':'M62 '+y+'H482',stroke:'#cdddda'});
-   shape('text',{x,y:y+4,'text-anchor':key==='x'?'middle':'end','font-size':13,fill:'#486170'},fmt(v));
-  }
-  return pos;
- }
- const x=axis('x',62,482),y=axis('y',195,20);
- shape('text',{x:12,y:15,'font-size':13,fill:'#486170'},'°/s');
- shape('text',{x:214,y:234,'font-size':13,fill:'#486170'},'Averaging time (s)');
- const legend=node(fig,'figcaption','','links');
- curves.forEach((l,i)=>{
-  const points=l.x.map((v,j)=>[x(v),y(l.y[j])]);
-  shape('polyline',{points:points.join(' '),stroke:colors[i],fill:'none','stroke-width':2.4});
-  for(const [cx,cy] of points)shape('circle',{cx,cy,r:2.8,fill:colors[i]});
-  anchor(legend,'━ '+displayName(rows[i]),deviceUrl(rows[i])).style.color=colors[i];
- });
+ previewChart(fig,rows);
 }
 function walkRanges(box,rows,individual){
  const grid=node(box,'div','','grid');
@@ -351,7 +317,7 @@ function walkRanges(box,rows,individual){
  for(const axis of [0,3]){
   const figure=node(grid,'figure','');
   node(figure,'h3',axis?'Velocity random walk · m/s/√h':'Angular random walk · °/√h');
-  const values=sets.flatMap(g=>g.map(r=>walk(r,axis).configured)).filter(v=>v>0);
+  const values=sets.flatMap(g=>g.map(r=>r.channels[channels[axis]].walk)).filter(v=>v>0);
   if(!values.length)continue;
   const lo=Math.floor(Math.log10(Math.min(...values))),hi=Math.max(lo+1,Math.ceil(Math.log10(Math.max(...values))));
   const percent=v=>100*(Math.log10(v)-lo)/(hi-lo);
@@ -367,8 +333,8 @@ function walkRanges(box,rows,individual){
    const uncertain=g.some(p=>isProxy(p)||['assumed','estimate','proxy'].includes(p.offering.noise_evidence));
    if(uncertain)badge(name,g.every(isProxy)?'proxy':'assumed').textContent=g.every(isProxy)?' · Proxy':' · Includes estimates';
    const track=node(row,'div','','track');
-   const numbers=g.map(p=>walk(p,axis).configured);
-   const a=Math.min(...numbers),b=Math.max(...numbers);
+   const point=r.channels[channels[axis]].walk;
+   const [a,b]=individual?[point,point]:familyWalk[family(r)][channels[axis]];
    if(a>0){
     const bar=node(track,'i','');bar.style.left=percent(a)+'%';bar.style.width=(percent(b)-percent(a))+'%';
     bar.style.color=uncertain?'var(--amber)':axis?'var(--blue)':'var(--teal)';
@@ -505,7 +471,7 @@ function advanced(box,r){
  const detail=fold(box,'Simulation settings and qualification');
  const cfg=r.document;
  node(detail,'p','Clipping · accelerometer '+(cfg.accelerometer.apply_clipping?'on':'off')+' · gyroscope '+(cfg.gyroscope.apply_clipping?'on':'off'));
- if(r.curves)node(detail,'p',r.curves.samples+' samples · '+fmt(r.curves.samples*cfg.sample_period_s)+' s · measurement seed '+r.curves.seed);
+ if(r.curves)node(detail,'p',r.curves.samples+' samples · '+fmt(r.curves.duration_s)+' s · measurement seed '+r.curves.seed);
  const report=node(detail,'div','','run');
  if(r.run){
   const run=r.run;
@@ -662,6 +628,7 @@ function methodology(box){
 }
 let lastRoute;
 function render(){
+ disposePlots();
  const [route,...parts]=(location.hash||'#'+document.documentElement.dataset.start).split('?')[0].replace(/^#\/?/,'').split('/').map(decodeURIComponent);
  if(route!==lastRoute)plotView=route==='compare'?'Gyro X':'Gyro XYZ';
  lastRoute=route;

@@ -15,18 +15,19 @@ import numpy as np
 from pydantic import ValidationError
 
 from imu_error_model import DeviceKind, DeviceIdentity, LoadedProfile, Parameter, ProfileOffering, ProfileSource, PublishedPerformance, ScenarioParameter, SourceRole, catalog
-from imu_error_model.analysis import analyze_rates
 from imu_error_model.config import ProfileDocument
 from imu_error_model.quantities import Specification
 
 
 if __package__:
+    from .catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
     from .cat_specs import ASSEMBLIES, GS520Sheet
-    from .qualify_catalog import OUTPUT, Run, record
+    from .qualify_catalog import OUTPUT, Run
     from .source_review import Inspection, PublicCheck, registers
 else:
+    from catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
     from cat_specs import ASSEMBLIES, GS520Sheet
-    from qualify_catalog import OUTPUT, Run, record
+    from qualify_catalog import OUTPUT, Run
     from source_review import Inspection, PublicCheck, registers
 ####
 
@@ -114,40 +115,16 @@ def qualification(path: Path, row: ProfileOffering, profile: LoadedProfile) -> R
 ####
 
 
-class Curves(Specification):
-    """Display samples in SI, ordered acceleration XYZ then angular rate XYZ."""
-
+class Preview(Specification):
     samples: int
     seed: int
     segment: int
-    tau: list[float]
-    deviation: list[list[float]]
-    frequency: list[float]
-    asd: list[list[float]]
-    residual: list[list[float]]
-    drift: list[list[float]]
+    duration_s: float
 ####
 
 
-def simulate(profile: LoadedProfile, seed: int, samples: int) -> Curves:
-    dt = profile.sample_period_s
-    values = record(profile.config, dt, seed, samples)
-    segment = min(samples // 8, 1024)
-    sizes = np.unique(np.geomspace(1, samples // 16, 24).astype(int))
-    result = analyze_rates(values, dt, sizes, overlapping=True, segment_length=segment)
-    # Keep actual Welch bins, excluding DC and the undoubled Nyquist endpoint.
-    bins = np.unique(np.geomspace(1, segment // 2 - 1, 40).astype(int))
-
-    def compact(matrix: np.ndarray) -> list[list[float]]:
-        return [[float(f"{v:.5g}") for v in row] for row in matrix]
-    ####
-
-    error = values - np.array([0, 0, 9.80665, 0, 0, 0])
-    stride = samples // 64
-    return Curves(residual=compact(error[:64]), drift=compact(np.cumsum(error, axis=0)[stride-1::stride] * dt),
-                  samples=samples, seed=seed, segment=segment, tau=result.tau_s.tolist(),
-                  deviation=compact(result.allan_deviation), frequency=result.frequency_hz[bins].tolist(),
-                  asd=compact(result.amplitude_spectral_density[bins]))
+def compress(content: bytes) -> str:
+    return base64.b64encode(gzip.compress(content, compresslevel=2, mtime=0)).decode("ascii")
 ####
 
 
@@ -162,7 +139,13 @@ class Entry(Specification):
     draws: dict[str, DrawSummary]
     parameters: dict[str, Parameter]
     published: PublishedPerformance | None
-    curves: Curves | None
+    curves: Preview | None
+    channels: dict[str, Channel]
+    preview_x: list[float]
+    preview_y: list[float]
+    chart_index: int
+    chart_blob: str
+    covariance: dict[str, list[list[float]]]
     identity: DeviceIdentity
     offering: ProfileOffering
     document: ProfileDocument
@@ -172,8 +155,11 @@ class Entry(Specification):
 ####
 
 
-def entries(output: Path = OUTPUT, *, samples: int = 0) -> list[Entry]:
+def entries(output: Path = OUTPUT, *, samples: int = 0, dataset_dir: Path | None = None) -> list[Entry]:
     checks, public = registers()
+    if dataset_dir:
+        dataset_dir.mkdir(parents=True, exist_ok=True)
+    ####
     result = []
     for row in catalog.offerings():
         device = catalog[row.device]
@@ -190,6 +176,15 @@ def entries(output: Path = OUTPUT, *, samples: int = 0) -> list[Entry]:
         estimate = device.estimates.get(row.profile, device.estimates["nominal"])
         published = estimate.published or device.published
         curves = simulate(profile, crc32(row.device.encode()), samples) if samples else None
+        envelope = None
+        if estimate.controls and {"optimistic", "pessimistic"} <= set(device.profiles):
+            envelope = (device.resolve("optimistic").config, device.resolve("pessimistic").config)
+        ####
+        dataset = chart_data(profile, curves, published, device=row.device, name=row.profile, device_seed=seed,
+                             evidence=row.noise_evidence.value, proxy=estimate.range_evidence.value=="proxy", envelope=envelope)
+        preview = Preview(samples=samples, seed=curves.seed, segment=curves.segment,
+                          duration_s=samples*profile.sample_period_s) if curves else None
+        allan = dataset.figures[0]
         parameters = device.describe(row.profile)
         draws: dict[str, DrawSummary] = {}
         if row.requires_seed and estimate.controls:
@@ -209,7 +204,19 @@ def entries(output: Path = OUTPUT, *, samples: int = 0) -> list[Entry]:
                 parameters[name] = replace(parameters[name], default=value)
             ####
         ####
-        result.append(Entry(draws=draws, parameters=parameters, published=published, curves=curves,
+        covariance = {sensor: np.asarray(axis.noise_covariance if axis.noise_covariance is not None
+                                         else np.eye(3)*axis.white_noise_density**2).tolist()
+                      for sensor, axis in (("accelerometer", config.accelerometer), ("gyroscope", config.gyroscope))}
+        blob = compress(dataset.model_dump_json().encode())
+        if dataset_dir:
+            # Classic local scripts work on file:// without cross-origin fetch permissions.
+            chunk = dataset_dir / f"{len(result)}.js"
+            chunk.write_text(f'document.currentScript.dataset.payload="{blob}";', encoding="ascii")
+            blob = ""
+        ####
+        result.append(Entry(covariance=covariance, draws=draws, parameters=parameters, published=published, curves=preview,
+                            channels=dataset.channels, preview_x=allan.x, preview_y=allan.traces[0].values["Gyro X"],
+                            chart_index=len(result), chart_blob=blob,
                             identity=device.identity, offering=row, document=document, seed=seed,
                             citations=citations(row, checks, public),
                             run=qualification(output / f"{row.device}-{row.profile}.json", row, profile)))
@@ -223,6 +230,7 @@ class DeviceRecord(Specification):
     profiles: tuple[Entry, ...]
     controls: dict[str, ScenarioParameter]
     seeds_si: tuple[tuple[float, ...], ...]
+    seed_metrics: tuple[ScenarioMetrics, ...]
 ####
 
 
@@ -237,17 +245,19 @@ def device_records(rows: list[Entry]) -> list[DeviceRecord]:
         base = device.estimates["nominal"]
         controls = base.controls
         seeds = ()
+        metrics = []
         if controls and any(p.offering.requires_seed for p in profiles):
             bindings = [s.field.value.split(".") for s in controls.sliders().values()]
 
             def sample_si(seed: int) -> tuple[float, ...]:
                 config = base.characterization.sample(seed)
+                metrics.append(scenario_metrics(config, profiles[0].document.sample_period_s))
                 return tuple(getattr(config.gyroscope if axis == "gyroscope" else config.accelerometer, field)
                              for axis, field in bindings)
             ####
             seeds = tuple(sample_si(seed) for seed in range(64))
         ####
-        records.append(DeviceRecord(identity=device.identity, profiles=tuple(profiles),
+        records.append(DeviceRecord(identity=device.identity, profiles=tuple(profiles), seed_metrics=tuple(metrics),
                                     controls=controls.sliders() if controls else {}, seeds_si=seeds))
     ####
     return records
@@ -256,7 +266,7 @@ def device_records(rows: list[Entry]) -> list[DeviceRecord]:
 
 def pack_device(device: DeviceRecord) -> dict:
     """Store shared identity and common axis settings once per device."""
-    data = device.model_dump(mode="json", exclude={"profiles": {"__all__": {"identity"}}})
+    data = device.model_dump(mode="json", exclude={"profiles": {"__all__": {"identity", "chart_blob"}}})
     profiles = data["profiles"]
     base = next(p for p in profiles if p["offering"]["profile"] == "nominal")
     for profile in profiles:
@@ -285,14 +295,30 @@ def local_pdfs(directory: Path) -> list[str]:
 ####
 
 
-def build_page(*, samples: int = 0) -> str:
+def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
     """Compress repeated evidence and configurations once for offline use."""
-    rows = entries(samples=samples)
+    rows = entries(samples=samples, dataset_dir=dataset_dir)
     parts = {part.number for row in rows for part in row.identity.part_numbers if part.issuer == "Caterpillar"}
     if any(spec.part not in parts for spec in ASSEMBLIES):
         raise ValueError("Assembly facts must match catalog part numbers")
     ####
+    groups: dict[str, list[Entry]] = {}
+    for row in rows:
+        if row.identity.kind == DeviceKind.HARDWARE and row.offering.profile == "nominal":
+            groups.setdefault(row.identity.family, []).append(row)
+        ####
+    ####
+    family_walk = {}
+    for family, members in groups.items():
+        family_walk[family] = {}
+        for axis in ("Gyro X", "Accel X"):
+            values = [member.channels[axis].walk for member in members]
+            family_walk[family][axis] = (min(values), max(values))
+        ####
+    ####
     payload = json.dumps({
+        "familyWalk": family_walk,
+        "datasetDir": dataset_dir.name if dataset_dir else None,
         "local": local_pdfs(Path("artifacts/source-pdfs")),
         "devices": [pack_device(device) for device in device_records(rows)],
         "assemblies": [spec.model_dump() for spec in ASSEMBLIES],
@@ -302,7 +328,13 @@ def build_page(*, samples: int = 0) -> str:
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     charts = Path(__file__).with_name("catalog_charts.js").read_text(encoding="utf-8")
     inspector = Path(__file__).with_name("catalog_inspector.js").read_text(encoding="utf-8")
-    return template.replace("/*CHARTS*/", charts).replace("/*INSPECTOR*/", inspector).replace("/*DATA*/", packed)
+    vendor = Path(__file__).with_name("vendor")
+    library = (vendor / "echarts.min.js").read_text(encoding="utf-8")
+    attribution = "\n".join((vendor / f).read_text(encoding="utf-8") for f in ("NOTICE", "LICENSE"))
+    blocks = "\n".join(f'<script type="application/octet-stream" id="dataset-{r.chart_index}">{r.chart_blob}</script>'
+                       for r in rows if r.chart_blob)
+    page = template.replace("/*CHARTS*/", charts).replace("/*INSPECTOR*/", inspector).replace("/*DATA*/", packed)
+    return page.replace("/*ECHARTS*/", library).replace("/*ATTRIBUTION*/", attribution).replace("<!--DATASETS-->", blocks)
 ####
 
 
@@ -315,6 +347,9 @@ if __name__ == "__main__":
     parser.set_defaults(samples=2048)
     path = Path("artifacts/catalog.html")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(build_page(samples=parser.parse_args().samples), encoding="utf-8")
+    parser.add_argument("--standalone", action="store_true", help="Embed compressed records in a single HTML file")
+    args = parser.parse_args()
+    directory = path.with_name("catalog-data") if args.samples and not args.standalone else None
+    path.write_text(build_page(samples=args.samples, dataset_dir=directory), encoding="utf-8")
     print(path.resolve())
 ####

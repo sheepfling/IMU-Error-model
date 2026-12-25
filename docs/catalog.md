@@ -401,7 +401,15 @@ Open a device for baseline specifications, communication, error models,
 plots and references. Link directly to a device with
 `catalog.html#/device/ADIS16470` or a particular profile with
 `catalog.html#/device/ADIS16470/band_density`. Use a current browser with gzip
-decompression support. No server or JavaScript packages are required.
+decompression support. No server or package installation in the browser is required.
+
+Keep `artifacts/catalog-data/` beside the HTML. Each generated script carries
+one compressed dataset. The browser loads it on demand when a chart enters
+view, including when opened directly from disk. The landing page uses
+precomputed summaries. Apache ECharts 6.0.0 is bundled with its license and
+notice from `examples/vendor/`. To generate a larger, self-contained file
+instead, run `python examples/catalog_explorer.py --plots --standalone`.
+The analytical `--light` build always embeds its datasets.
 
 The bibliography distinguishes dated PDF captures, live references and
 archive history searches. The builder checks any files already cached in
@@ -415,8 +423,8 @@ Under **Error characterization**, select a parameterization or a
 measurement condition. Only supported choices appear. For devices with
 sensitivity presets choose a scenario or the saved draw. Expand
 **Simulation settings and qualification** under the plots for adjustments,
-numerical results and SI settings. Custom adjustments preview noise and
-export a separate configuration. Plots use the selected saved profile.
+numerical results and SI settings. Seeded draws have precomputed summaries. Custom sliders
+export a separate configuration for evaluation in Python. Plots use the selected saved profile.
 
 For profiles with adjustable controls, simulated builds include 256 seeded
 draws and approximate 95% confidence intervals on their means. These
@@ -424,7 +432,7 @@ intervals describe sampling error under the chosen model only.
 
 ### Compare estimates and families
 
-| Command | Embedded plots |
+| Command | Generated plots |
 |---|---|
 | `python -m scripts.ci catalog --light` | Analytical white noise, nonlinear response and group comparisons |
 | `python -m scripts.ci catalog` | Also simulate 2,048 samples per profile. Explicit `--plots` selects this default. |
@@ -437,11 +445,21 @@ The **Compare** page aligns two to four configurations on common axes.
 To compare methods, select the same device twice with different profiles.
 A dash indicates a missing value.
 
-Use the chart cursor to inspect the nearest sample on each curve. Export
-SVG, PNG, CSV or JSON arrays of the displayed values. Rate error and
-single-sided FFT amplitude use the first 64 simulated residuals. Drift
-integrates the entire error record and shows 64 endpoints. These are
-single-axis integrals without attitude or navigation corrections.
+Hover for a crosshair and numerical values. Toggle a channel or reference
+in the legend. Use Ctrl + wheel, pinch, or **Zoom in** in the chart menu,
+then drag to pan. **Reset zoom** restores the original domain. The
+**Low assumption** and **High assumption** lines on supported Allan plots
+use the optimistic and pessimistic white noise densities. These endpoints
+describe engineering sensitivity, not statistical confidence.
+
+SVG and PNG capture the displayed figure. CSV and JSON arrays export all
+points in the selected channels, including hidden traces and values outside
+the current viewport. JSON includes units, seeds, reference assumptions,
+conditions and source URLs. Python computes every sample before rendering.
+Dense series use bucket minima and maxima for display and recover detail
+as you zoom. The full-resolution rate record subtracts stationary truth.
+Integrated drift accumulates the rate errors without attitude or navigation
+corrections. The single-sided FFT uses the first 64 centered rate residuals.
 The Allan reference assumes white noise at the stated random walk.
 The simulation uses a stationary input at standard gravity, seed 117 for
 device draws and a fixed measurement seed per device. Overlapping cluster
@@ -449,17 +467,17 @@ lengths extend to one sixteenth of the record. Record duration varies with
 output rate. Short records cannot establish long-term bias stability.
 
 Spectra use mean-removed Welch segments of 256 or 1,024 samples with
-50% overlap. The browser displays selected positive bins below Nyquist.
+50% overlap. Exports retain every bin. Log axes omit nonpositive coordinates.
 One-sided ASD is the square root of PSD. For ideal white noise, the
-one-sided ASD is √2 times the simulator density. Check the manufacturer's
-density convention before comparing. Display samples retain five significant
-digits. Full-scale residuals isolate the single-axis cubic term before
-clipping. The plots use embedded data and SVG without Matplotlib.
+one-sided ASD is √2 times the simulator density at interior bins. Check the manufacturer's
+density convention before comparing. Display labels are rounded, while exported samples preserve
+float64 precision. Full-scale residuals isolate the single-axis cubic term before
+clipping. The browser renders SVG without Matplotlib.
 
 ### Check the offline interface
 
 After generating the default catalog, optionally run
-`PYTHONPATH=src python tests/catalog_browser.py --channel chrome`
+`PYTHONPATH=.:src python tests/catalog_browser.py --channel chrome`
 with Playwright for Python and Chrome installed. Omit the channel to use
 Playwright's Chromium. The check disables network access, navigates profiles,
 exercises downloads and checks the mobile page width.
@@ -482,7 +500,7 @@ to include per-profile numerical evidence. The browser builder checks
 the device, profile, period and resolved configuration before embedding
 a run. Expand **Simulation settings and qualification** to inspect the
 summary and download its JSON. Missing or incompatible results are
-marked unavailable. The catalog can be shared as a single HTML file.
+marked unavailable. Share the generated folder or use the standalone build.
 
 The browser displays and exports seed 117 for a
 stochastic selection. Load a downloaded JSON file with

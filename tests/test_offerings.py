@@ -187,10 +187,12 @@ def test_catalog_simulation_and_source_conditions() -> None:
     values = record(profile.config, profile.sample_period_s, 42, 2048)
     clusters = np.rint(np.asarray(curves.tau) / profile.sample_period_s).astype(int)
     result = analyze_rates(values, profile.sample_period_s, clusters, overlapping=True, segment_length=256)
-    np.testing.assert_allclose(curves.deviation, result.allan_deviation, rtol=5e-5)
+    np.testing.assert_array_equal(curves.deviation, result.allan_deviation)
+    np.testing.assert_array_equal(curves.variance, result.allan_variance)
     bins = np.searchsorted(result.frequency_hz, curves.frequency)
-    assert bins.min() > 0 and bins.max() < 128
-    np.testing.assert_allclose(curves.asd, np.sqrt(result.psd[bins]), rtol=5e-5)
+    assert bins.min() == 0 and bins.max() == 128
+    np.testing.assert_array_equal(curves.psd, result.psd)
+    np.testing.assert_array_equal(curves.asd, result.amplitude_spectral_density)
     rows = entries()
     assert all(r.curves is None for r in rows)
     for row in rows:
@@ -219,8 +221,8 @@ def test_inspector_draw_values_and_stationary_errors() -> None:
     curves = simulate(profile, 123, 2048)
     error = record(profile.config, profile.sample_period_s, 123, 2048)
     error[:, 2] -= 9.80665
-    np.testing.assert_allclose(curves.residual, error[:64], rtol=5e-5)
-    np.testing.assert_allclose(curves.drift, np.cumsum(error, axis=0)[31::32] * profile.sample_period_s, rtol=5e-5)
+    np.testing.assert_array_equal(curves.residual, error)
+    np.testing.assert_array_equal(curves.drift, np.cumsum(error, axis=0) * profile.sample_period_s)
 ####
 
 def test_local_pdf_requires_inspected_hash(tmp_path, monkeypatch) -> None:

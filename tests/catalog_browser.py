@@ -5,8 +5,12 @@ import json
 from importlib import import_module
 from io import StringIO
 from pathlib import Path
+from zlib import crc32
+
+import numpy as np
 
 from imu_error_model import catalog, load_profile_document_stream
+from examples.catalog_data import simulate
 
 
 def check(path: Path, channel: str | None) -> None:
@@ -28,8 +32,8 @@ def check(path: Path, channel: str | None) -> None:
             str(len({d.identity.family for d in hardware})),
             str(sum(len(d.profiles) for d in hardware)),
         ]
-        assert page.evaluate("""() => [...document.querySelectorAll('.hero polyline')].every(line =>
-            line.points[0].y < line.points[line.points.length-1].y)""")
+        assert page.locator(".hero svg").count() == 1
+        assert page.evaluate("echarts.version") == "6.0.0"
         for term, expected in [
             ("Analog Devices", "ADIS16470"),
             ("adis1647x", "ADIS16475-3"),
@@ -48,10 +52,18 @@ def check(path: Path, channel: str | None) -> None:
         assert page.input_value("#query") == "ADIS16470AMLZ"
         page.go_forward()
         page.wait_for_selector("#model")
-        initial = page.locator(".plot svg path[stroke-linecap]").first.get_attribute("d")
+        chart = page.locator(".plot").first
+        chart.scroll_into_view_if_needed()
+        host = chart.locator(".chartHost")
+        read = "e=>echarts.getInstanceByDom(e).getOption()"
+        initial = host.evaluate(read)["series"][0]["data"]
         page.locator("#model select").select_option("Band density")
         page.wait_for_url("**/band_density?model")
-        assert initial != page.locator(".plot svg path[stroke-linecap]").first.get_attribute("d")
+        chart.scroll_into_view_if_needed()
+        assert initial != host.evaluate(read)["series"][0]["data"]
+        chart.get_by_text("Gyro Y", exact=False).first.click()
+        assert len(host.evaluate(read)["series"]) == 6
+        chart.get_by_text("Gyro Y", exact=False).first.click()
         assert "0.008" in page.locator("#model tbody").inner_text()
         with page.expect_download() as download:
             page.get_by_text("Export profile JSON").click()
@@ -60,6 +72,10 @@ def check(path: Path, channel: str | None) -> None:
         assert doc.config == catalog["ADIS16470"].resolve("band_density").config
         chart = page.locator(".plot").first
         chart.locator(".menu summary").click()
+        chart.get_by_text("Zoom in", exact=True).click()
+        assert host.evaluate(read)["dataZoom"][0]["start"] > 0
+        chart.get_by_text("Reset zoom", exact=True).click()
+        assert host.evaluate(read)["dataZoom"][0]["start"] == 0
         for kind in ["SVG", "PNG", "CSV", "Arrays"]:
             with page.expect_download() as download:
                 chart.get_by_text(kind, exact=True).click()
@@ -69,12 +85,30 @@ def check(path: Path, channel: str | None) -> None:
         axes = json.loads(download.value.path().read_text())
         assert axes["ylabel"] == "°/s"
         assert {line["channel"] for line in axes["lines"]} == {"Gyro X", "Gyro Y", "Gyro Z"}
+        samples = axes["sources"][0]["samples"]
+        result = simulate(catalog["ADIS16470"].resolve("band_density"), crc32(b"ADIS16470"), samples)
+        np.testing.assert_array_equal(axes["lines"][0]["x"], result.tau)
+        np.testing.assert_array_equal(axes["lines"][0]["y"], np.asarray(result.deviation)[:, 3] * np.rad2deg(1.0))
+        rate = page.locator('[data-title="Rate error"]')
+        rate.scroll_into_view_if_needed()
+        rate.locator(".menu summary").click()
+        points = np.array(rate.locator(".chartHost").evaluate(read)["series"][0]["data"])
+        rate.get_by_text("Zoom in", exact=True).click()
+        with page.expect_download() as download:
+            rate.get_by_text("Arrays", exact=True).click()
+        ####
+        values = json.loads(download.value.path().read_text())["lines"][0]["y"]
+        assert len(values) == samples
+        np.testing.assert_array_equal(values, np.asarray(result.residual)[:, 3] * np.rad2deg(1.0))
+        assert points[:, 1].min() == min(values) and points[:, 1].max() == max(values)
         page.locator("nav").get_by_text("Compare").click()
         page.wait_for_selector(".pick")
         page.get_by_text("Add device").click()
         page.wait_for_selector(".pick:nth-of-type(3)")
         assert page.locator(".pick").count() == 3
-        assert page.locator(".plot").first.locator("svg").count() == 1
+        chart.scroll_into_view_if_needed()
+        host.wait_for()
+        assert chart.locator("svg").count() == 1
         page.locator(".pick button").last.click()
         page.wait_for_function("document.querySelectorAll('.pick').length === 2")
         page.set_viewport_size({"width": 390, "height": 844})
@@ -92,7 +126,21 @@ def check(path: Path, channel: str | None) -> None:
                /NaN|Infinity|undefined/.test(document.querySelector('main').innerHTML))throw Error(path);
             if(path.startsWith('/device/cat_')&&!document.querySelector('.warn')?.textContent.includes('proxy'))
               throw Error('Missing proxy warning '+path);
-            charts+=document.querySelectorAll('.plot').length;
+            const plots=document.querySelectorAll('.plot');
+            plots[4].closest('details').open=true;
+            for(const plot of plots){
+              if(!plot.querySelector('.chartHost')){
+                plot.scrollIntoView({block:'center'});
+                const deadline=performance.now()+5000;
+                while(!plot.querySelector('.chartHost')){
+                  await new Promise(requestAnimationFrame);
+                  if(performance.now()>deadline)throw Error(path+' '+plot.dataset.title);
+                }
+              }
+              if(!plot.querySelector('svg')&&!plot.querySelector('[hidden]'))throw Error(path);
+              charts++;
+            }
+            if(document.documentElement.scrollWidth>390)throw Error('Overflow '+path);
             for(const a of document.querySelectorAll('.refs a')){
               if(a.href.includes('github.com/sheepfling'))throw Error(a.href);
               if(a.textContent.startsWith('Archived PDF'))archives.add(a.href);

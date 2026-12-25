@@ -31,7 +31,9 @@ jobs:
         if: matrix.python-version == '3.12'
         with:
           name: imu-catalog
-          path: artifacts/catalog.html
+          path: |
+            artifacts/catalog.html
+            artifacts/catalog-data/*.js
           if-no-files-found: error
 
   docs:

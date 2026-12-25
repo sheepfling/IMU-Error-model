@@ -66,7 +66,8 @@ model = device.create("nominal", gyro_noise=0.015)
 
 Run `python -m scripts.ci catalog` and open `artifacts/catalog.html`
 to search by part number, compare profiles and download a runnable JSON
-profile. Browse a manufacturer or family to compare baseline noise.
+profile. Keep the generated `artifacts/catalog-data/` folder beside the HTML
+for offline charts. Browse a manufacturer or family to compare baseline noise.
 Each device page includes specifications, plots and dated references.
 Choose **Compare** to overlay up to four profiles on shared axes.
 Use `--light` for a quick analytical preview or

@@ -511,7 +511,24 @@ explains the limits of each comparison.
 
 ## Paper and offline methodology
 
-The methodology guide contains opening passages from eight sections of
+Open `#/methodology` for the signal path and eight interactive experiments.
+The build embeds compressed datasets produced by
+`examples/catalog_experiments.py`. Controls select reproducible Python
+results. Expand **Figure data and controls** to download the selected
+example, including its settings, units and paper section.
+
+On device and comparison pages, **1 h prediction** switches the Allan
+reference to the sum of independent white, correlated or wandering bias
+and finite-band flicker variances before clipping and rounding. Constant
+offsets cancel. The simulation keeps its original duration. These
+continuous predictions cannot establish hardware stability.
+
+The HG5700 family photograph comes from Honeywell brochure
+N61-2474-000-001 (June 2021), page 1. The catalog embeds the original
+JPEG with a link to the source. The illustration represents the family
+and does not identify an ordering suffix.
+
+The methodology guide contains selected passages from
 [the mathematical specification](imu_error_model.tex). The catalog renders
 the equations as native MathML. The paper describes non-overlapping Allan
 estimates in section 6.1. The catalog requests overlapping estimates from

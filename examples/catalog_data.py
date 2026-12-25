@@ -9,11 +9,14 @@ from imu_error_model.config import ImuConfig
 from imu_error_model.analysis import analyze_rates
 from imu_error_model.distortions import apply_distortions
 from imu_error_model.quantities import Specification
+from imu_error_model.processes import flicker_component_parameters
 from imu_error_model.thermal import ThermalState
 
 if __package__:
+    from .catalog_experiments import ou_variance
     from .qualify_catalog import density, record
 else:
+    from catalog_experiments import ou_variance
     from qualify_catalog import density, record
 ####
 
@@ -74,7 +77,14 @@ class Trace(Specification):
 
 
 
+class Prediction(Specification):
+    tau: list[float]
+    values: dict[str, list[float]]
+####
+
+
 class Figure(Specification):
+    prediction: Prediction | None = None
     title: str
     x: list[float]
     xlabel: str
@@ -217,6 +227,22 @@ def chart_data(
     ####
 
 
+    # Independent additive terms before saturation and rounding (paper §6.2–6.3).
+    horizon = np.geomspace(dt, max(3600., tau[-1]), 96)
+    total = noise[:, None] ** 2 / horizon
+    for index, axis in enumerate(axes.values()):
+        times, stds = flicker_component_parameters(axis)
+        bias = np.broadcast_to(axis.bias_std, (3,))
+        for j, sigma in enumerate(bias):
+            i = index * 3 + j
+            time = axis.bias_correlation_time
+            drift = ou_variance(horizon, time, sigma) if time else sigma**2 * horizon / 3
+            for t, std in zip(times, stds, strict=True):
+                drift += ou_variance(horizon, t, std)
+            ####
+            total[i] += factors[i]**2 * drift
+        ####
+    ####
     for variance in (False, True):
         power = 2 if variance else 1
         traces = []
@@ -262,6 +288,10 @@ def chart_data(
         figures.append(
             Figure(
                 title="Allan variance" if variance else "Allan deviation",
+                prediction=Prediction(tau=horizon.tolist(), values={
+                    key: (row if variance else np.sqrt(row)).tolist()
+                    for key, row in zip(channels, total, strict=True) if row.any()
+                }),
                 x=tau.tolist(),
                 xlabel="Averaging time",
                 xunit="s",

@@ -289,7 +289,7 @@ function proxyNote(box,rows){
   'GS520 proxy · Devices marked Proxy borrow ranges and timing. Matching noise assumptions do not establish equivalent hardware.','warn');
 }
 function directory(box,rows,sort={}){
- const list=tableHead(box,['Device','Manufacturer / vendor','Accel range','Gyro range','Configured rate','Profiles'],'list',sort);
+ const list=tableHead(box,['Device','Manufacturer / vendor','Accel range','Gyro range','Configured rate','Profiles','Model basis'],'list',sort);
  for(const r of rows){
   const tr=node(list,'tr',''),name=node(tr,'td','');
   const a=anchor(name,displayName(r),deviceUrl(r));
@@ -298,12 +298,40 @@ function directory(box,rows,sort={}){
   for(const k of ['accel_range','gyro_range','output_rate']){
    const p=r.parameters[k],td=node(tr,'td',k==='output_rate'?rate(r):quantity(k,p));
    td.sortKey=k==='output_rate'?r.offering.output_hz:p.default;
-   if(!['published','derived'].includes(p.evidence)&&p.default!=null)badge(td,p.evidence).style.display='block';
+
   }
   const count=record(r).profiles.length;
   node(tr,'td',countLabel(count,'profile')).sortKey=count;
+  const basis=[...new Set(['accel_range','gyro_range','output_rate'].map(k=>human(r.parameters[k].evidence)))];
+  node(tr,'td',basis.join(' / '),isProxy(r)?'proxy':'');
  }
 }
+function matchesText(r,value){
+   const i=r.identity;
+   const terms=[displayName(r),i.model_name,i.name,maker(r),i.vendor,i.family,familyName(r),...i.aliases,...i.part_numbers.flatMap(p=>[p.issuer,p.number]),...r.document.metadata.tags];
+ return terms.some(t=>normalize(t||'').includes(normalize(value)));
+}
+const finder=el('finder'),results=el('suggestions');
+finder.oninput=()=>{
+ results.replaceChildren();
+ if(!finder.value.trim())return;
+ const matches=catalog.filter(r=>matchesText(r,finder.value));
+ for(const r of matches.slice(0,6))anchor(results,displayName(r)+' · '+maker(r),deviceUrl(r));
+ if(matches.length>6)anchor(results,'All '+matches.length+' matches →','#/directory?q='+enc(finder.value));
+ if(!matches.length)node(results,'small','No matches');
+};
+finder.onkeydown=e=>{
+ if(e.key==='Escape')results.replaceChildren();
+ if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('a')?.focus()}
+ if(e.key==='Enter'&&finder.value.trim()){
+  const found=catalog.filter(r=>matchesText(r,finder.value));
+  location.hash=found.length===1?deviceUrl(found[0]):'#/directory?q='+enc(finder.value);
+  results.replaceChildren();finder.blur();
+ }
+};
+finder.onfocus=finder.oninput;
+results.onclick=()=>{finder.value='';results.replaceChildren()};
+finder.parentNode.onfocusout=e=>{if(!finder.parentNode.contains(e.relatedTarget))results.replaceChildren()};
 function searchDirectory(box){
  const sort={};
  const form=node(box,'div','','filters');
@@ -315,30 +343,61 @@ function searchDirectory(box){
  }
  const vendor=filter('All manufacturers / vendors',hardware.map(maker));
  const group=filter('All families',hardware.map(familyName));
+ const grouped=node(form,'button','Group by manufacturer');
+ const tools=node(box,'div','','links');
+ const choose=node(tools,'button','Select for comparison'),picked=new Set();
+ let selecting=false;
+ const compare=anchor(tools,'Compare','#/compare');compare.hidden=true;
+ choose.onclick=()=>{selecting=!selecting;picked.clear();show()};
+ function refresh(){
+  choose.textContent=selecting?'Cancel selection':'Select for comparison';
+  compare.hidden=picked.size<2;compare.textContent='Compare '+picked.size+' devices →';
+  compare.href='#/compare/'+[...picked].join('/');
+  for(const input of out.querySelectorAll('input'))input.disabled=!input.checked&&picked.size>=4;
+ }
  const out=node(box,'div','');
  const params=new URLSearchParams(location.hash.split('?')[1]);
  q.value=params.get('q')||'';vendor.value=params.get('vendor')||'';group.value=params.get('family')||'';
+ let byMaker=params.has('groups');
+ grouped.onclick=()=>{byMaker=!byMaker;form.oninput()};
  function show(){
+  grouped.textContent=byMaker?'Show one table':'Group by manufacturer';
   out.replaceChildren();
   const matches=catalog.filter(r=>{
-   const i=r.identity;
-   const terms=[displayName(r),i.model_name,i.name,maker(r),i.vendor,i.family,familyName(r),...i.aliases,...i.part_numbers.flatMap(p=>[p.issuer,p.number]),...r.document.metadata.tags];
    return (!vendor.value||maker(r)===vendor.value)&&(!group.value||familyName(r)===group.value)&&
-    terms.some(t=>normalize(t||'').includes(normalize(q.value)));
+    matchesText(r,q.value);
   });
   const physical=matches.filter(r=>hardware.includes(r)),other=matches.filter(r=>references.includes(r));
   const status=node(out,'small',countLabel(physical.length,'physical device')+' · '+countLabel(other.length,'reference model'));
   status.setAttribute('aria-live','polite');
-  if(physical.length)directory(out,physical,sort);
+  if(byMaker){
+   for(const rows of groups(physical,maker)){
+    const vendor=fold(out,maker(rows[0])+' · '+rows.length);
+    for(const members of groups(rows,family)){
+     const body=members.length===1?vendor:fold(vendor,familyName(members[0])+' · '+members.length);
+     directory(body,members);
+    }
+   }
+  }else if(physical.length)directory(out,physical,sort);
   if(other.length){
    const line=node(out,'div','','links');node(line,'strong','Reference models');
    other.forEach(r=>anchor(line,displayName(r),deviceUrl(r)));
   }
+  if(selecting)for(const a of out.querySelectorAll('td:first-child a')){
+   const name=decodeURIComponent(a.hash.split('/')[2]),id=selectionId(baseline(records.get(name)));
+   const input=document.createElement('input');
+   input.type='checkbox';input.checked=picked.has(id);input.setAttribute('aria-label','Compare '+a.textContent);
+   input.onclick=e=>e.stopPropagation();
+   input.onchange=()=>{if(input.checked)picked.add(id);else picked.delete(id);refresh()};
+   a.before(input);
+  }
+  refresh();
   if(!matches.length)node(out,'p','No matches. Try removing a filter or using a shorter part number.');
  }
  form.oninput=()=>{
   const query=new URLSearchParams();
   for(const [k,v] of [['q',q.value],['vendor',vendor.value],['family',group.value]])if(v)query.set(k,v);
+  if(byMaker)query.set('groups','1');
   history.replaceState(null,'','#/catalog'+(query.size?'?'+query:''));
   show();
  };
@@ -653,12 +712,28 @@ function devicePage(box,r){
  if(a||!hardware.includes(base))node(about,'small',countLabel(d.profiles.length,'error profile'));
  const ids=node(about,'div','','links');
  for(const p of i.part_numbers){
-  if(displayName(r)==='Cat '+p.number)continue;
+  if(displayName(r)==='Cat '+p.number||displayName(r)===p.number)continue;
   const part=node(ids,'span',p.issuer+' '+p.number+' ');
   if(p.evidence.kind!=='published')badge(part,p.evidence.kind);
  }
+ const siblings=hardware.filter(p=>maker(p)===maker(r)&&family(p)===family(r));
+ if(siblings.length>1){
+  const bar=node(about,'div','','links siblings');
+  if(siblings.length<=7){
+   for(const p of siblings){
+    const a=anchor(bar,displayName(p),deviceUrl(p));
+    if(p===base)a.setAttribute('aria-current','page');
+   }
+  }else selectControl(bar,'Family variant',siblings.map(displayName),displayName(base),v=>location.hash=deviceUrl(siblings.find(p=>displayName(p)===v)));
+  anchor(bar,'Compare variants →',familyUrl(r));
+ }
  const actions=node(about,'div','','links visuals');
- visualReferences(actions,base);
+ if(family(r)==='hg5700'){
+  const photo=node(grid,'figure','','photo');
+  const img=node(photo,'img','');img.src='data:image/jpeg;base64,/*PHOTO*/';img.alt='Honeywell HG5700 family IMU';
+  const c=r.citations.find(c=>c.inspection?.edition==='N61-2474-000-001 Jun 2021');
+  if(c)link(node(photo,'figcaption',''),localPdf(c)||c.capture,'© Honeywell · Family photo, p. 1 ↗');
+ }else visualReferences(actions,base);
  anchor(actions,'Compare →','#/compare/'+selectionId(r));
  const specs=node(grid,'div','','stats specs'),values=fields(r);
  for(const k of ['accel_range','gyro_range','arw','vrw']){
@@ -676,7 +751,12 @@ function devicePage(box,r){
  const controls=node(row,'div','','controls');
  node(controls,'small','Configured rate · '+rate(r)+(isProxy(r)?' (proxy)':''));
  profileSelect(controls,r,p=>{location.hash=deviceUrl(p)+'?model'});
- plotPanel(model,[r]);
+ plotPanel(model,[r],controls);
+ const related=node(model,'div','','links');
+ guideLink(related,'Reading Allan deviation','allan');
+ guideLink(related,'Bias and random walk','signals');
+ guideLink(related,'Clipping and rounding','electronics');
+ guideLink(related,isProxy(r)?'Proxy assumptions':'Profile evidence','evidence');
  const detail=node(model,'div','','row');
  node(detail,'h3','About this profile');
  node(detail,'button','Export profile JSON').onclick=()=>download(r.document,i.name+'-'+r.offering.profile+'.json');
@@ -774,6 +854,26 @@ function collection(box,rows,isFamily){
   if(family(first)==='trimble_earthworks'){
    node(intro,'p','GS520 proxy · Only the GS520 has documented ranges here. The GS510 and EC520 borrow its ranges and output rate with clipping disabled. All three share noise assumptions.','warn');
   }else proxyNote(intro,rows);
+  const common=node(intro,'div','','stats');
+  for(const k of ['accel_range','gyro_range','output_rate','arw','vrw']){
+   const p=fields(first)[k];
+   if(p?.default!=null&&rows.every(r=>fields(r)[k]?.default!=null&&valueText(fields(r)[k])===valueText(p))){
+    statistic(common,k==='output_rate'?'Configured rate':['arw','vrw'].includes(k)?'Configured '+k.toUpperCase():p.description,k==='output_rate'?rate(first):quantity(k,p),isProxy(first)?'proxy':null);
+   }
+  }
+  for(const [channel,label] of [['Gyro X','Angular random walk · °/√h'],['Accel X','Velocity random walk · m/s/√h']]){
+   const values=rows.map(r=>r.channels[channel].walk),peak=Math.max(...values);
+   if(new Set(values.map(fmt)).size<2||values.some(v=>v==null))continue;
+   node(intro,'h3',label);
+   node(intro,'small','Configured baseline X axis · linear scale from zero · model inputs, not independent measurements');
+   rows.forEach((r,j)=>{
+    const line=node(intro,'div','','metric');
+    anchor(line,displayName(r),deviceUrl(r));
+    node(node(line,'div',''),'span','','rangeScale').style.width=100*values[j]/peak+'%';
+    node(line,'b',fmt(values[j]));
+   });
+  }
+  node(intro,'h3','Hardware variants');
   familyComparison(intro,rows);
  }else{
   const limits=node(intro,'div','','stats specs');
@@ -792,7 +892,7 @@ function collection(box,rows,isFamily){
   proxyNote(intro,rows);
   directory(intro,rows);
  }
- if(!rows.every(isProxy)&&rows.some(r=>['Gyro X','Accel X'].some(k=>r.channels[k].walk!==first.channels[k].walk)))walkRanges(section(box,'Configured noise'),rows,true);
+ if(!isFamily&&!rows.every(isProxy)&&rows.some(r=>['Gyro X','Accel X'].some(k=>r.channels[k].walk!==first.channels[k].walk)))walkRanges(section(box,'Configured noise'),rows,true);
  bibliography(box,rows.flatMap(r=>record(r).profiles),rows.length>1);
 }
 const selectionId=r=>enc(r.identity.name)+'~'+enc(r.offering.profile);
@@ -827,12 +927,13 @@ function comparison(box,ids){
  matrix(section(box,'Detailed comparison'),rows,[...core.slice(4),...extra]);
 }
 function methodology(box,target){
+ const {actions,paper,evidence}=readingGuide(box);
+ box=paper;
  box.classList.add('prose');
- node(box,'h1','Methodology');
  node(box,'p','Selected passages from IMU Error Model. Equation numbers refer to the full paper, which includes the derivations, diagrams and verification criteria.','lead');
  const pdf=el('paper-pdf').textContent.trim();
  if(pdf){
-  const a=anchor(box,'Download the paper · PDF','data:application/pdf;base64,'+pdf,'button');
+  const a=anchor(actions,'Read the specification · PDF','data:application/pdf;base64,'+pdf,'button');
   a.download='imu_error_model.pdf';
  }else{
   link(box,'https://github.com/sheepfling/IMU-Error-model/blob/main/docs/imu_error_model.tex','Paper source · LaTeX ↗');
@@ -859,18 +960,28 @@ function methodology(box,target){
   }
  }
 
- node(box,'h2','How to read catalog evidence');
+ box=evidence;
  const table=tableHead(box,['Evidence','Meaning']);
  for(const [kind,text] of Object.entries({published:'Stated in manufacturer documentation.',reported:'Recorded in supporting documentation.',derived:'Calculated from inputs. Check their provenance.',inferred:'Supported indirectly.',proxy:'Borrowed from another device.',assumed:'Engineering assumption.',estimate:'Model estimate with limited evidence.',unknown:'Insufficient evidence.',conflict:'Sources disagree.'})){
   const tr=node(table,'tr','');badge(node(tr,'td',''),kind);node(tr,'td',text);
  }
- if(target)Array.from(article.querySelectorAll('h2')).find(h=>h.id===target)?.scrollIntoView();
+ if(target)scrollGuide(target);
+}
+function scrollGuide(id){
+ const target=el(id);
+ if(!target||!main.contains(target))return;
+ if(!matchMedia('(min-width: 960px)').matches)main.querySelector('.contents').open=false;
+ target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView();
 }
 let lastRoute;
 function render(){
- disposePlots();
  const [route,...parts]=(location.hash||'#'+document.documentElement.dataset.start).split('?')[0].replace(/^#\/?/,'').split('/').map(decodeURIComponent);
- if(route!==lastRoute)plotView=route==='compare'?'Gyro X':'Gyro XYZ';
+ if(route==='methodology'&&lastRoute===route){
+  if(parts[0])scrollGuide(parts[0]);else window.scrollTo(0,0);
+  return;
+ }
+ disposePlots();
+ if(route!==lastRoute)plotView='Gyro X';
  lastRoute=route;
  const active=['compare','methodology'].includes(route)?route:'catalog';
  for(const a of document.querySelectorAll('nav a')){

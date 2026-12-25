@@ -20,11 +20,13 @@ from imu_error_model.quantities import Specification
 
 
 if __package__:
+    from .catalog_experiments import experiments
     from .catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
     from .cat_specs import ASSEMBLIES, GS520Sheet
     from .qualify_catalog import OUTPUT, Run
     from .source_review import Inspection, PublicCheck, registers
 else:
+    from catalog_experiments import experiments
     from catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
     from cat_specs import ASSEMBLIES, GS520Sheet
     from qualify_catalog import OUTPUT, Run
@@ -328,6 +330,11 @@ def build_page(*, samples: int = 0, dataset_dir: Path | None = None) -> str:
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     charts = Path(__file__).with_name("catalog_charts.js").read_text(encoding="utf-8")
     inspector = Path(__file__).with_name("catalog_inspector.js").read_text(encoding="utf-8")
+    companion = Path(__file__).with_name("catalog_guide.js").read_text(encoding="utf-8")
+    photo = base64.b64encode(Path(__file__).with_name("hg5700.jpg").read_bytes()).decode("ascii")
+    demos = {key: [item.model_dump() for item in items] for key, items in experiments().items()}
+    packed_demos = compress(json.dumps(demos, allow_nan=False, separators=(",", ":")).encode())
+    inspector = companion.replace("/*EXAMPLES*/", packed_demos) + "\n" + inspector.replace("/*PHOTO*/", photo)
     vendor = Path(__file__).with_name("vendor")
     library = (vendor / "echarts.min.js").read_text(encoding="utf-8")
     attribution = "\n".join((vendor / f).read_text(encoding="utf-8") for f in ("NOTICE", "LICENSE"))

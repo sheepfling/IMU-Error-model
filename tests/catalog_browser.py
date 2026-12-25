@@ -76,6 +76,9 @@ def check(path: Path, channel: str | None) -> None:
         chart.scroll_into_view_if_needed()
         host = chart.locator(".chartHost")
         read = "e=>echarts.getInstanceByDom(e).getOption()"
+        assert page.locator('#model select').last.input_value() == "Gyro X"
+        page.locator('#model select').last.select_option("Gyro XYZ")
+        page.wait_for_function("document.querySelector('.plot .axes') !== null")
         initial = host.evaluate(read)["series"][0]["data"]
         page.locator("#model select").first.select_option("Band density")
         page.wait_for_url("**/band_density?model")
@@ -147,6 +150,42 @@ def check(path: Path, channel: str | None) -> None:
         assert page.locator(".variants tbody tr").count() == 7
         assert page.locator(".variants .rangeScale").count() == 7
         page.locator("nav").get_by_text("Methodology").click()
+        page.locator("#finder").fill("68905700-AA01")
+        page.locator("#finder").press("Enter")
+        page.wait_for_selector(".photo img")
+        assert page.locator(".photo img").evaluate("e=>e.naturalWidth") == 726
+        page.locator(".siblings").get_by_text("HG5700BA01").click()
+        page.wait_for_url("**/device/hg5700ba01")
+        page.get_by_text("1 h prediction", exact=True).click()
+        chart.scroll_into_view_if_needed()
+        page.get_by_text("Additive prediction", exact=False).wait_for()
+        curves = host.evaluate(read)["series"]
+        assert curves[0]["data"][-1][0] == 3600
+        assert curves[1]["data"][-1][0] < 1
+        page.get_by_text("Compare variants →").click()
+        page.wait_for_selector(".metric")
+        assert page.locator(".metric b").all_text_contents() == ["0.025","0.012","0.0062"]
+        page.locator("nav").get_by_text("Methodology").click()
+        page.get_by_text("Additive errors", exact=True).click()
+        page.locator("#signals select").first.select_option("Gauss–Markov")
+        page.locator("#signals select").last.select_option("8 s")
+        assert "lag 8 s" in page.locator("#signals figcaption").inner_text()
+        page.locator("#signals select").first.select_option("White")
+        assert page.locator("#signals select:visible").count() == 4
+        page.locator("#transfer").scroll_into_view_if_needed()
+        page.get_by_text("Ideal response",exact=True).click()
+        assert "residual is +0" in page.locator("#transfer figcaption").inner_text()
+        page.locator("#analysis").scroll_into_view_if_needed()
+        page.locator("#analysis select").first.select_option("512 s")
+        page.locator("#analysis select").last.select_option("ASD")
+        assert "128 s" in page.locator("#analysis figcaption").inner_text()
+        assert "Amplitude spectral density" in page.locator("#analysis").inner_text()
+        page.locator("#analysis .axes button").first.click()
+        assert page.locator("#analysis .axes button").first.get_attribute("aria-pressed") == "false"
+        for item in page.locator(".experiment").all():
+            item.scroll_into_view_if_needed()
+            item.locator("svg").first.wait_for()
+        ####
         page.wait_for_selector(".paper-index")
         assert page.locator("main math[display=block]").count() >= 8
         page.locator(".paper-index").get_by_text("Scale factor and radial nonlinearity").click()

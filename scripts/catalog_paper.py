@@ -11,6 +11,11 @@ DOCS = ROOT / "docs"
 # Take only opening paragraphs that stand on their own. Resolve numbered
 # examples against LaTeX's labels, including multi-line derivations.
 EXCERPTS = {
+    "rotation-convention": ("frame-map",),
+    "reference-curves": ("allan-white", "allan-rw"),
+    "addition-of-independent-allan-variances": ("allan-addition",),
+    "constant-bias-approximations": ("accel-bias-growth", "gyro-bias-position"),
+    "white-noise-covariance-growth": ("accel-white-growth", "gyro-white-growth"),
     "thermal-state": ("thermal-bias", "thermal-scale"),
     "scale-factor-and-radial-nonlinearity": ("deterministic-map",),
     "saturation-and-quantization": ("clip", "quantization"),
@@ -49,6 +54,12 @@ def main() -> None:
             # Stop at the response equations. Pandoc drops the reciprocal in siunitx per-degree units.
             inlines = paragraph["c"]
             (end,) = [i for i, item in enumerate(inlines) if item["t"] == "Math" and "eq:thermal-scale" in item["c"][1]]
+            paragraph["c"] = inlines[: end + 1]
+        ####
+        if slug == "addition-of-independent-allan-variances":
+            # The subsequent cross-reference points outside this excerpt.
+            inlines = paragraph["c"]
+            (end,) = [i for i, item in enumerate(inlines) if item["t"] == "Math" and "eq:allan-addition" in item["c"][1]]
             paragraph["c"] = inlines[: end + 1]
         ####
         numbers = []

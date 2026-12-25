@@ -69,7 +69,7 @@ function previewChart(fig,rows){
  const legend=node(fig,'figcaption','','links');
  rows.forEach((r,i)=>anchor(legend,'━ '+displayName(r),deviceUrl(r)).style.color=colors[i]);
 }
-function tracesFor(rows,datasets,title,view){
+function tracesFor(rows,datasets,title,view,extended){
  const selected=view.endsWith('XYZ')?channels.filter(c=>c.startsWith(view.split(' ')[0])):[view];
  const lines=[];
  const sources=[];
@@ -85,7 +85,13 @@ function tracesFor(rows,datasets,title,view){
    const index=rows.length===1?channels.indexOf(channel)%3:i*selected.length+j;
    const color=colors[index]||'hsl('+((index*137)%360)+',65%,35%)';
    const label=(rows.length===1?'':displayName(r)+' · '+labelFor(r)+' · ')+channel;
+   if(extended&&f.prediction?.values[channel]){
+    lines.push({profile:key(r),channel,label,color,dash:'dashed',name:'Additive prediction',
+     basis:'Continuous independent white, drift and finite-band flicker terms before clipping and quantization. Paper §6.2–6.3.',
+     x:f.prediction.tau,y:f.prediction.values[channel]});
+   }
    for(const trace of f.traces){
+    if(extended&&f.prediction?.values[channel]&&trace.name!=='Simulated')continue;
     const y=trace.values[channel];
     if(!y)continue;
     const dash=trace.name==='From published walk'?'dotted':trace.name==='White model'||trace.name.endsWith('assumption')?'dashed':'solid';
@@ -156,17 +162,24 @@ function displayPoints(points,extent,width){
  result.push(window.at(-1));
  return result;
 }
-function renderFigure(box,model){
+function renderFigure(box,model,shared){
  const {lines,xlabel,ylabel,xunit,scale,chart:title}=model;
  const row=node(box,'div','','row');node(row,'h3',title);
  const actions=node(row,'div','','links');
- const expand=node(actions,'button','Expand');
+ const expand=node(actions,'button','⤢');expand.setAttribute('aria-label','Expand '+title);
  const menu=fold(actions,'•••');menu.className='menu';
  menu.firstChild.setAttribute('aria-label',title+' options and downloads');
  const tools=node(menu,'div','','links');
  const host=node(box,'div','','chartHost');
  host.setAttribute('role','img');host.setAttribute('aria-label',title+' · '+model.channel+' · '+ylabel+' versus '+xlabel+' · '+scale+' axes');
  const chart=chartInstance(host),hidden=new Set(['Low assumption','High assumption']);
+ if(shared){
+  shared.listeners.push((key,visible)=>{
+   if(visible)hidden.delete(key);else hidden.add(key);
+   paint();
+  });
+  for(const key of shared.hidden)hidden.add(key);
+ }
  const points=lines.map(l=>l.x.map((x,i)=>[x,l.y[i]]));
  const log=scale==='log';
  const positive=([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&(!log||x>0&&y>0);
@@ -216,12 +229,29 @@ function renderFigure(box,model){
  reset.onclick=()=>setZoom(0,100);
  node(tools,'button','Zoom in').onclick=()=>{const d=(zoom[1]-zoom[0])/4;setZoom(zoom[0]+d,zoom[1]-d)};
  expand.onclick=()=>{
-  expand.textContent=box.classList.toggle('big')?'Restore':'Expand';
+  expand.textContent=box.classList.toggle('big')?'⤡':'⤢';expand.setAttribute('aria-label',(box.classList.contains('big')?'Restore ':'Expand ')+title);
   box.scrollIntoView({block:'center'});
  };
  for(const field of ['label','name']){
   const keys=[...new Set(lines.map(l=>l[field]))];
   if(keys.length<2)continue;
+  if(shared&&field==='name'){
+   for(const key of keys){
+    if(shared.names.has(key))continue;
+    shared.names.add(key);
+    const example=lines.find(l=>l.name===key);
+    if(hidden.has(key))shared.hidden.add(key);
+    const toggle=node(shared.box,'button',styles[example.dash]+' '+key);
+    toggle.setAttribute('aria-pressed',String(!hidden.has(key)));
+    toggle.onclick=()=>{
+     const show=shared.hidden.has(key);
+     if(show)shared.hidden.delete(key);else shared.hidden.add(key);
+     toggle.setAttribute('aria-pressed',String(show));
+     shared.listeners.forEach(fn=>fn(key,show));
+    };
+   }
+   continue;
+  }
   const legend=node(box,'div','','legend axes');
   for(const key of keys){
    const line=lines.find(l=>l[field]===key);
@@ -234,32 +264,42 @@ function renderFigure(box,model){
    };
   }
  }
- const conditions=[...new Set(model.sources.map(s=>(s.proxy?'GS520 proxy · ':'')+human(s.evidence)+' noise'))];
- node(box,'small',conditions.join(' / '),'basis');
+
  const notes=fold(box,'Values and assumptions');
  node(notes,'small',model.note);
  if(log)node(notes,'small','Nonpositive coordinates are omitted from the log plot and retained in numerical exports.');
  node(notes,'small','Ctrl + wheel or pinch to zoom. Drag to pan. CSV and arrays include all points for the selected channels.');
  for(const basis of new Set(lines.map(l=>l.basis)))node(notes,'small',basis);
- for(const s of model.sources){
-  node(notes,'small',s.device+' · '+s.profile+' · '+s.evidence+(s.proxy?' · GS520 proxy':'')+' · '+fmt(s.frequency_hz)+' Hz'+
-   (s.samples?' · '+s.samples+' samples · '+fmt(s.duration_s)+' s · seed '+s.seed:'')+
-   (s.segment&&title.includes('spectral')?' · Welch segment '+s.segment:''));
- }
+ if(title.includes('spectral'))for(const s of model.sources)node(notes,'small','Welch segment · '+s.segment+' samples');
  paint();
  saveChart(tools,chart,model,hidden);
 }
-function plotPanel(parent,rows){
- const controls=node(parent,'div','','controls');
+function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
  const simulated=rows.every(r=>r.curves);
- node(controls,'small',simulated?'Stationary simulation · Short records cannot establish long-term stability.':'Analytical preview');
+ node(parent,'small',simulated?'Stationary simulation · Short records cannot establish long-term stability.':'Analytical preview');
+ const metadata=fold(parent,simulated?'Simulation and evidence':'Model evidence');
+ for(const r of rows)node(metadata,'small',displayName(r)+' · '+labelFor(r)+' · '+(isProxy(r)?'GS520 proxy · ':'')+human(r.offering.noise_evidence)+' noise · '+rate(r)+
+  (r.curves?' · '+r.curves.samples+' samples · '+fmt(r.curves.duration_s)+' s · seed '+r.curves.seed:''));
  const choices=['Allan deviation','Full-scale residual','Allan variance'];
  if(simulated)choices.splice(1,0,'Amplitude spectral density','Rate error','Integrated drift','Power spectral density','FFT amplitude');
+ const legend=node(parent,'div','','legend axes');
+ legend.setAttribute('aria-label','Allan deviation and amplitude spectral density');
+ let shared;
  const grid=node(parent,'div','','plots');
  const additional=fold(parent,'More plots · power spectrum, FFT, full-scale residual and Allan variance');
  additional.hidden=!simulated;
  const extra=node(additional,'div','','plots');
- let datasets;
+ let datasets,extended=false;
+ const horizon=node(controls,'button','1 h prediction');
+ horizon.hidden=!simulated||rows.every(r=>r.identity.name==='ideal');
+ horizon.setAttribute('aria-pressed','false');
+ horizon.onclick=()=>{
+  extended=!extended;
+  horizon.setAttribute('aria-pressed',String(extended));
+  explanation.hidden=!extended;redraw();
+ };
+ const explanation=node(parent,'small','Dashed Allan prediction to 1 h · Independent additive noise and drift before clipping or quantization. Only the solid curve uses simulated samples.');
+ parent.insertBefore(explanation,grid);explanation.hidden=true;
  const observer=new IntersectionObserver(entries=>{
   for(const entry of entries){
    if(!entry.isIntersecting||!entry.target.isConnected)continue;
@@ -268,13 +308,15 @@ function plotPanel(parent,rows){
    datasets??=Promise.all(rows.map(unpack));
    datasets.then(values=>{
     if(!box.isConnected)return;
-    box.replaceChildren();renderFigure(box,tracesFor(rows,values,box.dataset.title,plotView));
+    box.replaceChildren();renderFigure(box,tracesFor(rows,values,box.dataset.title,plotView,extended),choices.slice(0,2).includes(box.dataset.title)&&simulated?shared:null);
    }).catch(error=>{box.textContent='Chart data unavailable. Keep the matching catalog-data folder beside the HTML file.';console.error(error)});
   }
  },{rootMargin:'160px'});
  function redraw(){
   disposePlots();
   activeCharts.set(grid,()=>observer.disconnect());
+  legend.replaceChildren();
+  shared={box:legend,hidden:new Set(),names:new Set(),listeners:[]};
   grid.replaceChildren();extra.replaceChildren();
   choices.forEach((title,i)=>{
    const box=node(i<4?grid:extra,'div','','plot');

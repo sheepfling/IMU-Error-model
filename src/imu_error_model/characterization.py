@@ -254,6 +254,11 @@ def _persistent_estimate(
         ####
         add_block("in_run_bias", bias_transition, bias_process, bias_initial, bias_start, bias_end)
     ####
+    if asarray(config.bias_random_walk_density).any():
+        diffusion = diag(_as_vector3(config.bias_random_walk_density) ** 2)
+        prior = diffusion * process_age_at_interval_start_s
+        add_block("bias_random_walk", eye(3), diffusion * dt, zeros((3, 3)), prior, prior + diffusion * dt)
+    ####
 
     flicker_phi, flicker_variances = flicker_transition_parameters(taus, flicker_stds, dt)
     elapsed_flicker_phi, elapsed_flicker_variances = flicker_transition_parameters(

@@ -31,7 +31,7 @@ def gauss_markov(
         dt: float,
         rng: random.Generator,
 ) -> ndarray:
-    """Advance a stationary first-order Gauss–Markov bias process."""
+    """Advance a stationary Gauss–Markov bias or, with no time constant, a free walk."""
     if dt <= 0 or bool(all_values(asarray(std) == 0)):
         return current.copy()
     ####

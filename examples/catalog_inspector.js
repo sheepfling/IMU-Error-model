@@ -134,8 +134,8 @@ function methodGuide(body,r){
   node(guide,'div','The baseline uses the '+human(base.offering.condition).toLowerCase()+' table. Switching tables changes the white noise inputs. The simulator does not reproduce the temperature or aging history.');
  }else{
   const white=base.offering.white_noise_only;
-  const effects=[['turn_on_bias_std','startup bias'],['bias_std','correlated bias'],['flicker_bias_std','flicker'],['scale_factor','scale error'],['nonlinear_factor','nonlinearity'],['misalignment_std','misalignment']]
-   .filter(([field])=>[base.document.gyroscope,base.document.accelerometer].some(axis=>axis[field])).map(([,label])=>label);
+  const effects=[['turn_on_bias_std','startup bias'],['bias_std','in-run bias'],['bias_random_walk_density','wandering bias'],['flicker_bias_std','flicker'],['scale_factor','scale error'],['nonlinear_factor','nonlinearity'],['misalignment_std','misalignment']]
+   .filter(([field])=>[base.document.gyroscope,base.document.accelerometer].some(axis=>[axis[field]].flat().some(Boolean))).map(([,label])=>label);
   for(const p of d.profiles){
    const line=node(guide,'div','');
    node(line,'strong',profileLabel(p)+' · ');
@@ -415,12 +415,11 @@ function searchDirectory(box){
  show();
 }
 function feature(box){
- const rows=['ADIS16470','ADIS16475-1','sbg_pulse_80'].map(id=>records.get(id)).filter(Boolean).map(d=>d.profiles.find(p=>p.offering.white_noise_only&&p.offering.noise_evidence==='derived')||baseline(d));
- if(!rows.length)return;
- const fig=node(box,'figure','');
- node(fig,'h3','Gyroscope Allan deviation');
- node(fig,'small','X axis · white noise from published angular random walk. All three omit bias dynamics. The falling lines cannot establish long-term accuracy.');
- previewChart(fig,rows);
+ const fig=node(box,'div','');
+ node(fig,'h3','Why averaging stops helping');
+ node(fig,'small','Synthetic gyroscope · Allan deviation. White noise falls, flicker levels off and a wandering bias takes over.');
+ experiment(fig,'analysis',true);
+ anchor(fig,'Explore the model and its assumptions →','#/methodology/allan');
 }
 function walkRanges(box,rows,individual){
  const grid=node(box,'div','','grid');
@@ -640,7 +639,7 @@ function coverageLabel(r){
  if(isProxy(r))return 'Proxy model';
  if(r.offering.white_noise_only)return 'White noise only';
  const axes=[r.document.accelerometer,r.document.gyroscope];
- return axes.some(a=>a.flicker_bias_std||[a.bias_std].flat().some(Boolean))?'Includes modeled bias dynamics':'No modeled bias dynamics';
+ return axes.some(a=>a.flicker_bias_std||[a.bias_std,a.bias_random_walk_density].flat().some(Boolean))?'Includes modeled bias dynamics':'No modeled bias dynamics';
 }
 function profileSelect(box,r,action){
  const d=record(r),options=d.profiles;
@@ -1065,6 +1064,7 @@ function devicePage(box,r){
   }
  }
  proxyNote(intro,[r]);
+ if(i.name==='human')node(intro,'p','This 100 Hz comparison uses motion detection thresholds as rough noise scales. Its 7 s gyro and 10 s acceleration correlations are assumptions. It omits sensory adaptation and gravity sensing. No averaging interval has been validated for human performance.');
  const model=section(box);model.id='model';
  const row=node(model,'div','','row');
  node(row,'h2','Error characteristics');
@@ -1106,7 +1106,7 @@ function devicePage(box,r){
    node(evidence,'p',(sensor==='gyro'?'Gyroscope':'Accelerometer')+' · '+(g.screen?'Walk fit passed the comparison screen.':'Walk fit for diagnosis only.')+
     ' Flicker target '+numberLabel(m.FR.amplitudes.F)+' '+unit+' over an assumed 1–10,000 s bank. Walk strength '+numberLabel(m.FR.amplitudes.R)+' ('+unit+')/√s, or '+numberLabel(m.FR.early_amplitudes.R)+' when fit only through '+numberLabel(g.early_max_s)+' s. Tail error '+numberLabel(m.FR.tail)+' decades.');
   }
-  node(evidence,'small','Lower log₁₀ RMS means closer agreement with alternating held-out figure points. Tail error uses the final quarter after fitting the earlier points. Drift denotes Gauss–Markov bias. The three-process bias fit is analytical only. Adjacent readings share data.');
+  node(evidence,'small','Lower log₁₀ RMS means closer agreement with alternating held-out figure points. Tail error uses the final quarter after fitting the earlier points. Drift denotes Gauss–Markov bias. The table scores analytical predictions. Separate simulations test whether the sampler reproduces them. Adjacent readings share data.');
   node(evidence,'button','Download figure study').onclick=()=>download(study,r.identity.name+'-study.json');
  }
  const related=node(model,'div','','links');

@@ -1,14 +1,15 @@
 // Each control selects an exact Python result, including the caption and units.
 let guideData;
 const guideLink=(box,title,id)=>anchor(box,title,'#/methodology/'+id);
-function experiment(parent,id){
+function experiment(parent,id,preview=false){
  const figure=node(parent,'figure','','experiment');
- figure.id=id;
+ figure.id=preview?'stochastic-preview':id;
  const controls=node(figure,'div','','controls');
  const legend=node(figure,'div','','axes');
  const panel=node(figure,'div','','figures');
  const caption=node(figure,'figcaption','');
- if(id==='analysis')expandControl(controls,figure,'Allan deviation and spectrum');
+ if(id==='analysis')expandControl(controls,figure,preview?'Gyroscope Allan deviation':'Allan deviation and spectrum');
+ if(preview)figure.append(legend,caption,controls);
  caption.setAttribute('aria-live','polite');
  const meta=fold(figure,'Figure data and controls');
  const info=node(meta,'small','');
@@ -23,22 +24,25 @@ function experiment(parent,id){
  activeCharts.set(figure,()=>observer.disconnect());
  function initialize(options){
   let current=options[0],charts=[];
-  const keys=[...new Set(options.flatMap(o=>Object.keys(o.settings)))];
+  const keys=preview?[]:[...new Set(options.flatMap(o=>Object.keys(o.settings)))];
   const selects=keys.map(key=>selectControl(controls,key,[...new Set(options.map(o=>o.settings[key]).filter(Boolean))],current.settings[key],value=>{
    const desired={...current.settings,[key]:value};
    current=options.find(o=>Object.entries(desired).every(([k,v])=>!(k in o.settings)||o.settings[k]===v));
    draw();
   }));
   const reset=node(controls,'button',id==='transfer'?'Ideal response':'Reset');
+  reset.hidden=preview;
   reset.onclick=()=>{current=id==='transfer'?options.find(o=>Object.values(o.settings).every(v=>parseFloat(v)===0)):options[0];draw()};
+  if(id==='analysis')node(meta,'button','Download synthetic IMU config').onclick=()=>download(current.reference_config,'synthetic-imu-config.json');
   node(meta,'button','Download figure JSON').onclick=()=>download(current,id+'.json');
   const zoom=node(meta,'button','Reset zoom');
   zoom.onclick=()=>charts.forEach(c=>c.dispatchAction({type:'dataZoom',start:0,end:100}));
   function draw(){
-   const {plots,settings,seed,samples,dt}=current;
+   const {settings,seed,samples,dt}=current;
+   const plots=preview?current.plots.slice(0,1):current.plots;
    selects.forEach((s,i)=>{s.parentNode.hidden=!(keys[i] in settings);s.value=settings[keys[i]]||''});
-   caption.textContent=current.caption;
-   info.textContent='Paper §'+current.paper+(seed!=null?' · '+(id==='analysis'?'Seeds 81–84':'Seed '+seed)+' · '+samples+' samples · Δt '+dt+' s':'')+' · Ctrl + wheel to zoom, drag to pan.';
+   caption.textContent=preview?'One 4,096 s run at 16 Hz. Only four blocks remain at 1,024 s, so the tail varies between runs.':current.caption;
+   info.textContent='Paper §'+current.paper+(seed!=null?' · '+('Seed '+seed)+' · '+samples+' samples · Δt '+dt+' s':'')+' · Ctrl + wheel to zoom, drag to pan.';
    panel.querySelectorAll('.chartHost').forEach(h=>{activeCharts.get(h)();activeCharts.delete(h)});
    panel.replaceChildren();legend.replaceChildren();
    const names=[...new Set(plots.flatMap(p=>Object.keys(p.lines)))];
@@ -46,8 +50,8 @@ function experiment(parent,id){
    const component=name=>id==='analysis'&&!['Combined','Simulation'].includes(name);
    charts=plots.map((p,index)=>{
     const slot=node(panel,'div','');
-    if(id==='analysis')node(slot,'h3',index?settings.Spectrum==='PSD'?'Power spectral density':'Amplitude spectral density':'Allan deviation');
-    const host=node(slot,'div','','chartHost');
+    if(id==='analysis'&&!preview)node(slot,'h3',index?settings.Spectrum==='PSD'?'Power spectral density':'Amplitude spectral density':'Allan deviation');
+    const host=node(slot,'div','',preview?'chartHost previewChart':'chartHost');
     host.setAttribute('role','img');host.setAttribute('aria-label',p.unit+' versus '+p.xlabel+' · '+Object.keys(p.lines).join(', '));
     const chart=chartInstance(host);
     const vector=id==='frames',fixed=vector||p.scatter;
@@ -66,7 +70,7 @@ function experiment(parent,id){
      series.unshift({type:'line',silent:true,showSymbol:false,data:current.mount_outline,
       lineStyle:{color:'#617187',width:1.5,type:'dashed'},tooltip:{show:false}});
     }
-    chart.setOption({animation:false,grid:vector?{left:54,right:26,top:22,bottom:58}:{left:73,right:22,top:18,bottom:51},xAxis:{...axis(p.xlabel,'x'),...(p.log?{min:'dataMin',max:'dataMax'}:{})},yAxis:axis(p.unit,'y'),
+    chart.setOption({animation:false,grid:vector?{left:54,right:26,top:22,bottom:58}:{left:73,right:22,top:18,bottom:51},xAxis:{...axis(p.xlabel,'x'),...(p.log?{min:'dataMin',max:'dataMax'}:{})},yAxis:{...axis(p.unit,'y'),...(id==='analysis'&&!index?{min:'dataMin',max:'dataMax'}:{})},
      tooltip:{trigger:fixed?'item':'axis',renderMode:'richText',confine:true,axisPointer:crosshair(),
       formatter:items=>[items].flat().map(a=>a.seriesName+' · '+p.xlabel+' '+numberLabel(a.value[0])+' → '+numberLabel(a.value[1])+' '+p.unit).join('\n')},
      legend:{show:false},series,dataZoom:fixed?[]:[{type:'inside',zoomOnMouseWheel:'ctrl',preventDefaultMouseMove:false}]});
@@ -76,6 +80,7 @@ function experiment(parent,id){
    if(charts.length===2&&id!=='analysis'&&settings.Process!=='Gauss–Markov'){
     charts.forEach(c=>c.group='guide-'+id);echarts.connect('guide-'+id);
    }
+   if(preview)names.sort((a,b)=>Number(component(a))-Number(component(b)));
    for(const name of names){
     const label=id==='analysis'?({Walk:'Rate random walk',Combined:'Analytical prediction',White:'White noise'}[name]||name):name;
     const b=node(legend,'button',(component(name)?'··· ':plots.some(p=>p.references.includes(name))||name==='Ideal'?'┄ ':'━ ')+label);
@@ -161,7 +166,7 @@ function readingGuide(box){
  guideLink(output,'Saturation and quantization · §3.6','saturation-and-quantization');
  const analysis=chapter('allan','Anatomy of Allan deviation','Allan deviation and spectra');
  text(analysis,'Average adjacent blocks and compare their means. White noise falls with slope −½. A wandering bias rises with slope +½. Gauss–Markov drift turns over near its correlation time. Flicker stays nearly flat over a limited band. A constant offset cancels within a run.');
- text(analysis,'Figure 6.1 · Toggle the dotted contributions to isolate their shapes. The dashed prediction includes all four independent variances. The solid line shows the simulation. Extend the record to see how far the simulated curve reaches.');
+ text(analysis,'Synthetic gyroscope adapted from Figure 6.1 · Toggle the dotted contributions to isolate their shapes. The dashed prediction includes all four independent variances. The solid line shows the simulation. Extend the record to see how far the simulated curve reaches.');
  experiment(analysis,'analysis');
  anchor(analysis,'See modeled drift and flicker in ADIS16470 →','#/device/ADIS16470?model');
  text(analysis,'The paper uses non-overlapping blocks. Here the start advances one sample at a time. Overlapping pairs share observations. Even a long list of pairs can represent only a few independent intervals at large averaging times. The continuous reference curves can differ from discrete samples near the sample interval.');
@@ -169,7 +174,7 @@ function readingGuide(box){
  text(analysis,'On device pages the solid trace comes from the full simulator. Dots summarize independent runs of additive noise at each scale. Each block preserves the joint distribution of the last native state and the mean of all native outputs before clipping and rounding. P10 and P90 show variation across runs, not confidence bounds on hardware.');
  guideLink(analysis,'White density, bias_std and bias_correlation_time · §4.5','stationary-first-order-gaussmarkov-bias');
  const config=fold(analysis,'Model inputs and spectral conventions');
- text(config,'Figure 6.1 adapted for a 16 Hz gyro. Independent seeds 81–84 drive white noise (0.004 rad/s/√Hz), stationary drift (σ 0.008 rad/s, 4 s), random walk (0.001 rad/s/√s) and eight flicker components (0.25–16 s, target 0.002 rad/s at 2 s). Each duration uses a prefix of the same sum.');
+ text(config,'Figure 6.1 adapted for a 16 Hz gyro. Seed 81 drives a single simulation with a constant startup draw (σ 0.01 rad/s), white noise (0.004 rad/s/√Hz), stationary drift (σ 0.002 rad/s, 4 s), independent bias_random_walk_density (0.00055 rad/s/√s) and eight flicker components (0.05–80 s, target 0.002 rad/s at 2 s). Shorter records use the same initial samples. Clipping and rounding are off.');
  text(config,'Welch averages mean-removed 256-sample Hann windows with 50% overlap. The one-sided interior white power density is 2N². Nyquist is undoubled and DC is omitted on log axes. Amplitude density is the square root of power density. The dashed spectral lines use the sampled autocovariance before windowing.');
  text(analysis,'A published bias instability coefficient needs a stated convention. A plateau may correspond to 0.664 times that coefficient. The model’s flicker_bias_std directly targets Allan deviation at the geometric center of the time band. The stationary drift σ describes a different process.');
  guideLink(analysis,'Independent variances · Eq. 6.10','addition-of-independent-allan-variances');

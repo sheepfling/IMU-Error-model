@@ -6,6 +6,46 @@ gyro and acceleration rows. The [score table](scores.csv) and
 [fit data](fits.json) describe additional experimental candidates.
 They do not change the 136 physical-device profiles.
 
+## Baselines and reference models
+
+Filter [coverage.csv](coverage.csv) by profile `nominal` for every
+device and channel. For each baseline, both channels enable the same
+subset of the five stochastic mechanisms. All 64 physical devices have white noise.
+The following 20 also have turn-on bias and stationary Gauss–Markov drift.
+
+- ADIS16470 also has a finite-band flicker bank.
+- ICM-42688-P and the original SBG Pulse-40.
+- Honeywell HG1700 AG58, AG59, AG60, AG61 and AG71, the three HG5700
+  grades and HG9900.
+
+- The five Caterpillar assemblies, Trimble EC520, GS510 and GS520 use
+  estimates that do not independently verify the hardware dynamics.
+
+The other 44 have only white noise among these five mechanisms.
+None of the 64 enables a free bias walk. The ideal reference has none
+of the five. The phone-like and human references both have white noise,
+startup spread and stationary drift. The synthetic gyro in the homepage
+and paper guide enables all five and is separate from catalog hardware.
+Its configuration is available under **Figure data and controls**.
+
+### Human vestibular approximation
+
+The motion detection study (PMC2934934) linked in the profile
+examines discrimination under particular motion stimuli. A threshold in
+a psychophysical task cannot directly specify white rate density,
+stationary stochastic drift or startup dispersion. The [profile](../../src/imu_error_model/data/example_profiles/hardware_estimates/human.yaml)
+assumes an approximately 1 Hz noise bandwidth to choose 0.08 m/s²/√Hz
+and 0.0175 rad/s/√Hz. Its stationary spreads of 0.08 m/s² and
+0.0175 rad/s and 10 s and 7 s correlation times are illustrative.
+Canal mechanics do not identify a Gauss–Markov noise time constant.
+
+Use this 100 Hz approximation for engineering comparisons of rate noise
+on short motion sequences. The first averaging interval is 10 ms.
+No averaging-time range is validated for physiological inference.
+In particular, the long analytical tail describes averaging a stationary
+model. It omits adaptation, sensory fusion and gravity-dependent otolith
+responses. No source here identifies a diffusion coefficient.
+
 ## Reading the audit
 
 The two channels have the same counts of enabled terms across the hardware profiles.
@@ -257,7 +297,7 @@ experiment and hardware specifications remain separate.
   points and predict the rest. Also repeat FR with a 1–1,000 s bank.
   Adjacent figure readings share records. Neither check estimates confidence.
 
-- For FR and FG use the catalog's exact block sampler before clipping and
+- For FR, FG, GR and FGR use the catalog's exact block sampler before clipping and
   rounding. Each scale uses 21 independent seeded runs of 1,024 native
   block averages and an overlapping estimator. Compare the median to theory
   at simulated times inside figure support, and interpolate medians in log
@@ -287,9 +327,15 @@ gives 0.310. FG fits 7.706 °/h flicker and 27.37 °/h stationary spread
 at a correlation time around 20,535 s, beyond figure support. Neither
 long-term extrapolation is established.
 
-The sampler, checkpoint and covariance contract use one persistent bias
-state per channel, with correlation time selecting G and its absence
-selecting R. Flicker has separate state. GR and FGR therefore remain
-analytical diagnostics. Neither reduced alternating error by over 20%
-against the best representable alternative on any channel. The data do
-not justify changing the state contract or replacing baseline parameters.
+### Joint drift and walk check
+
+The independent walk state now allows both GR and FGR to run directly.
+The [scores](growth.csv) include their simulation residuals. Across the
+48 channel comparisons, the largest simulation median versus analytical
+RMS log₁₀ error was 0.0175 decades for GR and 0.0148 for FGR. This checks
+the sampler against the configured processes. On held-out manufacturer
+points the largest relative reduction from the better of GR and FGR
+against the best simpler model was 19.993%, below the 20% screen.
+The rounded percentage is close to the screen and the figure readings
+are correlated. These results do not establish independent physical
+diffusion or warrant a change to any baseline.

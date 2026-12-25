@@ -234,6 +234,8 @@ class ImuModel:
             if self.config.gyroscope.bias_correlation_time is not None
             else zeros(3)
         )
+        self._accel_walk = zeros(3)
+        self._gyro_walk = zeros(3)
         self._accel_flicker.reset(self.rng)
         self._gyro_flicker.reset(self.rng)
         self._accel_misalignment = self._sample_misalignment(
@@ -284,6 +286,8 @@ class ImuModel:
             rng_state=deepcopy(rng_state),
             accelerometer_turn_on_bias=_vector3_tuple(self._accel_turn_on_bias),
             gyroscope_turn_on_bias=_vector3_tuple(self._gyro_turn_on_bias),
+            accelerometer_walk=_vector3_tuple(self._accel_walk) if self._accel_runtime.walk is not None else None,
+            gyroscope_walk=_vector3_tuple(self._gyro_walk) if self._gyro_runtime.walk is not None else None,
             accelerometer_bias=_vector3_tuple(self._accel_bias),
             gyroscope_bias=_vector3_tuple(self._gyro_bias),
             accelerometer_flicker_states=_flicker_state_tuple(self._accel_flicker.snapshot()),
@@ -321,7 +325,10 @@ class ImuModel:
         ):
             raise TypeError("checkpointing requires the built-in LinearThermalModel")
         ####
+        checkpoint.check_walks()
         checkpoint.check_gain_draws()
+        accel_walk = _array_vector3(checkpoint.accelerometer_walk) if checkpoint.accelerometer_walk else zeros(3)
+        gyro_walk = _array_vector3(checkpoint.gyroscope_walk) if checkpoint.gyroscope_walk else zeros(3)
         restored_rng = _checkpoint_rng(checkpoint)
         accel_turn_on_bias = _array_vector3(checkpoint.accelerometer_turn_on_bias)
         gyro_turn_on_bias = _array_vector3(checkpoint.gyroscope_turn_on_bias)
@@ -347,6 +354,7 @@ class ImuModel:
         self.rng = restored_rng
         self._accel_turn_on_bias = accel_turn_on_bias
         self._gyro_turn_on_bias = gyro_turn_on_bias
+        self._accel_walk, self._gyro_walk = accel_walk, gyro_walk
         self._accel_bias = accel_bias
         self._gyro_bias = gyro_bias
         self._accel_flicker.restore(accel_flicker_states)
@@ -443,6 +451,14 @@ class ImuModel:
         accel_noise = white_noise(a_cfg.white_noise_density * a_thermal.noise_multiplier, dt, self.rng,
                                   accel_covariance)
         gyro_noise = white_noise(g_cfg.white_noise_density * g_thermal.noise_multiplier, dt, self.rng, gyro_covariance)
+        if a_runtime.walk is not None:
+            self._accel_walk = gauss_markov(self._accel_walk, a_runtime.walk, None, dt, self.rng)
+            accel = accel + self._accel_walk
+        ####
+        if g_runtime.walk is not None:
+            self._gyro_walk = gauss_markov(self._gyro_walk, g_runtime.walk, None, dt, self.rng)
+            gyro = gyro + self._gyro_walk
+        ####
         accel = accel + self._accel_turn_on_bias + self._accel_bias + accel_flicker + accel_noise
         gyro = gyro + self._gyro_turn_on_bias + self._gyro_bias + gyro_flicker + gyro_noise
         accel = clip(accel, a_cfg.measurement_range) if a_cfg.apply_clipping else accel

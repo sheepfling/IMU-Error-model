@@ -66,7 +66,10 @@ def terms(axis: AxisConfig, sensor: str, params: dict[str, Any], noise: str) -> 
         "turn_on": status(axis.turn_on_bias_std, "start"),
         "gauss_markov": status(axis.bias_std, "bias") if drift else "disabled · no time constant",
         "correlation_s": status(axis.bias_correlation_time, "correlation"),
-        "rate_random_walk": "disabled · stationary mode" if drift else status(axis.bias_std, "bias"),
+        "rate_random_walk": status(
+            axis.bias_random_walk_density if drift or np.any(axis.bias_random_walk_density) else axis.bias_std,
+            "bias_random_walk_density",
+        ),
         "flicker": status(axis.flicker_bias_std),
         "scale": status(axis.scale_factor, "scale"),
         "scale_drift": "no independent field",
@@ -105,7 +108,7 @@ def audit() -> list[Coverage]:
             elif name in HG5700:
                 stability = [HG5700[name][i]] * 3
             ####
-            missing = bool(stability and any(stability) and not (np.any(axis.bias_std) or axis.flicker_bias_std))
+            missing = bool(stability and any(stability) and not (np.any(axis.bias_std) or np.any(axis.bias_random_walk_density) or axis.flicker_bias_std))
             explanation = offering.description
             if missing:
                 explanation += " " + (

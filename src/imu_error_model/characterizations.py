@@ -164,6 +164,7 @@ def _apply(base: AxisConfig, axis: AxisCharacterization, overrides: AxisOverride
         calibration=base.calibration,
         white_noise_density=base.white_noise_density if noise is None else noise,
         bias_std=base.bias_std if bias is None else bias,
+        bias_random_walk_density=base.bias_random_walk_density,
         turn_on_bias_std=base.turn_on_bias_std if startup is None else startup,
         scale_factor=base.scale_factor if scale is None else scale,
         bias_correlation_time=base.bias_correlation_time if correlation is None else correlation,

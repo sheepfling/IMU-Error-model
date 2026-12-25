@@ -241,7 +241,7 @@ the packaged zero-error baseline. It is intentionally separate from the
 hardware-estimate profiles.
 
 The built-in model supports independent white noise, correlated 3-axis noise
-covariance, turn-on bias, random-walk/Gauss–Markov bias, a finite-band
+covariance, turn-on bias, independent random-walk and Gauss–Markov biases, a finite-band
 flicker-bias approximation, fixed run-level misalignment, scale factor,
 nonlinearity, thermal bias/noise coefficients, clipping, and quantization. Scale
 factor, turn-on bias standard deviation, in-run bias standard deviation, and
@@ -540,6 +540,34 @@ turns over near `T`, and falls with an approximately `-1/2` slope at long
 averaging times. If `bias_correlation_time` is omitted, `bias_std` instead
 specifies the random-walk driving scale; that process has the expected
 longer-term `+1/2` Allan slope rather than a stationary knee.
+
+Use `bias_random_walk_density` to add a separate wandering bias alongside
+stationary drift. Supply a nonnegative scalar or XYZ vector in (rad/s)/√s
+for gyros or (m/s²)/√s for accelerometers. The new walk starts at zero.
+When both fields are nonzero, supply `bias_correlation_time` so that
+`bias_std` unambiguously denotes stationary spread. Existing configurations
+without the new field keep their original meaning and seeded draw order.
+
+```python
+from imu_error_model import AxisConfig, ImuConfig
+
+# Synthetic gyroscope used in the catalog's averaging-time demonstration.
+reference = ImuConfig(gyroscope=AxisConfig(
+    white_noise_density=0.004, turn_on_bias_std=0.01,
+    bias_std=0.002, bias_correlation_time=4.0,
+    bias_random_walk_density=0.00055,
+    flicker_bias_std=0.002, flicker_min_correlation_time=0.05,
+    flicker_max_correlation_time=80.0, apply_clipping=False,
+))
+```
+
+The [catalog experiment](examples/catalog_experiments.py) uses 16 Hz,
+seed 81 and 4,096 seconds of stationary input. The constant startup draw
+cancels in adjacent averages. Deterministic distortion, clipping and
+rounding are disabled to isolate the additive processes. For estimator
+integration use the full state matrices and `state_block_labels`.
+The original `in_run_bias` block and the new `bias_random_walk` block
+have independent innovations and both enter the measured rate.
 
 The finite-band flicker model is a practical datasheet-matching approximation,
 not an infinite-band 1/f generator. It sums `flicker_components` independent

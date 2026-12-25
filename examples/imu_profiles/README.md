@@ -56,6 +56,7 @@ to radians before squaring a standard deviation to obtain a variance.
 | Scale and nonlinearity | Fractional gains. A single-axis half-range input sees one quarter of the nonlinear gain. |
 | White noise | Rate per √Hz with sample standard deviation `N / sqrt(dt)`. For random walk quoted per √hour, divide by 60 after converting the numerator to SI. |
 | Noise covariance | Rate²·s matrix replacing the independent density. Sample covariance is `C / dt`. |
+| Independent walk | `bias_random_walk_density` in rate units per √s. Can run alongside a stationary bias. Leave zero if using the legacy `bias_std` without a correlation time. |
 | Turn-on bias | Rate standard deviation drawn at reset. |
 | In-run bias | With correlation time in seconds, `bias_std` is stationary rate deviation. Without it, use a random-walk drive in rate per √s. |
 | Flicker | Target Allan deviation in rate units near the geometric center of the configured time band in seconds. |

@@ -78,6 +78,9 @@ class AxisConfig(BaseModel):
             data.pop("calibration", None)
         ####
         # Preserve serialized baselines used to qualify archived Allan fits.
+        if self.bias_random_walk_density == 0.0:
+            data.pop("bias_random_walk_density", None)
+        ####
         if self.thermal_bias_quadratic_coefficient == 0.0:
             data.pop("thermal_bias_quadratic_coefficient", None)
         ####
@@ -103,6 +106,10 @@ class AxisConfig(BaseModel):
         Field(
             description="One-sigma stationary Gauss-Markov bias in sensor units, or random-walk driving density in sensor units per square root second, as a scalar broadcast to all axes or a finite non-negative three-axis vector."
         ),
+    ] = 0.0
+    bias_random_walk_density: Annotated[
+        AxisValue,
+        Field(description="Independent bias diffusion in channel rate units per √s, scalar or XYZ. Starts at zero."),
     ] = 0.0
     bias_correlation_time: Annotated[
         float | None,
@@ -229,7 +236,7 @@ class AxisConfig(BaseModel):
         float, Field(gt=0.0, description="Positive finite output scale applied to this channel's reported increments.")
     ] = 1.0
 
-    @field_validator("turn_on_bias_std", "bias_std", "scale_factor", "quantization_step")
+    @field_validator("turn_on_bias_std", "bias_std", "bias_random_walk_density", "scale_factor", "quantization_step")
     @classmethod
     def finite_axis_value(cls, value: AxisValue | None, info: ValidationInfo) -> AxisValue | None:
         if value is None:
@@ -239,7 +246,7 @@ class AxisConfig(BaseModel):
         if values.shape not in ((), (3,)) or not bool(all_values(isfinite(values))):
             raise ValueError(f"{info.field_name} must be a finite scalar or 3-vector")
         ####
-        if info.field_name in {"turn_on_bias_std", "bias_std"} and not bool(all_values(values >= 0)):
+        if info.field_name in {"turn_on_bias_std", "bias_std", "bias_random_walk_density"} and not bool(all_values(values >= 0)):
             raise ValueError(f"{info.field_name} must be non-negative")
         ####
         if info.field_name == "quantization_step" and not bool(all_values(values > 0)):
@@ -311,6 +318,9 @@ class AxisConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_relationships(self) -> Self:
+        if self.bias_correlation_time is None and asarray(self.bias_std).any() and asarray(self.bias_random_walk_density).any():
+            raise ValueError("Specify random walk once. Nonzero bias_std also needs bias_correlation_time when using bias_random_walk_density")
+        ####
         if self.calibration and self.calibration.has_curve:
             if self.nonlinear_factor:
                 raise ValueError("Choose either radial or per-axis nonlinearity")

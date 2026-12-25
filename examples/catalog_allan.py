@@ -97,6 +97,13 @@ def horizon(config: ImuConfig) -> float:
         if cfg.flicker_bias_std:
             end = max(end, 10 * (cfg.flicker_max_correlation_time or 0.0))
         ####
+        for walk, n in zip(
+            np.broadcast_to(cfg.bias_random_walk_density, (3,)), np.sqrt(density_covariance(cfg).diagonal()), strict=True
+        ):
+            if walk:
+                end = max(end, 10 * np.sqrt(3) * n / walk)
+            ####
+        ####
         for sigma, n in zip(
             np.broadcast_to(cfg.bias_std, (3,)), np.sqrt(density_covariance(cfg).diagonal()), strict=True
         ):
@@ -165,6 +172,10 @@ def predictions(config: ImuConfig, dt: float) -> tuple[Prediction, Prediction]:
                 else:
                     terms["Rate random walk"] = sigma**2 * tau / 3
                 ####
+            ####
+            walk = np.broadcast_to(cfg.bias_random_walk_density, (3,))[j]
+            if walk:
+                terms["Rate random walk"] = walk**2 * tau / 3
             ####
             if bank:
                 terms["Flicker"] = np.sum(list(bank.values()), axis=0)
@@ -251,6 +262,9 @@ def block_samples(
     ####
     if np.any(cfg.bias_std):
         values += state_means(rng, dt, cfg.bias_correlation_time, size, shape) * np.asarray(cfg.bias_std)
+    ####
+    if np.any(cfg.bias_random_walk_density):
+        values += state_means(rng, dt, None, size, shape) * np.asarray(cfg.bias_random_walk_density)
     ####
     for time, std in zip(*flicker_component_parameters(cfg), strict=True):
         values += state_means(rng, dt, time, size, shape) * std

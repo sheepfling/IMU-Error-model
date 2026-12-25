@@ -88,6 +88,9 @@ def reference(axis, tau):
     for time, std in zip(*flicker_component_parameters(axis), strict=True):
         result += ou_variance(tau, time, std)
     ####
+    if np.any(axis.bias_random_walk_density):
+        result += np.broadcast_to(axis.bias_random_walk_density, (3,))[:, None] ** 2 * tau / 3
+    ####
     if np.any(axis.bias_std):
         v = np.broadcast_to(axis.bias_std, (3,))[:, None] ** 2
         result += v * (ou_variance(tau, axis.bias_correlation_time, 1.0) if axis.bias_correlation_time else tau / 3)

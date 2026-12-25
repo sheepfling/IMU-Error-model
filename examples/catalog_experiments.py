@@ -52,6 +52,7 @@ def plot(
 
 
 class Example(BaseModel):
+    reference_config: ImuConfig | None = None
     settings: dict[str, str]
     paper: str
     caption: str
@@ -312,12 +313,31 @@ def flicker(level: float) -> AxisConfig:
 ####
 
 
+def stochastic_reference() -> AxisConfig:
+    """Illustrative single-axis statistics shared by all three gyro axes, SI."""
+    return AxisConfig(
+        white_noise_density=0.004,
+        turn_on_bias_std=0.01,
+        bias_std=0.002,
+        bias_correlation_time=4.0,
+        bias_random_walk_density=0.00055,
+        flicker_bias_std=0.002,
+        flicker_min_correlation_time=0.05,
+        flicker_max_correlation_time=80.0,
+        apply_clipping=False,
+    )
+####
+
+
 def signatures(tau: np.ndarray) -> dict[str, np.ndarray]:
-    times, stds = flicker_component_parameters(flicker(0.002))
+    cfg = stochastic_reference()
+    times, stds = flicker_component_parameters(cfg)
+    assert cfg.bias_correlation_time and isinstance(cfg.bias_std, float)
+    assert isinstance(cfg.bias_random_walk_density, float)
     terms = {
-        "White": 0.004**2 / tau,
-        "Gauss–Markov": ou_variance(tau, 4.0, 0.008),
-        "Walk": 0.001**2 * tau / 3,
+        "White": cfg.white_noise_density**2 / tau,
+        "Gauss–Markov": ou_variance(tau, cfg.bias_correlation_time, cfg.bias_std),
+        "Walk": cfg.bias_random_walk_density**2 * tau / 3,
         "Flicker": np.sum([ou_variance(tau, t, s) for t, s in zip(times, stds)], axis=0),
     }
     terms["Combined"] = np.sum(list(terms.values()), axis=0)
@@ -377,20 +397,15 @@ def noise(kind: str, seed: int, hz: int, factor: int, time: int = 4) -> Example:
 def analysis_examples() -> list[Example]:
     hz = 16
     dt = 1 / hz
-    sources = [
-        AxisConfig(white_noise_density=0.004),
-        AxisConfig(bias_std=0.008, bias_correlation_time=4.0),
-        AxisConfig(bias_std=0.001),
-        flicker(0.002),
-    ]
-    paths = np.array([realization(cfg, 81 + i, hz, hz * 512) for i, cfg in enumerate(sources)])
+    cfg = stochastic_reference()
+    path = realization(cfg, 81, hz, hz * 4096)
     tau = np.geomspace(dt, 1024, 141)
     theory = {k: np.sqrt(v) for k, v in signatures(tau).items()}
     results = []
-    for duration in (128, 32, 512):
+    for duration in (4096, 32, 128, 512):
         n = duration * hz
         clusters = np.unique(np.geomspace(1, n // 4, 34).astype(int))
-        values = paths[:, :n].sum(axis=0)
+        values = path[:n]
         stats = analyze_rates(values, dt, clusters, overlapping=True, segment_length=256)
         allan = plot(
             x=tau,
@@ -411,10 +426,11 @@ def analysis_examples() -> list[Example]:
             return weights * dt * std**2 * (1 - phi**2) / ((1 - phi) ** 2 + 4 * phi * np.sin(np.pi * f * dt) ** 2)
         ####
 
-        times, stds = flicker_component_parameters(sources[-1])
+        times, stds = flicker_component_parameters(cfg)
+        assert cfg.bias_correlation_time and isinstance(cfg.bias_std, float)
         psd = {
-            "White": weights * 0.004**2,
-            "Gauss–Markov": spectrum(4.0, 0.008),
+            "White": weights * cfg.white_noise_density**2,
+            "Gauss–Markov": spectrum(float(cfg.bias_correlation_time), float(cfg.bias_std)),
             "Flicker": np.sum([spectrum(t, s) for t, s in zip(times, stds)], axis=0),
             "Simulation": stats.psd[1:],
         }
@@ -432,9 +448,10 @@ def analysis_examples() -> list[Example]:
                     settings={"Record": f"{duration} s", "Spectrum": view},
                     paper="6.1–6.5",
                     seed=81,
+                    reference_config=ImuConfig(gyroscope=cfg),
                     dt=dt,
                     samples=n,
-                    caption=f"Overlapping Allan estimates end at {stats.tau_s[-1]:g} s with {stats.pair_count[-1]} dependent pairs. Analytical curves continue to 1,024 s. The simulated {view} includes the wandering bias, which has no stationary reference here.",
+                    caption=f"Overlapping Allan estimates end at {stats.tau_s[-1]:g} s with {stats.pair_count[-1]} dependent pairs. Predictions cover 0.0625–1,024 s. At the last estimate only four disjoint blocks fit. The simulated {view} includes the wandering bias, which has no stationary reference here.",
                     plots=[allan, spectral],
                 )
             )

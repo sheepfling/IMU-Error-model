@@ -17,7 +17,7 @@ from imu_error_model import AxisConfig, ImuConfig, catalog
 from imu_error_model.processes import flicker_component_parameters
 from research.allan.fit import HERE, UNITS, rms
 
-# White is always fixed. G + R is an analytical diagnostic outside schema v1.
+# White is always fixed. G and R can use independent state blocks.
 MODELS = ("W", "F", "G", "R", "FR", "FG", "GR", "FGR")
 
 
@@ -38,6 +38,8 @@ def components(axis, tau):
     terms = {"W": density_covariance(axis).diagonal()[:, None] / tau}
     if axis.flicker_bias_std:
         terms["F"] = sum(ou_variance(tau, t, s) for t, s in zip(*flicker_component_parameters(axis), strict=True))
+    if np.any(axis.bias_random_walk_density):
+        terms["R"] = np.broadcast_to(axis.bias_random_walk_density, (3,))[:, None] ** 2 * tau / 3
     if np.any(axis.bias_std):
         s = np.broadcast_to(axis.bias_std, (3,))[:, None]
         if axis.bias_correlation_time:
@@ -124,7 +126,7 @@ def investigate(axis, figure):
 
 
 def candidate(axis, coefficients, unit, time=None):
-    """Schema v1 uses the no-correlation-time branch for the walk."""
+    """Keep legacy walk-only draws and use an independent walk alongside GM."""
     return AxisConfig(
         white_noise_density=axis.white_noise_density,
         noise_covariance=axis.noise_covariance,
@@ -132,7 +134,8 @@ def candidate(axis, coefficients, unit, time=None):
         apply_clipping=False,
         bias_std=coefficients["R" if time is None else "G"] * unit,
         bias_correlation_time=time,
-        flicker_bias_std=coefficients["F"] * unit,
+        bias_random_walk_density=coefficients.get("R", 0.0) * unit if time is not None else 0.0,
+        flicker_bias_std=coefficients.get("F", 0.0) * unit,
         flicker_min_correlation_time=1.0,
         flicker_max_correlation_time=10000.0,
         flicker_components=16,
@@ -235,6 +238,18 @@ def run():
         runs = ensemble(config, base.sample_period_s, seed)
         alternative = ImuConfig(**stationary)
         stationary_runs = ensemble(alternative, base.sample_period_s, seed)
+        joint = {}
+        for code in ("GR", "FGR"):
+            trial = {}
+            for sensor, (axis, _, results, figure, _) in pending.items():
+                attr = "gyroscope" if sensor == "gyro" else "accelerometer"
+                row = results[code]
+                trial[attr] = candidate(axis, row["amplitudes"], UNITS[figure["unit"]], row["time"])
+                expected = np.sqrt(sum(components(trial[attr], np.array(figure["tau_s"])).values()))
+                np.testing.assert_allclose(
+                    expected[:len(observations(figure))] / UNITS[figure["unit"]], row["prediction"], rtol=1e-10
+                )
+            joint[code] = (trial, ensemble(ImuConfig(**trial), base.sample_period_s, seed))
         fits = {}
         for sensor, (axis, cfg, results, figure, screen) in pending.items():
             report = validation(axis, cfg, results, figure, runs, sensor, screen)
@@ -243,6 +258,8 @@ def run():
             report["stationary_simulation"] = rival
             fits[sensor] = report
             for_sim = {"FR": report, "FG": rival}
+            for code, (trial, simulation) in joint.items():
+                for_sim[code] = simulate_scores(trial[attr], figure, simulation, sensor)
             for code, row in report["models"].items():
                 scores.append(
                     dict(

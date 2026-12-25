@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Support independent bias diffusion alongside stationary drift and
+  finite-band flicker. Include the walk in checkpoints, covariance and
+  Allan analysis. Demonstrate the combined processes with a synthetic
+  gyro on the catalog homepage and in Methodology.
+
 - Add optional per-axis quadratic thermal bias, with six experimental
   profile exports from four Analog Devices figures. Existing profiles
   retain their zero-curvature behavior.

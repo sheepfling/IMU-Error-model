@@ -48,14 +48,14 @@ def test_independent_allan_variances_and_spectrum() -> None:
     np.testing.assert_allclose(terms["Flicker"][1], 0.002**2)
     np.testing.assert_allclose(terms["Combined"], sum(terms[k] for k in ("White", "Gauss–Markov", "Walk", "Flicker")))
     np.testing.assert_allclose(
-        terms["Gauss–Markov"], [FlickerBiasProcess.allan_variance(0.008**2, 4.0, t) for t in tau], rtol=1e-10
+        terms["Gauss–Markov"], [FlickerBiasProcess.allan_variance(0.002**2, 4.0, t) for t in tau], rtol=1e-10
     )
     np.testing.assert_allclose(ou_variance(np.array([1e-9]), 1.0, 1.0), [2e-9 / 3])
     psd, asd = experiments()["analysis"][:2]
     for k, line in psd.plots[1].lines.items():
         np.testing.assert_allclose(np.square(asd.plots[1].lines[k]), line)
     ####
-    assert psd.plots[0].extra_x["Simulation"][-1] == 32
+    assert psd.plots[0].extra_x["Simulation"][-1] == 1024
     assert psd.plots[0].x[-1] == 1024
 ####
 

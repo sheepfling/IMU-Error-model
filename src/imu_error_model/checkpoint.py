@@ -47,6 +47,8 @@ class ImuModelCheckpoint(BaseModel):
     ]
     accelerometer_misalignment: Annotated[Matrix3, Field(description="Sampled accelerometer misalignment matrix.")]
     gyroscope_misalignment: Annotated[Matrix3, Field(description="Sampled gyroscope misalignment matrix.")]
+    accelerometer_walk: Vector3 | None = None
+    gyroscope_walk: Vector3 | None = None
     accelerometer_gain_draw: Vector3 | None = None
     gyroscope_gain_draw: Vector3 | None = None
     previous_timestamp: Annotated[float | None, Field(description="Timestamp of the previous truth sample.")]
@@ -59,8 +61,23 @@ class ImuModelCheckpoint(BaseModel):
 
     @model_validator(mode="after")
     def validate_gain_draws(self) -> Self:
+        self.check_walks()
         self.check_gain_draws()
         return self
+    ####
+
+    def check_walks(self) -> None:
+        for axis, walk in ((self.config.accelerometer, self.accelerometer_walk),
+                           (self.config.gyroscope, self.gyroscope_walk)):
+            density = axis.bias_random_walk_density
+            scales = density if isinstance(density, tuple) else (density,) * 3
+            if any(scales) != (walk is not None):
+                raise ValueError("Checkpoint walk state must match configured bias_random_walk_density")
+            ####
+            if walk is not None and any(not isfinite(x) or (s == 0 and x != 0) for x, s in zip(walk, scales, strict=True)):
+                raise ValueError("Invalid checkpoint walk state")
+            ####
+        ####
     ####
 
     def check_gain_draws(self) -> None:
@@ -84,7 +101,7 @@ class ImuModelCheckpoint(BaseModel):
     @model_serializer(mode="wrap")
     def serialize_checkpoint(self, handler: SerializerFunctionWrapHandler):
         data = handler(self)
-        for key in ("accelerometer_gain_draw", "gyroscope_gain_draw"):
+        for key in ("accelerometer_gain_draw", "gyroscope_gain_draw", "accelerometer_walk", "gyroscope_walk"):
             if data.get(key) is None:
                 data.pop(key, None)
             ####
@@ -106,6 +123,8 @@ class ImuModelCheckpoint(BaseModel):
         "gyroscope_turn_on_bias",
         "accelerometer_bias",
         "gyroscope_bias",
+        "accelerometer_walk",
+        "gyroscope_walk",
         "previous_velocity",
     )
     @classmethod

@@ -113,18 +113,21 @@ def isolate(axis: AxisConfig) -> AxisConfig:
 
 
 def theoretical(axis: AxisConfig, dt: float) -> np.ndarray:
-    """Compare adjacent cluster means from the stationary covariance of sampled OU states."""
+    """Adjacent cluster means for sampled OU states and end-of-step walks."""
     times, scales = flicker_component_parameters(axis)
     components = list(zip(times, scales))
+    walk = np.asarray(axis.bias_random_walk_density)
     if axis.bias_correlation_time is not None:
-        components.append((axis.bias_correlation_time, axis.bias_std))
-    elif axis.bias_std:
-        raise ValueError("unbounded bias requires a different covariance model")
+        components.append((axis.bias_correlation_time, np.asarray(axis.bias_std)))
+    elif np.any(axis.bias_std):
+        walk = np.asarray(axis.bias_std)
     ####
     estimates = []
     for size in CLUSTERS:
         lag = np.abs(np.subtract.outer(np.arange(size), np.arange(size)))
         variance = density(axis) ** 2 / (size * dt)
+        # Sum squared triangular innovation weights of adjacent means.
+        variance += walk**2 * dt * (2 * size**2 + 1) / (6 * size)
         for time, scale in components:
             # Symmetry permits averaging both cross-block directions.
             corr = np.exp(-np.arange(2 * size) * dt / time)

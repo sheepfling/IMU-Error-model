@@ -34,6 +34,7 @@ class CompiledAxisConfig:
     scale_factor: ndarray
     turn_on_bias_std: ndarray
     bias_std: ndarray
+    walk: ndarray | None
     thermal_bias_coefficient: ndarray
     thermal_bias_quadratic_coefficient: ndarray
     thermal_noise_coefficient: ndarray
@@ -55,6 +56,7 @@ def _compile_axis_config_cached(config_json: str) -> CompiledAxisConfig:
         scale_factor=_vector3(config.scale_factor),
         turn_on_bias_std=_vector3(config.turn_on_bias_std),
         bias_std=_vector3(config.bias_std),
+        walk=_vector3(config.bias_random_walk_density) if asarray(config.bias_random_walk_density).any() else None,
         thermal_bias_coefficient=_vector3(config.thermal_bias_coefficient),
         thermal_bias_quadratic_coefficient=_vector3(config.thermal_bias_quadratic_coefficient),
         thermal_noise_coefficient=_vector3(config.thermal_noise_coefficient),

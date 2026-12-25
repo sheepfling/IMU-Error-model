@@ -9,8 +9,9 @@ from zlib import crc32
 
 import numpy as np
 
-from imu_error_model import catalog, load_profile_document_stream
+from imu_error_model import ImuConfig, catalog, load_profile_document_stream
 from examples.catalog_data import simulate
+from examples.catalog_experiments import stochastic_reference
 
 
 def check(path: Path, channel: str | None) -> None:
@@ -32,20 +33,24 @@ def check(path: Path, channel: str | None) -> None:
             str(len({d.identity.family for d in hardware})),
             str(sum(len(d.profiles) for d in hardware)),
         ]
-        assert page.locator(".hero svg").count() == 1
+        page.wait_for_selector(".hero svg")
         assert page.evaluate("echarts.version") == "6.0.0"
         page.locator(".previewChart").evaluate("""e=>echarts.getInstanceByDom(e).dispatchAction(
             {type:'showTip',seriesIndex:0,dataIndex:0})""")
-        page.wait_for_function("""() => Array.from(document.querySelectorAll('.previewChart svg text'))
-            .some(t=>t.textContent.includes('5.00e-4 s'))""")
         preview = page.locator(".previewChart").evaluate("e=>echarts.getInstanceByDom(e).getOption().series")
-        assert len(preview) == 9
-        for analytical, native, median in zip(preview[::3], preview[1::3], preview[2::3], strict=True):
-            assert analytical["data"][-1][0] == 36_000
-            assert native["data"][-1][0] == 0.064
-            assert median["type"] == "scatter" and median["data"][-1][0] >= 10_000
+        traces = {line["name"]: line["data"] for line in preview}
+        assert set(traces) == {"Combined", "Simulation", "White", "Gauss–Markov", "Flicker", "Walk"}
+        for key in ("Combined", "Simulation"):
+            values = [y for x, y in traces[key]]
+            assert traces[key][-1][0] == 1024
+            assert min(values) < min(values[0], values[-1])
         ####
         assert "0.00" not in page.locator(".previewChart svg text").all_text_contents()
+        page.locator("#stochastic-preview summary").click()
+        with page.expect_download() as synthetic:
+            page.get_by_text("Download synthetic IMU config", exact=True).click()
+        ####
+        assert ImuConfig.model_validate_json(synthetic.value.path().read_bytes()).gyroscope == stochastic_reference()
         headers = page.locator(".list thead th")
         for column in [4, 2, 3, 5]:
             header = headers.nth(column)
@@ -218,6 +223,7 @@ def check(path: Path, channel: str | None) -> None:
         page.keyboard.press("Escape")
         page.locator("dialog").wait_for(state="detached")
         page.locator("nav").get_by_text("Methodology").click()
+        page.wait_for_selector("#analysis", state="attached")
         page.locator("#finder").fill("HG5700")
         page.locator("#finder").press("ArrowDown")
         assert page.locator("#suggestions a").first.evaluate("a=>a===document.activeElement")
@@ -260,6 +266,7 @@ def check(path: Path, channel: str | None) -> None:
         page.wait_for_selector(".metric")
         assert page.locator(".metric b").all_text_contents() == ["0.025","0.012","0.006"]
         page.locator("nav").get_by_text("Methodology").click()
+        page.wait_for_selector("#analysis", state="attached")
         page.wait_for_selector(".phase")
         assert page.locator(".phase").count() == 3
         assert page.locator(".phase a").count() == 9

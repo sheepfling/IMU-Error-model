@@ -56,6 +56,10 @@ def readings(cache: Path, oxford: Path | None) -> Iterator[tuple[Path, object]]:
 
 def verify(cache: Path, oxford: Path | None = None) -> None:
     """Check the saved transcription against the available source geometry, before normalization or fitting."""
+    cached = cache / CACHE["part"] / f"{figures.BUCHANAN}.part"
+    if oxford is None and cached.is_file():
+        oxford = cached
+    ####
     pdfs = cache / CACHE["pdf"]
     check_conditions.verify([pdfs])
     register = json.loads(cells.FILE.read_bytes())
@@ -80,7 +84,7 @@ def verify(cache: Path, oxford: Path | None = None) -> None:
         print("Matched", target.name)
     ####
     if oxford is None:
-        print("Skipped Oxford traces and guides. Supply the recorded prefix with --oxford to check them.")
+        print("Skipped Oxford traces and guides. Use python -m research.recovery --prefixes --fetch to check them.")
     ####
     print(
         "Verification covers reproducible extractions. Units, grade assignments and hand readings still need editorial review."

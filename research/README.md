@@ -563,9 +563,12 @@ Filter the source register by `retrieval_exception` for the outstanding cases.
   no confirmed copy, and a DTIC copy could not be checked.
 
 - **One** Oxford thesis capture ends after 46,349,618 bytes. Its digest
-  covers this prefix alone. The [extractor](allan/capture/additional_figures.py)
-  recovers page 31, including Figure 2.5 and the caption, from the original
-  page object in memory. The saved readings identify this limitation.
+  covers this prefix alone. On 26 December the embedded archive replay
+  reproduced Figure 2.5 on PDF page 31 (printed p. 22), including the
+  acceleration traces and fitted guide markers. The [extractor](allan/capture/additional_figures.py)
+  recovers the original page object in memory. Use `verified_prefix_archive`
+  and `prefix_bytes` in the source register to distinguish this result
+  from recovery of a complete publication.
 
 The two [MTi-630 plots](lidar/README.md#xsens-mti-630-consistency-check)
 now have exact replays of the original IILABS images. The repository
@@ -612,11 +615,12 @@ separate backup is available.
 ### Replay the source readings
 
 When reviewing the whole register, use the optional source tools with
-PyMuPDF and Pillow. The second command runs offline, with no changes to
+PyMuPDF and Pillow. The final command runs offline, with no changes to
 the accepted records, pending proposals or website.
 
 ```sh
 python -m research.recovery --local /path/to/downloads --fetch
+python -m research.recovery --prefixes --fetch
 python -m research.allan.capture
 ```
 
@@ -625,8 +629,11 @@ cells, HTML literals, author values, thermal markers and reproducible
 figure extractions against the reviewed readings. It takes calibration,
 units and product assignments from the review. A matching stroke cannot
 verify the interpretation of its label. Check hand readings and source
-conditions separately. To include the Oxford accelerometer traces and
-guides, pass `--oxford FILE`. Only the recorded prefix is checked.
+conditions separately. The optional `--prefixes` command stores verified
+fragments as `.part` files under `artifacts/source-prefixes`. Replay
+checks the Oxford fragment when present and reports a skip otherwise.
+To check a separately obtained Oxford file, pass `--oxford FILE`. Only
+the recorded prefix is checked.
 
 For a single source, use the reader listed in the [manifest](manifest.json).
 For instance, `python -m research.allan.capture.tabulated --sources artifacts`

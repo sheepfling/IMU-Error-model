@@ -184,11 +184,16 @@
     "34620053bc1e7948f5cdc44949fec3a0a65e2eb399416af27584b5ed95a5ed74": {
       "edition": "Buchanan, Oxford thesis (2023), p. 22, Figure 2.5",
       "partial_archive": "https://web.archive.org/web/20261028141756id_/https://ora.ox.ac.uk/objects/uuid:cc933f71-fbac-41a4-8166-04eed1283d80/files/dxd07gt363",
+      "verified_prefix": {
+        "url": "https://web.archive.org/web/20261028141756if_/https://ora.ox.ac.uk/objects/uuid:cc933f71-fbac-41a4-8166-04eed1283d80/files/dxd07gt363",
+        "bytes": 46349618,
+        "checked_on": "2026-12-26"
+      },
       "exception": "Truncated capture, SHA-256 of the 46,349,618-byte response only. Figure 2.5 and caption recovered from the intact page object 860. No complete replay.",
       "archived_landing_pages": {
         "https://web.archive.org/web/20250324034351id_/https://ora.ox.ac.uk/objects/uuid:cc933f71-fbac-41a4-8166-04eed1283d80": "eeea8cb61caa02d607eb35b34a249eb1851093162cd69230cbd4f74b37e3d8e0"
       },
-      "retrieval_note": "The checksum covers the recorded prefix alone. Check the length and digest of the prefix before replay."
+      "retrieval_note": "The raw archive URL returned 404. The embedded replay returned the exact recorded prefix and reproduced the acceleration traces and fitted guide markers in Figure 2.5. The rest of the thesis remains unverified."
     },
     "8821cbb1b0db4b9954830d0ca8644aa1a74b15bc0b49831edceb53a744d65384": {
       "edition": "Yu et al., IPNT 2023, pp. 187–190",

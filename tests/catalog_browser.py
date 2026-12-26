@@ -93,6 +93,8 @@ def check_projections(page: Any, path: Path) -> None:
     assert "100 Hz" in coverage.inner_text() and "200 Hz" in coverage.inner_text()
     assert coverage.locator(".timeRuler").count() == 3
     page.locator(".principal").get_by_text("◆ Separate study", exact=True).wait_for()
+    partial = page.locator("a", has_text="Partial archive · incomplete PDF").first
+    assert "20261028141756if_/" in (partial.get_attribute("href") or "")
     page.goto(root + "hg1700ag58?model")
     assert "ordering suffix" in coverage.inner_text()
     assert "No matched curve" in coverage.inner_text()

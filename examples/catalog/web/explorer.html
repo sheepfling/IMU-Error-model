@@ -507,6 +507,12 @@ const data=devices.flatMap(d=>{
  }
  return d.profiles;
 });
+const partialArchives=new Map();
+for(const r of data){
+ for(const source of r.horizon.ingestion?.sources.documents??[]){
+  if(source.verified_prefix_archive)partialArchives.set(source.sha256,source.verified_prefix_archive);
+ }
+}
 const fmt=n=>n==null?'—':String(+n.toPrecision(5));
 const key=r=>r.offering.device+' / '+r.offering.profile;
 const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -529,6 +535,7 @@ function localPdf(c){
 function reviewedSource(url,digest){
  if(!digest)return null;
  if(sourceCaptures[digest])return {url:sourceCaptures[digest],label:'Reviewed archive'};
+ if(partialArchives.has(digest))return {url:partialArchives.get(digest),label:'Partial archive · incomplete PDF'};
  const edition=editions[url.split('#')[0]];
  if(edition?.sha256===digest&&edition.matching_capture){
   return {url:edition.matching_capture.split('#')[0],label:'Archive with matching pages'};

@@ -275,6 +275,10 @@ def test_recovery_distinguishes_complete_and_partial_sources(reviewed: ingestion
         r.sha256 for path in captures.DATA.glob("*.json") for r in captures.book(path).records if r.extent == "prefix"
     }
     assert {d["sha256"] for d in docs} - plan.keys() == partial
+    (oxford,) = [d for d in docs if d["verified_prefix_archive"]]
+    assert oxford["sha256"] in partial and oxford["prefix_bytes"] == 46_349_618
+    assert "20261028141756if_/" in oxford["verified_prefix_archive"]
+    assert not oxford["exact_archives"] and oxford["retrieval_exception"]
     assert not set(plan).intersection(partial)
     assert plan.keys() > recovery.routes(docs, "hg1930ca50").keys()
     for d in docs:
@@ -284,6 +288,35 @@ def test_recovery_distinguishes_complete_and_partial_sources(reviewed: ingestion
             assert not d["rendered_matches"] or d["rendered_matches"] not in urls
             assert d["search_only"] not in urls
         ####
+    ####
+####
+
+
+def test_partial_backup_cannot_enter_the_complete_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    payload = b"%PDF-1.5 truncated example"
+    digest = sha256(payload).hexdigest()
+    source = "https://web.archive.org/web/20261201010000if_/https://example.org/thesis.pdf"
+    incomplete = dict(sha256=digest, verified_prefix_archive=source, prefix_bytes=len(payload))
+    monkeypatch.setattr(ledger, "source_rows", lambda _: [incomplete])
+    monkeypatch.chdir(tmp_path)
+    seen = []
+
+    def fake_retrieve(key, urls, label, *, prefix_bytes):
+        assert prefix_bytes == len(payload)
+        seen.append((key, urls))
+        return payload
+    ####
+
+
+    monkeypatch.setattr(recovery, "retrieve", fake_retrieve)
+    assert recovery.main(["--prefixes", "--fetch"]) == 0
+    assert recovery.main(["--prefixes", "--fetch"]) == 0
+    assert seen == [(digest, (source,))]
+    root = tmp_path / "artifacts"
+    assert (root / "source-prefixes" / f"{digest}.part").read_bytes() == payload
+    assert not (root / "source-pdfs").exists()
+    with pytest.raises(ValueError, match="Expected a prefix"):
+        recovery.cache_copy(root, digest, payload, prefix_bytes=len(payload) + 1)
     ####
 ####
 
@@ -325,6 +358,18 @@ def test_recover_local_edition_for_digest_and_named_extractors(tmp_path: Path, m
 
 def test_follow_only_registered_attachment_and_require_matching_bytes() -> None:
     pdf = b"original PDF"
+    prefix = pdf[:6]
+    key = sha256(prefix).hexdigest()
+
+    def longer(url, timeout):
+        return BytesIO(pdf)
+    ####
+
+    url = "https://example.org/thesis.pdf"
+    assert recovery.retrieve(key, [url], "prefix", opener=longer, prefix_bytes=len(prefix)) == prefix
+    with pytest.raises(ValueError, match="No matching source"):
+        recovery.retrieve(key, [url], "document", opener=longer)
+    ####
     url = "https://example.org/paper?edition=3&file=2"
     landing = "https://example.org/publication"
     seen = []

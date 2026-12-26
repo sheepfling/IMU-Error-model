@@ -414,6 +414,9 @@ def source_rows(ledger: EvidenceLedger) -> list[dict]:
         source = ledger.source(url, digest)
         receipt = recovery.get(digest, {})
         exception = receipt.get("exception")
+        prefix = receipt.get("verified_prefix", {})
+        if prefix and (not exception or not prefix["url"].endswith("/" + url) or prefix["bytes"] <= 0):
+            raise ValueError(f"Invalid partial source record for {url}")
         if bool(source.captures or source.rendered_matches) == bool(exception):
             raise ValueError(f"Expected a verified archive or a documented retrieval exception for {url}")
         rows.append(
@@ -429,6 +432,8 @@ def source_rows(ledger: EvidenceLedger) -> list[dict]:
                 alternate_live=receipt.get("alternate_live"),
                 retrieval_exception=exception,
                 archived_landing_pages=" | ".join(receipt.get("archived_landing_pages", {})),
+                verified_prefix_archive=prefix.get("url"),
+                prefix_bytes=prefix.get("bytes"),
             )
         )
     return rows
@@ -488,12 +493,22 @@ def checked_inputs(*, refit: bool = False) -> CheckedInputs:
     compare(digests(), saved.inputs, "source digests")
     documents = source_rows(saved)
     registered = {row["sha256"] for row in documents}
+    prefixes = {r["sha256"]: r["prefix_bytes"] for r in documents if r["verified_prefix_archive"]}
+    observed_prefixes = set()
     observations = 0
     for path in sorted(captures.DATA.glob("*.json")):
-        for row in captures.book(path).records:
+        book = captures.book(path)
+        for row in book.records:
             if row.sha256 not in registered or any(name not in catalog for name in row.devices):
                 raise ValueError(f"Unlinked observation in {path.name} at {row.key}")
+            if row.extent == "prefix" and row.sha256 in prefixes:
+                length = book.context.get("source_prefix_bytes", book.context.get("size_bytes"))
+                if length != prefixes[row.sha256]:
+                    raise ValueError(f"Partial archive length differs from {path.name}")
+                observed_prefixes.add(row.sha256)
             observations += 1
+    if prefixes.keys() != observed_prefixes:
+        raise ValueError("A partial archive must be linked to a recorded document prefix")
 
     register = read(cells.FILE)
     web = cells.web_locations(register)

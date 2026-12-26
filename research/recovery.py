@@ -14,7 +14,13 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener
 from imu_error_model.qualification import load_ledger
 from . import captures
 
-CACHE = {"pdf": "source-pdfs", "png": "source-images", "html": "source-pages", "txt": "source-files"}
+CACHE = {
+    "pdf": "source-pdfs",
+    "png": "source-images",
+    "html": "source-pages",
+    "txt": "source-files",
+    "part": "source-prefixes",
+}
 
 
 def verified_path(filename: Path, digest: str) -> Path:
@@ -35,12 +41,17 @@ def verified_path(filename: Path, digest: str) -> Path:
 ####
 
 
-def cache_copy(root: Path, digest: str, data: bytes) -> Path:
-    """Publish a complete, verified download under its content hash without replacing any other edition."""
+def cache_copy(root: Path, digest: str, data: bytes, *, prefix_bytes: int | None = None) -> Path:
+    """Cache only matching bytes, keeping partial responses outside the complete document directories."""
     if sha256(data).hexdigest() != digest:
         raise ValueError(f"Source bytes do not match SHA-256 {digest}")
     ####
-    if b"%PDF-" in data[:1024]:
+    if prefix_bytes is not None:
+        if len(data) != prefix_bytes:
+            raise ValueError(f"Expected a prefix of {prefix_bytes} bytes for {digest}")
+        ####
+        kind = "part"
+    elif b"%PDF-" in data[:1024]:
         kind = "pdf"
     elif data.startswith(b"\x89PNG"):
         kind = "png"
@@ -74,6 +85,7 @@ def retrieve(
     label: str,
     *,
     opener: Callable[..., BinaryIO] | None = None,
+    prefix_bytes: int | None = None,
 ) -> bytes:
     """Accept only exact bytes. Never return a changed edition, calendar or landing page as a substitute."""
     failures = []
@@ -85,14 +97,14 @@ def retrieve(
         ####
         try:
             with session(url, timeout=60) as response:
-                data = response.read()
+                data = response.read() if prefix_bytes is None else response.read(prefix_bytes)
             ####
-            if sha256(data).hexdigest() == digest:
+            if (prefix_bytes is None or len(data) == prefix_bytes) and sha256(data).hexdigest() == digest:
                 return data
             ####
             # Some public proceedings require opening the meeting page before its attachment.
             # Follow only an already registered link on the same origin, with ephemeral cookies.
-            if b"<html" in data[:4096].lower() and attempted:
+            if prefix_bytes is None and b"<html" in data[:4096].lower() and attempted:
                 page = unescape(data.decode("utf-8", errors="replace"))
                 for link in attempted:
                     if urlsplit(link)[:2] == urlsplit(url)[:2] and link in page:
@@ -171,6 +183,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", help="limit to an exact device ID in the source register")
+    parser.add_argument(
+        "--prefixes", action="store_true", help="check recorded partial responses separately, excluding full documents"
+    )
     parser.add_argument("--local", type=Path, nargs="+", default=[], help="additional directories to check by digest")
     parser.add_argument(
         "--cache-local",
@@ -180,23 +195,34 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--fetch",
         action="store_true",
-        help="fill the cache from local matches first, then retrieve missing complete sources",
+        help="fill the selected cache from local matches first, then retrieve missing sources",
     )
     args = parser.parse_args(argv)
     documents = source_rows(load_ledger())
-    targets = routes(documents, args.device)
+    prefixes = {
+        row["sha256"]: row
+        for row in documents
+        if row["verified_prefix_archive"]
+        and (args.device is None or args.device in row["devices_or_editions"].split(" | "))
+    }
+    if args.prefixes:
+        targets = {digest: (doc["verified_prefix_archive"],) for digest, doc in prefixes.items()}
+    else:
+        targets = routes(documents, args.device)
+    ####
     if not targets:
-        parser.error("No pinned complete sources for this ID. See python -m research --csv sources.")
+        parser.error("No matching pinned sources. See python -m research --csv sources.")
     ####
     root = Path("artifacts")
-    folders = {kind: root / name for kind, name in CACHE.items()}
-    found = local_files([*folders.values(), *args.local], set(targets))
+    folders = [root / name for kind, name in CACHE.items() if (kind == "part") == args.prefixes]
+    found = local_files([*folders, *args.local], set(targets))
     for digest, urls in targets.items():
         source = found.get(digest)
         if (source is not None and args.cache_local) or args.fetch:
             try:
-                data = source.read_bytes() if source is not None else retrieve(digest, urls, digest)
-                found[digest] = cache_copy(root, digest, data)
+                size = prefixes[digest]["prefix_bytes"] if args.prefixes else None
+                data = source.read_bytes() if source is not None else retrieve(digest, urls, digest, prefix_bytes=size)
+                found[digest] = cache_copy(root, digest, data, prefix_bytes=size)
             except ValueError as exc:
                 found.pop(digest, None)
                 print(exc)
@@ -205,7 +231,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         ####
         print(digest, found.get(digest, "Missing"), urls[0])
     ####
-    print(f"{len(found)} of {len(targets)} complete sources matched locally. Partial captures are excluded.")
+    if args.prefixes:
+        print(f"{len(found)} of {len(targets)} recorded prefixes matched locally. Only these bytes are verified.")
+    else:
+        print(f"{len(found)} of {len(targets)} complete sources matched locally. Partial captures are excluded.")
+    ####
     return int(len(found) != len(targets))
 ####
 

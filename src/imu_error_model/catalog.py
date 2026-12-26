@@ -619,12 +619,17 @@ def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: 
         return AngleEstimate(unit=AngleUnit.RADIAN, distribution=Fixed(value=axis.misalignment_std), evidence=estimate)
     ####
 
+    def distribution(value: float, evidence: Evidence) -> Fixed | Unknown:
+        """Unassessed inputs stay in the baseline without becoming physical estimates."""
+        return Unknown() if evidence.kind == EvidenceKind.UNKNOWN else Fixed(value=value)
+    ####
+
     def accel(value: float, evidence: Evidence = estimate) -> AccelerationEstimate:
-        return AccelerationEstimate(unit=AccelerationUnit.SI, distribution=Fixed(value=value), evidence=evidence)
+        return AccelerationEstimate(unit=AccelerationUnit.SI, distribution=distribution(value, evidence), evidence=evidence)
     ####
 
     def gyro(value: float, evidence: Evidence = estimate) -> AngularRateEstimate:
-        return AngularRateEstimate(unit=AngularRateUnit.SI, distribution=Fixed(value=value), evidence=evidence)
+        return AngularRateEstimate(unit=AngularRateUnit.SI, distribution=distribution(value, evidence), evidence=evidence)
     ####
 
     result = Characterization(
@@ -633,7 +638,7 @@ def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: 
         accelerometer=AccelerometerCharacterization(
             thermal=ThermalParameters.from_axis(a, missing if envelope or isolated_noise else estimate),
             white_noise_density=envelope.accel_noise if envelope else AccelerationNoiseEstimate(
-                unit=AccelerationNoiseUnit.SI, distribution=Fixed(value=a.white_noise_density)
+                unit=AccelerationNoiseUnit.SI, distribution=distribution(a.white_noise_density, noise)
                 if a.noise_covariance is None else Unknown(), evidence=noise if a.noise_covariance is None else missing),
             turn_on_bias_std=envelope.accel_start if envelope else (
                 accel(a.turn_on_bias_std) if not isolated_noise and isinstance(a.turn_on_bias_std, float) else None),
@@ -648,7 +653,7 @@ def characterize(profile: LoadedProfile, envelope: FamilyEnvelope | None, spec: 
         gyroscope=GyroscopeCharacterization(
             thermal=ThermalParameters.from_axis(g, missing if envelope or isolated_noise else estimate),
             white_noise_density=envelope.gyro_noise if envelope else AngularRateNoiseEstimate(
-                unit=AngularRateNoiseUnit.SI, distribution=Fixed(value=g.white_noise_density)
+                unit=AngularRateNoiseUnit.SI, distribution=distribution(g.white_noise_density, noise)
                 if g.noise_covariance is None else Unknown(), evidence=noise if g.noise_covariance is None else missing),
             turn_on_bias_std=envelope.gyro_start if envelope else (
                 gyro(g.turn_on_bias_std) if not isolated_noise and isinstance(g.turn_on_bias_std, float) else None),

@@ -6,13 +6,60 @@ from pathlib import Path
 from shutil import copytree
 import sys
 
+import numpy as np
 import pytest
+import yaml
 
 from examples.catalog_explorer import coverage_matrix, entries
-from imu_error_model import Catalog, catalog, load_profile_document_stream
+from examples.qualify_catalog import density
+from imu_error_model import Catalog, Unknown, catalog, load_profile_document_stream
 from imu_error_model.plugins import installed_plugins, load_package, load_plugin, validate_catalog
 
 PACKAGE = Path(__file__).resolve().parents[1] / "examples/catalog_plugin/lab_imu"
+
+
+def test_optional_evidence_retains_configured_baseline(tmp_path: Path) -> None:
+    root = copytree(PACKAGE, tmp_path / "data")
+    manifest = root / "catalog.yaml"
+    manifest.write_text(manifest.read_text().replace("        noise_evidence: assumed\n", ""))
+    white = root / "white.yaml"
+    white.write_text(white.read_text().replace("apply_clipping: false", "measurement_range: 25"))
+    index = Catalog(load_package(root))
+    validate_catalog(index, website=True)
+    device = index["lab_demo"]
+    configuration = device.resolve().config
+    assert configuration.gyroscope.white_noise_density == 0.0001
+    assert configuration.accelerometer.white_noise_density == 0.001
+    assert configuration.accelerometer.measurement_range == configuration.gyroscope.measurement_range == 25
+    model = device.default_characterization
+    assert model.nominal() == configuration and not device.supports_sampling
+    for channel in (model.accelerometer, model.gyroscope):
+        for parameter in (channel.white_noise_density, channel.measurement_range):
+            assert parameter is not None and isinstance(parameter.distribution, Unknown)
+            assert parameter.nominal is None and parameter.evidence.kind == "unknown"
+        ####
+    ####
+    assert device.offerings[0].noise_evidence == "unknown"
+    assert entries(index=index)[0].document.gyroscope == configuration.gyroscope
+####
+
+
+def test_correlated_profile_preserves_covariance_in_offline_plots(tmp_path: Path) -> None:
+    root = copytree(PACKAGE, tmp_path / "data")
+    white = root / "white.yaml"
+    source = yaml.safe_load(white.read_text())
+    matrix = np.array([[1, -1, 0], [-1, 4, 1], [0, 1, 9]]) * 1e-8
+    source["gyroscope"] = {"noise_covariance": matrix.tolist(), "apply_clipping": False}
+    white.write_text(yaml.safe_dump(source))
+    index = Catalog(load_package(root))
+    validate_catalog(index, website=True)
+    row = entries(index=index, samples=2048)[0]
+    np.testing.assert_allclose(density(row.document.gyroscope), [1e-4, 2e-4, 3e-4])
+    np.testing.assert_array_equal(row.covariance["gyroscope"], matrix)
+    np.testing.assert_array_equal(row.document.gyroscope.noise_covariance, matrix)
+    assert row.native_y and row.preview_y
+    np.testing.assert_allclose(row.preview_y, np.rad2deg(1e-4) / np.sqrt(row.preview_x))
+####
 
 
 def test_package_isolation_and_offline_exports() -> None:

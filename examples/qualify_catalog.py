@@ -98,12 +98,11 @@ class Run(BaseModel):
 
 
 def density(axis: AxisConfig) -> np.ndarray:
+    """Return marginal XYZ densities in SI. Cross-axis terms remain in the simulated covariance."""
     if axis.noise_covariance is None:
         return np.full(3, axis.white_noise_density)
     ####
-    matrix = np.asarray(axis.noise_covariance)
-    np.testing.assert_array_equal(matrix, np.diag(np.diag(matrix)))
-    return np.sqrt(np.diag(matrix))
+    return np.sqrt(np.maximum(np.diag(axis.noise_covariance), 0.0))
 ####
 
 

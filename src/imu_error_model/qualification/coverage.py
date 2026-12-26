@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from ..devices import Catalog, catalog
+from ..catalogs import Catalog, catalog
 from .ledger import ChannelEvidence, load_evidence
 from .scenarios import run_scenario, stress_case
 

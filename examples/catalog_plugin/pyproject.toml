@@ -11,5 +11,8 @@ dependencies = ["imu-error-model"]
 [project.entry-points."imu_error_model.providers.v1"]
 lab = "lab_imu:provider"
 
+[project.entry-points."imu_error_model.models.v1"]
+lab_ideal = "lab_imu.noiseless:NoiselessModel"
+
 [tool.setuptools.package-data]
 lab_imu = ["*.yaml"]

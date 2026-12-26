@@ -19,7 +19,7 @@ from pydantic import ValidationError
 
 from imu_error_model import Catalog, DeviceKind, DeviceIdentity, LoadedProfile, Parameter, ProfileOffering, ProfileSource, PublishedPerformance, ScenarioParameter, SourceRole, catalog
 from imu_error_model.config import AxisConfig, ImuConfig, ProfileDocument
-from imu_error_model.presentation import DevicePresentation
+from imu_error_model.catalogs import DevicePresentation
 from imu_error_model.plugins import validate_catalog
 from imu_error_model.quantities import Specification
 from imu_error_model.qualification import ProfileScope, figure_comparison, horizon_evidence, load_ledger, model_coverage, profile_scope, repeated_studies, resolve_for_horizon, run_scenario, short_noise_case, stress_case

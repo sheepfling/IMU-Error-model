@@ -38,7 +38,7 @@ from .usage import (
     operating_conditions,
     profile_scope,
 )
-from ..devices import Catalog, catalog
+from ..catalogs import Catalog, catalog
 from ..profiles import LoadedProfile, load_profile_document_stream
 
 __all__ = [

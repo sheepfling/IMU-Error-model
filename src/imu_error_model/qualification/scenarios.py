@@ -12,7 +12,7 @@ from pydantic import NonNegativeFloat, PositiveFloat, TypeAdapter, model_validat
 
 from ..config import AxisConfig, ProfileDocument
 from .comparison import LOG_TOLERANCE
-from ..devices import Catalog, catalog
+from ..catalogs import Catalog, catalog
 from .ledger import Digest, Record, Sensor, load_ledger
 
 XYZ = tuple[float, float, float]

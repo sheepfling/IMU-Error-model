@@ -1,5 +1,6 @@
 """Composable stochastic and parametric error models for IMU increments."""
 
+# Load the compatibility module before binding the public catalog instance.
 from .catalog import CalibrationPerformance, PerformanceCondition, PerformanceTable, ReportedPerformance
 from .catalog import PackageSpecification, SpecificationSource, PublishedPerformance, CatalogManifest, FamilyEnvelope, ScenarioParameter, profile_families, profile_scenario, scenario_parameters
 from .characterization import (
@@ -11,11 +12,11 @@ from .characterization import (
 from .checkpoint import ImuModelCheckpoint
 from .checkpoint_codecs import CheckpointCodecProtocol, PydanticJsonCheckpointCodec
 from .config import DEFAULT_REFERENCE_TEMPERATURE_C, AxisCalibration, AxisConfig, ImuConfig, ProfileMetadata, ProfileSource, SourceRole
-from .discovery import (
+from .catalogs.discovery import (
     Company, CompanyLink, CompanyRole, DeviceKind, DeviceRelationship, PartNumber, Product, RelationshipKind,
     SensorTechnology,
 )
-from .devices import (
+from .catalogs.devices import (
     Manufacturer,
     DeviceIdentity, HardwareSpecification, OperatingMode, Capabilities, ImuFamily, ProfileOffering,
     Catalog,

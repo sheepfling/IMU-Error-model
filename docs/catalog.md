@@ -4,6 +4,15 @@ Install the checkout with `python -m pip install -e .`. Catalog entries
 are indexed when first used. Importing the package and measuring an IMU
 require no catalog lookup.
 
+The measurement contract lives in `imu_error_model.interfaces` and its
+standard implementation in `imu_error_model.model`. The
+`imu_error_model.catalogs` package groups device discovery, specifications
+and presentation. Use `from imu_error_model import catalog` for the
+ready-to-query index. The plural package name keeps that object distinct
+from its implementation. The [provider](#install-a-trusted-provider) and
+[measurement factory](#install-a-measurement-model) entry points in
+`imu_error_model.plugins` are both opt-in.
+
 ```python
 from numpy.random import default_rng
 from imu_error_model import catalog
@@ -800,31 +809,74 @@ Import `Estimate` from `imu_error_model`. The returned device is independent
 of the shared catalog. Supply the correct hardware identity and provenance
 in your document. Duplicate and reserved names are rejected.
 
-To publish multiple devices to a consumer, implement `devices()`. The
-following provider can run from the repository root.
+To publish already validated Python objects, return a `ProfileProvider`
+or implement `ImuProfileProviderProtocol.devices()`. Each device holds
+named estimates with a `LoadedProfile` for the standard `ImuModel`.
+No YAML file or filesystem lookup is required by this interface.
+The same provider can be passed directly to `catalog.with_provider` or
+returned from an installed `imu_error_model.providers.v1` factory.
 
 ```python
-from imu_error_model import Device, Estimate, catalog, load_noiseless_profile
-from imu_error_model.testing import verify_imu_model
-from examples.noiseless_model import NoiselessModel
+from imu_error_model import Device, Estimate, LoadedProfile, catalog, load_noiseless_profile
+from imu_error_model.plugins import ProfileProvider, validate_catalog
 
-class Lab:
-    def devices(self):
-        reference = Estimate(load_noiseless_profile(), "Independent trajectory implementation")
-        yield Device("lab_reference", {"nominal": reference},
-                     factory=lambda config, rng: NoiselessModel())
 
-local = catalog.with_provider(Lab())
-verify_imu_model(local["lab_reference"].create)
-assert local.manufacturers() == catalog.manufacturers()
+def profiles(loaded: LoadedProfile) -> ProfileProvider:
+    estimate = Estimate(loaded, "Zero-error reference")
+    return ProfileProvider([Device("lab_reference", {"nominal": estimate})])
+
+
+local = catalog.with_provider(profiles(load_noiseless_profile()))
+validate_catalog(local, website=True)
 assert "lab_reference" not in catalog
 ```
 
-A factory receives an `ImuConfig` and an optional NumPy generator and
-returns an [ImuModelProtocol implementation](measurement-v1.md). This
-example accepts only an ideal estimate. A configurable backend must honor
-the selected configuration. Providers are explicit and execute Python code.
-Use `Catalog(Lab())` for a standalone index. Name collisions fail on lookup.
+File packages adapt to this same interface. Missing evidence retains the
+configured baseline while leaving the corresponding physical estimate
+unknown. For correlated noise the chart uses each marginal density and
+keeps the full covariance in both simulation and export.
+
+### Install a measurement model
+
+Use the second entry point for a model with its own state, integration
+or configuration. The factory supplies a fresh
+[measurement contract](measurement-v1.md) implementation. It needs no
+catalog identity, `ImuConfig` or source metadata. The
+[example package](../examples/catalog_plugin/pyproject.toml) registers
+both contracts.
+
+```toml
+[project.entry-points."imu_error_model.models.v1"]
+lab_ideal = "lab_imu.noiseless:NoiselessModel"
+```
+
+```sh
+python -m pip install ./examples/catalog_plugin
+python -m imu_error_model.plugins list --models
+python -m imu_error_model.plugins validate --model lab_ideal
+```
+
+```python
+from imu_error_model.plugins import load_model_plugin
+from imu_error_model.testing import verify_imu_model
+
+model = load_model_plugin("lab_ideal")
+verify_imu_model(lambda: load_model_plugin("lab_ideal"))
+```
+
+Call `load_model_plugin(name, rng=generator)` for a factory that accepts
+a NumPy generator. Without `rng` the factory takes no arguments. Only
+load trusted entry points. Listing names executes no provider code.
+The CLI probes the initial measurement, a later interval and reset on a
+disposable instance. The full noiseless check above additionally tests
+the expected numerical increments. A model can implement the contract
+without any analytical Allan prediction. It stays outside standard
+profile charts and hardware counts.
+
+Existing Python callers can still use `Device.factory` for a backend
+that accepts a standard configuration and an optional generator. Keep
+that adapter in a local `Catalog`. Installed profile providers and the
+offline builder require the standard factory.
 
 `ImuProfileProviderProtocol`, `ImuModelDescriptorProtocol`,
 `ImuParameterDescriptorProtocol`, `ImuModelFactoryProtocol` and

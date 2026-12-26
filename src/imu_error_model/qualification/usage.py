@@ -8,7 +8,7 @@ from math import degrees, radians, sqrt
 
 import numpy as np
 
-from ..devices import Catalog, Device, ProfileOffering, catalog
+from ..catalogs import Catalog, Device, ProfileOffering, catalog
 from ..config import AxisConfig
 
 

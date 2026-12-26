@@ -10,7 +10,7 @@ from typing import Annotated, Literal, Self, TYPE_CHECKING
 from pydantic import BaseModel, ConfigDict, Field, NonNegativeFloat, PositiveFloat, model_validator
 
 from ..config import ProfileSource
-from ..devices import Catalog, catalog
+from ..catalogs import Catalog, catalog
 from .comparison import FigureComparison, RepeatedStudy
 from .usage import ProfileScope, profile_scope
 

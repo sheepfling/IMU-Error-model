@@ -153,6 +153,15 @@ share samples and cannot be counted as independent observations.
 
 ## Extension contract
 
+Choose the extension point by what the provider supplies.
+
+| Input | Contract | Use |
+|---|---|---|
+| Validated profiles for the standard `ImuModel` | [`imu_error_model.providers.v1`](docs/catalog.md#install-a-trusted-provider) | Discover devices, generate plots, export configurations |
+| An independent measurement implementation | [`imu_error_model.models.v1`](docs/catalog.md#install-a-measurement-model) | Create a stateful model that consumes truth and reports IMU increments |
+
+Neither entry point is required to use `ImuModel` directly.
+
 Alternate implementations satisfy `ImuModelProtocol` through structural typing.
 They implement `reset()` and the following signature.
 

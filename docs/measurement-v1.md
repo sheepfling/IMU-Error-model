@@ -9,8 +9,10 @@ is required. Checkpointing and thermal customization are optional.
 ## Run the checks
 
 From the repository root with the package installed, run
-`python examples/noiseless_model.py`. The [example](../examples/noiseless_model.py)
-keeps one previous state and computes its own rotation vector.
+`python examples/noiseless_model.py`. The [example](../examples/catalog_plugin/lab_imu/noiseless.py)
+keeps one previous state and computes its own rotation vector. This is
+also the [standalone measurement plugin](catalog.md#install-a-measurement-model)
+in the example distribution.
 For a third-party backend, pass a zero-argument factory that creates a
 fresh instance with errors disabled and unit output multipliers.
 

@@ -33,6 +33,7 @@ COMPANIONS = (
     "examples/catalog_experiments.py",
     "examples/catalog_plugin/pyproject.toml",
     "examples/catalog_plugin/lab_imu/__init__.py",
+    "examples/catalog_plugin/lab_imu/noiseless.py",
     "examples/catalog_plugin/lab_imu/catalog.yaml",
     "examples/catalog_plugin/lab_imu/diffusion.yaml",
     "examples/catalog_plugin/lab_imu/white.yaml",

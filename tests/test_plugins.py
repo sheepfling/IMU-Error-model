@@ -12,10 +12,29 @@ import yaml
 
 from examples.catalog_explorer import coverage_matrix, entries
 from examples.qualify_catalog import density
-from imu_error_model import Catalog, Unknown, catalog, load_profile_document_stream
-from imu_error_model.plugins import installed_plugins, load_package, load_plugin, validate_catalog
+from imu_error_model import (
+    Catalog, Company, Device, Estimate, Unknown, catalog, load_noiseless_profile, load_profile_document_stream,
+)
+from imu_error_model.plugins import (
+    ProfileProvider, installed_model_plugins, installed_plugins, load_model_plugin, load_package, load_plugin,
+    validate_catalog, validate_model_plugin,
+)
+from imu_error_model.testing import verify_imu_model
 
 PACKAGE = Path(__file__).resolve().parents[1] / "examples/catalog_plugin/lab_imu"
+
+
+def test_imports_keep_the_default_catalog_distinct_from_its_modules() -> None:
+    import imu_error_model.catalogs.devices as devices
+    from imu_error_model import catalog as default_index
+    from imu_error_model.catalog import packaged_manifest
+    from imu_error_model.catalogs import specifications
+    from imu_error_model.devices import Device as original_device
+
+    assert devices.catalog is default_index is catalog
+    assert packaged_manifest is specifications.packaged_manifest
+    assert original_device is Device is devices.Device
+####
 
 
 def test_optional_evidence_retains_configured_baseline(tmp_path: Path) -> None:
@@ -136,25 +155,98 @@ def test_reject_inconsistent_profile(tmp_path: Path) -> None:
 ####
 
 
+def test_standard_provider_accepts_loaded_objects() -> None:
+    profile = load_noiseless_profile()
+    device = Device("lab_reference", {"nominal": Estimate(profile, "Zero-error reference")})
+    company = Company(name="Example manufacturer", aliases=("EM",))
+    provider = ProfileProvider(iter([device]), companies=[company])
+    index = Catalog(provider)
+    validate_catalog(index, website=True)
+    assert provider.devices() == (device,) and provider.companies == (company,)
+    assert company.name in index.companies()
+    assert index["lab_reference"].resolve().config == profile.config
+    assert "lab_reference" not in catalog
+    with pytest.raises(TypeError, match="models.v1"):
+        ProfileProvider([replace(device, factory=lambda config, rng: device.factory(config, rng))])
+    ####
+####
+
+
 def test_installed_plugin_is_opt_in(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     info = tmp_path / "imu_lab-1.dist-info"
     info.mkdir()
     (info / "METADATA").write_text("Name: imu-lab\nVersion: 1\n")
     (info / "entry_points.txt").write_text(
         "[imu_error_model.providers.v1]\nfixture_lab = lab_imu:provider\nbroken_lab = lab_imu:Path\n"
+        "[imu_error_model.models.v1]\nfixture_lab = lab_imu.noiseless:NoiselessModel\n"
+        "fixture_wrong = lab_imu:provider\n"
     )
     monkeypatch.syspath_prepend(str(tmp_path))
     monkeypatch.syspath_prepend(str(PACKAGE.parent))
     monkeypatch.delitem(sys.modules, "lab_imu", raising=False)
+    monkeypatch.delitem(sys.modules, "lab_imu.noiseless", raising=False)
     assert "fixture_lab" in installed_plugins()
+    assert "fixture_lab" in installed_model_plugins()
+    assert "fixture_wrong" not in installed_plugins()
     assert "lab_imu" not in sys.modules
     extended = catalog.with_plugins("fixture_lab")
     assert extended["lab_demo"].offerings == catalog.with_package(PACKAGE)["lab_demo"].offerings
+    assert "lab_imu.noiseless" not in sys.modules
+    first = load_model_plugin("fixture_lab")
+    assert load_model_plugin("fixture_lab") is not first
+    verify_imu_model(lambda: load_model_plugin("fixture_lab"))
+    validate_model_plugin("fixture_lab")
+    with pytest.raises(TypeError, match="ImuModelProtocol"):
+        load_model_plugin("fixture_wrong")
+    ####
+    with pytest.raises(TypeError, match="rng"):
+        load_model_plugin("fixture_lab", rng=np.random.default_rng(3))
+    ####
+    with pytest.raises(ValueError, match="found 0"):
+        load_model_plugin("broken_lab")
+    ####
     with pytest.raises(ValueError, match="found 0"):
         load_plugin("missing_example_provider")
     ####
     with pytest.raises(TypeError, match="devices"):
         load_plugin("broken_lab")
+    ####
+####
+
+
+def test_model_dispatch_and_protocol_checks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("one", "two"):
+        info = tmp_path / f"{name}-1.dist-info"
+        info.mkdir()
+        (info / "METADATA").write_text(f"Name: {name}\nVersion: 1\n")
+        (info / "entry_points.txt").write_text(
+            "[imu_error_model.models.v1]\nduplicate_lab = model_fixture:seeded\n"
+            f"fixture_{name} = model_fixture:{'seeded' if name == 'one' else 'Invalid'}\n"
+        )
+    ####
+    (tmp_path / "model_fixture.py").write_text(
+        "from lab_imu.noiseless import NoiselessModel\n"
+        "from imu_error_model import ImuOutput\n"
+        "from numpy import zeros\n"
+        "def seeded(*, rng):\n"
+        "    model = NoiselessModel()\n"
+        "    model.rng = rng\n"
+        "    return model\n"
+        "class Invalid(NoiselessModel):\n"
+        "    def measure(self, **kw):\n"
+        "        return ImuOutput(zeros(2), zeros(3), 0, 0, None)\n"
+    )
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.syspath_prepend(str(PACKAGE.parent))
+    monkeypatch.delitem(sys.modules, "model_fixture", raising=False)
+    with pytest.raises(ValueError, match="found 2"):
+        load_model_plugin("duplicate_lab")
+    ####
+    assert "model_fixture" not in sys.modules
+    rng = np.random.default_rng(42)
+    assert getattr(load_model_plugin("fixture_one", rng=rng), "rng") is rng
+    with pytest.raises(ValueError, match="three-component"):
+        validate_model_plugin("fixture_two")
     ####
 ####
 

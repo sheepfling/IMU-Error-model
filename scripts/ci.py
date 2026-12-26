@@ -23,6 +23,7 @@ RESEARCH_CHECKS = (
     "research/ingestion.py",
     "research/intake.py",
     "research/stages.py",
+    "research/acceptance.py",
     "research/contracts.py",
     "research/bundle.py",
     "research/units.py",

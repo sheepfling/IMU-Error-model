@@ -34,7 +34,7 @@ from imu_error_model.qualification import (
 )
 from research.allan.capture import cells, simulation_sources
 from research.allan.validation import qualification
-from research.allan.models.fit import HERE, Figure, Fit, PulseFigure
+from research.allan.models.fit import HERE, Fit, frozen_figures
 from research import benchmarks
 from research.records import Stage, decode, manifest
 from research.allan.models.growth import MODELS, assess, components
@@ -112,9 +112,7 @@ def archive_captures():
 def load_fit_inputs():
     """Validate both source schemas. Preserve the original grid before later checks."""
     sources = captures.read(HERE / "data/clips.json")["sources"]
-    figures = TypeAdapter(list[Figure | PulseFigure]).validate_python(
-        figure_paths.points() + captures.read(HERE / "data/pulse_points.json")
-    )
+    figures = frozen_figures()
     result = {}
     for f in figures:
         if f.sha256 not in sources or f.sensor not in FIELDS:
@@ -545,6 +543,7 @@ def checked_inputs(*, refit: bool = False) -> CheckedInputs:
     manifest().check_files()
     saved = load_ledger(LEDGER)
     compare(digests(), saved.inputs, "source digests")
+    compare(figure_paths.points(), figure_paths.frozen_points(), "ADIS digitization")
     documents = source_rows(saved)
     observations = check_observations(documents, sorted(captures.DATA.glob("*.json")), set(catalog))
     register = read(cells.FILE)

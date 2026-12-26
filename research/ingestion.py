@@ -198,8 +198,8 @@ def _compile(
 ####
 
 
-def review(*, refit: bool = False) -> Review:
-    """Check all built-ins, including alternatives, before the first output is written."""
+def candidate_review(*, refit: bool = False) -> Review:
+    """Run the scientific checks on a candidate. Publication also requires accepted dependencies."""
     groups = families()
     checked = ledger.checked_inputs(refit=refit)
     editions = tuple(Edition.model_validate(doc) for doc in checked.documents)
@@ -232,4 +232,14 @@ def review(*, refit: bool = False) -> Review:
         raise ValueError("Review and advertised configurations differ")
     ####
     return Review(checked.ledger, checked.documents, checked.observations, groups, inputs, profiles)
+####
+
+
+def review(*, refit: bool = False) -> Review:
+    """Require both scientific consistency and the reviewed intake snapshot before publication."""
+    from .acceptance import verify
+
+    checked = candidate_review(refit=refit)
+    verify(checked)
+    return checked
 ####

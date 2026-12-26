@@ -15,9 +15,9 @@ from zipfile import ZipFile
 from pydantic import ValidationError
 import pytest
 
-from examples.catalog_explorer import build_page
+from examples.catalog_explorer import build_page, entries
 from imu_error_model import Characterization, ImuConfig, catalog, load_profile_document_stream
-from research import bundle, captures, ingestion, records, recovery
+from research import acceptance, bundle, captures, ingestion, records, recovery
 from research.contracts import ModelQualification
 from research.intake import Register
 from research.units import normalize, xyz
@@ -510,6 +510,7 @@ def test_publish_all_records(reviewed: ingestion.Review, tmp_path: Path, monkeyp
         assert json.loads(archive.read("schemas/ModelQualification.json"))["title"] == "ModelQualification"
         assert json.loads(archive.read("inputs.json")) == reviewed.evidence.inputs
         assert json.loads(archive.read("sources.json")) == reviewed.documents
+        assert archive.read("intake.lock") == acceptance.LOCK.read_bytes()
         steps = json.loads(archive.read("stages.json"))["stages"]
         assert list(steps) == ["research", "capture", "digitization", "qualification"]
         assert {k: v for stage in steps.values() for k, v in stage["inputs"].items()} == reviewed.evidence.inputs
@@ -628,4 +629,74 @@ def test_normalization_change_blocks_qualification_before_model_review(
     with pytest.raises(ValueError, match="Review digitization"):
         stages.checkpoint("qualification", against=prior)
     ####
+####
+
+
+def test_family_handoff(reviewed: ingestion.Review) -> None:
+    current = acceptance.snapshot(reviewed)
+    assert acceptance.encode(current) == acceptance.LOCK.read_bytes()
+    prior = acceptance.read()
+    family = "adis1647x"
+    for name, record in current["profiles"].items():
+        if record["family"] == family:
+            del prior["profiles"][name]
+        ####
+    ####
+    added = list(acceptance.status(current, prior, family))
+    assert added and all(set(row["stages"].values()) == {"pending"} for row in added)
+    assert all(set(row["stages"].values()) == {"removed"} for row in acceptance.status(prior, current, family))
+    assert all("pending" not in row["stages"].values() for row in acceptance.status(current, prior, "hg4930"))
+####
+
+
+@pytest.mark.parametrize("stage", ["research", "capture", "digitization", "qualification"])
+def test_intake_impact(stage: str) -> None:
+    prior, current = acceptance.read(), acceptance.read()
+    target = "ADIS16470/nominal"
+    profile = current["profiles"][target]
+    if stage == "research":
+        current["sources"][profile["editions"][0]] = "changed archive"
+    else:
+        profile["stages"][stage] = "changed dependency"
+    ####
+    rows = {row["offering"]: row["stages"] for row in acceptance.status(current, prior)}
+    order = ["research", "capture", "digitization", "qualification"]
+    expected = ["research"] if stage == "research" else order[order.index(stage):]
+    assert [s for s in order if rows[target][s] == "invalidated"] == expected
+    assert "invalidated" not in rows["hg4930aa51/nominal"].values()
+####
+
+
+def test_unaccepted_inventory_blocks_release(reviewed: ingestion.Review, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    prior = acceptance.read()
+    prior["inputs"]["capture"]["orphan"] = "removed"
+    assert acceptance.changed_inputs(acceptance.read(), prior)["capture"] == ["orphan"]
+    path = tmp_path / "prior.lock"
+    path.write_bytes(acceptance.encode(prior))
+    monkeypatch.setattr(acceptance, "LOCK", path)
+    monkeypatch.setattr(ingestion, "candidate_review", lambda **kwargs: reviewed)
+    with pytest.raises(ValueError, match="Intake acceptance"):
+        build_page()
+    ####
+    with pytest.raises(ValueError, match="Intake acceptance"):
+        bundle.write_bundle(reviewed, tmp_path / "unapproved.zip")
+    ####
+    assert not (tmp_path / "unapproved.zip").exists()
+####
+
+
+def test_fit_inputs_do_not_redigitize(monkeypatch: pytest.MonkeyPatch) -> None:
+    from research.allan.capture import figure_paths
+
+    monkeypatch.setattr(figure_paths, "points", lambda: pytest.fail("fit attempted to redigitize"))
+    assert ("ADIS16470", "gyro") in ledger.load_fit_inputs()
+####
+
+
+def test_plugin_does_not_inherit_acceptance() -> None:
+    extension = catalog.with_package(ledger.ROOT / "examples/catalog_plugin/lab_imu")
+    rows = entries(index=extension)
+    plugin = [row for row in rows if row.identity.name == "lab_demo"]
+    assert plugin and all("ingestion" not in row.horizon for row in plugin)
+    assert any("ingestion" in row.horizon for row in rows if row.identity.name == "ADIS16470")
 ####

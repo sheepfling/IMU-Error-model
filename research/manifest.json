@@ -23,6 +23,7 @@
     "allan.simulation_inputs": {"path": "allan/data/simulation_inputs.json", "owner": "research.allan.capture.simulation_sources", "ledger": true},
     "allan.supplement": {"path": "allan/data/supplement.json", "owner": "research.allan.capture.supplement", "ledger": true},
     "allan.verification": {"path": "allan/reviewed/verification.json", "owner": "research.benchmarks", "ledger": true, "stage": "qualification"},
+    "evidence.adis_samples": {"path": "evidence/data/adis_samples.json", "owner": "research.allan.capture.figure_paths", "ledger": true, "stage": "digitization"},
     "evidence.bias_traces": {"path": "evidence/data/bias_traces.json", "owner": "research.evidence.bias_trace", "ledger": false},
     "evidence.editions": {"path": "evidence/data/editions.json", "owner": "research.allan.ledger", "ledger": true, "stage": "research"},
     "evidence.families": {"path": "evidence/data/families.json", "owner": "research.ingestion", "ledger": true, "stage": "research"},

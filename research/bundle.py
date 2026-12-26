@@ -7,6 +7,7 @@ import re
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from . import acceptance
 from .allan.ledger import csv_text, reviewed_inputs
 from .contracts import ModelQualification
 from .ingestion import Review
@@ -40,7 +41,7 @@ from the simulator's realization seed. Alternatives under comparison.opt_in are
 inactive. Check their conditions and evidence before using them. An Allan averaging
 time does not establish physical accuracy over a run of that duration.
 
-stages.json groups the reviewed inputs by intake stage. sources.json lists all
+intake.lock records accepted dependencies and limitations. stages.json groups the reviewed inputs by intake stage. sources.json lists all
 editions, including unassigned studies and exceptions. Check the archive status
 and scope separately from the model decision. digitization.json retains decoded
 figure inputs and SI conversions. source_row indexes inputs/source_cells.json
@@ -105,11 +106,13 @@ def _models(archive: ZipFile, checked: Review) -> None:
 
 def write_bundle(checked: Review, destination: Path = OUTPUT) -> Path:
     """Publish only after checking all source bytes against the review used for the models."""
+    acceptance.verify(checked)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as tmp:
         pending = Path(tmp) / destination.name
         with ZipFile(pending, "w") as archive:
             _put(archive, "README.md", GUIDE.encode())
+            _put(archive, "intake.lock", acceptance.LOCK.read_bytes())
             for schema in (ModelQualification, FamilyResearch, Register):
                 _put(archive, f"schemas/{schema.__name__}.json", json_bytes(schema.model_json_schema()))
             ####

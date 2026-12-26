@@ -51,6 +51,42 @@ digitizations and qualification outputs. Keep numerical decisions out of
 original readings. Stage checks compare the overlapping prefix, so a
 previous complete receipt also works with `--through capture`.
 
+### Accept a review
+
+The [intake lock](intake.lock) records the reviewed inventory and the
+dependencies of each built-in offering. After reviewing the evidence ledger,
+inspect the affected family and prepare a separate proposal.
+
+```sh
+python -m research --intake-status --family adis1647x
+python -m research --propose-intake
+git diff --no-index research/intake.lock artifacts/research/proposed/intake.lock
+```
+
+The diff returns 1 for differences. Review the whole proposal before copying
+it to `research/intake.lock` in the same change as the evidence. Run
+`python -m research --check` and regenerate the bundle. Builds never update
+acceptance. The family filter limits the offering list. The input inventory
+and publication check always cover the entire catalog, including unassigned
+observations. The status command requires a consistent evidence ledger.
+Use candidate stage receipts while that earlier review is pending.
+
+- A changed archive for the same edition reopens research. Changing the
+  edition used by a profile also reopens the downstream work.
+
+- A changed reading reopens capture, digitization and qualification.
+  A new fit alone reopens qualification.
+
+- Pending and removed offerings require explicit review. An accepted
+  limitation records a known gap, such as missing physical run validation.
+  A plugin can display its own models without inheriting built-in approval.
+
+Fits consume saved ADIS and Pulse samples. To review a new ADIS decoding,
+run `python -m research.allan.capture.figure_paths` and compare the proposed
+`adis_samples.json` with [the saved points](evidence/data/adis_samples.json).
+The evidence check independently replays the coordinates. Keep the original
+paths and figure conditions alongside the decoded data.
+
 ## From a family to an offline page
 
 1. **Research the family.** Write one [short purpose](evidence/data/families.json)

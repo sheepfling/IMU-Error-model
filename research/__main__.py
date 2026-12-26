@@ -1,6 +1,7 @@
 """Locate the model and evidence for one reviewed IMU, or export a review spreadsheet."""
 
 import argparse
+import json
 from collections.abc import Sequence
 from pathlib import Path
 import sys
@@ -53,6 +54,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="write the reviewed models, schemas and evidence to artifacts/catalog-review/model-evidence.zip",
     )
+    mode.add_argument("--intake-status", action="store_true", help="show changes to the accepted stage records")
+    mode.add_argument("--propose-intake", action="store_true", help="write a separate intake lock for review")
+    parser.add_argument("--family", help="limit intake status to a family ID")
     mode.add_argument("--through", choices=STAGES, help="verify intake through this stage and emit a JSON checkpoint")
     parser.add_argument("--against", type=Path, help="require a saved checkpoint to match before continuing")
     parser.add_argument("--candidate", action="store_true", help="inspect proposed evidence without accepting changes")
@@ -81,7 +85,36 @@ def main(argv: Sequence[str] | None = None) -> int:
     if (args.against or args.candidate) and not args.through:
         parser.error("use --through with --against or --candidate")
     ####
-    if args.through:
+    if args.family and not args.intake_status:
+        parser.error("--family requires --intake-status")
+    ####
+    if args.intake_status or args.propose_intake:
+        from . import acceptance
+        from .ingestion import candidate_review
+
+        try:
+            result = candidate_review()
+            proposed = acceptance.snapshot(result)
+            if args.propose_intake:
+                acceptance.PROPOSAL.parent.mkdir(parents=True, exist_ok=True)
+                acceptance.PROPOSAL.write_bytes(acceptance.encode(proposed))
+                print(acceptance.PROPOSAL)
+            else:
+                prior = acceptance.read()
+                rows = list(acceptance.status(proposed, prior, args.family))
+                if args.family and not rows:
+                    parser.error(f"Unknown family {args.family}")
+                ####
+                print(json.dumps(dict(
+                    catalog_matches=proposed == prior,
+                    catalog_changed_inputs=acceptance.changed_inputs(proposed, prior),
+                    offerings=rows,
+                ), indent=2))
+            ####
+        except (ValueError, KeyError, AssertionError, OSError) as exc:
+            parser.error(f"Intake incomplete. {exc}")
+        ####
+    elif args.through:
         from .bundle import json_bytes
 
         try:

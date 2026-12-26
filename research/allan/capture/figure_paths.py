@@ -268,7 +268,21 @@ def verify_paths() -> list[FigurePath]:
 ####
 
 
+def frozen_points() -> list[dict[str, JsonValue]]:
+    """Load the reviewed printed-unit samples for fitting without reconstructing PDF paths."""
+    from research.records import manifest
+
+    path = manifest().datasets["evidence.adis_samples"].file
+    return TypeAdapter(list[dict[str, JsonValue]]).validate_json(path.read_bytes())
+####
+
+
 if __name__ == "__main__":
+    from research.records import diagnostic_bytes, proposal
+
     records = verify_paths()
     print(len(records), "figures,", sum(len(p.strokes) for p in records), "traces verified")
+    target = proposal("adis_samples.json")
+    target.write_bytes(diagnostic_bytes(points()))
+    print(target)
 ####

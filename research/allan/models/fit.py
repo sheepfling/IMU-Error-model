@@ -174,9 +174,16 @@ def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None,
 ####
 
 
-def run() -> None:
-    figures: list[Figure | PulseFigure] = [Figure.model_validate(f) for f in figure_paths.points()]
+def frozen_figures() -> list[Figure | PulseFigure]:
+    """Use the same original-scale readings for initial fits and subsequent qualification."""
+    figures: list[Figure | PulseFigure] = [Figure.model_validate(f) for f in figure_paths.frozen_points()]
     figures.extend(PulseFigure.model_validate(f) for f in captures.read(HERE / "data/pulse_points.json"))
+    return figures
+####
+
+
+def run() -> None:
+    figures = frozen_figures()
     results = {}
     for name in sorted({n for f in figures for n in f.devices}):
         p = catalog[name].resolve()

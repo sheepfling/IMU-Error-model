@@ -68,12 +68,384 @@ for acceleration or a single axis to isolate it. Each trace retains its own
 channel in CSV and JSON exports. Equal references can coincide. Family
 rollups compare one axis at a time.
 
+## Set independent flicker levels
+
+`AxisConfig.flicker_bias_std` accepts one nonnegative target for all
+axes or a three-element sequence in X, Y, Z order. Values are Allan
+deviations at the geometric center of the correlation times, in rad/s
+for the gyroscope and m/s² for the accelerometer. Every active axis
+shares the same band and component count. The driving draws are
+independent. Zero disables that axis. These example targets are illustrative.
+
+```python
+from imu_error_model import AxisConfig
+
+gyro = AxisConfig(
+    flicker_bias_std=(1e-5, 2e-5, 0.0),
+    flicker_min_correlation_time=1.0,
+    flicker_max_correlation_time=10_000.0,
+    flicker_components=16,
+)
+```
+
+The X and Y targets apply at 100 seconds. Z has no configured flicker.
+Use a scalar for older readers that cannot parse an array. The
+[axis study](../research/allan/horizon.md#axis-specific-gyro-flicker)
+explains why these additional parameters require separate evidence.
+
+## Trace a catalog decision
+
+Use [the evidence ledger](../research/README.md) to see how a published
+value, a digitized figure and a proposed change relate to one another.
+The installed package includes these records. Reading a candidate leaves
+the device configuration unchanged.
+
+```python
+from imu_error_model.qualification import load_evidence, load_ledger
+
+print(load_ledger().review("ADIS16475-1").reason)
+evidence = load_evidence("ADIS16470", sensor="gyro")
+print(evidence.review.decision, evidence.channel.coverage)
+if evidence.fit:
+    print(evidence.fit.changes, evidence.fit.validation_s)
+```
+
+Use `evidence.scope.source_inputs` for the selected source cells and
+`evidence.figure` for the original readings paired with analytical
+predictions. Each can be absent independently. The [retrieval register](../research/evidence/sources.csv)
+distinguishes matching archived bytes, equivalence by page rendering
+and leads that still need verification.
+
+## Check evidence for a requested time
+
+Use the optional resolver before simulation. Existing `Device.resolve`
+and `Device.create` calls retain their original behavior.
+
+```python
+from imu_error_model.qualification import horizon_evidence, resolve_for_horizon
+
+scope = horizon_evidence("iphone_xr", "bias_walk")
+print(scope.source_record_s, scope.screened_intervals_s, scope.physical_run_limit_s)
+# 14400, {}, None
+
+check = resolve_for_horizon(
+    "sbg_pulse_80", "long-fit-v1", averaging_s=7200, mode="strict"
+)
+print(check.figure_ranges_s, check.limitations)
+config = check.profile.config
+```
+
+`averaging_s` checks a stationary Allan deviation prediction. Select
+`sensor="gyro"`, `"accel"` or the default `"both"`. Strict mode requires
+a screened experimental fit inside each requested figure range. At the
+two neighboring digitized readings, or the exact tick if present, every
+reported axis must agree within 0.15 decades (a factor of about 1.41).
+The comparison reserves part of that tolerance for plot resolution.
+A one-point coordinate shift in the Analog Devices PDFs, or two pixels
+in the Pulse images, can change a marginal decision. Compare
+`primary_fit_intervals_s` with `coordinate_fit_intervals_s` before
+using `screened_intervals_s` on a requested experimental fit. These
+checks give no confidence interval between points. Conditions,
+unspecified axes and shared figures remain limitations.
+Where independent repeats identify a matching axis, strict resolution
+also requires agreement across those traces. For example, the ADIS16470
+experimental gyro fit loses its original interval under this check.
+
+Inspect a profile before selecting a run duration.
+
+```python
+from imu_error_model.qualification import figure_comparison, profile_scope, repeated_studies
+
+scope = profile_scope("hg1930ca50", "standard")
+print(scope.gyro.terms, scope.gyro.density_si, scope.restriction)
+if scope.source_inputs:
+    for cell in scope.source_inputs.cells:
+        print(cell.field, cell.axes, cell.printed, cell.unit, cell.page)
+study = figure_comparison("bmi088", sensor="accel")
+if study:
+    print(study.at(7200)["X"])
+for panel in repeated_studies("ADIS16470"):
+    print(panel.group, panel.at(1800))
+```
+
+A ratio above one means the observed deviation exceeds the model
+prediction. Each ratio uses the actual source time. At an intermediate
+time both neighbors must be available and sufficiently close in time.
+The code never manufactures an observation at the requested time.
+`scope.gyro.stability` is a separate specification or study value, if
+available. Its `white_equal_s` is a sensitivity calculation for a hypothetical
+constant residual. It cannot identify the start of drift.
+
+`scope.source_inputs` supplies the original values, interpreted units,
+conditions and document locations where a coefficient was reconciled.
+A component proxy identifies its donor. Scenarios without an external
+coefficient return `None`. A warm-up time, a data sheet test window and
+a supported operating duration are separate quantities.
+`scope.gyro.white_below_minimum_s()` applies only to a white-only gyro
+with an explicitly defined Allan minimum. The
+[scale review](../examples/imu_profiles/scale-review.md#when-the-manufacturer-explicitly-defines-an-allan-minimum)
+explains why the crossing is a diagnostic rather than an operating limit.
+
+`duration_s` asks whether the evidence supports accumulated physical error
+over a run. No current profile passes this stricter question. The default
+`mode="warn"` emits a `HorizonWarning` for unsupported use. Strict mode
+raises `ValueError`. Research mode returns the same `issues` silently.
+Keep the result with the simulation. Exporting only the configuration
+does not enforce the checks.
+
+### Check both levels of evidence
+
+The directory's **Time horizon evidence** table separates the short input,
+a fixed 1 s Allan check and the longer-run choice. The sensor columns
+follow the selected averaging time. Use the same review in Python.
+
+```python
+from imu_error_model.qualification import model_coverage
+
+review = model_coverage("ADIS16507-1")
+print(review.short_basis, review.short_check, review.close_xyz_s)
+print(review.long_basis, review.scenario_kind, review.limitation)
+```
+
+A match requires both sensors and all named axes at the neighboring
+figure readings. A disagreement on an available repeat blocks a match.
+An inconclusive result can reflect a gap, an endpoint or reading uncertainty.
+A missing figure leaves the input specification available for simulation.
+The times are discrete comparisons. They do not define a continuous
+interval or a safe duration between corrections.
+
+For a catalog-wide view, run `python -m research.allan.export_scenarios`
+after the [scale review](../examples/imu_profiles/scale-review.md).
+Open `artifacts/catalog-scales/model-coverage.csv` for the nominal profile of
+each device and `run-index.csv` for every configuration. The companion
+`run-scenarios.zip` includes both tables, inactive configurations and their reviews.
+See the [two-level coverage](../research/allan/horizon.md#two-level-coverage)
+and [group register](../research/evidence/family_coverage.csv) before
+using a longer-run alternative.
+
+For a [whole-trace check](../research/allan/stress.md#can-changing-the-bias-fit-fix-the-curve),
+call `trace.additive_limits(channel.white_input_si(axis))` on an axis
+from `figure_comparison` and the corresponding channel in `profile_scope`.
+The results bound how closely the independent additive prediction can
+match the printed data, even after fitting. A missing obstruction gives
+no support beyond the measured points.
+
+### Check short averaging times
+
+For ADIS16475 and ADIS16477, all three variants have a separate
+white-noise approximation of the manufacturer's 25 °C figures. Each
+uses five readings per axis from 0.1 to 1 s. The output rate comes from
+the catalog. The ADIS16475 acceleration Z trace changes sharply below
+0.03 s, outside this fit. Keep that distinction when using these
+profiles to investigate short-term noise.
+
+Use **Short averaging times** on BMI088 or ICM-20948 to inspect a
+100 Hz study configuration and its comparison with sampled 0.1–1 s
+Allan readings. The chart overlay ends at the final selected reading
+on each axis. Use the original 200 Hz profile for the datasheet input
+comparison. These studies do not identify the installed LiDAR response.
+
+```python
+from imu_error_model.qualification import short_noise_case
+
+board = short_noise_case("bmi088")
+if board is not None:
+    print(board.condition, board.held_out_error_with_allowance)
+    board_profile = board.document.model_dump_json()
+```
+
+### Compare a longer run
+
+Choose a time **between independent corrections**. On device pages,
+**Longer runs** compares the selected model with a separate sensitivity
+case where one has been reviewed. A family study can supply a plausible
+mechanism without establishing its strength for your grade. A grade
+sensitivity test uses that grade's own stability figures under explicit
+assumptions. Neither extends the evidence interval. Use both runs to check whether your
+engineering conclusion depends on the assumption.
+
+```python
+from imu_error_model import ImuConfig, catalog
+from imu_error_model.qualification import run_scenario
+
+baseline = catalog["hg4930ca51"].resolve()
+case = run_scenario("hg4930ca51")
+if case is not None:
+    print(case.kind, case.source, case.warning)
+    print(next(x for x in case.examples if x.seconds == 7200))
+    alternative = ImuConfig(gyroscope=case.document.gyroscope,
+                            accelerometer=case.document.accelerometer)
+    review_json = case.model_dump_json()  # Includes the profile and assumptions
+```
+
+Use the profile's configured sample period in both runs.
+Inspect `case.basis_profile` and `case.changes_white_input` before
+attributing a difference to bias. Livox assembly fits replace both
+component noise densities. The optional
+document loads through the usual profile reader and is marked inactive.
+Keep its companion review with exported results. A missing comparison
+returns `None`. No alternative is selected automatically. See the
+[transfer rules and checks](../research/allan/horizon.md#optional-run-comparisons)
+before interpreting a projection.
+
+**Axis-by-axis fit review** shows why a paired fit was withheld and
+whether separate XYZ estimates are useful for sensitivity testing. The
+[axis screen](../research/allan/horizon.md#separate-axis-fits-for-previously-withheld-profiles)
+keeps short-term white inputs fixed. Use the overlay to compare
+predictions with the digitized readings and the simulated points.
+
+**Figure reproduction** is a separate retrospective option. It uses
+the full original grid to estimate amplitudes. These profiles failed
+a separate prediction check. Use the readings and overlay to compare
+curve shapes. The longer duration table shows what would happen *if*
+the fitted processes persisted. It cannot establish that they do.
+
+**Bounded figure fit** is available for ADIS16477-2 and ADIS16477-3.
+It changes the white inputs as well as the slow model. Inspect
+`case.allan_window_s` for the comparison range in seconds. The selected
+25 °C figure points cover 0.1–7,200 s of averaging time. Reading
+uncertainty can change the outcome. Do not infer an elapsed-run rating
+or extend this fit to a day. See the [checks and source readings](../research/allan/horizon.md#bounded-figure-check).
+
+**Drift stress test** removes the assumed return to zero from the
+nominal Caterpillar and Trimble bias models. They share one engineering
+assumption. Seeing the same rise on eight pages supplies no independent
+evidence of that behavior.
+
+### Compare an extrapolation
+
+On a supported device open **Extrapolation** under the error model.
+The first table compares accumulated angle or velocity uncertainty at
+the selected axis. Enable **Overlay stress test and simulation** to see
+how that assumption changes the Allan curve. For direct reconstructions
+the default view stops at the last calibration sample. **Chart options**
+can reveal the continuation. The dots test the simulation against its
+equations. Only the diamonds come from published figures.
+
+```python
+from imu_error_model.qualification import stress_case
+
+case = stress_case("ADIS16475-1")
+if case:
+    print(case.source, case.warning)
+    for trace in case.traces:
+        print(trace.sensor, trace.axis, trace.last_s, trace.tail_rms_decades)
+    print(case.examples[-1].scenario_gyro_rad)  # XYZ angle standard deviations
+```
+
+The inactive document is available as `case.document`. Selection is
+explicit. A call returns `None` when there is no reviewed stress case.
+For the HG1700 grades, `run_scenario` holds the initial offset constant
+while `stress_case` adds an acceleration bias walk from an unidentified
+HG1700 grade. The [two published studies](../research/allan/stress.md#hg1700-acceleration-walk)
+disagree on its size. The alternative keeps gyro walk disabled.
+On HG9900, the [separate timing trial](../research/allan/stress.md#hg9900-correlation-time)
+uses 100 s for both bias correlation times while keeping the same
+startup, white and stationary amplitudes.
+A separate `run_scenario` can exist on the same device. For instance,
+ADIS16477-2 retains its bounded comparison through 7,200 s. Turning on
+an extrapolation cannot extend that comparison or change the default
+model. See the [methods and residuals](../research/allan/stress.md).
+
+### Inspect the evidence
+
+Open **Time horizon evidence** beneath the directory filters to compare
+all profiles or download the filtered JSON. The [sensor register](../research/allan/horizons.csv)
+also gives per-axis comparisons with the reviewed figures. A source record
+duration is not a validated run length. Empty intervals mean no screened
+support. Use strict resolution when a prediction requires support.
+
+On device and comparison pages, **Allan evidence** checks the selected
+axis and averaging time against the available trace. On a device page,
+**Optional models at the same readings** compares alternatives against
+those points. Ratios above one mean that the prediction is low.
+A trend note compares the direction of the change between two actual
+points. A close magnitude can still miss that change. See the
+[paired checks](../research/allan/stress.md#checking-the-same-readings)
+for the exact limits and held-out tests.
+
+**Run duration and bias sensitivity** asks how much uncorrected bias could matter.
+If stationary bias is present, the device page also shows what changes
+when the same stationary variance acts over 1 h or 12 h. Those are
+assumed correlation times. The table reports Allan deviation and
+accumulated angle or velocity uncertainty separately.
+
+For the phone and Livox study profiles with white noise and a bias walk,
+`profile_scope("iphone_xr", "bias_walk").gyro.walk_crossings` gives the
+first modeled crossing on each axis. Read `allan_s` as averaging time
+and `integral_s` as time since initialization. An empty tuple means the
+two-term comparison does not apply. A missing time means no crossing
+through one day. The [walk register](../research/evidence/walk_times.csv)
+includes the sources and nearby readings where available.
+
+Use the [time-scale review](../examples/imu_profiles/scale-review.md) for the
+source conditions, per-family recommendations and transfer tests.
+The [numerical review](../research/allan/horizon.md) covers simulation
+checks through 24 hours.
+
+## Integrated perception sensors
+
+Open **Integrated perception sensors** above the manufacturer directory.
+The first chart compares predictions from independent M3DGR assembly fits.
+Avia and MID-360 open on these fits in the web catalog. Python still
+defaults to the component proxy. Use the explicit profile name below
+to reproduce the web selection. Existing comparison links keep the
+specified profile. The calibration reports coefficients without the
+record length or a supported averaging interval. Neither profile
+qualifies a two-hour run.
+Select **Compare XYZ fits** to switch axes or inspect the white noise and
+bias walk contributions. For a single device, **Compare component and
+M3DGR fit** shows the two noise sources side by side.
+
+```python
+from numpy.random import default_rng
+from imu_error_model import catalog
+
+for device in catalog.search(tag="integrated_perception"):
+    print(device.name, device.profiles, device.identity.relationships)
+
+avia = catalog["livox_avia"]
+proxy = avia.create("nominal", rng=default_rng(42))
+experiment = avia.create("m3dgr_experimental", rng=default_rng(42))
+fast = catalog["intel_realsense_l515"].resolve("rate_400_hz")
+print(fast.sample_period_s)
+```
+
+| Catalog identifier | IMU output | Noise source |
+| --- | --- | --- |
+| `livox_avia`, `livox_horizon` | 200 Hz | BMI088 proxy. Avia also offers the M3DGR fit. |
+| `livox_mid_360` | 200 Hz | ICM-40609-D proxy or M3DGR fit. The ordering suffix remains uncertain. |
+| `intel_realsense_l515` | 200 Hz baseline, `rate_100_hz`, `rate_400_hz` | BMI085 proxy. Assembly ranges are ±4 g and ±1000 °/s. |
+| `ouster_os1_rev_c`, `ouster_os1_rev_d` | 100 Hz | ICM-20948 proxy |
+| `ouster_os0_rev_7_1`, `ouster_os1_rev_7_1` | 100 Hz | IAM-20680HT proxy |
+| `xsens_mti_630` | 2000 Hz selected maximum | Standalone reference. Expand the three-hour study for digitized XYZ curves. |
+
+Use `catalog.search(tag="imu_component")` for the five chips and
+`catalog.search(tag="lidar_research")` for all 14 runnable devices.
+The chip examples assume 200 Hz. The Livox fits replace all six proxy
+densities and add six independent bias diffusion coefficients. Choose
+the model's sample period when stepping the simulator. No profile here
+applies a clipping limit, thermal model or startup distribution.
+
+See [research scope and reproducibility](../research/lidar/README.md) for
+the remaining hardware entries and uncertainty in the component proxies.
+
 ## Reproduce numerical qualification
 
 See the [model results and source exceptions](../examples/imu_profiles/qualification.md)
 for the per-mode campaign, unit checks and unresolved ordering details.
 
 ## Review hardware sources
+
+Run `python -m research.evidence.source_coverage` from the checkout.
+The offline audit writes `artifacts/device-source-review.csv` and
+`artifacts/source-coverage.csv`. The first groups direct datasheet
+evidence by hardware identity. The second includes profile references,
+donor devices, assembly listings and individual source links. A matching
+digest establishes file identity only. Review the revision warnings,
+source conditions and supported claims before using a profile. Link
+response dates come from the stored registers. The audit rehashes
+available local copies without requesting remote URLs.
 
 ```python
 from imu_error_model import DeviceKind, catalog
@@ -84,16 +456,38 @@ for device in catalog.search(kind=DeviceKind.HARDWARE):
         print(source.snapshot_time, source.snapshot_url or source.wayback_history)
 ```
 
-See **References** on a device page in the [offline catalog](#find-a-runnable-profile). This includes inactive variants. The ideal,
-human and iPhone-like examples have no physical part to confirm. Use
+See **References** on a device page in the [offline catalog](#find-a-runnable-profile). This includes inactive variants. The ideal
+and human examples have no physical part to confirm. Use
 `device.sources()` for all references, including proxy assumptions.
 
-For a phone-level comparison, use `catalog["iphone_xr"].resolve("nominal")`
-for white noise or `catalog["iphone_xr"].resolve("bias_walk")` for an
-experimental bias walk as well. Both use the axis order in Capuano et al.
-(2023), Tables 4 and 5. Independent axes and 100 Hz are simulation choices.
-The [phone evidence](../research/evidence/iphone.json) records the study
-conditions. Use `iphone_like` to reproduce the older mean-axis benchmark.
+### Apple iPhone family
+
+Open **Apple → iPhone** to compare the three baselines and export any
+of the five configurations. Each model describes one study of phone
+output. Apple identifies the phone manufacturer. Use `device.sources()`
+to find the study. The installed IMU and configured API limits remain uncertain.
+
+```python
+from numpy.random import default_rng
+from imu_error_model import catalog
+
+for phone in catalog.search(manufacturer="Apple", family="iphone"):
+    print(phone.name, phone.profiles)
+    model = phone.create("nominal", rng=default_rng(7))
+
+drifting = catalog["iphone_13_pro"].create("bias_walk", rng=default_rng(7))
+```
+
+| Device | Baseline at 100 Hz | Optional bias walk |
+| --- | --- | --- |
+| `iphone_4` | Per-axis white noise using the one-second scale of Niu Figure 2 | Unavailable. The study gives no diffusion coefficient. |
+| `iphone_xr` | Per-axis white coefficients from Capuano Tables 4 and 5 | Per-axis K |
+| `iphone_13_pro` | Lago Table 5.2 scalar density repeated on each axis | Scalar K repeated on each axis |
+
+All three assume independent axes. The XR rate is a simulation choice.
+The other studies report nominal logging rates. See the
+[unit checks](../research/evidence/README.md#phone-studies) before comparing
+devices. Both showcases use the XR nominal profile with per-axis white noise.
 
 The review date records when a contributor consulted a source. A Wayback
 timestamp identifies a capture of that URL in UTC. A history link only
@@ -477,8 +871,8 @@ for device in catalog.search(kind=DeviceKind.HARDWARE, technology=SensorTechnolo
 
 Use `grades()`, `tags()` and `technologies()` on the catalog to discover
 filter values. Technology describes the profile. Unknown technologies
-stay out of technology filters. Use `kind` to select the phone system
-proxy, biological benchmark or synthetic baseline separately.
+stay out of technology filters. Use `kind` to select hardware, the biological
+benchmark or the synthetic baseline separately.
 
 `companies()` also lists parent organizations, joint ventures and part
 issuers. Inspect `catalog.manufacturer("Cat").oem_devices` for Caterpillar
@@ -499,8 +893,7 @@ reuse of numerical estimates. Providers can supply a typed `Product` on
 each `Device` and advertise a tuple of `Company` records through the
 optional `CompanyProviderProtocol`. Use canonical company names on products.
 
-Use `catalog.debug_devices()` for the ideal baseline, human benchmark
-and phone proxy. Hardware with an unknown manufacturer remains available
+Use `catalog.debug_devices()` for the ideal baseline and human benchmark. Hardware with an unknown manufacturer remains available
 by issuer. See the [Caterpillar assembly study](../examples/imu_profiles/caterpillar.md)
 for part lookup, shared slider assumptions and reported cross-references.
 
@@ -656,7 +1049,9 @@ also covers historical variants without active profiles.
 
 See the [profile coverage audit and figure study](../research/allan/README.md)
 for the full term inventory, digitization procedure and fit scores.
-On supported Analog Devices and SBG Pulse pages, diamonds trace the published figure.
+Diamonds trace the published figure where one is available. Provisional
+readings keep their qualifications. Only the original manufacturer study
+has experimental fit overlays.
 Use **Toggle experimental fit** to overlay a separate stationary model.
 The [long-term study](../research/allan/README.md#testing-long-term-growth)
 also compares flicker plus wandering bias against stationary drift.
@@ -665,14 +1060,26 @@ on baselines passing the study screen. Use **Error contributions and reference d
 for the stationary alternative and candidate components. **Download figure study**
 includes both configurations, scores and simulation quantiles.
 Downloads of experimental profiles are separate from catalog exports.
-The homepage compares X-axis analytical predictions for ADIS16470,
-the original Pulse-40 and HG5700BA01. All three baselines include white
-noise and stationary drift. ADIS16470 also includes finite-band flicker.
-The original Pulse-40 uses assumed noise inputs. Pulse-40 V2 and Pulse-80
-omit bias dynamics in their baselines. The plotted time ranges describe
-the models, not verified hardware performance. **Compare these sensors**
-opens the same profiles and sensor channel. The synthetic example remains
-in Methodology.
+The homepage shows digitized manufacturer figures for ADIS16470,
+Pulse-40 V2 and Pulse-80. ADIS16470 has no identified axis. The
+SBG points use X. Pulse-80 shares its figure with the OEM variant.
+Diamonds are approximate readings and the connecting lines guide the
+eye. Test conditions differ. **Compare these sensors** opens the
+corresponding models alongside the readings.
+
+On device and comparison charts with matched figures, later model
+projections are hidden initially. Use **Chart options → Show projections
+beyond source figures** for the full grid. Without a matching figure the
+entire model is unverified. The visible span alone gives no assurance
+of agreement. Source points earlier than the first digitized reading
+are unavailable. CSV and array exports retain the complete model data.
+CSV marks the time evidence for each detailed Allan point.
+
+The screened fit and its simulation markers remain restricted to
+eligible intervals. A baseline request through `resolve_for_horizon`
+suggests a separate fit only if the requested averaging time passes
+for all selected sensors and no physical run duration was requested.
+The resolver never silently substitutes a fit.
 
 ### Reading the multiscale Allan plots
 
@@ -699,16 +1106,21 @@ The default figure uses three sources.
   percentiles across runs. These describe finite-record scatter. No
   confidence interval or effective degrees of freedom is inferred.
 
-The analytical grid starts at the native period and reaches 36,000 s
-for the current catalog. This common comparison window covers ten times
-the longest configured stationary time scale. It expands if a future
+The analytical grid starts at the native period and reaches 86,400 s
+for the current catalog. Points through 36,000 s keep their original
+locations. It expands if a future
 profile requires more than that for 128 sample intervals, ten decay times
 or ten times the continuous white noise and random walk intersection.
 The plotted time span makes no claim about manufacturer test duration.
 
 The independent ensembles retain the original short scales and extend
-to at least 10,000 s of averaging time, or further for slower dynamics.
-The empirical end rounds up to a realizable block multiple. Peak and local minimum labels
+toward 24 hours. The final plotted median uses the last complete
+block multiple within the daily window. For the exact requested
+horizons open **Projections through 24 hours** below the Allan chart.
+A separate ensemble of 512 paths checks 2, 4, 8, 12 and 24 hours to the
+nearest native sample. Its simulated deviation is the square root of
+mean variance, which differs from the chart median. The 4–24 h values
+are extrapolations for every physical device. Peak and local minimum labels
 use grid points. Dominance changes use log interpolation between adjacent
 points. A local minimum alone cannot establish a bias-instability coefficient.
 

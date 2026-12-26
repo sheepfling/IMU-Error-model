@@ -7,6 +7,20 @@ Search by base model, then select the marketing designation or a
 documented ordering number. Use the printed document identifiers below
 when a brochure filename disagrees with its footer.
 
+The HG1120 [March 2018 brochure](https://web.archive.org/web/20240217054943id_/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf)
+is N61-1524-000-004. The [October 2019 brochure](https://web.archive.org/web/20240529213139/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf)
+uses the same filename but prints N61-1524-000-005. The model table uses the latter.
+
+For the June 2018 HG1700 brochure (N61-1619-000-001), use the
+[October 2021 capture](https://web.archive.org/web/20211019192538id_/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf)
+as the historical reference. The [December 2026 backup](https://web.archive.org/web/20261225221153id_/https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf)
+matches the retained PDF's SHA-256. The captures differ in file bytes,
+but the extracted text and both pages rendered at 144 dpi match.
+The original download URL remains unavailable.
+
+The HG1700 [February 2022 brochure](https://web.archive.org/web/20240222085126id_/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf)
+prints N61-1619-000-002 despite the older filename. Keep this revision separate.
+
 ```python
 from imu_error_model import catalog
 

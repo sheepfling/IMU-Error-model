@@ -5,7 +5,7 @@ schema_version: 1
 model_name: iPhone XR
 sample_period_s: 0.01
 metadata:
-  family: iphone_xr
+  family: iphone
   vendor: Apple
   grade: consumer
   revision: capuano-2023-xr
@@ -14,6 +14,7 @@ metadata:
     - url: "https://www.mdpi.com/1424-8220/23/17/7609"
       date: "2026-12-25"
       archive_urls:
+        - "https://web.archive.org/web/20261225210310/https://www.mdpi.com/1424-8220/23/17/7609"
         - "https://web.archive.org/web/20260201121332/https://www.mdpi.com/1424-8220/23/17/7609"
         - "https://web.archive.org/web/*/https://www.mdpi.com/1424-8220/23/17/7609"
   tags: [ experimental, benchmark, white_noise_only, smartphone ]

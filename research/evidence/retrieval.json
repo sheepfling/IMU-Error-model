@@ -1,0 +1,214 @@
+{
+  "checked_on": "2026-12-26",
+  "files": {
+    "0a3d09849af99df483840ae5e88fd1e7d93b56d94dce2e549d0de037b17528bb": {
+      "edition": "Prio-IMU, Jao et al. (2023)",
+      "archive": "https://web.archive.org/web/20240423070514id_/https://bpb-us-e2.wpmucdn.com/faculty.sites.uci.edu/dist/e/700/files/2023/04/IEEE_Inertial_2023_Prioritizable_IMU_Array_v3.pdf"
+    },
+    "757d76f18bf91c7d41fd55c85b25f8f77e34e335eb9bb53d92f27df47b4ad616": {
+      "edition": "BMI088, Huang et al. (2023)",
+      "archive": "https://web.archive.org/web/20240330173920id_/https://imumaster-1257689502.cos.ap-shanghai.myqcloud.com/2023/02/An_Optimal_Fusion_Method_of_Multiple_Inertial_Measurement_Units_Based_on_Measurement_Noise_Variance_Estimation.pdf",
+      "alternate_live": "https://imumaster-1257689502.cos.ap-shanghai.myqcloud.com/2023/02/An_Optimal_Fusion_Method_of_Multiple_Inertial_Measurement_Units_Based_on_Measurement_Noise_Variance_Estimation.pdf"
+    },
+    "12488d3a8e1b086a3872bc1d06fabad7bbbd84c2843c16cf989bc28c46af287c": {
+      "edition": "HG1700, Yi, Ohio State report 484",
+      "archive": "https://web.archive.org/web/20210110202344id_/https://earthsciences.osu.edu/sites/earthsciences.osu.edu/files/report-484.pdf"
+    },
+    "21af16762ba3963a5c1c207f2839d016ee1f22b8e5c48e55000cc46392eb3c1f": {
+      "edition": "iPhone 13 Pro, Lago (2023)",
+      "archive": "https://web.archive.org/web/20261225210259id_/https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf"
+    },
+    "f3b9053bc8a10e108d87e17d571392e8d9d6042e7071165fe42c301b4e9826ec": {
+      "edition": "HG4930, Luong (2025), Figure 6.16(a) and Table 6.3",
+      "archive": "https://web.archive.org/web/20261018023940id_/https://ir-api.ua.edu/api/core/bitstreams/c4f3c18f-6263-4b0d-a102-6ecc0599aabf/content"
+    },
+    "010b9ed039595733f15427d76fdb3c329cef03c31613b26a5c1be0bdd7553ddb": {
+      "edition": "HG1930, FFI 2014/01970",
+      "exception": "KUDOS and FFI serve identical PDFs. The archived FFI publication page links to a download without a verified dated PDF replay.",
+      "alternate_live": "https://www.ffi.no/en/publications-archive/_/service/no.bouvet.ffi/publication-service?publicationId=0195fba2ab48-c290309a-8b2a-4bb6-8d43-a8c6b11e79ea&fileId=dc2f7332-ec43-4b40-839c-b6c87731e266",
+      "archived_landing_pages": {
+        "https://web.archive.org/web/20261226044428id_/https://www.ffi.no/en/publications-archive/rate-table-tests-of-low-cost-inertial-measurement-units": "83b4aad6165abc4e6e4eba719d2ee0b766ae1f1b736509ef3d9958871f0a2c89"
+      }
+    },
+    "cefa689dfb03731bbe9aa66057b24d37be6174a76c429c89af8f66ee7c8bc698": {
+      "edition": "iPhone 4, Niu et al. (2015)",
+      "archive": "https://web.archive.org/web/20220623135901id_/https://mdpi-res.com/d_attachment/education/education-05-00026/article_deploy/education-05-00026.pdf"
+    },
+    "18434f64ac279e692ea4c8aa8901c331a674779305fb122582c3d392f49f3197": {
+      "edition": "ICM-42688-P, Zhu et al. (2026)",
+      "archive": "https://web.archive.org/web/20260929162752id_/https://www.mdpi.com/2072-666X/17/8/969/pdf?version=1786960788"
+    },
+    "a981fad44669cab55213dc3a12bf3001896ab421798d608acd071a7d6019bd2e": {
+      "edition": "iPhone XR, Capuano et al. (2023)",
+      "archive": "https://web.archive.org/web/20250417005511id_/https://mdpi-res.com/d_attachment/sensors/sensors-23-07609/article_deploy/sensors-23-07609.pdf"
+    },
+    "f7731a929008215843093d4e9b7fd4f7085610c3065ab3a1d8d62c65a86c3a3a": {
+      "edition": "HG1120 performance and environmental specifications, July 2017",
+      "archive": "https://web.archive.org/web/20220307195240id_/https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG1120_PerfandEnvrioManual_Jul2017.pdf"
+    },
+    "bd64757b8f310fe417083a5b163fce2565e5f85f97ea2a31a18c4273fb0dcad3": {
+      "edition": "HG4930 N61-1775-000-000, June 2017",
+      "archive": "https://web.archive.org/web/20240415131731/https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf"
+    },
+    "10210fd8f0d0b79e5fc0dbf04e22e0b59c60d02c6e939462644e3f2a99525b0b": {
+      "edition": "ADIS16470, Lethander and Taylor (2023)",
+      "archive": "https://web.archive.org/web/20260614043128id_/https://navi.ion.org/content/navi/70/3/navi.563.full.pdf"
+    },
+    "ba962f209d8c331f53704d9d07230231799a0d8f2ee99f674779e5d4916f9bce": {
+      "edition": "TDK IAM-20680HT DS-000481 Rev. 1.1",
+      "archive": "https://web.archive.org/web/20251009020117id_/https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000481-iam-20680ht-v1.1.pdf"
+    },
+    "7ac507b197333233697b01e514c24b52b4ffcb4a6ec2055a19e0091506d08f96": {
+      "edition": "ICM-20948, CMU-RI-TR-26-31 (2026)",
+      "exception": "Both archived CMU pages link to the same thesis. Only the live PDF has been verified.",
+      "archived_landing_pages": {
+        "https://web.archive.org/web/20261226044618id_/https://publications.ri.cmu.edu/design-implementation-and-validation-of-a-state-estimator-for-the-moonranger-lunar-rover": "9a867b06b63477d7b92827a80151cc66ac27bcccb64878ae4a83cfd218fbcb98",
+        "https://web.archive.org/web/20260615195438id_/https://publications.ri.cmu.edu/design-implementation-and-validation-of-a-state-estimator-for-the-moonranger-lunar-rover": "97f6084805cb371104646540990de83698df40505e429738ec06559d6a85b6c0"
+      }
+    },
+    "1f87c5279e0a37db205e4a8a98d2121c1847bad673d7f114d67fc89e7234204c": {
+      "edition": "MTi-630 accelerometer, commit 6f813a27",
+      "archive": "https://web.archive.org/web/20261225211512id_/https://jorgedfr.github.io/3d_lidar_slam_benchmark_at_iilab/assets/dataset/sequences/allan_variance_xsens_mti_630_accelerometer.png",
+      "alternate_live": "https://jorgedfr.github.io/3d_lidar_slam_benchmark_at_iilab/assets/dataset/sequences/allan_variance_xsens_mti_630_accelerometer.png",
+      "warning": "The study website capture matches the Git-pinned figure byte for byte."
+    },
+    "9f89c0a0fdce26e9fae37445d80459bf16d0ba74a2c1f95ffe66faffe05fa56e": {
+      "edition": "MTi-630 gyroscope, commit 6f813a27",
+      "archive": "https://web.archive.org/web/20261225211511id_/https://jorgedfr.github.io/3d_lidar_slam_benchmark_at_iilab/assets/dataset/sequences/allan_variance_xsens_mti_630_gyroscope.png",
+      "alternate_live": "https://jorgedfr.github.io/3d_lidar_slam_benchmark_at_iilab/assets/dataset/sequences/allan_variance_xsens_mti_630_gyroscope.png",
+      "warning": "The study website capture matches the Git-pinned figure byte for byte."
+    },
+    "5166e8187b30e005f7cf89e030465c4e942dbda44fc1b22c9944646fcc3bf902": {
+      "edition": "Pulse-40 V2 accelerometer Allan plot",
+      "archive": "https://web.archive.org/web/20261225213953id_/https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_acc.png?version=1&modificationDate=1797436862075&api=v2"
+    },
+    "34a01a0c2f8d6abb93323ceb4ac667f8665e87e5938f85282f51203e6ff45197": {
+      "edition": "Pulse-40 V2 gyroscope Allan plot",
+      "archive": "https://web.archive.org/web/20261225213953id_/https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_gyr.png?version=2&modificationDate=1797437043532&api=v2"
+    },
+    "19648cec6614a5be0cdcf0b0e009e4c0b61df805f12fab3d5280fdd384547a12": {
+      "edition": "Pulse-80 Box and OEM accelerometer Allan plot",
+      "archive": "https://web.archive.org/web/20261225214024id_/https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_acc.png?version=1&modificationDate=1797437527048&api=v2"
+    },
+    "2ab93177beee08e52948476a371f084db8da4f2f722bb6de6c5660c42e9785ec": {
+      "edition": "Pulse-80 Box and OEM gyroscope Allan plot",
+      "archive": "https://web.archive.org/web/20261225214024id_/https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_gyr.png?version=1&modificationDate=1797437552542&api=v2"
+    },
+    "5d1cafad56b186305185e3bc20eb468bed030721ae56dd9a9d55efaa3b683e94": {
+      "edition": "Pulse-20 accelerometer Allan plot",
+      "archive": "https://web.archive.org/web/20261225213916id_/https://support.sbg-systems.com/download/attachments/160303331/pulse_20_av_acc.png?version=1&modificationDate=1797437389425&api=v2"
+    },
+    "ba99529bfc5eaa13af62727bf9f5868432ca1201c56422c904316e6854e2f9ea": {
+      "edition": "Pulse-20 gyroscope Allan plot",
+      "archive": "https://web.archive.org/web/20261225213916id_/https://support.sbg-systems.com/download/attachments/160303331/pulse_20_av_gyr.png?version=1&modificationDate=1797437410846&api=v2"
+    },
+    "f8e257220ce3fc178c4d90d9592ce2232bc309b0a90b0d9eb8c404d441905743": {
+      "edition": "Pulse-40 V1 accelerometer Allan plot",
+      "archive": "https://web.archive.org/web/20261225212054id_/https://support.sbg-systems.com/sc/imu/files/latest/149815355/149815351/1/1774453506083/AV_acc.png"
+    },
+    "3a3c993514fa6607e99de792eb6993433d1e792af2b85b91bc041bfe85b53536": {
+      "edition": "Pulse-40 V1 gyroscope Allan plot",
+      "archive": "https://web.archive.org/web/20261225212054id_/https://support.sbg-systems.com/sc/imu/files/latest/149815355/149815353/1/1774453506049/AV_gyr.png"
+    },
+    "0c9dedc681a388427c9aae0b08f54665ee287c35596729f11c46f97c45933de7": {
+      "edition": "Pulse-40 V1 specification table",
+      "archive": "https://web.archive.org/web/20261225212052id_/https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "a66a21ae007560711f30ae6d8af44fc818a85448bd6cb594999f9b8a4f9eb5ca": {
+      "edition": "Pulse-20 specification table",
+      "archive": "https://web.archive.org/web/20261225213915id_/https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual/performance-specifications",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "5ef210dbac4a8bdd80abd7354fbf6e4887be500b9d438e95e8b3b5a278af7716": {
+      "edition": "Pulse-40 V2 specification table",
+      "archive": "https://web.archive.org/web/20261225213952id_/https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "7c5216634809b16a54d43b9891bf13ecfc84b012acbf8185b0b8d348f2b09f7c": {
+      "edition": "Pulse-80 Box specification table",
+      "archive": "https://web.archive.org/web/20261225214022id_/https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "b851fedcedd4f6d447b941d03839b68dcddf9d513437490da5f3bb8946e796a4": {
+      "edition": "Pulse-80 OEM specification table",
+      "archive": "https://web.archive.org/web/20261225214117id_/https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual/performance-specifications",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "3856c2d3f66d39a41fabe6c9821814cd50f2ddb8391ebb9ee73eeee0a69d83be": {
+      "edition": "BMI088, Zimmermann (2022)",
+      "archive": "https://web.archive.org/web/20260713121607id_/https://www.h-ka.de/fileadmin/Hochschule_Karlsruhe_HKA/Bilder_FK-IMM/IMM_GEO/GUN/Abschluss/GUN_2203_Zimmermann-Thesis.pdf"
+    },
+    "299a5b512993df58dc4eb516a32334e14677fd90c7bdeaba1898a08e56d33a3e": {
+      "edition": "HG9900 product performance table",
+      "archive": "https://web.archive.org/web/20261011174455id_/https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "7533bbdaf11f913ad099166ea99e7879d0acfab7fd72ac88cbb3916b4e676dd0": {
+      "edition": "HG1700, Hou, University of Calgary",
+      "archive": "https://web.archive.org/web/20261116053730id_/https://www.ucalgary.ca/engo_webdocs/NES/04.20201.HaiyingHou.pdf"
+    },
+    "27f483571786d449592104437790f63bc6ee8f201fb419e6c20503126127b4d3": {
+      "edition": "Xsens MTi 600-series Datasheet, MT1603P Rev. 2020.B",
+      "archive": "https://web.archive.org/web/20261205210014id_/https://www.xsens.com/hubfs/Downloads/Leaflets/MTi%20600-series%20Datasheet.pdf",
+      "requested_archive": "https://web.archive.org/web/20261226044605/https://www.xsens.com/hubfs/Downloads/Leaflets/MTi%20600-series%20Datasheet.pdf",
+      "warning": "The cover says June 2020 and the revision history lists September 2020. The requested December 26 replay redirected to December 5. Tables 6 and 7 corroborate the MTi-630 inputs only."
+    },
+    "2889e72eadad1e899aa5290985d9b2eede5c027c068dac37a4994e1601127155": {
+      "edition": "Bakalli et al. 2021, Figures 2 and 7",
+      "archive": "https://web.archive.org/web/20250715064059id_/https://www.scaillet.ch/pdfs/MS_GMWM.pdf",
+      "warning": "Use the 2023 abscissae. The 2021 time axis has inconsistent units."
+    },
+    "cfabdb1e58fcb32a88cf60f1789b38e4e9933c746366e7db401d48ae933ffb68": {
+      "edition": "Bakalli et al. 2023, Figures 1 and 6",
+      "archive": "https://web.archive.org/web/20240427073615id_/https://www.unige.ch/gfri/application/files/8216/7947/7781/MS_GMWM.pdf",
+      "warning": "X only. Between panels the printed variance scales disagree."
+    },
+    "4a8baf19607beff5801b0c91d588cd92d3a4883a2be9a0a909b3684cc130f91e": {
+      "edition": "SMAC, Process to Haar Wavelet Variance Formulae, May 2016",
+      "archive": "https://web.archive.org/web/20240419235948id_/https://smac-group.github.io/computing/2016/05/23/process-to-haar-wavelet-variance-formulae.html",
+      "warning": "Haar MODWT conversion convention."
+    },
+    "314c2bab3c3ef0156da6c958226a053fea66a1ed136336305497aa3253b7a9db": {
+      "edition": "Bosch BST-BMI085-FL0000, preliminary, January 2018",
+      "archive": "https://web.archive.org/web/20250711124600id_/https://www.bosch-sensortec.com/media/boschsensortec/downloads/product_flyer/bst-bmi085-fl000.pdf",
+      "warning": "Preliminary, unassigned axes for the acceleration density."
+    },
+    "851ac2db46ab30de5c4fd2623a48d6b21e65fb03d086033c040d94b2a792525b": {
+      "edition": "Kos, Tomažič & Umek, Sensors 16 (2016), Figure 4",
+      "archive": "https://web.archive.org/web/20160413173822id_/http://www.mdpi.com/1424-8220/16/3/301/pdf",
+      "alternate_live": "https://www.mdpi.com/1424-8220/16/3/301",
+      "second_archive": "https://web.archive.org/web/20261118131114id_/https://www.mdpi.com/1424-8220/16/3/301/pdf",
+      "warning": "The later response has a matching digest after gzip decoding. Follow the plotted dyadic grid despite the text."
+    },
+    "34620053bc1e7948f5cdc44949fec3a0a65e2eb399416af27584b5ed95a5ed74": {
+      "edition": "Buchanan, Oxford thesis (2023), p. 22, Figure 2.5",
+      "partial_archive": "https://web.archive.org/web/20261028141756id_/https://ora.ox.ac.uk/objects/uuid:cc933f71-fbac-41a4-8166-04eed1283d80/files/dxd07gt363",
+      "exception": "Truncated capture, SHA-256 of the 46,349,618-byte response only. Figure 2.5 and caption recovered from the intact page object 860. No complete replay.",
+      "archived_landing_pages": {
+        "https://web.archive.org/web/20250324034351id_/https://ora.ox.ac.uk/objects/uuid:cc933f71-fbac-41a4-8166-04eed1283d80": "eeea8cb61caa02d607eb35b34a249eb1851093162cd69230cbd4f74b37e3d8e0"
+      },
+      "retrieval_note": "The checksum covers the recorded prefix alone. Check the length and digest of the prefix before replay."
+    },
+    "8821cbb1b0db4b9954830d0ca8644aa1a74b15bc0b49831edceb53a744d65384": {
+      "edition": "Yu et al., IPNT 2023, pp. 187–190",
+      "alternate_live": "https://ipnt.or.kr/2023proc/61",
+      "exception": "Open the public conference page and follow the attachment in the same session. A direct request may yield HTML. No verified Wayback copy of the attachment.",
+      "archive_query_date": "2026-12-26",
+      "archive_index_result": "No closest capture for either HTTP or HTTPS download or conference page."
+    },
+    "310e72823d6a7cf4233f7a4f948243464b6192365d3827c8f6cfa9e5d9220c17": {
+      "edition": "Brody et al., ARL-TR-9798, September 2023",
+      "archive_query_date": "2026-12-26",
+      "alternate_live": "https://arl.devcom.army.mil/arlreport/arl-tr-9798/",
+      "exception": "The publisher PDF is live. No verified archive of the PDF. Access to a DTIC copy was not confirmed.",
+      "archive_index_result": "No closest capture returned for the direct HTTPS address. Some alternate queries timed out."
+    },
+    "a9bc00e95a1fe50a252b987d891e642e04d5b625a58d096d62a2a7900937c1f7": {
+      "edition": "Sequeira et al., Flare Bright white paper 2023, updated PDF",
+      "archive_query_date": "2026-12-26",
+      "archive": "https://web.archive.org/web/20260107102009id_/https://flarebright.com/wp-content/uploads/2024/12/GPS-FreeCapabilityAssessment_UPDATED.pdf",
+      "warning": "The non-www archive URL recovers the exact current PDF. Four HG9900 entries are borrowed from HG1700."
+    }
+  }
+}

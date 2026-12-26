@@ -33,7 +33,7 @@ PROFILE_COLORS = {
     "HG9900": "#1864ab",
     "HG5700CA01": "#2b8a3e",
     "HG1700AG58": "#e67700",
-    "iPhoneLike": "#c2255c",
+    "iPhone XR": "#c2255c",
 }
 
 plt.rcParams.update(
@@ -112,7 +112,7 @@ def truth_trajectory(duration: float, dt: float) -> tuple[ndarray, ndarray, ndar
 ####
 
 def plot_profile_ladder(output_dir: Path, duration: float) -> str:
-    selected = ["hg9900.yaml", "hg5700ca01.yaml", "hg1700ag58.yaml", "iphone_like.yaml"]
+    selected = ["hg9900.yaml", "hg5700ca01.yaml", "hg1700ag58.yaml", "iphone_xr.yaml"]
     records = []
     for index, filename in enumerate(selected):
         name, dt, accel, gyro = collect_profile_rates(load_example_profile(filename), duration, 100 + index)
@@ -209,7 +209,7 @@ def reconstruction_series(profile: LoadedProfile, duration: float, seed: int) ->
 ####
 
 def plot_reconstruction(output_dir: Path, duration: float) -> str:
-    selected = ["hg9900.yaml", "hg1700ag58.yaml", "iphone_like.yaml"]
+    selected = ["hg9900.yaml", "hg1700ag58.yaml", "iphone_xr.yaml"]
     figure, axes = plt.subplots(2, 1, figsize=(11, 7), sharex=True, constrained_layout=True)
     for index, filename in enumerate(selected):
         profile = load_example_profile(filename)

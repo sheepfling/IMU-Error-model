@@ -72,7 +72,8 @@ def flicker_transition_parameters(
 ) -> tuple[ndarray, ndarray]:
     """Return exact OU transitions and innovation variances for flicker terms."""
     phi = exp(-dt / taus)
-    innovation_variance = stds ** 2 * -expm1(-2.0 * dt / taus)
+    factor = -expm1(-2.0 * dt / taus)
+    innovation_variance = stds ** 2 * (factor[:, None] if stds.ndim == 2 else factor)
     return phi, innovation_variance
 ####
 
@@ -84,7 +85,8 @@ def flicker_component_parameters(config: AxisConfig) -> tuple[ndarray, ndarray]:
     stateful sampler. Keeping the calibration in one helper prevents the two
     paths from silently describing different flicker processes.
     """
-    if config.flicker_bias_std == 0:
+    target = asarray(config.flicker_bias_std, dtype=float)
+    if not target.any():
         return zeros(0), zeros(0)
     ####
     assert config.flicker_min_correlation_time is not None
@@ -99,8 +101,10 @@ def flicker_component_parameters(config: AxisConfig) -> tuple[ndarray, ndarray]:
         FlickerBiasProcess.allan_variance(1.0, float(tau), center)
         for tau in taus
     ])
-    scale = config.flicker_bias_std / sqrt(sum(unit_variances) / config.flicker_components)
-    return taus, full(config.flicker_components, scale / sqrt(config.flicker_components))
+    scale = target / sqrt(sum(unit_variances) / config.flicker_components)
+    # Preserve the scalar helper contract. XYZ columns share the same OU times.
+    shape = (config.flicker_components,) + target.shape
+    return taus, full(shape, scale / sqrt(config.flicker_components))
 ####
 
 
@@ -113,8 +117,8 @@ class FlickerBiasProcess:
     """
 
     def __init__(self, config: AxisConfig):
-        self._target = config.flicker_bias_std
         self._taus, self._stds = flicker_component_parameters(config)
+        self._stds = self._stds.reshape(self._taus.size, 1) if self._stds.ndim == 1 else self._stds
         self._states = zeros((self._taus.size, 3))
         self._last_dt: float | None = None
         self._last_phi = zeros(0)
@@ -137,7 +141,7 @@ class FlickerBiasProcess:
             self._states.fill(0.0)
             return
         ####
-        self._states = rng.normal(0.0, self._stds[:, None], size=self._states.shape)
+        self._states = rng.normal(0.0, self._stds, size=self._states.shape)
     ####
 
     def snapshot(self) -> ndarray:
@@ -171,7 +175,7 @@ class FlickerBiasProcess:
         ####
         self._states = self._last_phi[:, None] * self._states + rng.normal(
             0.0,
-            self._last_innovation_std[:, None],
+            self._last_innovation_std,
             size=self._states.shape,
         )
         return sum(self._states, axis=0)

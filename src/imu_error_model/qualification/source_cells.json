@@ -1,0 +1,2273 @@
+{
+  "sources": {
+    "HG1120": {
+      "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+      "title": "Honeywell HG1120 N61-1524-000-005 Oct 2019",
+      "sha256": "64cf6906255cc6d2d8f3aeae5f662b73a78c0c70080d8128884ce6ecf48ff012",
+      "access": "PDF"
+    },
+    "Honeywell HG1125 N61-2427-000-001 Mar 2021": {
+      "url": "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf",
+      "title": "Honeywell HG1125 N61-2427-000-001 Mar 2021",
+      "sha256": "e3ad31c49e071415ae1f1da67bf426995d7c31d7706ebbfc5b11df3475e466a4",
+      "access": "PDF"
+    },
+    "Honeywell HG5700 N61-2474-000-001 Jun 2021": {
+      "url": "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf",
+      "title": "Honeywell HG5700 N61-2474-000-001 Jun 2021",
+      "sha256": "a3b0ca56b2d7ddef148dcb793a933f8f6609b9ea1e12b42e01425b663b0fcf84",
+      "access": "PDF"
+    },
+    "Honeywell HG4930 S-Class": {
+      "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+      "title": "Honeywell HG4930 S-Class, N61-2067-000-012, October 2019",
+      "sha256": "8d796404f40ef3b0aa8bda6b8988d51f5c24f595aac17c49e3fd0ab077664bb3",
+      "access": "PDF"
+    },
+    "Honeywell HG1930": {
+      "url": "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf",
+      "title": "Honeywell HG1930, N61-1637-001-002, December 2018",
+      "sha256": "53e500c40ad8756c803578400e44e22a964633c780c07d739b510166b7ee7854",
+      "access": "PDF"
+    },
+    "Honeywell HG4930": {
+      "url": "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf",
+      "title": "Honeywell HG4930, N61-3380-000-000, December 2025",
+      "sha256": "dd24621f24f22b3c3bdc1d8d551e30f8400c907595ad15618d64f80135400298",
+      "access": "PDF"
+    },
+    "Honeywell HG1700 N61-1619-000-002 Feb 2022": {
+      "url": "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf",
+      "title": "Honeywell HG1700 N61-1619-000-002 Feb 2022",
+      "sha256": "47a2bad4ca08d86788fa3aa9afcd1f85def8397f74a10162e1a8b5f7ee2120e9",
+      "access": "PDF"
+    },
+    "SPAN AG58": {
+      "url": "https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1700-SPAN58/HG1700-SPAN58.pdf",
+      "title": "NovAtel SPAN HG1700 AG58 D10152 v15 May 2023",
+      "sha256": "b2385b85abb616021ed51e7aed43b1e241b39590a86d58858849ca86555a526e",
+      "access": "PDF"
+    },
+    "Analog Devices ADIS16470": {
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf",
+      "title": "Analog Devices ADIS16470, Rev. C",
+      "sha256": "9dfd66104949ab8a8ec69612d2adde25ee9a8d1293e3331db0bffafa22d93523",
+      "access": "PDF"
+    },
+    "Analog Devices ADIS16475": {
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+      "title": "Analog Devices ADIS16475, Rev. D",
+      "sha256": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+      "access": "PDF"
+    },
+    "Analog Devices ADIS16477": {
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
+      "title": "Analog Devices ADIS16477, Rev. E",
+      "sha256": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+      "access": "PDF"
+    },
+    "Analog Devices ADIS16505": {
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf",
+      "title": "Analog Devices ADIS16505, Rev. C",
+      "sha256": "08ec4726d0b99939a168380d4c6e1387e66012908a3105665acd0fbd5a23c477",
+      "access": "PDF"
+    },
+    "Analog Devices ADIS16507": {
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf",
+      "title": "Analog Devices ADIS16507, Rev. A",
+      "sha256": "52500b70664ba64eba57783c3f3dc4c93d9506b94e1ae0238d8ad4c8c8be40fc",
+      "access": "PDF"
+    },
+    "Analog Devices ADIS16500": {
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16500.pdf",
+      "title": "Analog Devices ADIS16500, Rev. A",
+      "sha256": "e928fd4d3cb466daeca98e675b670ae8b124ffc10f3fd57b143c3c42128c6a2d",
+      "access": "PDF"
+    },
+    "Analog Devices ADIS16501": {
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16501.pdf",
+      "title": "Analog Devices ADIS16501, Rev. B",
+      "sha256": "ca279538663f8d237cea64467465f7e6b40f9ee53e972d028b0a03fe661e9fee",
+      "access": "PDF"
+    },
+    "Analog Devices ADIS16575/76/77": {
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
+      "title": "Analog Devices ADIS16575/76/77, Rev. 0",
+      "sha256": "c934ac2e06737a7a6537dcf85338e0460a0fc87c08b3878b32ec4c0fd3a8e5cc",
+      "access": "PDF"
+    },
+    "TDK ICM-42688-P": {
+      "url": "https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf",
+      "title": "TDK ICM-42688-P, DS-000347 Rev. 1.8",
+      "sha256": "7f904aec7d6b0b4a68b5038da1c29ee2919d895c07a1fd2c697346159e5d3fc9",
+      "access": "PDF"
+    },
+    "Bosch BST-BMI085-DS000-16 rev1.6": {
+      "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi085-ds001.pdf",
+      "title": "Bosch BST-BMI085-DS000-16 rev1.6, 2021-11",
+      "sha256": "415b081d17c116ddaf33e58a775a46f1ab9136b3baca338d8806a3e2def99f3a",
+      "access": "PDF"
+    },
+    "Bosch BST-BMI088-DS000-19 rev1.9": {
+      "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf",
+      "title": "Bosch BST-BMI088-DS000-19 rev1.9, 2024-01",
+      "sha256": "53ab734dba49ac202fa6182fc2b545df6c6d7459c9fec6e851a1209e6bac417e",
+      "access": "PDF"
+    },
+    "TDK ICM-20948": {
+      "url": "https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf",
+      "title": "TDK ICM-20948, DS-000189 Rev. 1.6",
+      "sha256": "0588625f4f1d6d27382a4322f48073dc0ce569e537c63786b13aab3eeb76b718",
+      "access": "PDF"
+    },
+    "Xsens MTi-630": {
+      "url": "https://www.xsens.com/hubfs/MTi%20product%20leaflet_07022025_MTi-630.pdf",
+      "title": "Xsens MTi-630, February 2025",
+      "sha256": "fb4643a6304241da887b6d27118c1532dc38c8a0eeff20d8649a42f36a4ad29c",
+      "access": "PDF"
+    },
+    "Niu et al.": {
+      "url": "https://www.mdpi.com/2227-7102/5/1/26",
+      "title": "Niu et al., Education Sciences, 2015",
+      "sha256": "cefa689dfb03731bbe9aa66057b24d37be6174a76c429c89af8f66ee7c8bc698",
+      "access": "PDF"
+    },
+    "Capuano et al.": {
+      "url": "https://www.mdpi.com/1424-8220/23/17/7609",
+      "title": "Capuano et al., Sensors, 2023",
+      "sha256": "a981fad44669cab55213dc3a12bf3001896ab421798d608acd071a7d6019bd2e",
+      "access": "PDF"
+    },
+    "Lago": {
+      "url": "https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf",
+      "title": "Lago, 2023, §3.1 and Table 5.2",
+      "sha256": "21af16762ba3963a5c1c207f2839d016ee1f22b8e5c48e55000cc46392eb3c1f",
+      "access": "PDF"
+    },
+    "hg9900": {
+      "url": "https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit",
+      "title": "Honeywell HG9900 · HG9900 product page, Performance, reviewed 2026-12-24",
+      "access": "Product table",
+      "sha256": "299a5b512993df58dc4eb516a32334e14677fd90c7bdeaba1898a08e56d33a3e"
+    },
+    "sbg_pulse_20": {
+      "url": "https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual/performance-specifications",
+      "title": "SBG Pulse-20 · 2026-08-25",
+      "access": "Product table",
+      "sha256": "a66a21ae007560711f30ae6d8af44fc818a85448bd6cb594999f9b8a4f9eb5ca"
+    },
+    "sbg_pulse_40": {
+      "url": "https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications",
+      "title": "SBG Pulse-40 · 2026-03-25 firmware 3.x",
+      "access": "Product table",
+      "sha256": "0c9dedc681a388427c9aae0b08f54665ee287c35596729f11c46f97c45933de7"
+    },
+    "sbg_pulse_40_v2": {
+      "url": "https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications",
+      "title": "SBG Pulse-40 v2 · 2026-10-05",
+      "access": "Product table",
+      "sha256": "5ef210dbac4a8bdd80abd7354fbf6e4887be500b9d438e95e8b3b5a278af7716"
+    },
+    "sbg_pulse_80": {
+      "url": "https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications",
+      "title": "SBG Pulse-80 · 2026-10-05",
+      "access": "Product table",
+      "sha256": "7c5216634809b16a54d43b9891bf13ecfc84b012acbf8185b0b8d348f2b09f7c"
+    },
+    "sbg_pulse_80_oem": {
+      "url": "https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual/performance-specifications",
+      "title": "SBG Pulse-80 oem · 2025-09-02",
+      "access": "Product table",
+      "sha256": "b851fedcedd4f6d447b941d03839b68dcddf9d513437490da5f3bb8946e796a4"
+    },
+    "TDK ICM-40609-D": {
+      "url": "https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf",
+      "title": "TDK ICM-40609-D, DS-000330 Rev. 1.2",
+      "sha256": "5e6eaca4dcd0443b40eb681dfa16345ce3d81134d7a8fe7030a9a0ea214dacb2",
+      "access": "PDF"
+    },
+    "TDK IAM-20680HT": {
+      "url": "https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000481-iam-20680ht-v1.1.pdf",
+      "title": "TDK IAM-20680HT DS-000481 Rev. 1.1",
+      "sha256": "ba962f209d8c331f53704d9d07230231799a0d8f2ee99f674779e5d4916f9bce",
+      "access": "PDF"
+    },
+    "M3DGR": {
+      "url": "https://raw.githubusercontent.com/sjtuyinjie/M3DGR/5fc892c84defef42feb2418f7d38897bef40f490/calibration.md",
+      "title": "M3DGR · commit 5fc892c84defef42feb2418f7d38897bef40f490",
+      "access": "Author file",
+      "sha256": "39720b5c71a65b4c879769bd793d9c2f299deb61dbe4c0d182807773d601c7a0"
+    }
+  },
+  "rows": [
+    {
+      "devices": [
+        "hg1120ca50"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "HG1120",
+      "condition": "Room temperature",
+      "arw": [
+        "°/√h",
+        ["0.3", 2, 199.35, 532.81, 209.25, 542.36]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.04", 2, 345.05, 532.81, 359.22, 542.36]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["10", 2, 158.98, 532.81, 167.54, 542.36]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.03", 2, 283.61, 532.81, 297.79, 542.36]
+      ]
+    },
+    {
+      "devices": [
+        "hg1120ca50"
+      ],
+      "profiles": [
+        "full_temperature"
+      ],
+      "source": "HG1120",
+      "condition": "Full temperature",
+      "arw": [
+        "°/√h",
+        ["0.6", 2, 199.35, 628.06, 209.25, 637.61]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.06", 2, 344.96, 628.06, 359.13, 637.61]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["38", 2, 158.98, 628.06, 167.54, 637.61]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.11", 2, 283.52, 628.06, 297.7, 637.61]
+      ]
+    },
+    {
+      "devices": [
+        "hg1125ca01"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG1125 N61-2427-000-001 Mar 2021",
+      "condition": "Full temperature",
+      "arw": [
+        "°/√h",
+        ["0.30", 1, 209.96, 604.21, 226.56, 614.13]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.18", 1, 355.1, 604.21, 371.7, 614.13]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["7", 1, 164.47, 604.21, 169.47, 614.13]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.035", 1, 305.77, 604.21, 327.29, 614.13]
+      ]
+    },
+    {
+      "devices": [
+        "hg5700ca01"
+      ],
+      "profiles": [
+        "nominal",
+        "random_walk"
+      ],
+      "source": "Honeywell HG5700 N61-2474-000-001 Jun 2021",
+      "condition": "Three-axis RMS ARW",
+      "interpretation": "The earlier transcription read 0.0062 °/√h. The final 2 is a footnote. The printed 0.006 °/√h is a composite RMS value, applied equally to XYZ.",
+      "arw": [
+        "°/√h",
+        ["0.006", 1, 209.08, 537.92, 230.6, 547.85]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.065", 1, 358.31, 537.92, 379.83, 547.85]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.01", 1, 174.9, 537.92, 191.5, 547.85]
+      ],
+      "accel_stability": [
+        "µg",
+        ["35", 1, 320.53, 537.92, 330.45, 547.85]
+      ]
+    },
+    {
+      "devices": [
+        "hg4930cs36"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG4930 S-Class",
+      "condition": "S-Class, typical",
+      "arw": [
+        "°/√h",
+        ["0.04", 2, 185.01, 505.99, 197.41, 514.35]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.03", 2, 356.28, 505.99, 368.69, 514.35]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.25", 2, 140.84, 505.99, 153.24, 514.35]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.025", 2, 295.23, 505.99, 311.37, 514.35]
+      ]
+    },
+    {
+      "devices": [
+        "hg1930ca50"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG1930",
+      "condition": "Typical table, walk maxima",
+      "arw": [
+        "°/√h",
+        ["0.06", 2, 396.51, 452.66, 408.95, 460.79]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.10", 2, 527.51, 452.66, 539.79, 460.79]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.25", 2, 352.94, 452.66, 365.22, 460.79]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.02", 2, 491.16, 452.66, 503.51, 460.79]
+      ]
+    },
+    {
+      "devices": [
+        "hg1930ca50"
+      ],
+      "profiles": [
+        "standard"
+      ],
+      "source": "Honeywell HG1930",
+      "condition": "Standard maxima, roll and pitch/yaw",
+      "interpretation": "Footnotes 4 and 5 identify roll and pitch/yaw. The standard table gives 0.125 and 0.09 °/√h. The family page reads 0.095 for pitch/yaw. Use the printed grade row.",
+      "arw": [
+        "°/√h",
+        ["0.125", 2, 385.09, 322.15, 401.07, 330.28],
+        ["0.09", 2, 405.78, 322.15, 418.2, 330.28],
+        ["0.09", 2, 405.78, 322.15, 418.2, 330.28]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.3", 2, 529.31, 322.15, 538.0, 330.28]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["1.0", 2, 354.73, 322.15, 363.43, 330.28]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.3", 2, 493.0, 322.15, 501.68, 330.28]
+      ]
+    },
+    {
+      "devices": [
+        "hg1120ba50"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "HG1120",
+      "condition": "Room temperature",
+      "arw": [
+        "°/√h",
+        ["0.4", 2, 199.35, 545.05, 209.25, 554.6]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.06", 2, 345.05, 545.05, 359.22, 554.6]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["24", 2, 158.98, 545.05, 167.54, 554.6]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.05", 2, 283.61, 545.05, 297.79, 554.6]
+      ]
+    },
+    {
+      "devices": [
+        "hg1120ba50"
+      ],
+      "profiles": [
+        "full_temperature"
+      ],
+      "source": "HG1120",
+      "condition": "Full temperature",
+      "arw": [
+        "°/√h",
+        ["0.7", 2, 199.35, 640.34, 209.25, 649.89]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.09", 2, 344.96, 640.34, 359.13, 649.89]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["65", 2, 158.98, 640.34, 167.54, 649.89]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.15", 2, 283.52, 640.34, 297.7, 649.89]
+      ]
+    },
+    {
+      "devices": [
+        "hg1125ba01"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG1125 N61-2427-000-001 Mar 2021",
+      "condition": "Full temperature",
+      "arw": [
+        "°/√h",
+        ["0.40", 1, 209.96, 617.6, 226.56, 627.53]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.24", 1, 355.1, 617.6, 371.7, 627.53]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["10", 1, 164.47, 617.6, 174.39, 627.53]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.04", 1, 305.77, 617.6, 322.37, 627.53]
+      ]
+    },
+    {
+      "devices": [
+        "hg5700ba01"
+      ],
+      "profiles": [
+        "nominal",
+        "random_walk"
+      ],
+      "source": "Honeywell HG5700 N61-2474-000-001 Jun 2021",
+      "condition": "Grade table",
+      "arw": [
+        "°/√h",
+        ["0.012", 1, 209.08, 551.96, 230.6, 561.89]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.065", 1, 358.31, 551.96, 379.83, 561.89]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.02", 1, 174.9, 551.96, 191.5, 561.89]
+      ],
+      "accel_stability": [
+        "µg",
+        ["50", 1, 320.53, 551.96, 330.45, 561.89]
+      ]
+    },
+    {
+      "devices": [
+        "hg4930bs36"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG4930 S-Class",
+      "condition": "S-Class, typical",
+      "arw": [
+        "°/√h",
+        ["0.05", 2, 185.01, 517.45, 197.41, 525.81]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.04", 2, 356.28, 517.45, 368.69, 525.81]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.35", 2, 140.84, 517.45, 153.24, 525.81]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.050", 2, 295.23, 517.45, 311.37, 525.81]
+      ]
+    },
+    {
+      "devices": [
+        "hg1930ba50"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG1930",
+      "condition": "Typical table, walk maxima",
+      "arw": [
+        "°/√h",
+        ["0.07", 2, 396.64, 470.52, 408.83, 478.65]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.15", 2, 527.49, 470.52, 539.82, 478.65]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.35", 2, 352.9, 470.52, 365.26, 478.65]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.03", 2, 491.18, 470.52, 503.5, 478.65]
+      ]
+    },
+    {
+      "devices": [
+        "hg1930ba50"
+      ],
+      "profiles": [
+        "standard"
+      ],
+      "source": "Honeywell HG1930",
+      "condition": "Standard maxima, roll and pitch/yaw",
+      "interpretation": "Footnotes 4 and 5 identify roll and pitch/yaw. The standard table gives 0.125 and 0.09 °/√h. The family page reads 0.095 for pitch/yaw. Use the printed grade row.",
+      "arw": [
+        "°/√h",
+        ["0.125", 2, 385.09, 340.01, 401.07, 348.14],
+        ["0.09", 2, 405.78, 340.01, 418.2, 348.14],
+        ["0.09", 2, 405.78, 340.01, 418.2, 348.14]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.3", 2, 529.31, 340.01, 538.0, 348.14]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["1.5", 2, 354.71, 340.01, 363.44, 348.14]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.5", 2, 492.99, 340.01, 501.69, 348.14]
+      ]
+    },
+    {
+      "devices": [
+        "hg1120aa50"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "HG1120",
+      "condition": "Room temperature",
+      "arw": [
+        "°/√h",
+        ["0.5", 2, 199.35, 557.29, 209.25, 566.84]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.10", 2, 345.05, 557.29, 359.22, 566.84]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["48", 2, 158.98, 557.29, 167.54, 566.84]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.08", 2, 283.61, 557.29, 297.79, 566.84]
+      ]
+    },
+    {
+      "devices": [
+        "hg1120aa50"
+      ],
+      "profiles": [
+        "full_temperature"
+      ],
+      "source": "HG1120",
+      "condition": "Full temperature",
+      "arw": [
+        "°/√h",
+        ["1.3", 2, 199.35, 652.7, 209.25, 662.25]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.15", 2, 344.96, 652.7, 359.13, 662.25]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["120", 2, 156.84, 652.7, 169.68, 662.25]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.20", 2, 283.52, 652.7, 297.7, 662.25]
+      ]
+    },
+    {
+      "devices": [
+        "hg1125aa01"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG1125 N61-2427-000-001 Mar 2021",
+      "condition": "Full temperature",
+      "arw": [
+        "°/√h",
+        ["0.50", 1, 209.96, 630.99, 226.56, 640.92]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.30", 1, 355.1, 630.99, 371.7, 640.92]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["20", 1, 164.47, 630.99, 174.39, 640.92]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.05", 1, 305.77, 630.99, 322.37, 640.92]
+      ]
+    },
+    {
+      "devices": [
+        "hg5700aa01"
+      ],
+      "profiles": [
+        "nominal",
+        "random_walk"
+      ],
+      "source": "Honeywell HG5700 N61-2474-000-001 Jun 2021",
+      "condition": "Grade table",
+      "arw": [
+        "°/√h",
+        ["0.025", 1, 209.08, 565.35, 230.6, 575.28]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.065", 1, 358.31, 565.35, 379.83, 575.28]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.04", 1, 174.9, 565.35, 191.5, 575.28]
+      ],
+      "accel_stability": [
+        "µg",
+        ["50", 1, 320.53, 565.35, 330.45, 575.28]
+      ]
+    },
+    {
+      "devices": [
+        "hg4930as36"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG4930 S-Class",
+      "condition": "S-Class, typical",
+      "arw": [
+        "°/√h",
+        ["0.06", 2, 185.01, 528.91, 197.41, 537.27]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.06", 2, 356.28, 528.91, 368.69, 537.27]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.45", 2, 140.84, 528.91, 153.24, 537.27]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.075", 2, 295.23, 528.91, 311.37, 537.27]
+      ]
+    },
+    {
+      "devices": [
+        "hg1930aa50"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG1930",
+      "condition": "Typical table, walk maxima",
+      "arw": [
+        "°/√h",
+        ["0.08", 2, 396.54, 488.39, 408.92, 496.52]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.20", 2, 527.5, 488.39, 539.8, 496.52]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.40", 2, 352.88, 488.39, 365.28, 496.52]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.04", 2, 491.1, 488.39, 503.58, 496.52]
+      ]
+    },
+    {
+      "devices": [
+        "hg1930aa50"
+      ],
+      "profiles": [
+        "standard"
+      ],
+      "source": "Honeywell HG1930",
+      "condition": "Standard maxima",
+      "arw": [
+        "°/√h",
+        ["0.175", 2, 394.94, 357.88, 410.53, 366.01]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.4", 2, 529.36, 357.88, 537.95, 366.01]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["1.5", 2, 354.71, 357.88, 363.44, 366.01]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.5", 2, 492.99, 357.88, 501.69, 366.01]
+      ]
+    },
+    {
+      "devices": [
+        "hg4930aa51",
+        "hg4930ab50",
+        "hg4930an01",
+        "hg4930an04"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG4930",
+      "condition": "Factory fresh, grade A",
+      "arw": [
+        "°/√h",
+        ["0.06", 2, 201.38, 365.19, 217.85, 374.77]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.06", 2, 202.55, 620.61, 219.02, 630.18]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.45", 2, 201.38, 324.62, 217.84, 334.19]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.075", 2, 200.1, 575.08, 221.49, 584.66]
+      ]
+    },
+    {
+      "devices": [
+        "hg4930ba51"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG4930",
+      "condition": "Factory fresh, grade B",
+      "arw": [
+        "°/√h",
+        ["0.05", 2, 267.82, 365.19, 284.29, 374.77]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.04", 2, 268.99, 620.61, 285.46, 630.18]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.35", 2, 267.82, 324.62, 284.28, 334.19]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.050", 2, 266.54, 575.08, 287.93, 584.66]
+      ]
+    },
+    {
+      "devices": [
+        "hg4930ca51",
+        "hg4930cb50",
+        "hg4930cn01",
+        "hg4930cn04"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Honeywell HG4930",
+      "condition": "Factory fresh, grade C",
+      "arw": [
+        "°/√h",
+        ["0.04", 2, 334.26, 365.19, 350.73, 374.77]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.03", 2, 335.43, 620.61, 351.9, 630.18]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.25", 2, 334.26, 324.62, 350.72, 334.19]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.025", 2, 332.98, 575.08, 354.37, 584.66]
+      ]
+    },
+    {
+      "devices": [
+        "hg4930aa51",
+        "hg4930ab50",
+        "hg4930an01",
+        "hg4930an04"
+      ],
+      "profiles": [
+        "ten_year"
+      ],
+      "source": "Honeywell HG4930",
+      "condition": "Full life, grade A",
+      "arw": [
+        "°/√h",
+        ["0.175", 2, 398.24, 365.19, 419.62, 374.77]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.12", 2, 401.87, 620.61, 418.34, 630.18]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["2.0", 2, 403.15, 324.62, 414.7, 334.19]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.075", 2, 399.42, 575.08, 420.81, 584.66]
+      ]
+    },
+    {
+      "devices": [
+        "hg4930ba51"
+      ],
+      "profiles": [
+        "ten_year"
+      ],
+      "source": "Honeywell HG4930",
+      "condition": "Full life, grade B",
+      "arw": [
+        "°/√h",
+        ["0.125", 2, 464.68, 365.19, 486.06, 374.77]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.09", 2, 468.31, 620.61, 484.78, 630.18]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["1.5", 2, 469.59, 324.62, 481.14, 334.19]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.05", 2, 468.32, 575.08, 484.78, 584.66]
+      ]
+    },
+    {
+      "devices": [
+        "hg4930ca51",
+        "hg4930cb50",
+        "hg4930cn01",
+        "hg4930cn04"
+      ],
+      "profiles": [
+        "ten_year"
+      ],
+      "source": "Honeywell HG4930",
+      "condition": "Full life, grade C",
+      "arw": [
+        "°/√h",
+        ["0.09", 2, 533.58, 365.19, 550.04, 374.77]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.09", 2, 534.75, 620.61, 551.22, 630.18]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["1.0", 2, 536.03, 324.62, 547.58, 334.19]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.025", 2, 532.3, 575.08, 553.68, 584.66]
+      ]
+    },
+    {
+      "devices": [
+        "hg1700ag58"
+      ],
+      "profiles": [
+        "random_walk"
+      ],
+      "source": "Honeywell HG1700 N61-1619-000-002 Feb 2022",
+      "condition": "Walk maxima, combined bias budget excluded",
+      "interpretation": "Use 0.065 ft/s/√h from the February 2022 edition. The June 2018 edition gives 0.65 ft/s/√h. The cause of the discrepancy remains open.",
+      "arw": [
+        "°/√h",
+        ["0.125", 2, 381.12, 341.24, 403.38, 350.82]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.065", 2, 450.16, 341.24, 472.88, 350.82]
+      ]
+    },
+    {
+      "devices": [
+        "hg1700ag71"
+      ],
+      "profiles": [
+        "nominal",
+        "random_walk"
+      ],
+      "source": "Honeywell HG1700 N61-1619-000-002 Feb 2022",
+      "condition": "Walk maxima, combined bias budget excluded",
+      "interpretation": "Use 0.065 ft/s/√h from the February 2022 edition. The June 2018 edition gives 0.65 ft/s/√h. The cause of the discrepancy remains open.",
+      "arw": [
+        "°/√h",
+        ["0.125", 2, 381.12, 341.24, 403.38, 350.82]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.065", 2, 450.16, 341.24, 472.88, 350.82]
+      ]
+    },
+    {
+      "devices": [
+        "hg1700ag59"
+      ],
+      "profiles": [
+        "nominal",
+        "random_walk"
+      ],
+      "source": "Honeywell HG1700 N61-1619-000-002 Feb 2022",
+      "condition": "Walk maxima, combined bias budget excluded",
+      "interpretation": "Use 0.065 ft/s/√h from the February 2022 edition. The June 2018 edition gives 0.65 ft/s/√h. The cause of the discrepancy remains open.",
+      "arw": [
+        "°/√h",
+        ["0.2", 2, 386.12, 397.8, 398.37, 407.37]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.065", 2, 450.16, 397.8, 472.88, 407.37]
+      ]
+    },
+    {
+      "devices": [
+        "hg1700ag60"
+      ],
+      "profiles": [
+        "nominal",
+        "random_walk"
+      ],
+      "source": "Honeywell HG1700 N61-1619-000-002 Feb 2022",
+      "condition": "Walk maxima, combined bias budget excluded",
+      "interpretation": "Use 0.065 ft/s/√h from the February 2022 edition. The June 2018 edition gives 0.65 ft/s/√h. The cause of the discrepancy remains open.",
+      "arw": [
+        "°/√h",
+        ["0.3", 2, 386.16, 434.91, 398.34, 444.49]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.065", 2, 450.16, 434.91, 472.88, 444.49]
+      ]
+    },
+    {
+      "devices": [
+        "hg1700ag61"
+      ],
+      "profiles": [
+        "nominal",
+        "random_walk"
+      ],
+      "source": "Honeywell HG1700 N61-1619-000-002 Feb 2022",
+      "condition": "Walk maxima, combined bias budget excluded",
+      "interpretation": "Use 0.065 ft/s/√h from the February 2022 edition. The June 2018 edition gives 0.65 ft/s/√h. The cause of the discrepancy remains open.",
+      "arw": [
+        "°/√h",
+        ["0.5", 2, 386.15, 480.53, 398.34, 490.11]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.065", 2, 450.16, 480.53, 472.88, 490.11]
+      ]
+    },
+    {
+      "devices": [
+        "hg1700ag58"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "SPAN AG58",
+      "condition": "Integrator configuration",
+      "interpretation": "The baseline uses the integrator’s specific AG58 configuration. The separate white-noise profile uses the Honeywell family table.",
+      "arw": [
+        "°/√h",
+        ["0.125", 2, 178.85, 132.97, 195.06, 142.41]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.02", 2, 170.81, 192.97, 185.04, 202.41]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16470"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density",
+        "random_walk"
+      ],
+      "source": "Analog Devices ADIS16470",
+      "condition": "Walk or 10–40 Hz density",
+      "arw": [
+        "°/√h",
+        ["0.34", 3, 433.94, 256.56, 449.64, 265.56]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.037", 3, 433.97, 488.46, 454.28, 497.46]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["8", 3, 433.93, 244.38, 438.55, 253.38]
+      ],
+      "accel_stability": [
+        "µg",
+        ["13", 3, 433.94, 476.28, 443.17, 485.28]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.008", 3, 433.94, 317.46, 454.25, 326.46]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["100", 3, 434.04, 525.0, 447.88, 534.0]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16475-1"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16475",
+      "condition": "Walk or 10–40 Hz density",
+      "arw": [
+        "°/√h",
+        ["0.15", 3, 428.4, 397.73, 444.11, 407.91]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.012", 3, 428.4, 714.89, 448.73, 725.07]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["2", 3, 428.39, 361.19, 433.01, 371.37]
+      ],
+      "accel_stability": [
+        "µg",
+        ["3.6", 3, 428.39, 702.71, 439.49, 712.89]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.003", 3, 428.41, 507.35, 448.74, 517.53]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["23", 4, 410.4, 105.47, 419.63, 115.65]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16477-1"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16477",
+      "condition": "Walk or 10–40 Hz density",
+      "arw": [
+        "°/√h",
+        ["0.15", 4, 425.23, 400.22, 438.37, 410.26]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.037", 5, 425.23, 107.82, 442.12, 117.86]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["2", 4, 425.23, 361.82, 428.99, 371.86]
+      ],
+      "accel_stability": [
+        "µg",
+        ["13", 4, 425.23, 720.72, 432.74, 730.76]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.003", 4, 425.23, 515.42, 442.12, 525.46]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["100", 5, 425.23, 146.22, 436.49, 156.26]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16505-1"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Analog Devices ADIS16505",
+      "condition": "Shifted gyro density row excluded. Walk input only.",
+      "arw": [
+        "°/√h",
+        ["0.13", 3, 417.79, 506.28, 433.5, 515.28],
+        ["0.19", 3, 417.76, 518.46, 433.47, 527.46]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.009", 4, 399.79, 519.0, 420.11, 528.0],
+        ["0.012", 4, 399.73, 531.18, 420.05, 540.18]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["1.5", 3, 417.83, 396.66, 428.93, 405.66],
+        ["2.3", 3, 417.76, 408.84, 428.85, 417.84],
+        ["1.7", 3, 417.76, 421.02, 428.86, 430.02]
+      ],
+      "accel_stability": [
+        "µm/s²",
+        ["26.5", 4, 399.8, 482.46, 415.51, 491.46],
+        ["43.1", 4, 399.76, 494.64, 415.46, 503.64]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16507-1"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16507",
+      "condition": "Walk or 10–40 Hz density",
+      "arw": [
+        "°/√h",
+        ["0.13", 3, 417.79, 508.26, 433.5, 517.26],
+        ["0.19", 3, 417.76, 520.44, 433.47, 529.44]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.039", 4, 399.79, 531.18, 420.11, 540.18],
+        ["0.033", 4, 399.73, 543.36, 420.05, 552.36]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["1.5", 3, 417.83, 398.64, 428.93, 407.64],
+        ["2.3", 3, 417.76, 410.82, 428.85, 419.82],
+        ["1.7", 3, 417.76, 423.0, 428.86, 432.0]
+      ],
+      "accel_stability": [
+        "µm/s²",
+        ["125", 4, 399.8, 494.64, 413.65, 503.64],
+        ["134", 4, 399.76, 506.82, 413.6, 515.82]
+      ],
+      "gyro_density": [
+        "m°/s/√Hz",
+        ["3.0", 4, 399.78, 191.7, 410.88, 200.7],
+        ["4.3", 4, 399.75, 203.88, 410.84, 212.88]
+      ],
+      "accel_density": [
+        "µm/s²/√Hz",
+        ["880", 4, 399.8, 616.44, 413.65, 625.44],
+        ["732", 4, 399.76, 628.62, 413.6, 637.62]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16475-2"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16475",
+      "condition": "Walk or 10–40 Hz density",
+      "arw": [
+        "°/√h",
+        ["0.15", 3, 428.4, 409.91, 444.11, 420.09]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.012", 3, 428.4, 714.89, 448.73, 725.07]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["2.5", 3, 428.4, 373.37, 439.5, 383.55]
+      ],
+      "accel_stability": [
+        "µg",
+        ["3.6", 3, 428.39, 702.71, 439.49, 712.89]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.003", 3, 428.41, 519.53, 448.74, 529.71]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["23", 4, 410.4, 105.47, 419.63, 115.65]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16477-2"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16477",
+      "condition": "Walk or 10–40 Hz density",
+      "arw": [
+        "°/√h",
+        ["0.15", 4, 425.23, 413.02, 438.37, 423.06]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.037", 5, 425.23, 107.82, 442.12, 117.86]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["2.5", 4, 425.23, 374.62, 434.61, 384.66]
+      ],
+      "accel_stability": [
+        "µg",
+        ["13", 4, 425.23, 720.72, 432.74, 730.76]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.003", 4, 425.23, 528.22, 442.12, 538.26]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["100", 5, 425.23, 146.22, 436.49, 156.26]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16505-2"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Analog Devices ADIS16505",
+      "condition": "Shifted gyro density row excluded. Walk input only.",
+      "arw": [
+        "°/√h",
+        ["0.15", 3, 417.8, 530.64, 433.51, 539.64],
+        ["0.2", 3, 417.76, 542.82, 428.86, 551.82]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.009", 4, 399.79, 519.0, 420.11, 528.0],
+        ["0.012", 4, 399.73, 531.18, 420.05, 540.18]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["2.2", 3, 417.8, 433.2, 428.9, 442.2],
+        ["2.7", 3, 417.76, 445.38, 428.85, 454.38],
+        ["1.6", 3, 417.76, 457.56, 428.86, 466.56]
+      ],
+      "accel_stability": [
+        "µm/s²",
+        ["26.5", 4, 399.8, 482.46, 415.51, 491.46],
+        ["43.1", 4, 399.76, 494.64, 415.46, 503.64]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16507-2"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16507",
+      "condition": "Walk or 10–40 Hz density",
+      "arw": [
+        "°/√h",
+        ["0.15", 3, 417.8, 532.62, 433.51, 541.62],
+        ["0.2", 3, 417.76, 544.8, 428.86, 553.8]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.039", 4, 399.79, 531.18, 420.11, 540.18],
+        ["0.033", 4, 399.73, 543.36, 420.05, 552.36]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["2.2", 3, 417.8, 435.18, 428.9, 444.18],
+        ["2.7", 3, 417.76, 447.36, 428.85, 456.36],
+        ["1.6", 3, 417.76, 459.54, 428.86, 468.54]
+      ],
+      "accel_stability": [
+        "µm/s²",
+        ["125", 4, 399.8, 494.64, 413.65, 503.64],
+        ["134", 4, 399.76, 506.82, 413.6, 515.82]
+      ],
+      "gyro_density": [
+        "m°/s/√Hz",
+        ["3.4", 4, 399.78, 216.06, 410.88, 225.06],
+        ["4.6", 4, 399.75, 228.24, 410.84, 237.24]
+      ],
+      "accel_density": [
+        "µm/s²/√Hz",
+        ["880", 4, 399.8, 616.44, 413.65, 625.44],
+        ["732", 4, 399.76, 628.62, 413.6, 637.62]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16475-3"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16475",
+      "condition": "Walk or 10–40 Hz density",
+      "arw": [
+        "°/√h",
+        ["0.3", 3, 428.4, 422.09, 439.5, 432.27]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.012", 3, 428.4, 714.89, 448.73, 725.07]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["7", 3, 428.4, 385.55, 433.02, 395.73]
+      ],
+      "accel_stability": [
+        "µg",
+        ["3.6", 3, 428.39, 702.71, 439.49, 712.89]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.007", 3, 428.41, 531.71, 448.74, 541.89]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["23", 4, 410.4, 105.47, 419.63, 115.65]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16477-3"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16477",
+      "condition": "Walk or 10–40 Hz density",
+      "arw": [
+        "°/√h",
+        ["0.3", 4, 425.23, 425.82, 434.61, 435.86]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.037", 5, 425.23, 107.82, 442.12, 117.86]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["7", 4, 425.23, 387.42, 428.99, 397.46]
+      ],
+      "accel_stability": [
+        "µg",
+        ["13", 4, 425.23, 720.72, 432.74, 730.76]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.007", 4, 425.23, 541.02, 442.12, 551.06]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["100", 5, 425.23, 146.22, 436.49, 156.26]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16505-3"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Analog Devices ADIS16505",
+      "condition": "Shifted gyro density row excluded. Walk input only.",
+      "arw": [
+        "°/√h",
+        ["0.29", 3, 417.8, 554.94, 433.51, 563.94],
+        ["0.32", 3, 417.76, 567.12, 433.47, 576.12]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.009", 4, 399.79, 519.0, 420.11, 528.0],
+        ["0.012", 4, 399.73, 531.18, 420.05, 540.18]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["7.5", 3, 417.8, 469.74, 428.9, 478.74],
+        ["8.1", 3, 417.76, 481.92, 428.85, 490.92],
+        ["4.9", 3, 417.76, 494.1, 428.86, 503.1]
+      ],
+      "accel_stability": [
+        "µm/s²",
+        ["26.5", 4, 399.8, 482.46, 415.51, 491.46],
+        ["43.1", 4, 399.76, 494.64, 415.46, 503.64]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16507-3"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16507",
+      "condition": "Walk or 10–40 Hz density",
+      "arw": [
+        "°/√h",
+        ["0.29", 3, 417.8, 556.98, 433.51, 565.98],
+        ["0.32", 3, 417.76, 569.16, 433.47, 578.16]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.039", 4, 399.79, 531.18, 420.11, 540.18],
+        ["0.033", 4, 399.73, 543.36, 420.05, 552.36]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["7.5", 3, 417.8, 471.72, 428.9, 480.72],
+        ["8.1", 3, 417.76, 483.9, 428.85, 492.9],
+        ["4.9", 3, 417.76, 496.08, 428.86, 505.08]
+      ],
+      "accel_stability": [
+        "µm/s²",
+        ["125", 4, 399.8, 494.64, 413.65, 503.64],
+        ["134", 4, 399.76, 506.82, 413.6, 515.82]
+      ],
+      "gyro_density": [
+        "m°/s/√Hz",
+        ["6.1", 4, 399.78, 240.42, 410.88, 249.42],
+        ["7.0", 4, 399.75, 252.6, 410.84, 261.6]
+      ],
+      "accel_density": [
+        "µm/s²/√Hz",
+        ["880", 4, 399.8, 616.44, 413.65, 625.44],
+        ["732", 4, 399.76, 628.62, 413.6, 637.62]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16500"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16500",
+      "condition": "Walk or 10–40 Hz density",
+      "interpretation": "The published 10–40 Hz acceleration densities exceed the walk-derived coefficients by 35% on X/Y and 33% on Z. Retain both parameterizations separately.",
+      "arw": [
+        "°/√h",
+        ["0.29", 3, 417.84, 317.4, 433.54, 326.4],
+        ["0.32", 3, 417.81, 329.58, 433.51, 338.58]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.039", 4, 399.79, 167.34, 420.11, 176.34],
+        ["0.033", 4, 399.73, 179.52, 420.05, 188.52]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["7.5", 3, 417.81, 280.86, 428.9, 289.86],
+        ["8.1", 3, 417.79, 293.04, 428.88, 302.04],
+        ["4.9", 3, 417.77, 305.22, 428.86, 314.22]
+      ],
+      "accel_stability": [
+        "µm/s²",
+        ["125", 4, 399.8, 130.8, 413.65, 139.8],
+        ["134", 4, 399.76, 142.98, 413.6, 151.98]
+      ],
+      "gyro_density": [
+        "m°/s/√Hz",
+        ["6.1", 3, 417.81, 518.46, 428.9, 527.46],
+        ["7.0", 3, 417.77, 530.64, 428.86, 539.64]
+      ],
+      "accel_density": [
+        "µm/s²/√Hz",
+        ["880", 4, 399.8, 252.6, 413.65, 261.6],
+        ["732", 4, 399.76, 264.78, 413.6, 273.78]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16501"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16501",
+      "condition": "Walk or 10–40 Hz density",
+      "arw": [
+        "°/√h",
+        ["0.15", 3, 415.05, 299.22, 428.18, 309.26],
+        ["0.2", 3, 415.05, 313.22, 424.43, 323.26]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.039", 4, 415.05, 165.62, 431.94, 175.66],
+        ["0.033", 4, 415.05, 179.62, 431.94, 189.66]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["2.7", 3, 415.05, 285.22, 424.43, 295.26]
+      ],
+      "accel_stability": [
+        "µg",
+        ["12.7", 4, 415.05, 123.62, 428.19, 133.66],
+        ["13.7", 4, 415.05, 137.62, 428.19, 147.66]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.0043", 3, 415.05, 481.22, 435.69, 491.26],
+        ["0.0034", 3, 415.05, 495.22, 435.69, 505.26]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["89.6", 4, 415.05, 221.62, 428.18, 231.66]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16575-2"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16575/76/77",
+      "condition": "Walk or 10–40 Hz density. Gyro stability is defined as the minimum Allan deviation.",
+      "arw": [
+        "°/√h",
+        ["0.2", 4, 426.61, 349.22, 435.99, 359.26]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.0087", 5, 426.61, 684.07, 447.25, 694.11]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["2.0", 4, 426.61, 336.42, 435.99, 346.46]
+      ],
+      "accel_stability": [
+        "µg",
+        ["2.9", 5, 426.61, 671.27, 435.99, 681.31]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.004", 4, 426.61, 426.02, 443.5, 436.06]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["14.9", 6, 426.61, 133.42, 439.74, 143.46]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16576-2"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16575/76/77",
+      "condition": "Walk or 10–40 Hz density. Gyro stability is defined as the minimum Allan deviation.",
+      "arw": [
+        "°/√h",
+        ["0.2", 4, 426.61, 349.22, 435.99, 359.26]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.037", 6, 426.61, 520.07, 443.5, 530.11]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["2.0", 4, 426.61, 336.42, 435.99, 346.46]
+      ],
+      "accel_stability": [
+        "µg",
+        ["13", 6, 426.61, 507.27, 434.11, 517.31]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.004", 4, 426.61, 426.02, 443.5, 436.06]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["80", 6, 426.61, 584.07, 434.12, 594.11]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16577-2"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16575/76/77",
+      "condition": "Walk or 10–40 Hz density. Gyro stability is defined as the minimum Allan deviation.",
+      "arw": [
+        "°/√h",
+        ["0.2", 4, 426.61, 349.22, 435.99, 359.26]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.05", 7, 426.61, 337.02, 439.74, 347.06]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["2.0", 4, 426.61, 336.42, 435.99, 346.46]
+      ],
+      "accel_stability": [
+        "µg",
+        ["16", 7, 426.61, 324.22, 434.11, 334.26]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.004", 4, 426.61, 426.02, 443.5, 436.06]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["82", 7, 426.61, 401.02, 434.11, 411.06]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16576-3"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16575/76/77",
+      "condition": "Walk or 10–40 Hz density. Gyro stability is defined as the minimum Allan deviation.",
+      "arw": [
+        "°/√h",
+        ["0.35", 5, 426.61, 210.22, 439.75, 220.26]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.037", 6, 426.61, 520.07, 443.5, 530.11]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["7.5", 5, 426.61, 197.42, 435.99, 207.46]
+      ],
+      "accel_stability": [
+        "µg",
+        ["13", 6, 426.61, 507.27, 434.11, 517.31]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.006", 5, 426.61, 287.02, 443.5, 297.06]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["80", 6, 426.61, 584.07, 434.12, 594.11]
+      ]
+    },
+    {
+      "devices": [
+        "ADIS16577-3"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "Analog Devices ADIS16575/76/77",
+      "condition": "Walk or 10–40 Hz density. Gyro stability is defined as the minimum Allan deviation.",
+      "arw": [
+        "°/√h",
+        ["0.35", 5, 426.61, 210.22, 439.75, 220.26]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.05", 7, 426.61, 337.02, 439.74, 347.06]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["7.5", 5, 426.61, 197.42, 435.99, 207.46]
+      ],
+      "accel_stability": [
+        "µg",
+        ["16", 7, 426.61, 324.22, 434.11, 334.26]
+      ],
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.006", 5, 426.61, 287.02, 443.5, 297.06]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["82", 7, 426.61, 401.02, 434.11, 411.06]
+      ]
+    },
+    {
+      "devices": [
+        "ICM-42688-P"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "TDK ICM-42688-P",
+      "condition": "10 Hz, X/Y distinct from Z",
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.0028", 11, 412.39, 460.84, 434.81, 468.88]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["65", 12, 410.59, 328.46, 418.75, 336.5],
+        ["70", 12, 410.59, 340.7, 418.75, 348.74]
+      ]
+    },
+    {
+      "devices": [
+        "bmi085"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Bosch BST-BMI085-DS000-16 rev1.6",
+      "condition": "Nominal supply, 25 °C at ±2 g",
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.014", 10, 267.66, 739.22, 292.68, 753.43]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["105", 9, 407.22, 499.94, 423.95, 514.15],
+        ["135", 9, 407.22, 457.94, 423.95, 472.15]
+      ]
+    },
+    {
+      "devices": [
+        "bmi088"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Bosch BST-BMI088-DS000-19 rev1.9",
+      "condition": "Nominal supply, 25 °C at ±3 g",
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.014", 10, 267.66, 738.35, 292.67, 753.43]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["160", 9, 407.22, 499.07, 423.95, 514.15],
+        ["190", 9, 407.22, 457.07, 423.95, 472.15]
+      ]
+    },
+    {
+      "devices": [
+        "icm_20948"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "TDK ICM-20948",
+      "condition": "Noise bandwidth 10 Hz",
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.015", 11, 413.35, 397.1, 433.87, 406.1]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["230", 12, 412.27, 374.3, 425.95, 383.3]
+      ]
+    },
+    {
+      "devices": [
+        "xsens_mti_630"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Xsens MTi-630",
+      "condition": "Published densities",
+      "interpretation": "The preferred slow process varies with the training interval and axis. Retain the datasheet densities and treat the experimental fits as diagnostics.",
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.007", 1, 193.61, 500.73, 211.42, 508.68]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["60", 1, 193.61, 584.72, 201.97, 592.68]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["8", 1, 193.61, 476.73, 197.43, 484.69]
+      ],
+      "accel_stability": [
+        "µg",
+        ["10", 1, 193.61, 560.72, 200.82, 568.68],
+        ["15", 1, 216.29, 560.72, 222.94, 568.68]
+      ]
+    },
+    {
+      "devices": [
+        "iphone_4"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "Niu et al.",
+      "condition": "Table 3. Read as 1 s ordinates from Fig. 2. Printed walk units unresolved.",
+      "gyro_density": [
+        "°/h at 1 s",
+        ["94.2", 7, 218.24, 241.76, 237.5, 253.91],
+        ["106.3", 7, 215.48, 256.76, 240.23, 268.91],
+        ["123.1", 7, 215.48, 271.76, 240.23, 283.91]
+      ],
+      "accel_density": [
+        "m/s/h at 1 s",
+        ["5.7", 7, 218.0, 196.76, 231.76, 208.91],
+        ["6.1", 7, 218.0, 211.76, 231.76, 223.91],
+        ["7.7", 7, 218.0, 226.76, 231.76, 238.91]
+      ],
+      "accel_stability": [
+        "mGal",
+        ["25", 7, 381.58, 196.76, 392.56, 208.91],
+        ["30", 7, 381.58, 211.76, 392.56, 223.91],
+        ["35", 7, 381.58, 226.76, 392.56, 238.91]
+      ]
+    },
+    {
+      "devices": [
+        "iphone_xr"
+      ],
+      "profiles": [
+        "nominal",
+        "bias_walk"
+      ],
+      "source": "Capuano et al.",
+      "condition": "Tables 4–5. XYZ for one phone.",
+      "gyro_density": [
+        "rad/s/√Hz",
+        ["0.000296360", 7, 291.13, 308.31, 343.75, 318.42],
+        ["0.000403337", 7, 291.13, 322.35, 343.75, 332.46],
+        ["0.003658483", 7, 291.13, 336.39, 343.75, 346.5]
+      ],
+      "accel_density": [
+        "m/s²/√Hz",
+        ["0.001179936", 6, 291.13, 633.15, 343.75, 643.26],
+        ["0.001133789", 6, 291.13, 647.19, 343.75, 657.3],
+        ["0.001751674", 6, 291.13, 661.23, 343.75, 671.33]
+      ],
+      "gyro_k": [
+        "rad/s/√s",
+        ["0.000001209", 7, 418.81, 308.31, 471.43, 318.42],
+        ["0.000003604", 7, 418.81, 322.35, 471.43, 332.46],
+        ["0.000004697", 7, 418.81, 336.39, 471.43, 346.5]
+      ],
+      "accel_k": [
+        "m/s²/√s",
+        ["0.000313525", 6, 418.81, 633.15, 471.43, 643.26],
+        ["0.000124237", 6, 418.81, 647.19, 471.43, 657.3],
+        ["0.000050204", 6, 418.81, 661.23, 471.43, 671.33]
+      ],
+      "gyro_stability": [
+        "rad/s",
+        ["0.000030634", 7, 192.01, 308.31, 244.63, 318.42],
+        ["0.000077489", 7, 192.01, 322.35, 244.63, 332.46],
+        ["0.000162134", 7, 192.01, 336.39, 244.63, 346.5]
+      ],
+      "accel_stability": [
+        "m/s²",
+        ["0.000910670", 6, 192.01, 633.15, 244.63, 643.26],
+        ["0.000571580", 6, 192.01, 647.19, 244.63, 657.3],
+        ["0.001166650", 6, 192.01, 661.23, 244.63, 671.33]
+      ]
+    },
+    {
+      "devices": [
+        "iphone_13_pro"
+      ],
+      "profiles": [
+        "nominal",
+        "bias_walk"
+      ],
+      "source": "Lago",
+      "condition": "Table 5.2. Acceleration printed with radians. SI acceleration interpretation is provisional.",
+      "gyro_density": [
+        "rad/s/√Hz",
+        ["1.439e-04", 47, 346.82, 598.84, 394.32, 610.8]
+      ],
+      "accel_density": [
+        "m/s²/√Hz",
+        ["8.705e-04", 47, 346.82, 582.27, 394.32, 594.22]
+      ],
+      "gyro_k": [
+        "rad/s/√s",
+        ["4.030e-06", 47, 240.39, 598.84, 287.88, 610.8]
+      ],
+      "accel_k": [
+        "m/s²/√s",
+        ["2.640e-04", 47, 240.39, 582.27, 287.88, 594.22]
+      ]
+    },
+    {
+      "devices": [
+        "hg9900"
+      ],
+      "profiles": [
+        "nominal",
+        "random_walk"
+      ],
+      "source": "hg9900",
+      "condition": "Product page instead of the conflicting 2018 brochure. Ordering suffix unclear.",
+      "arw": [
+        "°/√h",
+        ["0.0021"]
+      ],
+      "vrw": [
+        "ft/s/√h",
+        ["0.0025"]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.0021"]
+      ],
+      "accel_stability": [
+        "mg",
+        ["0.025"]
+      ]
+    },
+    {
+      "devices": [
+        "sbg_pulse_20"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "sbg_pulse_20",
+      "condition": "Constant temperature. The brochure gives a different velocity walk.",
+      "arw": [
+        "°/√h",
+        ["0.18"]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.03"]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["7"]
+      ],
+      "accel_stability": [
+        "µg",
+        ["14"]
+      ]
+    },
+    {
+      "devices": [
+        "sbg_pulse_40"
+      ],
+      "profiles": [
+        "nominal",
+        "random_walk",
+        "band_density"
+      ],
+      "source": "sbg_pulse_40",
+      "condition": "V1. Constant temperature walks. Densities over (0, 100] Hz.",
+      "arw": [
+        "°/√h",
+        ["0.08"]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.02"]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.8"]
+      ],
+      "accel_stability": [
+        "µg",
+        ["6"]
+      ],
+      "gyro_density": [
+        "°/h/√Hz",
+        ["5.0"]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["40"]
+      ]
+    },
+    {
+      "devices": [
+        "sbg_pulse_40_v2"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "sbg_pulse_40_v2",
+      "condition": "V2. Constant temperature walks. Densities over (0, 100] Hz.",
+      "arw": [
+        "°/√h",
+        ["0.08"]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.02"]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.5"]
+      ],
+      "accel_stability": [
+        "µg",
+        ["6"]
+      ],
+      "gyro_density": [
+        "°/h/√Hz",
+        ["5.0"]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["40"]
+      ]
+    },
+    {
+      "devices": [
+        "sbg_pulse_80"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "sbg_pulse_80",
+      "condition": "Boxed. Constant temperature walks and gyro density. Accel density over (0, 100] Hz.",
+      "arw": [
+        "°/√h",
+        ["0.01"]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.02"]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.1"]
+      ],
+      "accel_stability": [
+        "µg",
+        ["6"]
+      ],
+      "gyro_density": [
+        "°/h/√Hz",
+        ["0.7"]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["45"]
+      ]
+    },
+    {
+      "devices": [
+        "sbg_pulse_80_oem"
+      ],
+      "profiles": [
+        "nominal",
+        "band_density"
+      ],
+      "source": "sbg_pulse_80_oem",
+      "condition": "OEM. Constant temperature walks and gyro density. Accel density over (0, 100] Hz.",
+      "arw": [
+        "°/√h",
+        ["0.01"]
+      ],
+      "vrw": [
+        "m/s/√h",
+        ["0.02"]
+      ],
+      "gyro_stability": [
+        "°/h",
+        ["0.1"]
+      ],
+      "accel_stability": [
+        "µg",
+        ["6"]
+      ],
+      "gyro_density": [
+        "°/h/√Hz",
+        ["0.7"]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["45"]
+      ]
+    },
+    {
+      "devices": [
+        "icm_40609_d"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "TDK ICM-40609-D",
+      "condition": "10 Hz",
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.0045", 10, 412.44, 481.47, 434.73, 492.15]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["100", 11, 408.48, 363.63, 420.63, 374.31]
+      ]
+    },
+    {
+      "devices": [
+        "iam_20680ht"
+      ],
+      "profiles": [
+        "nominal"
+      ],
+      "source": "TDK IAM-20680HT",
+      "condition": "Gyro 306 Hz bandwidth. Accel 235 Hz bandwidth.",
+      "interpretation": "Rev. 1.1 tables 1 and 2 give typical densities calculated from RMS noise at 25 °C. The accelerometer row is titled Power Spectral Density but uses µg/√Hz. Rev. 1.0 corroborates both values.",
+      "gyro_density": [
+        "°/s/√Hz",
+        ["0.005", 9, 413.34, 369.37, 433.87, 381.41]
+      ],
+      "accel_density": [
+        "µg/√Hz",
+        ["135", 10, 412.14, 352.63, 425.83, 364.67]
+      ]
+    },
+    {
+      "devices": [
+        "livox_avia"
+      ],
+      "profiles": [
+        "m3dgr_experimental"
+      ],
+      "source": "M3DGR",
+      "condition": "Assembly fit. XYZ rows, omitting the axis average. Unknown record duration.",
+      "gyro_density": [
+        "rad/s/√Hz",
+        ["3.8712676707517088e-03", 141],
+        ["3.0304141908419177e-03", 144],
+        ["2.7567061499726890e-03", 147]
+      ],
+      "accel_density": [
+        "m/s²/√Hz",
+        ["2.3192944295536082e-02", 155],
+        ["1.6171815820099911e-02", 158],
+        ["2.3173915380687839e-02", 161]
+      ],
+      "gyro_k": [
+        "rad/s²/√Hz",
+        ["5.4232235093274314e-05", 142],
+        ["3.4490973342527322e-05", 145],
+        ["1.2542696884252670e-04", 148]
+      ],
+      "accel_k": [
+        "m/s³/√Hz",
+        ["2.5468552538454820e-04", 156],
+        ["4.4489284947598376e-04", 159],
+        ["3.2342097602735333e-04", 162]
+      ]
+    },
+    {
+      "devices": [
+        "livox_mid_360"
+      ],
+      "profiles": [
+        "m3dgr_experimental"
+      ],
+      "source": "M3DGR",
+      "condition": "Assembly fit. XYZ rows, omitting the axis average. Unknown record duration.",
+      "gyro_density": [
+        "rad/s/√Hz",
+        ["1.7365308449651231e-03", 178],
+        ["9.0754865192403493e-04", 181],
+        ["1.3322827196517301e-03", 184]
+      ],
+      "accel_density": [
+        "m/s²/√Hz",
+        ["1.0782603227998023e-02", 192],
+        ["7.7407256618423868e-03", 195],
+        ["1.5893818269894656e-02", 198]
+      ],
+      "gyro_k": [
+        "rad/s²/√Hz",
+        ["7.5454684311023211e-05", 179],
+        ["3.6022415725254170e-05", 182],
+        ["4.4601777566746771e-05", 185]
+      ],
+      "accel_k": [
+        "m/s³/√Hz",
+        ["3.6009068179303791e-04", 193],
+        ["2.3928539706832852e-04", 196],
+        ["4.0255085868014343e-04", 199]
+      ]
+    }
+  ]
+}

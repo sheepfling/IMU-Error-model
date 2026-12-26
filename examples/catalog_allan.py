@@ -19,8 +19,10 @@ else:
 VERSION = 1
 # Display horizon covers ten times the longest stationary time in the catalog.
 # The independent simulation budget is in averaging seconds, not record seconds.
-ANALYTICAL_SECONDS = 36_000.0
-ENSEMBLE_SECONDS = 10_000.0
+DAY_SECONDS = 86_400.0
+# Keep existing samples and seeded block sizes before extending to one day.
+PREVIOUS_GRID_END = 36_000.0
+PREVIOUS_ENSEMBLE_END = 10_000.0
 RUNS = 21
 BLOCKS = 1024
 CHANNELS = [f"{sensor} {letter}" for sensor in ("Accel", "Gyro") for letter in "XYZ"]
@@ -94,7 +96,7 @@ def horizon(config: ImuConfig) -> float:
     """At least a minute, ten decay times, or a decade past a walk crossover."""
     end = 60.0
     for cfg in (config.accelerometer, config.gyroscope):
-        if cfg.flicker_bias_std:
+        if np.any(cfg.flicker_bias_std):
             end = max(end, 10 * (cfg.flicker_max_correlation_time or 0.0))
         ####
         for walk, n in zip(
@@ -149,14 +151,25 @@ def landmarks(tau: np.ndarray, terms: dict[str, np.ndarray], total: np.ndarray) 
 
 
 
-def predictions(config: ImuConfig, dt: float) -> tuple[Prediction, Prediction]:
-    tau = np.geomspace(dt, max(ANALYTICAL_SECONDS, dt * 128, horizon(config)), 241)
+def predictions(config: ImuConfig, dt: float, *, window_s: tuple[float, float] | None = None) -> tuple[Prediction, Prediction]:
+    if window_s is not None:
+        low, high = window_s
+        if not dt <= low < high <= DAY_SECONDS:
+            raise ValueError("Invalid Allan comparison window")
+        ####
+        tau = np.geomspace(low, high, 241)
+    else:
+        tau = np.geomspace(dt, max(PREVIOUS_GRID_END, dt * 128, horizon(config)), 241)
+        if tau[-1] < DAY_SECONDS:
+            tau = np.concatenate((tau, np.geomspace(tau[-1], DAY_SECONDS, 13)[1:]))
+        ####
+    ####
     components: dict[str, dict[str, list[float]]] = {}
     totals: dict[str, list[float]] = {}
     changes: dict[str, list[Landmark]] = {}
     for k, cfg in enumerate((config.accelerometer, config.gyroscope)):
         times, stds = flicker_component_parameters(cfg)
-        bank = {f"Flicker · {time:.5g} s": ou_variance(tau, time, std) for time, std in zip(times, stds, strict=True)}
+        levels = np.broadcast_to(stds[:, None], (len(times), 3)) if stds.ndim == 1 else stds
         for j, (sigma, q) in enumerate(
             zip(np.broadcast_to(cfg.bias_std, (3,)), density_covariance(cfg).diagonal(), strict=True)
         ):
@@ -177,6 +190,7 @@ def predictions(config: ImuConfig, dt: float) -> tuple[Prediction, Prediction]:
             if walk:
                 terms["Rate random walk"] = walk**2 * tau / 3
             ####
+            bank = {f"Flicker · {time:.5g} s": ou_variance(tau, time, std) for time, std in zip(times, levels[:, j], strict=True) if std > 0}
             if bank:
                 terms["Flicker"] = np.sum(list(bank.values()), axis=0)
             ####
@@ -289,18 +303,23 @@ def estimate(config: ImuConfig, dt: float, seed: int, key: str) -> Ensemble:
             [block_samples(c, dt, size, rng, BLOCKS, RUNS) for c in (config.accelerometer, config.gyroscope)], axis=2
         )
         low = 1 if not sizes else clusters[-1] * sizes[-1] // size + 1
-        high = min(64, int(np.ceil(target / (size * dt))))
+        # Stay inside the analytical domain at the last power-of-two scale.
+        final_scale = target == DAY_SECONDS and 64 * size * dt >= DAY_SECONDS
+        high = int(DAY_SECONDS / (size * dt)) if final_scale else min(64, int(np.ceil(target / (size * dt))))
+        if final_scale and low > high:
+            break
+        ####
         factors = np.unique(np.rint(np.geomspace(low, high, 14)).astype(int))
         _, variance = allan_variance(samples.reshape(BLOCKS, -1), dt * size, factors, overlapping=True)
         results.extend(variance.reshape(len(factors), RUNS, 6) * FACTORS**2)
         clusters.extend(factors.tolist())
         sizes.extend([size] * len(factors))
-        if high * size * dt >= target:
+        if final_scale or high * size * dt >= target:
             # Retain existing profile-specific records, then add coarser scales.
-            if high * size * dt >= ENSEMBLE_SECONDS:
+            if final_scale or high * size * dt >= DAY_SECONDS:
                 break
             ####
-            target = ENSEMBLE_SECONDS
+            target = PREVIOUS_ENSEMBLE_END if high * size * dt < PREVIOUS_ENSEMBLE_END else DAY_SECONDS
         ####
         size *= min(16, 2 ** max(1, int(np.ceil(np.log2(target / (64 * size * dt))))))
     ####

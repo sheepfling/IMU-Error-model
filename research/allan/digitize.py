@@ -1,12 +1,22 @@
 """Optional source step. Run from repository root with PyMuPDF and NumPy."""
 
+import argparse
 from hashlib import sha256
 from pathlib import Path
 import json
-import numpy as np
+if __package__:
+    from .figure_paths import FigurePath, PATHS
+else:
+    from figure_paths import FigurePath, PATHS
 import pymupdf
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--edges", action="store_true", help="Record visible ends without changing the historical fit grid")
+parser.add_argument("--paths", action="store_true", help="Capture path coordinates after checking both original tables")
+args = parser.parse_args()
+paths = []
 out = []
+edges = []
 
 
 def extract(prefix, rev, page, figure, devices, sensor, corner, limits, unit, condition="TC 25 °C"):
@@ -23,8 +33,7 @@ def extract(prefix, rev, page, figure, devices, sensor, corner, limits, unit, co
         and 168 < d["rect"].width < 185
         and 135 < d["rect"].height < 150
     ]
-    a, b, c, d = limits
-    traces = {}
+    strokes = {}
     for stroke in drawings:
         r = stroke["rect"]
         color = stroke["color"]
@@ -48,59 +57,26 @@ def extract(prefix, rev, page, figure, devices, sensor, corner, limits, unit, co
             if max(color) == min(color):
                 continue
             ####
-            axis = "XYZ"[int(np.argmax(color))]
+            axis = "XYZ"[color.index(max(color))]
         ####
-        xy = []
+        segments = []
         for kind, *values in stroke["items"]:
-            if kind == "l":
-                xy.extend(values)
-            elif kind == "qu":
-                xy.extend(list(values[0]))
-            elif kind == "c":
-                for t in np.linspace(0, 1, 41):
-                    xy.append(
-                        sum(
-                            w * np.array(pt)
-                            for w, pt in zip([(1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t**3], values)
-                        )
-                    )
-                ####
-            else:
-                raise ValueError(kind)
-            ####
-        ####
-        x, y = np.array(xy).T
-        # Median ordinate within narrow bins suppresses outline thickness and reverse paths.
-        xx, idx = np.unique(np.round(x, 1), return_inverse=True)
-        yy = np.array([np.median(y[idx == i]) for i in range(len(xx))])
-        logx = a + (b - a) * (xx - box.x0) / box.width
-        logy = d - (d - c) * (yy - box.y0) / box.height
-        if axis in traces:
-            assert figure == 10 and prefix in ("784f", "3e81")  # repeated overprints
-        ####
-        traces[axis] = logx, logy
-    ####
-    assert len(traces) == (1 if prefix == "9dfd" else 3), (prefix, figure, traces.keys())
-    start = max(x[0] for x, y in traces.values())
-    end = min(x[-1] for x, y in traces.values())
-    grid = np.arange(np.ceil(start * 4), np.floor(end * 4) + 1) / 4
-    out.append(
-        dict(
-            sha256=path.stem,
-            revision=rev,
-            page=page,
-            figure=figure,
-            devices=devices,
-            sensor=sensor,
-            condition=condition,
-            unit=unit,
-            frame_pt=[round(t, 3) for t in box],
-            log10_bounds=limits,
-            tau_s=list(10**grid),
-            values={ax: list(np.round(10 ** np.interp(grid, x, y), 5)) for ax, (x, y) in traces.items()},
-        )
-    )
+            vertices = values[0] if kind == "qu" else values
+            segments.append((kind, *(tuple(point) for point in vertices)))
+        if axis in strokes and (figure != 10 or prefix not in ("784f", "3e81")):
+            raise ValueError("Unexpected overprint")
+        strokes.setdefault(axis, []).append(segments)
+    pdf.close()
+    record = FigurePath(sha256=path.stem, revision=rev, page=page, figure=figure, devices=devices,
+                        sensor=sensor, condition=condition, unit=unit, frame_pt=tuple(box),
+                        log10_bounds=limits, strokes=strokes)
+    paths.append(record)
+    points, endpoints = record.grids()
+    out.append(points)
+    edges.append(endpoints)
     print(prefix, figure, unit, [(k, round(min(y), 2)) for k, y in out[-1]["values"].items()])
+
+
 ####
 
 
@@ -163,4 +139,14 @@ for fig, devs, corner, bounds in [
         g if fig < 10 else u,
     )
 ####
-Path(__file__).with_name("points.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
+original = Path(__file__).with_name("points.json")
+if args.paths:
+    if out != json.loads(original.read_bytes()) or edges != json.loads(original.with_name("adis_edges.json").read_bytes()):
+        raise ValueError("Source extraction changed. Check the original grids and endpoints before capturing paths.")
+    PATHS.write_text("[\n" + ",\n".join(record.model_dump_json() for record in paths) + "\n]\n", encoding="utf-8")
+elif args.edges:
+    if json.loads(original.read_bytes()) != out:
+        raise ValueError("Source extraction changed. Check the original grids before extending them.")
+    original.with_name("adis_edges.json").write_text(json.dumps(edges, indent=2) + "\n")
+else:
+    original.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")

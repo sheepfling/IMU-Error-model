@@ -17,8 +17,11 @@ htmlcov/
 docs/artifacts/
 artifacts/
 
-# Local research downloads are tracked through research/manifest.csv, not as
-# package inputs. Keep source PDFs and rendered review artifacts out of Git.
+# Research originals are identified by URL and digest. See research/README.md.
+*.[pP][dD][fF]
+*.[pP][nN][gG]
+research/**/*.[zZ][iI][pP]
+lidar_imu_provenance_pdfs*.zip
 research/sources/
 research/artifacts/
 

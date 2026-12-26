@@ -19,9 +19,14 @@ except ModuleNotFoundError:
 ROOT = Path(__file__).resolve().parents[1]
 TOP_LEVEL_ALLOWLIST = {Path("README.md"), Path("CHANGELOG.md")}
 # Public documentation URLs may contain the word "manual" in their paths.
+# Exact public LiDAR guide paths also appear in the profile and citation indexes.
 PUBLIC_GUIDE = re.compile(
+    r"https://(?:robu-prod-media[.]s3[.]ap-south-1[.]amazonaws[.]com/uploads/2025/02/Livox_Mid-360_User_Manual_EN[.]pdf"
+    r"|www[.]sachtleben-technology[.]com/assets/downloads/livox-avia-user-manual[.]pdf"
+    r"|www[.]livoxtech[.]com/[a-f0-9]+/assets/horizon/Livox%20Horizon%20user%20manual%20v1[.]0[.]pdf)"
+    "|"
     r"https://support\.sbg-systems\.com/sc/imu/[\w.-]+/[\w-]+-user-manual(?=/|\")"
-    r"|(?i:https://media\.digikey\.com/pdf/data%20sheets/honeywell%20pdfs/hg4930_perfandenvriomanual_jul2017\.pdf)"
+    r"|(?i:https://media\.digikey\.com/pdf/data%20sheets/honeywell%20pdfs/hg(?:1120|4930)_perfandenvriomanual_jul2017\.pdf)"
 )
 FORBIDDEN = re.compile(r"INBOX/|research/sources/|manual|source document", re.IGNORECASE)
 LINK = re.compile(r"(?<!!)\[[^]]*]\(([^)]+)\)")
@@ -142,6 +147,12 @@ def check() -> list[str]:
         text = path.read_text(encoding="utf-8")
         for line_number, line in enumerate(text.splitlines(), start=1):
             # The research register quotes public guide titles and HTTPS addresses.
+            if relative == Path("research/lidar/register.json"):
+                # Keep source titles, filenames and identifiers verbatim in the evidence register.
+                if re.match(r'\s*"(?:url|archive_url|revision|locator|condition|source_id|filename|xsens_manual)":', line):
+                    line = re.sub("(?i)manual", "", line)
+                ####
+            ####
             if relative == Path("research/evidence/register.json"):
                 if re.match(r'\s*"(?:url|retrieval_url|archive_url)": "https://', line):
                     line = re.sub(r"(?i)manual", "", line)

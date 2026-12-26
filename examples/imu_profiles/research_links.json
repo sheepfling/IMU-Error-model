@@ -25,8 +25,9 @@
   "hg5700ba01": {"photo_edition": "N61-2474-000-001 Jun 2021"},
   "hg5700ca01": {"photo_edition": "N61-2474-000-001 Jun 2021"},
   "hg9900": {"converted_fields": ["vrw_m_s_sqrt_h", "gyro_repeat", "accel_repeat"]},
-  "iphone_like": {"legacy_successor": "iphone_xr"},
-  "iphone_xr": {"coefficient_study": "Apple iPhone XR", "comparison_reference": "iphone_like"},
+  "iphone_4": {"coefficient_study": "Apple iPhone 4"},
+  "iphone_13_pro": {"coefficient_study": "Apple iPhone 13 Pro"},
+  "iphone_xr": {"coefficient_study": "Apple iPhone XR"},
   "trimble_gs510": {"assembly_part": "552-6116"},
   "trimble_gs520": {"assembly_part": "470-4959", "protocol": "SAE J1939", "resolution_sheet": true}
 }

@@ -16,11 +16,13 @@ metadata:
       date: "2026-12-24"
       role: specification
       archive_urls:
+        - "https://web.archive.org/web/20261225214022/https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications"
         - "https://web.archive.org/web/*/https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications"
     - url: "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
       date: "2026-12-24"
       role: datasheet
       archive_urls:
+        - "https://web.archive.org/web/20261225214107id_/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
         - "https://web.archive.org/web/20250425082837/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
         - "https://web.archive.org/web/*/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
 accelerometer:

@@ -9,7 +9,7 @@ from typing import Any
 from urllib.request import urlopen
 from zipfile import ZipFile
 
-import pymupdf
+from imu_error_model.qualification import load_ledger
 
 MANIFEST = Path(__file__).with_name("clips.json")
 
@@ -18,10 +18,24 @@ def source_path(root: Path, key: str, source: dict[str, Any], fetch: bool) -> Pa
     ext = source["format"]
     path = root / ("source-images" if ext == "png" else "source-pdfs") / f"{key}.{ext}"
     if not path.exists() and fetch:
-        with urlopen(source.get("archive", source["url"]), timeout=60) as response:
-            data = response.read()
-        if sha256(data).hexdigest() != key:
-            raise ValueError(f"Source changed for {source['edition']}")
+        # A calendar URL or a newer edition is never an acceptable replacement.
+        links = load_ledger().source(source["url"], key)
+        urls = [c.url for c in links.captures] + [source.get("archive"), source["url"]]
+        failures = []
+        for url in dict.fromkeys(urls):
+            if not url:
+                continue
+            try:
+                with urlopen(url, timeout=60) as response:
+                    data = response.read()
+            except OSError as exc:
+                failures.append(f"{url} ({exc})")
+                continue
+            if sha256(data).hexdigest() == key:
+                break
+            failures.append(f"{url} (different bytes)")
+        else:
+            raise ValueError(f"No matching source for {source['edition']}: {', '.join(failures)}")
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_bytes(data)
     if sha256(path.read_bytes()).hexdigest() != key:
@@ -30,6 +44,8 @@ def source_path(root: Path, key: str, source: dict[str, Any], fetch: bool) -> Pa
 
 
 def render(path: Path, clip: dict[str, Any]) -> bytes:
+    import pymupdf
+
     native = path.suffix == ".png"
     unit = "px" if native else "pt"
     crop = pymupdf.Rect(clip["crop_" + unit])

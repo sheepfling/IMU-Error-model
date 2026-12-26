@@ -244,7 +244,7 @@ def test_all_reference_profiles_load(
         hardware_profile_paths: tuple[str, ...],
         hardware_profiles: dict[str, LoadedProfile],
 ) -> None:
-    assert len(hardware_profile_paths) == 14
+    assert len(hardware_profile_paths) == 13
     profiles = list(hardware_profiles.values())
     assert {profile.model_name for profile in profiles} >= {"HG9900", "HG5700CA01", "HG1700AG61"}
 ####

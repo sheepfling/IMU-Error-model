@@ -1,11 +1,12 @@
 """Independent source-row checks. Keep these inputs separate from the catalog loader."""
 
 from math import degrees
+from pathlib import Path
 
 import numpy as np
 import pytest
 
-from imu_error_model import AxisConfig, ImuModel, catalog
+from imu_error_model import AxisConfig, ImuModel, catalog, load_profile_document
 
 G = 9.80665
 
@@ -359,10 +360,15 @@ def test_all_modes_signed_gain_clipping_and_increment_units() -> None:
 ####
 
 
-def test_nonhardware_references() -> None:
+def test_legacy_phone_fixture() -> None:
     # Capuano et al., Sensors 2023 23(17), 7609, tables 4–7, iPhone XR mean rows.
-    check_mode("iphone_like", 100, 16 * G, 2000)
-    phone = catalog["iphone_like"].resolve().config
+    assert "iphone_like" not in catalog
+    fixture = load_profile_document(Path(__file__).parent / "profiles" / "legacy" / "iphone_like.yaml")
+    assert fixture.sample_period_s == .01
+    phone = fixture.config
+    assert phone.accelerometer.measurement_range == pytest.approx(16 * G)
+    assert phone.gyroscope.measurement_range is not None
+    assert degrees(phone.gyroscope.measurement_range) == pytest.approx(2000)
     for axis, noise, instability, offset in [
         (phone.accelerometer, 0.001355133, 0.000882967, 0.038133),
         (phone.gyroscope, 0.001452726, 0.000090033, 0.002995580),
@@ -372,6 +378,10 @@ def test_nonhardware_references() -> None:
         assert axis.turn_on_bias_std == offset
         assert axis.bias_correlation_time == 120
     ####
+####
+
+
+def test_nonhardware_references() -> None:
     # Illustrative choices only. No physical order codes apply to these references.
     check_mode("human", 100, 8 * G, degrees(26.2))
     human = catalog["human"].resolve().config

@@ -11,13 +11,14 @@ from zlib import crc32
 import numpy as np
 
 
-from examples.catalog_allan import density_covariance, ensemble
+from examples.catalog_allan import ensemble
+from examples.catalog_cases import components as components
 from examples.catalog_experiments import ou_variance
 from imu_error_model import AxisConfig, ImuConfig, catalog
 from imu_error_model.processes import flicker_component_parameters
 from research.allan.fit import HERE, UNITS, rms
 
-# White is always fixed. G and R can use independent state blocks.
+# For the original study white is fixed. Only the transfer study refits N.
 MODELS = ("W", "F", "G", "R", "FR", "FG", "GR", "FGR")
 
 
@@ -34,30 +35,21 @@ def flicker(tau, upper=10000.0):
     return sum(ou_variance(tau, t, s) for t, s in zip(*flicker_component_parameters(bank(1.0, upper)), strict=True))
 
 
-def components(axis, tau):
-    terms = {"W": density_covariance(axis).diagonal()[:, None] / tau}
-    if axis.flicker_bias_std:
-        terms["F"] = sum(ou_variance(tau, t, s) for t, s in zip(*flicker_component_parameters(axis), strict=True))
-    if np.any(axis.bias_random_walk_density):
-        terms["R"] = np.broadcast_to(axis.bias_random_walk_density, (3,))[:, None] ** 2 * tau / 3
-    if np.any(axis.bias_std):
-        s = np.broadcast_to(axis.bias_std, (3,))[:, None]
-        if axis.bias_correlation_time:
-            terms["G"] = s**2 * ou_variance(tau, axis.bias_correlation_time, 1.0)
-        else:
-            terms["R"] = s**2 * tau / 3
-    return terms
-
-
 def solve(tau, white, y, training, code, upper=10000.0):
-    """Positive amplitudes in source units. Profile GM time on a logarithmic grid."""
+    """Positive amplitudes in source units. Profile GM time on a logarithmic grid.
+
+    Training on a prefix may omit validation ordinates entirely. Optional N
+    estimates an effective white amplitude and replaces the fixed input.
+    """
     from scipy.optimize import least_squares
 
     code = "" if code == "W" else code
     selected = tau[training]
     target = y[:, training]
+    if "N" in code and np.any(white):
+        raise ValueError("Cannot fit a second white coefficient over a fixed white input")
     scale = np.median(target[:, -3:])
-    shapes = {"F": flicker(tau, upper), "R": tau / 3}
+    shapes = {"F": flicker(tau, upper), "R": tau / 3, "N": 1 / tau}
     grid = np.geomspace(max(1.0, selected[0]), 10 * selected[-1], 25) if "G" in code else [None]
     best = None
     for time in grid:
@@ -67,6 +59,10 @@ def solve(tau, white, y, training, code, upper=10000.0):
         # Scale each variance kernel to unit peak in the training window.
         if code:
             normal = scale / np.sqrt(kernels[:, training].max(axis=1))
+            if "N" in code:
+                # Fit N on the scale of the earliest observations. Using the
+                # late-time scale here could unintentionally clip white noise.
+                normal[code.index("N")] = np.median(target[:, :3] * np.sqrt(selected[:3]))
             basis = kernels[:, training] * normal[:, None] ** 2
 
             def objective(x):
@@ -90,7 +86,7 @@ def solve(tau, white, y, training, code, upper=10000.0):
         if best is None or loss < best["train"]:
             best = dict(
                 train=loss,
-                test=rms(pred[:, ~training] / y[:, ~training]),
+                test=rms(pred[:, ~training] / y[:, ~training]) if np.any(~training) else None,
                 amplitudes=dict(zip(code, amps, strict=True)),
                 time=time,
                 edge=bool(time is not None and time in (grid[0], grid[-1])),
@@ -132,7 +128,7 @@ def candidate(axis, coefficients, unit, time=None):
         noise_covariance=axis.noise_covariance,
         measurement_range=axis.measurement_range,
         apply_clipping=False,
-        bias_std=coefficients["R" if time is None else "G"] * unit,
+        bias_std=(coefficients.get("R", 0.0) if time is None else coefficients["G"]) * unit,
         bias_correlation_time=time,
         bias_random_walk_density=coefficients.get("R", 0.0) * unit if time is not None else 0.0,
         flicker_bias_std=coefficients.get("F", 0.0) * unit,

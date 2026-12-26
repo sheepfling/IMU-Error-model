@@ -1,16 +1,22 @@
 # Catalog model audit and Allan figure study
 
-The [coverage file](coverage.csv) records the 141 existing profiles for
-64 physical devices and four reference models. Each profile has separate
+Start with [what each time scale supports](../../examples/imu_profiles/scale-review.md) for the
+full review, per-profile restrictions, external tests and source records.
+The original manufacturer fit below uses a frozen set of 24 devices.
+Use the [decision ledger](../README.md) to follow a specific offering from
+its source to the paired screen, including candidates that were withheld.
+
+The [coverage file](coverage.csv) records the 161 existing profiles for
+81 physical devices and two reference models. Each profile has separate
 gyro and acceleration rows. The [score table](scores.csv) and
 [fit data](fits.json) describe additional experimental candidates.
-They do not change the 136 physical-device profiles.
+They do not change the 159 physical-device profiles.
 
 ## Baselines and reference models
 
 Filter [coverage.csv](coverage.csv) by profile `nominal` for every
 device and channel. For each baseline, both channels enable the same
-subset of the five stochastic mechanisms. All 64 physical devices have white noise.
+subset of the five stochastic mechanisms. All 81 physical devices have white noise.
 The following 20 also have turn-on bias and stationary Gauss–Markov drift.
 
 - ADIS16470 also has a finite-band flicker bank.
@@ -21,14 +27,16 @@ The following 20 also have turn-on bias and stationary Gauss–Markov drift.
 - The five Caterpillar assemblies, Trimble EC520, GS510 and GS520 use
   estimates that do not independently verify the hardware dynamics.
 
-The other 44 have only white noise among these five mechanisms.
-None of the 64 enables a free bias walk. The ideal reference has none
-of the five. The phone-like and human references both have white noise,
+The other 61 have only white noise among these five mechanisms.
+No physical baseline enables a free bias walk. The ideal reference has none
+of the five. The human reference has white noise,
 startup spread and stationary drift. The synthetic gyro in the
 Methodology guide enables all five and is separate from catalog hardware.
 Its configuration is available under **Figure data and controls**.
 
-The iPhone XR reference isolates the reported per-axis white coefficients
+The iPhone 4 and 13 Pro use the [study interpretations](../evidence/README.md#phone-studies).
+The 13 Pro has an optional scalar bias walk on each axis.
+The iPhone XR isolates the reported per-axis white coefficients
 in its baseline. Its optional `bias_walk` study interprets the reported K
 coefficients as independent bias diffusion. The reported instability B
 does not establish a flicker band or a stationary correlation time.
@@ -54,23 +62,28 @@ responses. No source here identifies a diffusion coefficient.
 ## Reading the audit
 
 The two channels have the same counts of enabled terms across the hardware profiles.
-All 136 include white noise. Of those, 45 include startup spread and
+All 159 include white noise. Of those, 45 include startup spread and
 Gauss–Markov bias, two also include finite-band flicker, 41 include scale
 error, 37 include nonlinearity, four enable clipping and one has nonzero
-thermal bias and gain coefficients. None enable wandering bias, thermal
+thermal bias and gain coefficients. Two iPhone and two Livox profiles enable wandering bias. None enable thermal
 noise scaling, misalignment, off-diagonal covariance or quantization.
 The schema has no separate fixed-offset or stochastic gain-drift field.
 A startup draw is constant during a run. A profile called random_walk
 uses published angle and velocity walks to set white noise.
 
-The audit found reported nonzero stability with no dynamic bias in
-85 hardware profiles across 50 devices. Of these, 44 are baselines.
+The hardware-specification audit found reported nonzero stability
+with no dynamic bias in 86 hardware profiles across 51 devices.
+Of these, 45 are baselines. The [scale register](horizons.csv) also
+includes two phone-study baselines with reported amplitudes, bringing
+the wider comparison to 88 profiles across 53 devices. Some phone
+readings and unit conventions remain provisional.
 
 | Baselines with omitted dynamics | Devices | Interpretation |
 | --- | ---: | --- |
 | ADIS16475, 16477, 16500, 16501, 16505, 16507, 16575, 16576, 16577 variants | 19 | White noise from published walks. Experimental figure comparisons below. |
 | HG1120, HG1125, HG1930, HG4930 variants | 21 | Parameter tables describe grade and conditions. They do not fix the process spectrum. |
 | Pulse-20, Pulse-40 V2, Pulse-80 and Pulse-80 OEM | 4 | White contribution only. Published figures recovered. No fitted dynamics applied. |
+| Xsens MTi-630 | 1 | White noise only. The three-hour study is a separate figure comparison. |
 
 The other six are ADIS16470, HG5700AA01, BA01 and CA01, HG9900 and
 Pulse-40 V1. Their noise isolation options omit dynamics included in
@@ -123,6 +136,43 @@ This is a sensitivity estimate. Line overlap, vector simplification,
 ambiguous labels and unknown estimator variability add uncertainty.
 The plotted 10-hour settling period where stated is separate from
 record duration. The generic example on ADIS16501 page 15 is excluded.
+
+### Recovering the numerical paths
+
+The [path register](adis_paths.json) covers eight Analog Devices PDFs,
+27 panels and 77 traces. It retains the selected curve geometry before
+binning. Each record contains the original PDF digest, revision, page,
+figure, associated devices, sensor, units, condition, frame and base-10
+axis limits. Join the digest to [source links](../evidence/sources.csv).
+
+Run `python -m research.allan.figure_paths` to verify [the 1,485 original
+samples](points.json) and [endpoint coordinates](adis_edges.json) offline.
+Only re-extraction needs PyMuPDF and the matching PDFs. Use
+`python research/allan/digitize.py --paths` to capture the coordinates
+after verifying both previous tables.
+
+```python
+from research.allan.figure_paths import load_paths
+
+plot = next(p for p in load_paths() if "ADIS16477-2" in p.devices and p.sensor == "gyro")
+log_seconds, log_deviation, endpoints_pt = plot.coordinates("Y")
+print(plot.page, plot.figure, plot.unit, endpoints_pt)
+```
+
+Coordinates are absolute PDF points from the upper left. Each axis
+maps to a list of strokes in drawing order. A segment contains its kind
+and coordinate pairs. The kinds are line (`l`), quadrilateral (`qu`) and
+cubic Bézier (`c`, including both control points). Figure 10 in the
+16475 and 16477 documents has three overprints per axis. Keep each
+stroke and use the last for the historical extraction. Repeated strokes
+do not constitute more measurements.
+
+The [loader](figure_paths.py) samples cubic paths at 41 parameter values,
+takes the median ordinate per 0.1 point horizontal bin, then maps to log
+scales. The [additional checks](adis_window.csv) distinguish white and
+slow fits, intermediate readings and the 7,200 s check. These numerical
+traces preserve the drawing's resolution, not the manufacturer's raw
+sensor samples. See [the bounded study](horizon.md#bounded-figure-check).
 
 ## Fitting and checks
 
@@ -198,7 +248,9 @@ readings. Independent additive bias cannot close that gap. The available
 figure does not establish filtering, test settings or a replacement walk.
 Pulse-20 gyro also shows a short-time mismatch despite passing overall.
 For Pulse-80 the shared images cannot independently validate both packages
-or establish the gyro response below 10.7 s from this extraction.
+or establish complete gyro XYZ coverage below 10.7 s from this extraction.
+Later work recovered separate Y/Z observations there. The shorter
+axis traces remain separate from the common fitting grid.
 
 All passing channels selected the same assumed flicker band. This does
 not establish a physical mechanism. For Pulse simulation-to-figure scores

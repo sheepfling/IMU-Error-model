@@ -106,13 +106,13 @@ def test_homepage_support_and_long_run_agreement(name: str, tmp_path) -> None:
     cfg, dt = profile.config, profile.sample_period_s
     dev, variance = predictions(cfg, dt)
     channel = "Gyro X"
-    assert (dev.tau[0], dev.tau[-1]) == (0.0005, 36_000)
+    assert (dev.tau[0], dev.tau[-1]) == (0.0005, 86_400)
     components = variance.components[channel]
     names = {k for k in components if not k.startswith("Flicker ·")}
     assert names == ({"White model", "Gauss–Markov", "Flicker"} if name == "ADIS16470" else {"White model"})
     np.testing.assert_allclose(variance.values[channel], sum(np.array(components[k]) for k in names))
     runs = ensemble(cfg, dt, 102, tmp_path)
-    assert 10_000 <= runs.tau[-1] < dev.tau[-1]
+    assert 23 * 3600 <= runs.tau[-1] <= dev.tau[-1]
     assert np.all(np.diff(runs.tau) > 0)
     # Interpolate only for the test, inside the analytic grid. Compare the
     # median of independent runs over the entire domain, including the tail.

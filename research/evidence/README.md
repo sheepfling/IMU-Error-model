@@ -1,5 +1,8 @@
 # Supplementary hardware evidence
 
+For the catalog-wide outcome, open the [decision ledger](ledger.csv),
+[source links](sources.csv) or [loader and completion guide](../README.md).
+
 The [register](register.json) preserves the 2026-12-25 research package
 independently of runtime profiles. All 1,410 parameter records are retained.
 The package covers 66 identifiers. Of these, 55 match catalog devices
@@ -54,6 +57,9 @@ replay. Existing catalog capture checks remain separate.
 No time constants, process distributions, clipping behavior or independent
 axis performance are inferred from this import. Dataset leads and proposed
 changes remain research items.
+
+See the [baseline review](../allan/review.md) for the characterization
+matrix, digital output checks and the disposition of all 24 figure fits.
 
 ## Calibration review
 
@@ -230,16 +236,107 @@ plot at zero input gives no gain sensitivity.
 
 ## Phone studies
 
+See the [study sources](../../examples/imu_profiles/qualification.md#phone-study-sources)
+for the original publications and unit conventions.
 [Phone evidence](iphone.json) contains the 123 Apple records from
 reference_model_evidence.json in imu_reference_model_research.zip.
 The digest covers the original JSON bytes. Rows retain the source,
 axis, conditions, units and qualifications. The three source IDs are
 phone2023, lago2023 and niu2015.
 
+The source entries record the December 25 Wayback replays. The individual
+rows retain the archive fields as supplied in the research package.
+The two journal replays include the study titles and coefficient tables.
+The thesis capture matches the reviewed PDF digest. These checks establish
+source availability, independent of the model assumptions below.
+
 The iPhone XR uses the N coefficients from Capuano et al. (2023),
 Tables 4 and 5. Its optional study treats K as independent bias diffusion.
 All 606 XR predictions in reference_allan_predictions.csv agree with
 the analytical N and K combination to floating-point precision. These
 predictions come from the same coefficients. The package contains no raw
-recordings for independent validation. The iPhone 4 and 13 Pro entries
-remain evidence only pending clarification of the coefficient units.
+recordings for independent validation. The published tables
+give separate X, Y and Z values. We assume a 100 Hz simulation rate.
+
+### iPhone 4
+
+Niu et al. (2015) used the Sensor
+Data app at 100 Hz for eight hours at 25 °C. Table 2 gives a white Allan
+variance of N²/τ. Figure 2 plots the −1/2 slope of deviation with cluster
+time in seconds. At one second the curves are near 6 m/s/h and 100 °/h.
+Table 3 labels the corresponding numbers per square root hour. Taken
+literally, those units predict values 60 times higher on the plot.
+
+The baseline interprets the Table 3 numbers as one-second readings in
+Figure 2 units. Divide [5.7, 6.1, 7.7] by 3600 for acceleration density.
+Convert [94.2, 106.3, 123.1] to radians and divide by 3600 for gyro density.
+For example, gyro X gives 1.57 °/√h. This interpretation remains provisional.
+The archive retains the printed labels. The acceleration minimum gives
+insufficient information to choose a correlation time. The study reports
+no gyro minimum and no K, so this model isolates white noise.
+
+PDF
+reviewed 2026-12-25, SHA-256
+`cefa689dfb03731bbe9aa66057b24d37be6174a76c429c89af8f66ee7c8bc698`.
+
+### iPhone 13 Pro
+
+Lago (2023)
+§3.1 reports nominal 100 Hz logging. Table 5.2 follows an eight-hour
+stationary calibration. The acceleration row prints radians, while
+Appendix B Table B.1 specifies m/s² inputs. Following the
+Kalibr convention,
+we interpret acceleration and gyro N as 8.705e-4 m/s²/√Hz and
+1.439e-4 rad/s/√Hz. The optional K values are 2.640e-4 m/s²/√s and
+4.030e-6 rad/s/√s. Each scalar applies independently to all axes.
+This assumes equal amplitudes because the aggregation method is unclear.
+The interpretation has no independent raw-log confirmation.
+
+Thesis PDF reviewed 2026-12-25, SHA-256
+`21af16762ba3963a5c1c207f2839d016ee1f22b8e5c48e55000cc46392eb3c1f`.
+
+All three baselines use diagonal SI covariance with entries N². Fixed
+offsets from individual specimens do not establish startup distributions.
+Clipping, quantization, thermal effects and filtering remain unmodeled.
+
+## HG5700AA01 at different temperatures
+
+The [IPNT 2023 record](yu_2023.json) retains the publisher and
+attachment addresses, digest and page references. Download the
+attachment on the [conference page linked here](../../examples/imu_profiles/scale-review.md#additional-figure-sources)
+in the same browser session. A request for the file alone may return an
+HTML error page. To verify a local copy, run
+`python -m research.evidence.ipnt --pdf "$YU_PDF"`.
+The verifier checks the embedded image hashes, page boundaries and
+marker colors. Run without `--pdf` for the retained counts.
+
+The second page identifies HG1700AG90 and HG5700AA01. Page 3, printed
+page 189, shows calibration residuals. Keep the 47 locations in
+Figures 3–4 separate. The ordinate units are unspecified and the
+HG1700 grade differs from all five in the catalog. On the HG5700AA01
+page, open **Temperature calibration** for Figures 5–10 and download
+the marker coordinates and decoded values.
+
+The text describes testing at −20 to 60 °C. Retain the plotted sensor
+temperatures, including readings outside those set points. A total of
+338 visible marker centers survived a two-pixel color check on those
+six panels. Another 34 candidate locations remain in `excluded_px`.
+The markers sample the drawings. They do not recover the complete
+acquisition sequence or its timing. For Figure 7, use only the legible
+Axy and Axz groups. Multiple alignment components cannot be interpreted
+as one mounting rotation.
+
+For example, the Bx point near −12.4 °C in Figure 8 reads about
+−0.387 °/h. A two-pixel displacement changes the reading by about
+0.54 °C or 0.0042 °/h. This describes coordinate sensitivity only.
+Applying a single slope or a warm-up time to a particular unit would
+require more than these residuals. The data give no averaging-time
+support and do not replace any manufacturer specification.
+
+```python
+from examples.catalog_family_studies import calibration_record, grade_calibration
+
+source = calibration_record()
+study = grade_calibration()["hg5700aa01"]
+print(study["panels"][3]["series"]["Bx"])
+```

@@ -1021,10 +1021,12 @@ Flicker-like bias $\vect f_k$ & Persistent, stationary sum & Finite-band approxi
         \vect x_{i,k+1}&=\phi_{i,k}\vect x_{i,k}+\vect\eta_{i,k},\\
         \phi_{i,k}&=e^{-\Delta t_k/T_i},\\
         \vect\eta_{i,k}&\sim\Normal\!\left(
-                                         \vect0,s_i^2(1-\phi_{i,k}^2)\mat I\right).
+                                         \vect0,(1-\phi_{i,k}^2)\operatorname{diag}(s_{i,x}^2,s_{i,y}^2,s_{i,z}^2)\right).
         \label{eq:flicker-components}
     \end{align}
-    The two-sided angular-frequency power spectral density of one component is
+    The axes share the same time constants and have independent innovations.
+    In the scalar equations below, take \(s_i=s_{i,j}\) for the chosen axis
+    \(j\in\{x,y,z\}\). The two-sided angular-frequency power spectral density of one component is
     \begin{equation}
         S_{x_i}(\omega)=\frac{2s_i^2T_i}{1+\omega^2T_i^2}.
         \label{eq:ou-psd}
@@ -1057,8 +1059,10 @@ Flicker-like bias $\vect f_k$ & Persistent, stationary sum & Finite-band approxi
         \sigma_f=\field{flicker\_bias\_std}.
         \label{eq:flicker-normalization}
     \end{equation}
-    Consequently, \field{flicker\_bias\_std} is the target Allan deviation of the
-    \emph{sum} at \(\tau_c\), not the stationary standard deviation of one component.
+    The field accepts a non-negative scalar shared by all axes or three
+    non-negative targets in X, Y, Z order. Apply the normalization separately
+    to each axis. A zero target disables that axis. Each target specifies the
+    Allan deviation of the component sum at \(\tau_c\).
     Increasing \field{flicker\_components} smooths the approximation but does not
     widen its configured time-constant band.
 

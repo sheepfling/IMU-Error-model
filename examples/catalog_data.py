@@ -143,6 +143,7 @@ class Channel(Specification):
 
 
 class ChartData(Specification):
+    horizon_report: dict | None = None
     multiscale: Ensemble | None
     device: str
     profile: str

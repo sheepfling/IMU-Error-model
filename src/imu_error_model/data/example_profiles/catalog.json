@@ -155,6 +155,258 @@
     }
   },
   "devices": {
+    "livox_mid_360": {
+      "description": "TDK ICM-40609-D component noise proxy at the selected assembly rate.",
+      "caveats": [
+        "Noise uses TDK ICM-40609-D densities. The assembly filter and spectral convention are unverified. Livox states ICM40609. The -D suffix is unconfirmed."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "published",
+      "noise_evidence": "proxy",
+      "unknown_bandwidth": true,
+      "study": {
+        "kind": "bias_walk",
+        "label": "m3dgr_experimental",
+        "description": "M3DGR assembly fit. Per-axis white noise and independent bias diffusion replace the component proxy.",
+        "accel_m_s2_per_root_s": [
+          0.0003600906817930379,
+          0.00023928539706832852,
+          0.00040255085868014343
+        ],
+        "gyro_rad_s_per_root_s": [
+          7.545468431102321e-05,
+          3.602241572525417e-05,
+          4.460177756674677e-05
+        ],
+        "fit": {
+          "revision": "livox_mid_360-m3dgr-5fc892c",
+          "source": {
+            "url": "https://raw.githubusercontent.com/sjtuyinjie/M3DGR/5fc892c84defef42feb2418f7d38897bef40f490/calibration.md",
+            "role": "reference",
+            "date": "2026-12-25",
+            "archive_urls": [
+              "https://web.archive.org/web/20261225215908id_/https://raw.githubusercontent.com/sjtuyinjie/M3DGR/5fc892c84defef42feb2418f7d38897bef40f490/calibration.md",
+              "https://web.archive.org/web/*/https://raw.githubusercontent.com/sjtuyinjie/M3DGR/5fc892c84defef42feb2418f7d38897bef40f490/calibration.md"
+            ]
+          },
+          "accel_density": [
+            0.010782603227998023,
+            0.007740725661842387,
+            0.015893818269894656
+          ],
+          "gyro_density": [
+            0.001736530844965123,
+            0.0009075486519240349,
+            0.00133228271965173
+          ]
+        }
+      }
+    },
+    "livox_avia": {
+      "description": "Bosch BMI088 component noise proxy at the selected assembly rate.",
+      "caveats": [
+        "Noise uses Bosch BMI088 densities. The assembly filter and spectral convention are unverified. The chip test used ±3 g in normal mode."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "published",
+      "noise_evidence": "proxy",
+      "unknown_bandwidth": true,
+      "study": {
+        "kind": "bias_walk",
+        "label": "m3dgr_experimental",
+        "description": "M3DGR assembly fit. Per-axis white noise and independent bias diffusion replace the component proxy.",
+        "accel_m_s2_per_root_s": [
+          0.0002546855253845482,
+          0.00044489284947598376,
+          0.00032342097602735333
+        ],
+        "gyro_rad_s_per_root_s": [
+          5.4232235093274314e-05,
+          3.449097334252732e-05,
+          0.0001254269688425267
+        ],
+        "fit": {
+          "revision": "livox_avia-m3dgr-5fc892c",
+          "source": {
+            "url": "https://raw.githubusercontent.com/sjtuyinjie/M3DGR/5fc892c84defef42feb2418f7d38897bef40f490/calibration.md",
+            "role": "reference",
+            "date": "2026-12-25",
+            "archive_urls": [
+              "https://web.archive.org/web/20261225215908id_/https://raw.githubusercontent.com/sjtuyinjie/M3DGR/5fc892c84defef42feb2418f7d38897bef40f490/calibration.md",
+              "https://web.archive.org/web/*/https://raw.githubusercontent.com/sjtuyinjie/M3DGR/5fc892c84defef42feb2418f7d38897bef40f490/calibration.md"
+            ]
+          },
+          "accel_density": [
+            0.023192944295536082,
+            0.01617181582009991,
+            0.02317391538068784
+          ],
+          "gyro_density": [
+            0.003871267670751709,
+            0.0030304141908419177,
+            0.002756706149972689
+          ]
+        }
+      }
+    },
+    "livox_horizon": {
+      "description": "Bosch BMI088 component noise proxy at the selected assembly rate.",
+      "caveats": [
+        "Noise uses Bosch BMI088 densities. The assembly filter and spectral convention are unverified. The chip test used ±3 g in normal mode."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "published",
+      "noise_evidence": "proxy",
+      "unknown_bandwidth": true
+    },
+    "intel_realsense_l515": {
+      "description": "Bosch BMI085 component noise proxy at the selected assembly rate.",
+      "caveats": [
+        "Noise uses Bosch BMI085 densities. The assembly filter and spectral convention are unverified. The component test used ±2 g. The assembly specifies ±4 g."
+      ],
+      "range_evidence": "published",
+      "rate_evidence": "published",
+      "noise_evidence": "proxy",
+      "unknown_bandwidth": true,
+      "additional_rates_hz": [
+        100,
+        400
+      ]
+    },
+    "ouster_os1_rev_c": {
+      "description": "TDK ICM-20948 component noise proxy at the selected assembly rate.",
+      "caveats": [
+        "Noise uses TDK ICM-20948 densities. The assembly filter and spectral convention are unverified. 840-102xxx-C FW2.2.x 2021-12-18. No ranges inferred from other firmware."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "published",
+      "noise_evidence": "proxy",
+      "unknown_bandwidth": true
+    },
+    "ouster_os1_rev_d": {
+      "description": "TDK ICM-20948 component noise proxy at the selected assembly rate.",
+      "caveats": [
+        "Noise uses TDK ICM-20948 densities. The assembly filter and spectral convention are unverified. 840-102xxx-D FW2.2.x 2021-12-18. No ranges inferred from other firmware."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "published",
+      "noise_evidence": "proxy",
+      "unknown_bandwidth": true
+    },
+    "ouster_os0_rev_7_1": {
+      "description": "TDK IAM-20680HT component noise proxy at the selected assembly rate.",
+      "caveats": [
+        "Noise uses TDK IAM-20680HT densities. The assembly filter and spectral convention are unverified. Rev7.1 FW3.0.x/3.1.x. No ranges inferred from other firmware."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "published",
+      "noise_evidence": "proxy",
+      "unknown_bandwidth": true
+    },
+    "ouster_os1_rev_7_1": {
+      "description": "TDK IAM-20680HT component noise proxy at the selected assembly rate.",
+      "caveats": [
+        "Noise uses TDK IAM-20680HT densities. The assembly filter and spectral convention are unverified. Rev7.1 FW3.0.x/3.1.x. No ranges inferred from other firmware."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "published",
+      "noise_evidence": "proxy",
+      "unknown_bandwidth": true
+    },
+    "xsens_mti_630": {
+      "description": "MTi-630 typical white densities at the 2 kHz maximum output setting.",
+      "caveats": [
+        "Standalone AHRS reference. The 400 Hz SDI limit concerns increments. In-run stability alone cannot specify a drift process."
+      ],
+      "range_evidence": "published",
+      "rate_evidence": "assumed",
+      "noise_evidence": "published",
+      "unknown_bandwidth": false
+    },
+    "bmi085": {
+      "description": "Component white noise at an assumed 200 Hz simulation rate.",
+      "caveats": [
+        "BST-BMI085-DS000-16 rev1.6, 2021-11. ±2 g chip noise test, versus ±4 g assembly. Selectable ranges are left unset."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "assumed",
+      "noise_evidence": "published",
+      "unknown_bandwidth": true
+    },
+    "bmi088": {
+      "description": "Component white noise at an assumed 200 Hz simulation rate.",
+      "caveats": [
+        "BST-BMI088-DS000-19 rev1.9, 2024-01. ±3 g, normal mode chip conditions. Selectable ranges are left unset."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "assumed",
+      "noise_evidence": "published",
+      "unknown_bandwidth": true
+    },
+    "icm_40609_d": {
+      "description": "Component white noise at an assumed 200 Hz simulation rate.",
+      "caveats": [
+        "DS-000330 Rev1.2. Standalone -D component only. Selectable ranges are left unset."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "assumed",
+      "noise_evidence": "published",
+      "unknown_bandwidth": true
+    },
+    "icm_20948": {
+      "description": "Component white noise at an assumed 200 Hz simulation rate.",
+      "caveats": [
+        "DS-000189 Rev1.6. 10 Hz noise bandwidth. Selectable ranges are left unset."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "assumed",
+      "noise_evidence": "published",
+      "unknown_bandwidth": true
+    },
+    "iam_20680ht": {
+      "description": "Component white noise at an assumed 200 Hz simulation rate.",
+      "caveats": [
+        "DS-000481 Rev1.0. low noise mode chip. Selectable ranges are left unset."
+      ],
+      "range_evidence": "unknown",
+      "rate_evidence": "assumed",
+      "noise_evidence": "published",
+      "unknown_bandwidth": true
+    },
+      "iphone_4": {
+        "description": "Niu et al. (2015), Figure 2 and Table 3. Eight hours at 25 °C, Sensor Data app at 100 Hz.",
+        "caveats": [
+          "Treat Table 3 numbers as hourly rates at one second per Figure 2. Literal square-root-hour units give 60 times more noise."
+        ],
+        "range_evidence": "unknown",
+        "rate_evidence": "reported",
+        "noise_evidence": "derived",
+        "unknown_bandwidth": true
+      },
+      "iphone_13_pro": {
+        "description": "Lago (2023), Table 5.2. Eight-hour stationary Kalibr-Allan study at nominal 100 Hz.",
+        "caveats": [
+          "Use SI acceleration per Appendix B despite the printed radians. Apply each scalar equally to three independent axes. Axis aggregation is unknown."
+        ],
+        "range_evidence": "unknown",
+        "rate_evidence": "reported",
+        "noise_evidence": "derived",
+        "unknown_bandwidth": true,
+        "study": {
+          "kind": "bias_walk",
+          "description": "Lago Table 5.2 random walk interpreted as Kalibr bias diffusion, equal on each axis.",
+          "accel_m_s2_per_root_s": [
+            0.000264,
+            0.000264,
+            0.000264
+          ],
+          "gyro_rad_s_per_root_s": [
+            4.03e-06,
+            4.03e-06,
+            4.03e-06
+          ]
+        }
+      },
     "iphone_xr": {
       "description": "Capuano et al. (2023), Tables 4–5. Axis-specific white coefficients N from four hours of stationary phone output.",
       "range_evidence": "unknown",
@@ -863,6 +1115,7 @@
           "preliminary": false,
           "history_url": "https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual",
           "archive_urls": [
+            "https://web.archive.org/web/20261225213915/https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual/performance-specifications",
             "https://web.archive.org/web/*/https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual/performance-specifications"
           ],
           "role": "specification"
@@ -891,6 +1144,7 @@
             "date": "2026-12-24",
             "preliminary": true,
             "archive_urls": [
+              "https://web.archive.org/web/20261225213829id_/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-20-MK072EN.pdf",
               "https://web.archive.org/web/*/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-20-MK072EN.pdf"
             ],
             "role": "datasheet"
@@ -922,6 +1176,7 @@
           "preliminary": false,
           "history_url": "https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1",
           "archive_urls": [
+            "https://web.archive.org/web/20261225212052/https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications",
             "https://web.archive.org/web/*/https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications"
           ],
           "role": "specification"
@@ -982,6 +1237,7 @@
           "preliminary": true,
           "history_url": "https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual",
           "archive_urls": [
+            "https://web.archive.org/web/20261225213952/https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications",
             "https://web.archive.org/web/*/https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications"
           ],
           "role": "specification"
@@ -1011,6 +1267,7 @@
             "date": "2026-12-24",
             "preliminary": true,
             "archive_urls": [
+              "https://web.archive.org/web/20261225214045id_/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf",
               "https://web.archive.org/web/20250316063854/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf",
               "https://web.archive.org/web/*/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf"
             ],
@@ -1042,6 +1299,7 @@
           "preliminary": false,
           "history_url": "https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual",
           "archive_urls": [
+            "https://web.archive.org/web/20261225214117/https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual/performance-specifications",
             "https://web.archive.org/web/*/https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual/performance-specifications"
           ],
           "role": "specification"
@@ -1070,6 +1328,7 @@
             "date": "2026-12-24",
             "preliminary": false,
             "archive_urls": [
+              "https://web.archive.org/web/20261225214107id_/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf",
               "https://web.archive.org/web/20250425082837/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf",
               "https://web.archive.org/web/*/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
             ],
@@ -1099,6 +1358,7 @@
           "preliminary": false,
           "history_url": "https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual",
           "archive_urls": [
+            "https://web.archive.org/web/20261225214022/https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications",
             "https://web.archive.org/web/*/https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications"
           ],
           "role": "specification"
@@ -1127,6 +1387,7 @@
             "date": "2026-12-24",
             "preliminary": false,
             "archive_urls": [
+              "https://web.archive.org/web/20261225214107id_/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf",
               "https://web.archive.org/web/20250425082837/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf",
               "https://web.archive.org/web/*/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
             ],
@@ -2587,6 +2848,22 @@
   "directory": {
     "companies": [
       {
+        "name": "Bosch"
+      },
+      {
+        "name": "Intel"
+      },
+      {
+        "name": "Livox"
+      },
+      {
+        "name": "Ouster"
+      },
+      {
+        "name": "Xsens"
+      },
+      {"name": "Apple"},
+      {
         "name": "Honeywell",
         "aliases": [
           "Honeywell Aerospace"
@@ -2688,6 +2965,391 @@
       }
     ],
     "products": {
+      "livox_mid_360": {
+        "manufacturer": "Livox",
+        "aliases": [
+          "MID-360"
+        ],
+        "relationships": [
+          {
+            "kind": "uses_estimate",
+            "target": "icm_40609_d",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Noise uses TDK ICM-40609-D densities. The assembly filter and spectral convention are unverified. Livox states ICM40609. The -D suffix is unconfirmed.",
+              "sources": [
+                {
+                  "url": "https://product.tdk.com.cn/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf",
+                  "role": "reference",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20251114020845id_/https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf",
+                    "https://web.archive.org/web/*/https://product.tdk.com.cn/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "livox_avia": {
+        "manufacturer": "Livox",
+        "aliases": [
+          "Avia"
+        ],
+        "relationships": [
+          {
+            "kind": "integrates",
+            "target": "bmi088",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.sachtleben-technology.com/assets/downloads/livox-avia-user-manual.pdf",
+                  "role": "datasheet",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20261225211329id_/https://www.sachtleben-technology.com/assets/downloads/livox-avia-user-manual.pdf",
+                    "https://web.archive.org/web/*/https://www.sachtleben-technology.com/assets/downloads/livox-avia-user-manual.pdf"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "uses_estimate",
+            "target": "bmi088",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Noise uses Bosch BMI088 densities. The assembly filter and spectral convention are unverified. The chip test used ±3 g in normal mode.",
+              "sources": [
+                {
+                  "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf",
+                  "role": "reference",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20261012192810id_/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf",
+                    "https://web.archive.org/web/*/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "livox_horizon": {
+        "manufacturer": "Livox",
+        "aliases": [
+          "Horizon"
+        ],
+        "relationships": [
+          {
+            "kind": "integrates",
+            "target": "bmi088",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://www.livoxtech.com/3296f540ecf5458a8829e01cf429798e/assets/horizon/Livox%20Horizon%20user%20manual%20v1.0.pdf",
+                  "role": "datasheet",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20261225211425id_/https://www.livoxtech.com/3296f540ecf5458a8829e01cf429798e/assets/horizon/Livox%20Horizon%20user%20manual%20v1.0.pdf",
+                    "https://web.archive.org/web/*/https://www.livoxtech.com/3296f540ecf5458a8829e01cf429798e/assets/horizon/Livox%20Horizon%20user%20manual%20v1.0.pdf"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "uses_estimate",
+            "target": "bmi088",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Noise uses Bosch BMI088 densities. The assembly filter and spectral convention are unverified. The chip test used ±3 g in normal mode.",
+              "sources": [
+                {
+                  "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf",
+                  "role": "reference",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20261012192810id_/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf",
+                    "https://web.archive.org/web/*/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "intel_realsense_l515": {
+        "manufacturer": "Intel",
+        "aliases": [
+          "RealSense L515",
+          "L515"
+        ],
+        "relationships": [
+          {
+            "kind": "integrates",
+            "target": "bmi085",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://realsenseai.com/wp-content/uploads/2025/06/Intel_RealSense_LiDAR_L515_Datasheet_Rev003.pdf",
+                  "role": "datasheet",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20251211003154id_/https://realsenseai.com/wp-content/uploads/2025/06/Intel_RealSense_LiDAR_L515_Datasheet_Rev003.pdf",
+                    "https://web.archive.org/web/*/https://realsenseai.com/wp-content/uploads/2025/06/Intel_RealSense_LiDAR_L515_Datasheet_Rev003.pdf"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "uses_estimate",
+            "target": "bmi085",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Noise uses Bosch BMI085 densities. The assembly filter and spectral convention are unverified. The component test used ±2 g. The assembly specifies ±4 g.",
+              "sources": [
+                {
+                  "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi085-ds001.pdf",
+                  "role": "reference",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20250920112434id_/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi085-ds001.pdf",
+                    "https://web.archive.org/web/*/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi085-ds001.pdf"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ouster_os1_rev_c": {
+        "manufacturer": "Ouster",
+        "aliases": [
+          "OS1 Rev C"
+        ],
+        "relationships": [
+          {
+            "kind": "integrates",
+            "target": "icm_20948",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://data.ouster.io/downloads/datasheets/datasheet-revc-v2p2-os1.pdf",
+                  "role": "datasheet",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20240429041230id_/https://data.ouster.io/downloads/datasheets/datasheet-revc-v2p2-os1.pdf",
+                    "https://web.archive.org/web/*/https://data.ouster.io/downloads/datasheets/datasheet-revc-v2p2-os1.pdf"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "uses_estimate",
+            "target": "icm_20948",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Noise uses TDK ICM-20948 densities. The assembly filter and spectral convention are unverified. 840-102xxx-C FW2.2.x 2021-12-18. No ranges inferred from other firmware.",
+              "sources": [
+                {
+                  "url": "https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf",
+                  "role": "reference",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20261010152253id_/https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf",
+                    "https://web.archive.org/web/*/https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ouster_os1_rev_d": {
+        "manufacturer": "Ouster",
+        "aliases": [
+          "OS1 Rev D"
+        ],
+        "relationships": [
+          {
+            "kind": "integrates",
+            "target": "icm_20948",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://data.ouster.io/downloads/datasheets/datasheet-revd-v2p2-os1.pdf",
+                  "role": "datasheet",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20240416155514id_/https://data.ouster.io/downloads/datasheets/datasheet-revd-v2p2-os1.pdf",
+                    "https://web.archive.org/web/*/https://data.ouster.io/downloads/datasheets/datasheet-revd-v2p2-os1.pdf"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "uses_estimate",
+            "target": "icm_20948",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Noise uses TDK ICM-20948 densities. The assembly filter and spectral convention are unverified. 840-102xxx-D FW2.2.x 2021-12-18. No ranges inferred from other firmware.",
+              "sources": [
+                {
+                  "url": "https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf",
+                  "role": "reference",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20261010152253id_/https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf",
+                    "https://web.archive.org/web/*/https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ouster_os0_rev_7_1": {
+        "manufacturer": "Ouster",
+        "aliases": [
+          "OS0 Rev7.1"
+        ],
+        "relationships": [
+          {
+            "kind": "integrates",
+            "target": "iam_20680ht",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os0.pdf",
+                  "role": "datasheet",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20260824212642id_/https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os0.pdf",
+                    "https://web.archive.org/web/*/https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os0.pdf"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "uses_estimate",
+            "target": "iam_20680ht",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Noise uses TDK IAM-20680HT densities. The assembly filter and spectral convention are unverified. Rev7.1 FW3.0.x/3.1.x. No ranges inferred from other firmware.",
+              "sources": [
+                {
+                  "url": "https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf",
+                  "role": "reference",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20250906034929id_/https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf",
+                    "https://web.archive.org/web/*/https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "ouster_os1_rev_7_1": {
+        "manufacturer": "Ouster",
+        "aliases": [
+          "OS1 Rev7.1"
+        ],
+        "relationships": [
+          {
+            "kind": "integrates",
+            "target": "iam_20680ht",
+            "evidence": {
+              "kind": "published",
+              "sources": [
+                {
+                  "url": "https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os1.pdf",
+                  "role": "datasheet",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20261213234305id_/https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os1.pdf",
+                    "https://web.archive.org/web/*/https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os1.pdf"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "kind": "uses_estimate",
+            "target": "iam_20680ht",
+            "evidence": {
+              "kind": "proxy",
+              "rationale": "Noise uses TDK IAM-20680HT densities. The assembly filter and spectral convention are unverified. Rev7.1 FW3.0.x/3.1.x. No ranges inferred from other firmware.",
+              "sources": [
+                {
+                  "url": "https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf",
+                  "role": "reference",
+                  "date": "2026-12-25",
+                  "archive_urls": [
+                    "https://web.archive.org/web/20250906034929id_/https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf",
+                    "https://web.archive.org/web/*/https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "xsens_mti_630": {
+        "manufacturer": "Xsens",
+        "aliases": [
+          "MTi-630"
+        ],
+        "relationships": []
+      },
+      "bmi085": {
+        "manufacturer": "Bosch",
+        "aliases": [
+          "BMI085"
+        ],
+        "relationships": []
+      },
+      "bmi088": {
+        "manufacturer": "Bosch",
+        "aliases": [
+          "BMI088"
+        ],
+        "relationships": []
+      },
+      "icm_40609_d": {
+        "manufacturer": "TDK InvenSense",
+        "aliases": [
+          "ICM-40609-D"
+        ],
+        "relationships": []
+      },
+      "icm_20948": {
+        "manufacturer": "TDK InvenSense",
+        "aliases": [
+          "ICM-20948"
+        ],
+        "relationships": []
+      },
+      "iam_20680ht": {
+        "manufacturer": "TDK InvenSense",
+        "aliases": [
+          "IAM-20680HT"
+        ],
+        "relationships": []
+      },
       "ideal": {
         "kind": "synthetic"
       },
@@ -2873,12 +3535,17 @@
       "human": {
         "kind": "biological"
       },
-      "iphone_xr": {
-        "kind": "system_proxy",
-        "aliases": ["Apple iPhone XR"]
+      "iphone_4": {
+        "manufacturer": "Apple",
+        "aliases": ["Apple iPhone 4"]
       },
-      "iphone_like": {
-        "kind": "system_proxy"
+      "iphone_13_pro": {
+        "manufacturer": "Apple",
+        "aliases": ["Apple iPhone 13 Pro"]
+      },
+      "iphone_xr": {
+        "manufacturer": "Apple",
+        "aliases": ["Apple iPhone XR"]
       },
       "sbg_pulse_40": {
         "manufacturer": "SBG Systems",
@@ -2904,6 +3571,7 @@
                   "date": "2026-12-24",
                   "url": "https://s7d2.scene7.com/is/content/Caterpillar/CM20210611-94f33-bd548",
                   "archive_urls": [
+                    "https://web.archive.org/web/20261225215935id_/https://s7d2.scene7.com/is/content/Caterpillar/CM20210611-94f33-bd548",
                     "https://web.archive.org/web/*/https://s7d2.scene7.com/is/content/Caterpillar/CM20210611-94f33-bd548"
                   ]
                 }
@@ -2955,6 +3623,7 @@
                   "date": "2026-12-24",
                   "url": "https://parts.cat.com/en/catcorp/product/552-6116",
                   "archive_urls": [
+                    "https://web.archive.org/web/20220702091053id_/https://parts.cat.com/en/catcorp/552-6116",
                     "https://web.archive.org/web/*/https://parts.cat.com/en/catcorp/product/552-6116"
                   ]
                 }
@@ -2971,6 +3640,7 @@
                   "date": "2026-12-24",
                   "url": "https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf#page=14",
                   "archive_urls": [
+                    "https://web.archive.org/web/20261225215917id_/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20+.pdf#page=14",
                     "https://web.archive.org/web/*/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf"
                   ]
                 }
@@ -3005,6 +3675,7 @@
                   "date": "2026-12-24",
                   "url": "https://parts.cat.com/en/catcorp/product/470-4959",
                   "archive_urls": [
+                    "https://web.archive.org/web/20220517180307id_/https://parts.cat.com/en/catcorp/470-4959",
                     "https://web.archive.org/web/*/https://parts.cat.com/en/catcorp/product/470-4959"
                   ]
                 }
@@ -3021,6 +3692,7 @@
                   "date": "2026-12-24",
                   "url": "https://shop.sitech.de/products/gyro-sensor-gs520",
                   "archive_urls": [
+                    "https://web.archive.org/web/20261225215938id_/https://shop.sitech.de/products/gyro-sensor-gs520",
                     "https://web.archive.org/web/*/https://shop.sitech.de/products/gyro-sensor-gs520"
                   ]
                 }
@@ -3037,6 +3709,7 @@
                   "date": "2026-12-24",
                   "url": "https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf#page=14",
                   "archive_urls": [
+                    "https://web.archive.org/web/20261225215917id_/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20+.pdf#page=14",
                     "https://web.archive.org/web/*/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf"
                   ]
                 }
@@ -3057,6 +3730,7 @@
                   "date": "2026-12-24",
                   "url": "https://parts.cat.com/en/catcorp/product/563-0598",
                   "archive_urls": [
+                    "https://web.archive.org/web/20220527190223id_/https://parts.cat.com/en/catcorp/563-0598",
                     "https://web.archive.org/web/*/https://parts.cat.com/en/catcorp/product/563-0598"
                   ]
                 }
@@ -3147,6 +3821,7 @@
                   "date": "2026-12-24",
                   "url": "https://parts.cat.com/en/catcorp/product/333-8538",
                   "archive_urls": [
+                    "https://web.archive.org/web/20211127090557id_/https://parts.cat.com/es/catcorp/333-8538",
                     "https://web.archive.org/web/*/https://parts.cat.com/en/catcorp/product/333-8538"
                   ]
                 }
@@ -3177,6 +3852,7 @@
                   "date": "2026-12-24",
                   "url": "https://parts.cat.com/en/catcorp/product/433-6936",
                   "archive_urls": [
+                    "https://web.archive.org/web/20220525131702id_/https://parts.cat.com/en/catcorp/433-6936",
                     "https://web.archive.org/web/*/https://parts.cat.com/en/catcorp/product/433-6936"
                   ]
                 }
@@ -3194,6 +3870,7 @@
                   "date": "2026-12-24",
                   "url": "https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/GCS%20Parts%204-12-25.pdf#page=4",
                   "archive_urls": [
+                    "https://web.archive.org/web/20261225215848id_/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/GCS%20Parts%204-12-25.pdf#page=4",
                     "https://web.archive.org/web/*/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/GCS%20Parts%204-12-25.pdf"
                   ]
                 },
@@ -3263,10 +3940,11 @@
               "kind": "published",
               "sources": [
                 {
-                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16477.pdf",
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
                   "date": "2026-12-24",
                   "archive_urls": [
-                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16477.pdf"
+                    "https://web.archive.org/web/20240416050624/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
+                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf"
                   ]
                 }
               ]
@@ -3312,10 +3990,11 @@
               "kind": "published",
               "sources": [
                 {
-                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16477.pdf",
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
                   "date": "2026-12-24",
                   "archive_urls": [
-                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16477.pdf"
+                    "https://web.archive.org/web/20240416050624/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
+                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf"
                   ]
                 }
               ]
@@ -3361,10 +4040,11 @@
               "kind": "published",
               "sources": [
                 {
-                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16477.pdf",
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
                   "date": "2026-12-24",
                   "archive_urls": [
-                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16477.pdf"
+                    "https://web.archive.org/web/20240416050624/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
+                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf"
                   ]
                 }
               ]
@@ -3410,10 +4090,11 @@
               "kind": "published",
               "sources": [
                 {
-                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16507.pdf",
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf",
                   "date": "2026-12-24",
                   "archive_urls": [
-                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16507.pdf"
+                    "https://web.archive.org/web/20240409024922/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf",
+                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf"
                   ]
                 }
               ]
@@ -3459,10 +4140,11 @@
               "kind": "published",
               "sources": [
                 {
-                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16507.pdf",
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf",
                   "date": "2026-12-24",
                   "archive_urls": [
-                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16507.pdf"
+                    "https://web.archive.org/web/20240409024922/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf",
+                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf"
                   ]
                 }
               ]
@@ -3533,10 +4215,11 @@
               "kind": "published",
               "sources": [
                 {
-                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16507.pdf",
+                  "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf",
                   "date": "2026-12-24",
                   "archive_urls": [
-                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16507.pdf"
+                    "https://web.archive.org/web/20240409024922/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf",
+                    "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf"
                   ]
                 }
               ]

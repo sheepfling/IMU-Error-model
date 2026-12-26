@@ -13,8 +13,11 @@ from imu_error_model.discovery import Directory
 
 
 def test_discover_all_products() -> None:
-    assert catalog.manufacturers() == ("Analog Devices", "Honeywell", "SBG Systems", "TDK InvenSense", "Trimble")
-    assert len(catalog.devices()) == 68
+    assert catalog.manufacturers() == (
+        "Analog Devices", "Apple", "Bosch", "Honeywell", "Intel", "Livox", "Ouster",
+        "SBG Systems", "TDK InvenSense", "Trimble", "Xsens",
+    )
+    assert len(catalog.devices()) == 83
     for device in catalog.devices():
         identity = device.identity
         assert catalog.find(model=identity.model_name) is device
@@ -31,7 +34,7 @@ def test_discover_all_products() -> None:
             assert catalog.find(part_number=part.number, issuer=part.issuer) is device
         ####
     ####
-    assert catalog.search(kind=DeviceKind.SYSTEM_PROXY) == (catalog["iphone_like"], catalog["iphone_xr"])
+    assert catalog.search(kind=DeviceKind.SYSTEM_PROXY) == ()
     assert catalog.search(kind=DeviceKind.BIOLOGICAL) == (catalog["human"],)
     assert catalog.search(kind=DeviceKind.SYNTHETIC) == (catalog["ideal"],)
 ####

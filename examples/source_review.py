@@ -1,7 +1,9 @@
 """Generate an offline index of public hardware references and dated captures."""
 
+import json
 from html import escape
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, Field, TypeAdapter
 
@@ -15,6 +17,7 @@ class PublicCheck(BaseModel, extra="forbid"):
 
 
 class Inspection(BaseModel, extra="forbid"):
+    format: Literal["pdf", "html", "markdown"] = "pdf"
     edition: str
     inspected_on: str
     sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -39,12 +42,20 @@ def registers() -> tuple[dict[str, Inspection], dict[str, PublicCheck]]:
 
 def render() -> str:
     checks, public_checks = registers()
+    directory = Path(__file__).with_name("imu_profiles")
+    editions = json.loads((directory / "pdf_editions.json").read_bytes())
+    supporting = json.loads((directory / "supporting_archives.json").read_bytes())
     devices = catalog.search(kind=DeviceKind.HARDWARE)
     rows = []
     for device in devices:
         references = []
         parts = device.identity.part_numbers
-        sources = {str(s.url): s for s in device.documentation}
+        sources = {str(s.url): s for s in device.sources()}
+        for offering in device.offerings:
+            for source in offering.sources:
+                sources.setdefault(str(source.url), source)
+            ####
+        ####
         for claim in (*parts, *device.identity.relationships):
             for source in claim.evidence.sources:
                 sources.setdefault(str(source.url), source)
@@ -71,6 +82,30 @@ def render() -> str:
                             f"<details><summary>Inspected {escape(check.inspected_on)}</summary>"
                             f"SHA-256 <code>{check.sha256}</code></details>")
                 ####
+            ####
+            for backup in source.archive_urls:
+                url = str(backup)
+                if url in checks and backup != source.snapshot_url:
+                    label = "Other edition" if url.endswith("/" + str(source.url)) else "Alternate URL"
+                    if source.url.host == "parts.cat.com":
+                        label = "Historical CAT listing (Spanish)" if "/es/" in url else "Historical CAT listing"
+                    ####
+                    extra = link(url, f"{label} · {checks[url].edition}")
+                    capture = f"{capture} · {extra}" if source.snapshot_url else extra
+                ####
+            ####
+            edition = editions.get(str(source.url), {})
+            if historical := edition.get("historical_capture"):
+                backup = edition["matching_capture"]
+                capture = link(historical, "Historical PDF · " + historical.split("/")[4][:4])
+                capture += " · " + link(backup, "Byte-matched backup · " + backup.split("/")[4][:4])
+                info = (f"{escape(edition['edition'])} · {escape(checks[historical].warning)}"
+                        f"<details><summary>SHA-256</summary>Historical <code>{checks[historical].sha256}</code>"
+                        f"<br>Backup <code>{checks[backup].sha256}</code></details>")
+            ####
+            if related := supporting.get(str(source.url)):
+                capture += " · " + link(related["url"], "Supporting evidence · " + related["label"])
+                info = escape(related["note"])
             ####
             references.append(f"<p>{public} · {history} · {capture}<br>{info}</p>")
         ####

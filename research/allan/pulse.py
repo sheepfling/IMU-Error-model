@@ -48,6 +48,64 @@ def sample(rgb, frame):
     return points
 
 
+def independent_samples(rgb, clip, joint):
+    """Recover solid strokes obscured on another axis, separately from training points."""
+    left, top, right, bottom = clip["frame_px"]
+    ticks = clip["log_ticks"]["x_px_seconds"]
+    xs = [point[0] for point in joint]
+    first = max(left + 13, 200)
+    intervals = [(first - 35, xs[0])] if xs[0] - first > 100 else []
+    intervals.extend((a, b) for a, b in zip(xs, xs[1:]) if calibrate(b, ticks) / calibrate(a, ticks) > 10**0.5)
+    result = {}
+    for label, color in zip("XYZ", COLORS, strict=True):
+        mask = np.abs(rgb[top + 2 : bottom - 2, :right].astype(np.int16) - color).max(axis=2) < 40
+        readings = []
+        for lower, upper in intervals:
+            for target in range(lower + 35, upper - 27, 65):
+                choices = []
+                for x in range(max(left + 13, target - 15), min(right - 13, target + 16)):
+                    score, y = trace(mask, x)
+                    if score >= 24:
+                        choices.append((score, -abs(x - target), x, y + top + 2))
+                if choices:
+                    _, _, x, y = max(choices)
+                    readings.append([x, y])
+        if readings:
+            result[label] = readings
+    return result
+
+
+def extract_independent():
+    """Leave the original fit inputs unchanged. Source coordinates in pixels from the upper left."""
+    manifest = json.loads((HERE / "clips.json").read_text())
+    original = json.loads((HERE / "pulse_points.json").read_text())
+    checks = json.loads((HERE / "pulse_checks.json").read_text())
+    result = {}
+    output = Path("artifacts/pulse-review")
+    output.mkdir(parents=True, exist_ok=True)
+    for clip in manifest["clips"]:
+        if "log_ticks" not in clip:
+            continue
+        key = clip["source"]
+        path = Path("artifacts/source-images") / (key + ".png")
+        if sha256(path.read_bytes()).hexdigest() != key:
+            raise ValueError("Pulse source changed")
+        im = Image.open(path).convert("RGB")
+        figure = next(f for f in original if f["sha256"] == key)
+        if clip["log_ticks"] != figure["log_ticks"]:
+            raise ValueError("Check the original plot calibration")
+        extra = checks["pixels"] if checks["sha256"] == key else []
+        points = independent_samples(np.asarray(im), clip, sorted(figure["pixels"] + extra))
+        if points:
+            result[key] = points
+            draw = ImageDraw.Draw(im)
+            for data in points.values():
+                for x, y in data:
+                    draw.ellipse((x - 6, y - 6, x + 6, y + 6), outline="black", width=2)
+            im.save(output / ("axes_" + clip["file"]))
+    (HERE / "pulse_axes.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+
+
 def run():
     manifest = json.loads((HERE / "clips.json").read_text())
     output = Path("artifacts/pulse-review")
@@ -91,4 +149,11 @@ def run():
 
 
 if __name__ == "__main__":
-    run()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--independent", action="store_true", help="Read visible axes in gaps of the joint study")
+    if parser.parse_args().independent:
+        extract_independent()
+    else:
+        run()

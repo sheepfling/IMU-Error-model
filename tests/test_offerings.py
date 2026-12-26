@@ -23,10 +23,10 @@ def test_hg9900_published_statistics_remain_distinct() -> None:
 
 def test_discovery_filters_profiles_independently_of_device_defaults() -> None:
     rows = catalog.offerings()
-    assert len(rows) == 141
+    assert len(rows) == 161
     assert [(r.device, r.profile) for r in rows] == [(d.name, p) for d in catalog.devices() for p in d.profiles]
     assert all(ProfileOffering.model_validate_json(row.model_dump_json()) == row for row in rows)
-    assert len(catalog.offerings(white_noise_only=True)) == 92
+    assert len(catalog.offerings(white_noise_only=True)) == 110
     assert len(catalog.offerings(requires_seed=True)) == 8
     assert len(catalog.offerings(manufacturer="Honeywell", condition=PerformanceCondition.TEN_YEAR)) == 9
     assert catalog.offerings(profile="random_walk", active=True) == ()
@@ -105,7 +105,10 @@ def test_catalog_evidence_covers_sources_and_distinguishes_proxies(tmp_path) -> 
     proxy = next(r for r in rows if r.offering.device == "trimble_gs510")
     assert all(c.source.role == "reference" for c in proxy.citations if c.capture)
     pulse = next(r for r in rows if r.offering.device == "sbg_pulse_40_v2")
-    assert any(c.inspection and c.inspection.warning and c.public_check for c in pulse.citations)
+    brochure, = (c for c in pulse.citations if c.inspection and c.inspection.format == "pdf")
+    assert brochure.public_check and brochure.inspection and not brochure.inspection.warning
+    assert "Pulse-40 V2" in brochure.inspection.edition
+    assert brochure.capture == str(brochure.source.archive_urls[0])
 ####
 
 

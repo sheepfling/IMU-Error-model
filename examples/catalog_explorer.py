@@ -2,10 +2,11 @@
 
 import argparse
 import base64
+import csv
 import gzip
 import hashlib
 import json
-from dataclasses import replace
+from dataclasses import asdict, replace
 from functools import lru_cache
 from math import degrees
 from pathlib import Path
@@ -16,26 +17,37 @@ import numpy as np
 from pydantic import ValidationError
 
 from imu_error_model import Catalog, DeviceKind, DeviceIdentity, LoadedProfile, Parameter, ProfileOffering, ProfileSource, PublishedPerformance, ScenarioParameter, SourceRole, catalog
-from imu_error_model.config import AxisConfig, ProfileDocument
+from imu_error_model.config import AxisConfig, ImuConfig, ProfileDocument
 from imu_error_model.presentation import DevicePresentation
 from imu_error_model.plugins import validate_catalog
 from imu_error_model.quantities import Specification
+from imu_error_model.qualification import ProfileScope, figure_comparison, horizon_evidence, load_ledger, model_coverage, profile_scope, repeated_studies, resolve_for_horizon, run_scenario, short_noise_case, stress_case
 
 
 if __package__:
+    from .catalog_allan import predictions
+    from .catalog_cases import readings as option_readings
     from .bias_study import bias_studies
     from .thermal_study import studies as thermal_studies
     from .calibration import qualification as calibration_checks
     from .catalog_experiments import experiments
+    from .catalog_family_studies import family_data, grade_calibration, related_coefficients
+    from .horizon_native import TIMES as NATIVE_TIMES, fingerprint
+    from .catalog_terms import terms
     from .catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
     from .cat_specs import ASSEMBLIES, GS520Sheet
     from .qualify_catalog import OUTPUT, Run
     from .source_review import Inspection, PublicCheck, registers
 else:
+    from catalog_allan import predictions
+    from catalog_cases import readings as option_readings
     from bias_study import bias_studies
     from thermal_study import studies as thermal_studies
     from calibration import qualification as calibration_checks
     from catalog_experiments import experiments
+    from catalog_family_studies import family_data, grade_calibration, related_coefficients
+    from horizon_native import TIMES as NATIVE_TIMES, fingerprint
+    from catalog_terms import terms
     from catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
     from cat_specs import ASSEMBLIES, GS520Sheet
     from qualify_catalog import OUTPUT, Run
@@ -173,10 +185,11 @@ class DrawSummary(Specification):
 ####
 
 
-FEATURED_DEVICES = ("ADIS16470", "sbg_pulse_40", "hg5700ba01")
+FEATURED_DEVICES = ("ADIS16470", "sbg_pulse_40_v2", "sbg_pulse_80")
 
 
 class Entry(Specification):
+    horizon: dict
     draws: dict[str, DrawSummary]
     parameters: dict[str, Parameter]
     published: PublishedPerformance | None
@@ -185,7 +198,6 @@ class Entry(Specification):
     preview_signature: str
     preview_x: list[float]
     preview_y: list[float]
-    featured_accel_y: list[float]
     native_x: list[float]
     native_y: list[float]
     median_x: list[float]
@@ -202,9 +214,225 @@ class Entry(Specification):
 ####
 
 
+@lru_cache(maxsize=1)
+def long_duration_studies() -> dict:
+    path = Path("artifacts/long-profiles/report.json")
+    if not path.is_file():
+        return {}
+    ####
+    data = json.loads(path.read_bytes())
+    research = Path(__file__).resolve().parents[1] / "research/allan"
+    for source in (research / "long_profiles.py", research / "growth.json", Path(__file__).with_name("horizon.py")):
+        if data.get("versions", {}).get(source.name) != hashlib.sha256(source.read_bytes()).hexdigest():
+            return {}
+        ####
+    ####
+    return data["results"]
+####
+
+
+def horizon_report(row: ProfileOffering, profile: LoadedProfile, directory: Path = Path("artifacts/horizon")) -> dict | None:
+    path = directory / f"{row.device}-{row.profile}.json"
+    if not path.is_file():
+        return None
+    ####
+    doc = json.loads(path.read_bytes())
+    seed = crc32((row.device + "/" + row.profile).encode())
+    version = hashlib.sha256(Path(__file__).with_name("horizon.py").read_bytes()).hexdigest()
+    if (doc.get("device"), doc.get("profile"), doc.get("version")) != (row.device, row.profile, version):
+        return None
+    ####
+    if doc.get("source_revision") != profile.metadata.revision or doc.get("noise_basis") != row.noise_evidence.value:
+        return None
+    ####
+    if doc["native"]["config_key"] != fingerprint(profile.config, profile.sample_period_s, seed):
+        return None
+    ####
+    if row.profile == "nominal" and row.device in long_duration_studies():
+        alternative = long_duration_studies()[row.device]
+        if alternative["document"]:
+            candidate = ProfileDocument.model_validate(alternative["document"])
+            cfg = ImuConfig(accelerometer=candidate.accelerometer, gyroscope=candidate.gyroscope)
+            key = fingerprint(cfg, candidate.sample_period_s, crc32((row.device + "/long-fit-v1").encode()))
+            if alternative["native"]["config_key"] != key:
+                return doc
+            ####
+            screening = {}
+            for sensor in ("gyro", "accel"):
+                check = resolve_for_horizon(row.device, "long-fit-v1", sensor=sensor, averaging_s=7200, mode="research")
+                if check.profile.config != cfg:
+                    raise ValueError("Regenerate the packaged Allan qualification index")
+                ####
+                screening[sensor] = check.issues
+            ####
+            alternative = dict(alternative, two_hour_issues=screening)
+        ####
+        doc["long_fit"] = alternative
+    ####
+    return doc
+####
+
+
+def interval_review(axis: AxisConfig, windows: list[dict]) -> dict:
+    """Keep integrated errors and equal-duration Allan windows distinct from source evidence."""
+    cases = {}
+    for w in windows:
+        t = w["tau_s"]
+        terms = w["variance"]
+        # Index 1 is the first integral, not the adjacent-average difference.
+        case = {"elapsed_s": t}
+        if "white" in terms:
+            case["white_equivalent_offset_si"] = (np.sqrt(terms["white"][1]) / t).tolist()
+        ####
+        if "drift" in terms:
+            sigma = np.sqrt(terms["drift"][1])
+            persistent = np.broadcast_to(axis.bias_std, 3) * t
+            case["persistent_to_stationary_drift"] = [
+                float(b / s) if s > 0 else None for b, s in zip(persistent, sigma, strict=True)
+            ]
+        ####
+        if trials := w.get("stationary_timing"):
+            case["timing"] = [dict(allan_si=w["sigma"][0], integral_si=w["sigma"][1]), *trials]
+        ####
+        cases[str(w["requested_s"])] = case
+    ####
+    return {
+        "terms": [k for k, v in windows[-1]["variance"].items() if np.any(v[1])],
+        "drift_correlation_s": axis.bias_correlation_time if "drift" in windows[-1]["variance"] else None,
+        "cases": cases,
+    }
+####
+
+
+REVIEW_TIMES = (*NATIVE_TIMES, 14400, 28800, 43200, 86400)
+
+
+def panel_review(row:ProfileOffering, index: Catalog=catalog) -> list[dict]:
+    """Do not collapse different recordings to a single synthetic XYZ curve."""
+    panels=[]
+    for source in repeated_studies(row.device,row.profile,index=index):
+        readings=[trace.tau_s for trace in source.traces.values()]
+        label=source.axis+" axis"
+        if source.axis=="unspecified":
+            ids=list(source.traces)
+            label=ids[0]+"–"+ids[-1] if ids[0].startswith("IMU") else "Unnamed axes"
+        ####
+        panels.append(dict(
+            label=label,title=source.title,url=source.url,condition=source.condition,source_sha256=source.source_sha256,
+            sample_hz=source.sample_hz,record_s=source.record_s,group=source.group,
+            sensor=source.sensor,axis=source.axis,printed_statistic=source.printed_statistic,
+            extent_s=(min(t[0] for t in readings),max(t[-1] for t in readings)),
+            cases={str(t):asdict(source.at(t)) for t in REVIEW_TIMES}))
+    ####
+    return panels
+####
+
+
+def figure_review(row: ProfileOffering, index: Catalog = catalog, *, usage: ProfileScope | None = None) -> dict:
+    """Keep source axes and original abscissas separate from simulated windows."""
+    result = {}
+    options = {
+        "comparison": run_scenario(row.device, row.profile, index=index),
+        "stress": stress_case(row.device, row.profile, index=index),
+        "short": short_noise_case(row.device, index=index) if row.profile == "nominal" else None,
+    }
+    for sensor in ("gyro", "accel"):
+        source = figure_comparison(row.device, row.profile, sensor="gyro" if sensor == "gyro" else "accel", index=index)
+        if not source:
+            continue
+        ####
+        usage = usage or profile_scope(row.device, row.profile, index=index)
+        channel = usage.gyro if sensor == "gyro" else usage.accel
+        traces = {}
+        for axis, trace in source.axes.items():
+            limits = trace.additive_limits(channel.white_input_si(axis))
+            # Convert the printed ordinate once, avoiding a round trip through SI.
+            factor = {"°/h": 1 / 3600, "deg/s": 1., "rad/s": 180 / np.pi,
+                      "µg": 9.80665e-6, "µm/s²": 1e-6, "m/s/h": 1 / 3600, "m/s²": 1.,"(°/s)²":1.,"(m/s²)²":1.}[trace.printed_unit]
+            printed=np.asarray(trace.printed_values)
+            value = (np.sqrt(printed) if trace.printed_statistic=="variance" else printed)*factor
+            traces[axis] = dict(
+                additive_limits={**asdict(limits), "conflict": limits.conflict},
+                alternatives={role: option_readings(trace, sensor, axis, case, REVIEW_TIMES)
+                              for role, case in options.items() if case is not None},
+                tau_s=trace.tau_s, deviation=value.tolist(), variance=(printed if trace.printed_statistic=="variance" else np.square(value)).tolist(),
+                printed_statistic=trace.printed_statistic, printed_unit=trace.printed_unit,
+                matching_brackets_s=trace.matching_brackets(), gap_indices=trace.gap_indices(), supplemental_s=trace.supplemental_s,
+                reading_allowance_decades=trace.reading_allowance_decades,
+                edge_position_decades=trace.edge_position_decades, edge_height_decades=trace.edge_height_decades,
+                source_limits95=(np.asarray(trace.source_interval_si)*(180 / np.pi if sensor=="gyro" else 1)).tolist(),
+            )
+        ####
+        cases = {
+            str(t): {a: asdict(item) for a, item in source.at(t).items()}
+            for t in REVIEW_TIMES
+        }
+        result[sensor] = dict(
+            coordinate_check=source.coordinate_check,
+            title=source.title, url=source.url, source_sha256=source.source_sha256, condition=source.condition,
+            shared_devices=source.shared_devices, provisional=source.provisional, supplemental_s=source.supplemental_s,
+            unit="°/s" if sensor == "gyro" else "m/s²", traces=traces, cases=cases,
+        )
+    ####
+    return result
+####
+
+
+def _review_file(name: str) -> dict:
+    """Read one offline review keyed by section after checking its evidence ledger hash."""
+    relative = "research/allan/" + name
+    raw = (Path(__file__).resolve().parents[1] / relative).read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(raw).hexdigest() != load_ledger().inputs[relative]:
+        raise ValueError(f"Stale review {relative}")
+    ####
+    return json.loads(raw)
+####
+
+
+def _stress_figure(row: ProfileOffering, index: Catalog, review: dict) -> dict:
+    """Provide one scenario and chart series keyed by sensor and axis, independent of earlier fit screens."""
+    case = stress_case(row.device, row.profile, index=index)
+    if not case:
+        return {}
+    ####
+    doc = case.document
+    alt = ImuConfig(gyroscope=doc.gyroscope, accelerometer=doc.accelerometer)
+    dev, var = predictions(alt, doc.sample_period_s, window_s=(doc.sample_period_s, 86400.))
+    data = review["simulation"][f"{row.device}/{row.profile}"]
+    sim = {}
+    for key, label, factor in (("gyro", "Gyro", 180/np.pi), ("accel", "Accel", 1.)):
+        estimates = data[key]
+        samples = np.array([w["simulated_allan_si"] for w in estimates]).T * factor
+        for axis, values in zip("XYZ", samples, strict=True):
+            sim[label+" "+axis] = [values.tolist(), np.square(values).tolist()]
+        ####
+    ####
+    curve = dict(tau=dev.tau, values=[dev.values, var.values],
+                 estimates=sim, times=[w["seconds"] for w in data["gyro"]],
+                 runs=review["methods"]["runs"], windows=review["methods"]["windows"])
+    if row.device in ("iphone_4", "bmi085"):
+        readings = {}
+        for source in repeated_studies(row.device, row.profile, index=index):
+            for axis, trace in source.traces.items():
+                gyro = source.sensor == "gyro"
+                values = np.asarray(trace.observed_si) * (180/np.pi if gyro else 1.)
+                readings[("Gyro " if gyro else "Accel ")+axis] = dict(
+                    tau=trace.tau_s, values=[values.tolist(), np.square(values).tolist()],
+                    title=source.title, url=source.url, sha256=source.source_sha256, condition=source.condition,
+                )
+            ####
+        ####
+        curve["readings"] = readings
+    ####
+    return dict(stress_case=case.model_dump(mode="json"), stress_curve=curve)
+####
+
+
 def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0, dataset_dir: Path | None = None) -> list[Entry]:
     validate_catalog(index, website=True)
     checks, public = registers()
+    axis_reviews = _review_file("family_transfer.json")["axis_screen"]
+    stress_review = _review_file("stress_checks.json")
     if dataset_dir:
         dataset_dir.mkdir(parents=True, exist_ok=True)
     ####
@@ -258,6 +486,79 @@ def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0
         covariance = {sensor: np.asarray(axis.noise_covariance if axis.noise_covariance is not None
                                          else np.eye(3)*axis.white_noise_density**2).tolist()
                       for sensor, axis in (("accelerometer", config.accelerometer), ("gyroscope", config.gyroscope))}
+        report = horizon_report(row, profile)
+        scope = horizon_evidence(row.device, row.profile, index=index)
+        evidence = asdict(scope)
+        evidence["source_whole_windows"] = {str(t): scope.whole_windows(t) for t in REVIEW_TIMES}
+        usage = profile_scope(row.device, row.profile, seed=seed, index=index)
+        evidence["usage"] = asdict(usage)
+        if row.profile == "nominal" and row.device in axis_reviews and device == catalog[row.device]:
+            review = axis_reviews[row.device]
+            evidence["axis_review"] = review
+            for sensor, panel in review["panels"].items():
+                if "simulation" in panel:
+                    simulation = panel["simulation"]
+                    factor = 180 / np.pi if sensor == "gyro" else 1.
+                    rms = np.array([w["rms_si"] for w in simulation["estimates"]]).T * factor
+                    simulation["values"] = [rms.tolist(), np.square(rms).tolist()]
+                ####
+            ####
+        ####
+        short = short_noise_case(row.device, index=index) if row.profile == "nominal" else None
+        if short:
+            evidence["short_case"] = short.model_dump(mode="json")
+            curves_by_axis = {}
+            for sensor, axis_cfg, factor in (("Gyro", short.document.gyroscope, 180 / np.pi),
+                                             ("Accel", short.document.accelerometer, 1.)):
+                for j, axis in enumerate("XYZ"):
+                    times = short.readings_s[sensor.lower() + " " + axis]
+                    variance_y = np.asarray(axis_cfg.noise_covariance)[j, j] * factor**2 / np.asarray(times)
+                    curves_by_axis[sensor + " " + axis] = dict(tau=times, deviation=np.sqrt(variance_y).tolist(),
+                                                              variance=variance_y.tolist())
+                ####
+            ####
+            evidence["short_curves"] = curves_by_axis
+        ####
+        evidence.update(_stress_figure(row, index, stress_review))
+        scenario = run_scenario(row.device, row.profile, index=index)
+        if scenario:
+            evidence["scenario"] = scenario.model_dump(mode="json")
+            if scenario.kind == "reported" and scenario.basis_profile:
+                study = profile_scope(row.device, scenario.basis_profile, index=index)
+                evidence["study_walk"] = {
+                    sensor: [asdict(c) for c in ch.walk_crossings]
+                    for sensor, ch in (("gyro", study.gyro), ("accel", study.accel))
+                }
+            ####
+            if scenario.kind in ("grade", "family", "component", "reported", "axis_fit", "stress", "replay", "window_fit"):
+                doc = scenario.document
+                alt = ImuConfig(gyroscope=doc.gyroscope, accelerometer=doc.accelerometer)
+                deviation, variance = predictions(alt, doc.sample_period_s, window_s=scenario.allan_window_s)
+                evidence["proxy_curve"] = {"tau": deviation.tau, "values": [deviation.values, variance.values]}
+            ####
+        ####
+        evidence["white_below_minimum_s"] = {
+            "gyro": usage.gyro.white_below_minimum_s(),
+            "accel": usage.accel.white_below_minimum_s(),
+        }
+        evidence["comparison"] = figure_review(row, index, usage=usage)
+        evidence["repeats"] = panel_review(row,index)
+        # Show discrete checks only. Neither an interpolated interval nor a run guarantee follows.
+        evidence["close_xyz_s"] = []
+        if device.identity.kind == DeviceKind.HARDWARE and device.name in catalog and device == catalog[device.name]:
+            coverage = model_coverage(row.device, row.profile, index=index)
+            evidence["coverage"] = asdict(coverage)
+            evidence["close_xyz_s"] = list(coverage.close_xyz_s)
+        ####
+        evidence["native_s"] = report["native"]["duration_s"] if report else None
+        evidence["numerical_tau_s"] = [w["tau_s"] for w in report["windows"]["gyro"]] if report else []
+        if report:
+            evidence["interval_review"] = {
+                "gyro": interval_review(config.gyroscope, report["windows"]["gyro"]),
+                "accel": interval_review(config.accelerometer, report["windows"]["accel"]),
+            }
+            dataset = dataset.model_copy(update={"horizon_report": report})
+        ####
         blob = compress(dataset.model_dump_json().encode())
         if dataset_dir:
             # Classic local scripts work on file:// without cross-origin fetch permissions.
@@ -265,7 +566,7 @@ def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0
             chunk.write_text(f'document.currentScript.dataset.payload="{blob}";', encoding="ascii")
             blob = ""
         ####
-        result.append(Entry(covariance=covariance, draws=draws, parameters=parameters, published=published, curves=preview,
+        result.append(Entry(horizon=evidence, covariance=covariance, draws=draws, parameters=parameters, published=published, curves=preview,
                             channels=dataset.channels, preview_signature=signature,
                             preview_x=prediction.tau if prediction else [],
                             native_x=allan.x if curves else [],
@@ -273,8 +574,6 @@ def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0
                             median_x=runs.tau if runs else [],
                             median_y=runs.deviation["Gyro X"][1] if runs and "Gyro X" in runs.deviation else [],
                             preview_y=prediction.values.get("Gyro X", []) if prediction else [],
-                            featured_accel_y=prediction.values["Accel X"] if prediction and row.profile == "nominal"
-                            and row.device in FEATURED_DEVICES else [],
                             chart_index=len(result), chart_blob=blob,
                             identity=device.identity, offering=row, document=document, seed=seed,
                             citations=citations(row, checks, public, index),
@@ -294,8 +593,6 @@ class ResearchLinks(Specification):
     power_cycles: bool = False
     photo_edition: str | None = None
     coefficient_study: str | None = None
-    legacy_successor: str | None = None
-    comparison_reference: str | None = None
     converted_fields: tuple[str, ...] = ()
 ####
 
@@ -307,11 +604,6 @@ def research_links() -> dict[str, ResearchLinks]:
     parts = {a.part for a in ASSEMBLIES}
     for name, binding in links.items():
         device = catalog[name]
-        for target in (binding.legacy_successor, binding.comparison_reference):
-            if target and target not in catalog:
-                raise ValueError(f"{name}: unknown linked study {target}")
-            ####
-        ####
         part = binding.assembly_part
         if part and (part not in parts or not any(p.issuer == "Caterpillar" and p.number == part
                                                  for p in device.identity.part_numbers)):
@@ -421,7 +713,7 @@ def research_notes() -> dict:
 def local_pdfs(directory: Path) -> list[str]:
     checks, _ = registers()
     verified = []
-    digests = {inspection.sha256 for inspection in checks.values()}
+    digests = {inspection.sha256 for inspection in checks.values() if inspection.format == "pdf"}
     digests.update(entry["sha256"] for entry in supplemental("pdf_editions").values())
     runs_path = Path(__file__).resolve().parents[1] / "research/evidence/hg1930_runs.json"
     digests.add(json.loads(runs_path.read_text(encoding="utf-8"))["sha256"])
@@ -486,6 +778,75 @@ def figure_studies() -> dict:
 ####
 
 
+def coverage_matrix(rows: list[Entry]) -> dict:
+    """Use live profile terms even for extensions with no figure review."""
+    path = Path(__file__).resolve().parents[1] / "research/allan/review.csv"
+    with path.open(encoding="utf-8") as stream:
+        checks = {(row["device"], row["channel"]): row for row in csv.DictReader(stream)}
+    ####
+    result = {}
+    for entry in rows:
+        if entry.identity.kind != DeviceKind.HARDWARE or entry.offering.profile != "nominal":
+            continue
+        ####
+        name = entry.identity.name
+        result[name] = {}
+        for sensor, axis in (("gyro", entry.document.gyroscope), ("accel", entry.document.accelerometer)):
+            active = terms(axis, sensor, entry.parameters, entry.offering.noise_evidence.value)
+            review = checks.get((name, sensor))
+            if review and any(review[k] != v for k, v in active.items()):
+                raise ValueError(f"Rebuild the baseline review for {name} with python -m research.allan.review")
+            ####
+            result[name][sensor] = {"terms": active, "review": review}
+        ####
+    ####
+    return result
+####
+
+
+def lidar_evidence() -> dict:
+    """Load the reviewed assembly identities and digitized data without source binaries."""
+    folder = Path(__file__).resolve().parents[1] / "research/lidar"
+    register = json.loads((folder / "register.json").read_text(encoding="utf-8"))
+    with (folder / "xsens_measured_figure_digitized.csv").open(encoding="utf-8") as stream:
+        register["points"] = list(csv.DictReader(stream))
+    ####
+    config = catalog["xsens_mti_630"].resolve().config
+    register["study"] = {}
+    for channel, unit, density in (
+        ("gyroscope", "deg/s", degrees(config.gyroscope.white_noise_density)),
+        ("accelerometer", "m/s²", config.accelerometer.white_noise_density),
+    ):
+        points = [p for p in register["points"] if p["channel"] == channel]
+        source = "iilabs_" + channel
+        if any(p["unit"] != unit or p["source_id"] != source or p["kind"] != "digitized_author_plot" for p in points):
+            raise ValueError("Unexpected study units or source")
+        ####
+        times = sorted({float(p["tau_s"]) for p in points})
+        axes = {}
+        for axis in "XYZ":
+            pairs = sorted((float(p["tau_s"]), float(p["adev"])) for p in points if p["axis"] == axis)
+            t, y = np.array(pairs).T
+            if not np.isfinite([t, y]).all() or min(t) <= 0 or min(y) <= 0 or np.any(np.diff(t) <= 0):
+                raise ValueError("Invalid Xsens figure samples")
+            ####
+            ratio = y * np.sqrt(t) / density
+            axes[axis] = {
+                "first_s": float(t[0]), "last_s": float(t[-1]),
+                "median_ratios": [float(np.median(ratio[(t >= start) & (t < 10 * start)])) for start in (1, 100)],
+            }
+        ####
+        register["study"][channel] = {
+            "source": source, "axes": axes, "unit": unit,
+            "first_s": max(a["first_s"] for a in axes.values()),
+            "last_s": min(a["last_s"] for a in axes.values()),
+            "white": [[t, density / t**0.5] for t in times],
+        }
+    ####
+    return register
+####
+
+
 def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path | None = None) -> str:
     """Compress repeated evidence and configurations once for offline use."""
     rows = entries(index=index, samples=samples, dataset_dir=dataset_dir)
@@ -510,17 +871,40 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
     evidence_dir = Path(__file__).resolve().parents[1] / "research/evidence"
     traces = json.loads((evidence_dir / "traces.json").read_text(encoding="utf-8"))
     runs = json.loads((evidence_dir / "hg1930_runs.json").read_text(encoding="utf-8"))
+    family_studies = family_data(traces)
+    for study in family_studies:
+        if study["family"] == "hg1930":
+            # The FFI paths are already in traces for the power-cycle view.
+            study["trace_digest"] = study.pop("figures")[0]["sha256"]
+        ####
+    ####
+    editions = supplemental("pdf_editions")
+    checks, _ = registers()
+    for edition in editions.values():
+        if url := edition.get("historical_capture"):
+            historical = checks[url]
+            edition["historical_edition"] = historical.edition
+            edition["historical_warning"] = historical.warning
+        ####
+    ####
     payload = json.dumps({
         "biasStudies": bias_studies(),
         "thermalStudies": thermal_studies(traces),
         "traces": traces,
         "ffiRuns": runs,
+        "gradeCalibration": grade_calibration(),
+        "familyStudies": family_studies,
+        "familyCoefficients": list(related_coefficients()),
         "familyWalk": family_walk,
         "featured": FEATURED_DEVICES,
-        "editions": supplemental("pdf_editions"),
+        "coverage": coverage_matrix(rows),
+        "editions": editions,
+        "sourceCaptures": {c.sha256: c.url.split("#")[0] for c in load_ledger().captures},
         "alternatePages": supplemental("alternate_pages"),
+        "supportingArchives": supplemental("supporting_archives"),
         "studies": figure_studies(),
         "research": research_notes(),
+        "lidar": lidar_evidence(),
         "phones": json.loads((evidence_dir / "iphone.json").read_text(encoding="utf-8")),
         "calibrations": {
             name: {key: [item.model_dump(exclude_none=True) for item in items] for key, items in profiles.items()}

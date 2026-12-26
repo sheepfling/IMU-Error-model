@@ -28,7 +28,9 @@ def test_coverage_matches_resolved_catalog() -> None:
     gaps = {r.device for r in rows if r.profile == "nominal" and r.missing_dynamics}
     assert {"ADIS16475-1", "sbg_pulse_80"} <= gaps
     assert "ADIS16470" not in gaps
-    assert len(gaps) == 44
+    assert "xsens_mti_630" in gaps
+    assert {"iphone_xr", "iphone_4"} <= gaps
+    assert len(gaps) == 47
 ####
 
 
@@ -115,4 +117,50 @@ def test_pulse_pixels_and_fit_sensitivity() -> None:
             assert fit(axis, trial)[1].accepted == expected.accepted
         ####
     ####
+####
+
+
+def test_hardware_review_matches_live_models_and_published_figures() -> None:
+    from research.allan.review import matrix
+
+    rows = matrix()
+    expected = [r for r in audit() if r.kind == "hardware" and r.profile == "nominal"]
+    with (HERE / "review.csv").open(encoding="utf-8") as stream:
+        saved = list(csv.DictReader(stream))
+    ####
+    for row, original, source in zip(rows, saved, expected, strict=True):
+        assert (row["device"], row["channel"]) == (source.device, source.channel)
+        for field, text in original.items():
+            value = row.get(field)
+            if isinstance(value, float):
+                assert float(text) == pytest.approx(value, rel=1e-10, abs=1e-16)
+            else:
+                assert text == ("" if value is None else str(value))
+            ####
+        ####
+    ####
+    assert {r["device"] for r in rows if r.get("wide_time_s")} == {
+        "ADIS16500", "ADIS16501", "ADIS16507-1", "ADIS16507-2", "ADIS16507-3", "ADIS16577-2", "ADIS16577-3"
+    }
+    finalists = {r["device"] for r in rows if r["fit_status"] == "experimental"}
+    assert len(finalists) == 16
+    assert {name for name in finalists if all(r["tail_rms"] < 0.15 for r in rows if r["device"] == name)} == {
+        "ADIS16576-2", "sbg_pulse_20"
+    }
+    assert sum("gyro_16bit_rad_s_per_lsb" in r for r in rows) == 10
+####
+
+
+def test_tail_amplitudes_cannot_affect_training() -> None:
+    f = Figure.model_validate(json.loads((HERE / "points.json").read_text())[0])
+    axis = catalog[f.devices[0]].resolve().config
+    sensor = axis.gyroscope if f.sensor == "gyro" else axis.accelerometer
+    split = 3 * len(f.tau_s) // 4
+    first, before = fit(sensor, f, prefix=split)
+    for values in f.values.values():
+        values[split:] = [v * 10 for v in values[split:]]
+    ####
+    second, after = fit(sensor, f, prefix=split)
+    assert first == second
+    assert before.validation_error != after.validation_error
 ####

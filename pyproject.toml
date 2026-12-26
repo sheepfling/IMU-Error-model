@@ -70,5 +70,6 @@ typeCheckingMode = "basic"
 where = ["src"]
 
 [tool.setuptools.package-data]
+"imu_error_model.qualification" = ["figures.json", "conditions.json", "source_cells.json", "ledger.json", "run_scenarios.json", "stress_cases.json"]
 "imu_error_model" = ["py.typed", "measurement_v1.json"]
 "imu_error_model.data.example_profiles" = ["catalog.json", "presentation.json", "baselines/*.yaml", "research/*.yaml", "hardware_estimates/*.yaml"]

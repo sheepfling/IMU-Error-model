@@ -8,7 +8,7 @@ import sys
 
 import pytest
 
-from examples.catalog_explorer import entries
+from examples.catalog_explorer import coverage_matrix, entries
 from imu_error_model import Catalog, catalog, load_profile_document_stream
 from imu_error_model.plugins import installed_plugins, load_package, load_plugin, validate_catalog
 
@@ -31,6 +31,7 @@ def test_package_isolation_and_offline_exports() -> None:
     for row in rows:
         assert row.citations[0].source == row.offering.sources[0]
         assert row.offering.noise_evidence == "assumed"
+        assert row.horizon["basis"] == "extension" and not row.horizon["figure_ranges_s"]
         loaded = load_profile_document_stream(StringIO(row.document.model_dump_json()))
         assert loaded.config == demo.resolve(row.offering.profile).config
     ####
@@ -53,6 +54,9 @@ def test_package_hardware_discovery(tmp_path: Path) -> None:
     validate_catalog(extended, website=True)
     assert extended.find(manufacturer="TL", part_number="TEST-001").name == "lab_demo"
     assert extended.family("teaching").devices[0].name == "lab_demo"
+    review = coverage_matrix(entries(index=extended))["lab_demo"]
+    assert review["gyro"]["terms"]["white"] == "assumed"
+    assert review["accel"]["review"] is None
 ####
 
 

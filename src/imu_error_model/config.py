@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, ValidationInfo, fiel
 DEFAULT_REFERENCE_TEMPERATURE_C = 25.0
 
 AxisValue = float | tuple[float, float, float]
+_FlickerLevel = Annotated[float, Field(ge=0.0, allow_inf_nan=False)]
 Covariance3 = tuple[
     tuple[float, float, float],
     tuple[float, float, float],
@@ -120,12 +121,8 @@ class AxisConfig(BaseModel):
         ),
     ] = None
     flicker_bias_std: Annotated[
-        float,
-        Field(
-            ge=0.0,
-            allow_inf_nan=False,
-            description="Target one-sigma flicker-bias level in sensor units; must be non-negative.",
-        ),
+        _FlickerLevel | tuple[_FlickerLevel, _FlickerLevel, _FlickerLevel],
+        Field(description="Non-negative Allan deviation target at the band center in sensor rate units. A scalar applies equally to XYZ, or provide three independent axis targets."),
     ] = 0.0
     flicker_min_correlation_time: Annotated[
         float | None,
@@ -332,7 +329,7 @@ class AxisConfig(BaseModel):
         if self.nonlinear_factor and self.measurement_range is None:
             raise ValueError("measurement_range is required when nonlinear_factor is non-zero")
         ####
-        if self.flicker_bias_std > 0:
+        if asarray(self.flicker_bias_std).any():
             if self.flicker_min_correlation_time is None or self.flicker_max_correlation_time is None:
                 raise ValueError("flicker correlation-time bounds are required when flicker_bias_std is non-zero")
             ####

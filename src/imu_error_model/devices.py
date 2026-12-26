@@ -598,6 +598,15 @@ class PackagedProfiles:
                 spec.range_evidence, spec.rate_evidence, spec.noise_evidence, spec.unknown_bandwidth, published=published,
             )
             estimates = {"nominal": base}
+            for rate in spec.additional_rates_hz:
+                if 1 / rate == profile.sample_period_s:
+                    raise ValueError(f"{name} repeats the baseline rate")
+                ####
+                label = f"rate_{rate}_hz"
+                meta = profile.metadata.model_copy(update={"revision": f"{profile.metadata.revision}-{rate}hz", "active": False})
+                timed = profile.model_copy(update={"metadata": meta, "sample_period_s": 1 / rate})
+                estimates[label] = replace(base, profile=timed, description=f"{rate} Hz. {spec.description}")
+            ####
             for label, variant in spec.alternatives.items():
                 estimates[label] = Estimate(variant.apply(profile, label), variant.description,
                                             range_evidence=spec.range_evidence, rate_evidence=spec.rate_evidence,
@@ -605,11 +614,15 @@ class PackagedProfiles:
             ####
             if spec.study:
                 study = spec.study
-                estimates[study.kind] = Estimate(
+                label = study.label if study.kind == "bias_walk" else study.kind
+                evidence = EvidenceKind.DERIVED if study.kind == "random_walk" else EvidenceKind.ASSUMED
+                if study.kind == "bias_walk":
+                    evidence = EvidenceKind.REPORTED if study.fit else spec.noise_evidence
+                ####
+                estimates[label] = Estimate(
                     study.apply(profile), study.description,
                     range_evidence=spec.range_evidence, rate_evidence=spec.rate_evidence,
-                    noise_evidence=spec.noise_evidence if study.kind == "bias_walk" else (
-                        EvidenceKind.DERIVED if study.kind == "random_walk" else EvidenceKind.ASSUMED),
+                    noise_evidence=evidence,
                     unknown_bandwidth=True,
                 )
             ####

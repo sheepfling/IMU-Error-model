@@ -1,0 +1,1236 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "Brody": {
+      "title": "Sources of Error in GPS-Denied Odometry",
+      "edition": "Brody et al., ARL-TR-9798, September 2023",
+      "url": "https://arl.devcom.army.mil/wp-content/uploads/sites/3/ARL-TR-9798.pdf",
+      "sha256": "310e72823d6a7cf4233f7a4f948243464b6192365d3827c8f6cfa9e5d9220c17",
+      "file": "arl.pdf",
+      "role": "Exemplar models. The authors selected a common time constant based on a one-hour simulation. No measured autocorrelation or Allan figure. Use only the HG9900 timing hypothesis.",
+      "identities": [
+        "hg9900",
+        "hg1930",
+        "bmi088"
+      ]
+    },
+    "Sequeira": {
+      "title": "Flight Tested Results & Performance Analysis of a Machine Learning Software-Enhanced Inertial Navigation System",
+      "edition": "Sequeira et al., Flare Bright white paper 2023, updated PDF",
+      "url": "https://www.flarebright.com/wp-content/uploads/2024/12/GPS-FreeCapabilityAssessment_UPDATED.pdf",
+      "sha256": "a9bc00e95a1fe50a252b987d891e642e04d5b625a58d096d62a2a7900937c1f7",
+      "file": "flare.pdf",
+      "role": "Virtual IMUs. A constant bias is drawn per flight. ICM20948 settings use in-house tests. No primary stationary characterization. The HG1700 suffix and Pulse generation are unidentified. HG9900 entries with # are copied from HG1700. None of these rows sets a profile.",
+      "identities": [
+        "icm_20948",
+        "hg1700",
+        "sbg_pulse",
+        "hg9900"
+      ]
+    }
+  },
+  "cells": [
+    {
+      "study": "Brody",
+      "pdf_page": 17,
+      "table": null,
+      "hardware": "HG9900",
+      "field": "Scorpion correlation time",
+      "component": null,
+      "unit": "s",
+      "token": "3600",
+      "value": 3600.0,
+      "role": "prior model cited in discussion",
+      "box_pt": [
+        260.689,
+        589.5307,
+        284.1213,
+        601.4859
+      ],
+      "crop_pt": [
+        110,
+        530,
+        530,
+        665
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 17,
+      "table": null,
+      "hardware": "HG9900",
+      "field": "GNSS-INS-SIM correlation time",
+      "component": null,
+      "unit": "s",
+      "token": "100",
+      "value": 100.0,
+      "role": "prior model cited in discussion",
+      "box_pt": [
+        236.0261,
+        607.4587,
+        253.5883,
+        619.4139
+      ],
+      "crop_pt": [
+        110,
+        530,
+        530,
+        665
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 2,
+      "hardware": "HG9900",
+      "field": "accel bias std",
+      "component": null,
+      "unit": "m/s²",
+      "token": "2.45e-4",
+      "value": 0.000245,
+      "role": "simulation input",
+      "box_pt": [
+        304.5355,
+        170.5255,
+        334.6923,
+        180.4881
+      ],
+      "crop_pt": [
+        145,
+        168,
+        470,
+        208
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 2,
+      "hardware": "HG9900",
+      "field": "accel correlation time",
+      "component": null,
+      "unit": "s",
+      "token": "100.0",
+      "value": 100.0,
+      "role": "simulation input",
+      "box_pt": [
+        346.6474,
+        170.5255,
+        369.0632,
+        180.4881
+      ],
+      "crop_pt": [
+        145,
+        168,
+        470,
+        208
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 2,
+      "hardware": "HG9900",
+      "field": "accel white",
+      "component": null,
+      "unit": "m/s^(3/2)",
+      "token": "0",
+      "value": 0.0,
+      "role": "simulation input",
+      "box_pt": [
+        394.7169,
+        170.5255,
+        399.6982,
+        180.4881
+      ],
+      "crop_pt": [
+        145,
+        168,
+        470,
+        208
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 2,
+      "hardware": "HG1930",
+      "field": "accel bias std",
+      "component": null,
+      "unit": "m/s²",
+      "token": "0.0029",
+      "value": 0.0029,
+      "role": "simulation input",
+      "box_pt": [
+        305.9103,
+        182.4805,
+        333.3074,
+        192.4431
+      ],
+      "crop_pt": [
+        145,
+        168,
+        470,
+        208
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 2,
+      "hardware": "HG1930",
+      "field": "accel correlation time",
+      "component": null,
+      "unit": "s",
+      "token": "100.0",
+      "value": 100.0,
+      "role": "simulation input",
+      "box_pt": [
+        346.6474,
+        182.4805,
+        369.0632,
+        192.4431
+      ],
+      "crop_pt": [
+        145,
+        168,
+        470,
+        208
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 2,
+      "hardware": "HG1930",
+      "field": "accel white",
+      "component": null,
+      "unit": "m/s^(3/2)",
+      "token": "0.0015",
+      "value": 0.0015,
+      "role": "simulation input",
+      "box_pt": [
+        383.509,
+        182.4805,
+        410.9061,
+        192.4431
+      ],
+      "crop_pt": [
+        145,
+        168,
+        470,
+        208
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 2,
+      "hardware": "BMI088",
+      "field": "accel bias std",
+      "component": null,
+      "unit": "m/s²",
+      "token": "0.0196",
+      "value": 0.0196,
+      "role": "simulation input",
+      "box_pt": [
+        305.9103,
+        194.4355,
+        333.3074,
+        204.3981
+      ],
+      "crop_pt": [
+        145,
+        168,
+        470,
+        208
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 2,
+      "hardware": "BMI088",
+      "field": "accel correlation time",
+      "component": null,
+      "unit": "s",
+      "token": "100.0",
+      "value": 100.0,
+      "role": "simulation input",
+      "box_pt": [
+        346.6474,
+        194.4355,
+        369.0632,
+        204.3981
+      ],
+      "crop_pt": [
+        145,
+        168,
+        470,
+        208
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 2,
+      "hardware": "BMI088",
+      "field": "accel white",
+      "component": null,
+      "unit": "m/s^(3/2)",
+      "token": "0.00225",
+      "value": 0.00225,
+      "role": "simulation input",
+      "box_pt": [
+        381.0183,
+        194.4355,
+        413.3967,
+        204.3981
+      ],
+      "crop_pt": [
+        145,
+        168,
+        470,
+        208
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 3,
+      "hardware": "HG9900",
+      "field": "gyro bias std",
+      "component": null,
+      "unit": "°/s",
+      "token": "9.72e-7",
+      "value": 9.72e-07,
+      "role": "simulation input",
+      "box_pt": [
+        268.8343,
+        289.0955,
+        298.9911,
+        299.0581
+      ],
+      "crop_pt": [
+        145,
+        286,
+        470,
+        327
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 3,
+      "hardware": "HG9900",
+      "field": "gyro correlation time",
+      "component": null,
+      "unit": "s",
+      "token": "100.0",
+      "value": 100.0,
+      "role": "simulation input",
+      "box_pt": [
+        312.062,
+        289.0955,
+        334.4778,
+        299.0581
+      ],
+      "crop_pt": [
+        145,
+        286,
+        470,
+        327
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 3,
+      "hardware": "HG9900",
+      "field": "gyro white",
+      "component": null,
+      "unit": "°/√s",
+      "token": "3.32e-5",
+      "value": 3.32e-05,
+      "role": "simulation input",
+      "box_pt": [
+        383.2448,
+        289.0955,
+        413.4016,
+        299.0581
+      ],
+      "crop_pt": [
+        145,
+        286,
+        470,
+        327
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 3,
+      "hardware": "HG1930",
+      "field": "gyro bias std",
+      "component": null,
+      "unit": "°/s",
+      "token": "0.0002",
+      "value": 0.0002,
+      "role": "simulation input",
+      "box_pt": [
+        270.2191,
+        301.0515,
+        297.6162,
+        311.0141
+      ],
+      "crop_pt": [
+        145,
+        286,
+        470,
+        327
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 3,
+      "hardware": "HG1930",
+      "field": "gyro correlation time",
+      "component": null,
+      "unit": "s",
+      "token": "100.0",
+      "value": 100.0,
+      "role": "simulation input",
+      "box_pt": [
+        312.062,
+        301.0515,
+        334.4778,
+        311.0141
+      ],
+      "crop_pt": [
+        145,
+        286,
+        470,
+        327
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 3,
+      "hardware": "HG1930",
+      "field": "gyro white",
+      "component": 1,
+      "unit": "°/√s",
+      "token": "[0.00208,",
+      "value": 0.00208,
+      "role": "simulation input",
+      "box_pt": [
+        346.433,
+        301.0515,
+        384.6196,
+        311.0141
+      ],
+      "crop_pt": [
+        145,
+        286,
+        470,
+        327
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 3,
+      "hardware": "HG1930",
+      "field": "gyro white",
+      "component": 2,
+      "unit": "°/√s",
+      "token": "0.0015,",
+      "value": 0.0015,
+      "role": "simulation input",
+      "box_pt": [
+        387.1102,
+        301.0515,
+        416.998,
+        311.0141
+      ],
+      "crop_pt": [
+        145,
+        286,
+        470,
+        327
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 3,
+      "hardware": "HG1930",
+      "field": "gyro white",
+      "component": 3,
+      "unit": "°/√s",
+      "token": "0.0015]",
+      "value": 0.0015,
+      "role": "simulation input",
+      "box_pt": [
+        419.4887,
+        301.0515,
+        450.2033,
+        311.0141
+      ],
+      "crop_pt": [
+        145,
+        286,
+        470,
+        327
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 3,
+      "hardware": "BMI088",
+      "field": "gyro bias std",
+      "component": null,
+      "unit": "°/s",
+      "token": "0.00056",
+      "value": 0.00056,
+      "role": "simulation input",
+      "box_pt": [
+        267.7285,
+        313.0065,
+        300.1069,
+        322.9691
+      ],
+      "crop_pt": [
+        145,
+        286,
+        470,
+        327
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 3,
+      "hardware": "BMI088",
+      "field": "gyro correlation time",
+      "component": null,
+      "unit": "s",
+      "token": "100.0",
+      "value": 100.0,
+      "role": "simulation input",
+      "box_pt": [
+        312.062,
+        313.0065,
+        334.4778,
+        322.9691
+      ],
+      "crop_pt": [
+        145,
+        286,
+        470,
+        327
+      ]
+    },
+    {
+      "study": "Brody",
+      "pdf_page": 18,
+      "table": 3,
+      "hardware": "BMI088",
+      "field": "gyro white",
+      "component": null,
+      "unit": "°/√s",
+      "token": "0.014",
+      "value": 0.014,
+      "role": "simulation input",
+      "box_pt": [
+        387.1103,
+        313.0065,
+        409.5261,
+        322.9691
+      ],
+      "crop_pt": [
+        145,
+        286,
+        470,
+        327
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "ICM20948",
+      "field": "gyro bias",
+      "component": null,
+      "unit": "°/h",
+      "token": "596.00",
+      "value": 596.0,
+      "role": "in-house basis for simulation",
+      "box_pt": [
+        153.14,
+        371.5993,
+        180.6396,
+        381.7186
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "ICM20948",
+      "field": "ARW",
+      "component": null,
+      "unit": "°/√h",
+      "token": "3.415",
+      "value": 3.415,
+      "role": "in-house basis for simulation",
+      "box_pt": [
+        215.93,
+        371.5993,
+        238.5093,
+        381.7186
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "ICM20948",
+      "field": "gyro bandwidth",
+      "component": null,
+      "unit": "Hz",
+      "token": "10",
+      "value": 10.0,
+      "role": "in-house basis for simulation",
+      "box_pt": [
+        293.11,
+        371.5993,
+        303.13,
+        381.7186
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "ICM20948",
+      "field": "accel bias",
+      "component": null,
+      "unit": "mG",
+      "token": "6.52",
+      "value": 6.52,
+      "role": "in-house basis for simulation",
+      "box_pt": [
+        339.07,
+        371.5993,
+        356.6195,
+        381.7186
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "ICM20948",
+      "field": "VRW",
+      "component": null,
+      "unit": "m/s/√h",
+      "token": "0.77790",
+      "value": 0.7779,
+      "role": "in-house basis for simulation",
+      "box_pt": [
+        395.23,
+        371.5993,
+        427.7595,
+        381.7186
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "ICM20948",
+      "field": "accel bandwidth",
+      "component": null,
+      "unit": "Hz",
+      "token": "10",
+      "value": 10.0,
+      "role": "in-house basis for simulation",
+      "box_pt": [
+        477.46,
+        371.5993,
+        487.48,
+        381.7186
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "ICM20948",
+      "field": "frequency",
+      "component": null,
+      "unit": "Hz",
+      "token": "200*",
+      "value": 200.0,
+      "role": "in-house basis for simulation",
+      "box_pt": [
+        529.68,
+        371.5993,
+        548.6744,
+        381.7186
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG1700",
+      "field": "gyro bias",
+      "component": null,
+      "unit": "°/h",
+      "token": "0.250",
+      "value": 0.25,
+      "role": "simulation input",
+      "box_pt": [
+        155.66,
+        398.6193,
+        178.2393,
+        408.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG1700",
+      "field": "ARW",
+      "component": null,
+      "unit": "°/√h",
+      "token": "0.125",
+      "value": 0.125,
+      "role": "simulation input",
+      "box_pt": [
+        215.93,
+        398.6193,
+        238.5093,
+        408.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG1700",
+      "field": "gyro bandwidth",
+      "component": null,
+      "unit": "Hz",
+      "token": "100",
+      "value": 100.0,
+      "role": "simulation input",
+      "box_pt": [
+        290.59,
+        398.6193,
+        305.65,
+        408.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG1700",
+      "field": "accel bias",
+      "component": null,
+      "unit": "mG",
+      "token": "0.05",
+      "value": 0.05,
+      "role": "simulation input",
+      "box_pt": [
+        339.07,
+        398.6193,
+        356.6195,
+        408.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG1700",
+      "field": "VRW",
+      "component": null,
+      "unit": "m/s/√h",
+      "token": "0.01980",
+      "value": 0.0198,
+      "role": "simulation input",
+      "box_pt": [
+        395.23,
+        398.6193,
+        427.7595,
+        408.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG1700",
+      "field": "accel bandwidth",
+      "component": null,
+      "unit": "Hz",
+      "token": "100",
+      "value": 100.0,
+      "role": "simulation input",
+      "box_pt": [
+        474.94,
+        398.6193,
+        490.0,
+        408.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG1700",
+      "field": "frequency",
+      "component": null,
+      "unit": "Hz",
+      "token": "600",
+      "value": 600.0,
+      "role": "simulation input",
+      "box_pt": [
+        531.6,
+        398.6193,
+        546.6599,
+        408.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "SBG Pulse-40",
+      "field": "gyro bias",
+      "component": null,
+      "unit": "°/h",
+      "token": "0.800",
+      "value": 0.8,
+      "role": "simulation input",
+      "box_pt": [
+        155.66,
+        425.6193,
+        178.2393,
+        435.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "SBG Pulse-40",
+      "field": "ARW",
+      "component": null,
+      "unit": "°/√h",
+      "token": "0.080",
+      "value": 0.08,
+      "role": "simulation input",
+      "box_pt": [
+        215.93,
+        425.6193,
+        238.5093,
+        435.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "SBG Pulse-40",
+      "field": "gyro bandwidth",
+      "component": null,
+      "unit": "Hz",
+      "token": "480",
+      "value": 480.0,
+      "role": "simulation input",
+      "box_pt": [
+        290.59,
+        425.6193,
+        305.65,
+        435.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "SBG Pulse-40",
+      "field": "accel bias",
+      "component": null,
+      "unit": "mG",
+      "token": "0.006",
+      "value": 0.006,
+      "role": "simulation input",
+      "box_pt": [
+        336.55,
+        425.6193,
+        359.1293,
+        435.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "SBG Pulse-40",
+      "field": "VRW",
+      "component": null,
+      "unit": "m/s/√h",
+      "token": "0.02000",
+      "value": 0.02,
+      "role": "simulation input",
+      "box_pt": [
+        395.23,
+        425.6193,
+        427.7595,
+        435.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "SBG Pulse-40",
+      "field": "accel bandwidth",
+      "component": null,
+      "unit": "Hz",
+      "token": "480",
+      "value": 480.0,
+      "role": "simulation input",
+      "box_pt": [
+        474.94,
+        425.6193,
+        490.0,
+        435.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "SBG Pulse-40",
+      "field": "frequency",
+      "component": null,
+      "unit": "Hz",
+      "token": "2000",
+      "value": 2000.0,
+      "role": "simulation input",
+      "box_pt": [
+        529.08,
+        425.6193,
+        549.1799,
+        435.7386
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG9900",
+      "field": "gyro bias",
+      "component": null,
+      "unit": "°/h",
+      "token": "0.0006",
+      "value": 0.0006,
+      "role": "simulation input",
+      "box_pt": [
+        153.14,
+        439.0593,
+        180.6396,
+        449.1786
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG9900",
+      "field": "ARW",
+      "component": null,
+      "unit": "°/√h",
+      "token": "0.002",
+      "value": 0.002,
+      "role": "simulation input",
+      "box_pt": [
+        215.93,
+        439.0593,
+        238.5093,
+        449.1786
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG9900",
+      "field": "gyro bandwidth",
+      "component": null,
+      "unit": "Hz",
+      "token": "100#",
+      "value": 100.0,
+      "role": "copied from HG1700",
+      "box_pt": [
+        289.15,
+        439.0593,
+        307.144,
+        449.1786
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG9900",
+      "field": "accel bias",
+      "component": null,
+      "unit": "mG",
+      "token": "0.01",
+      "value": 0.01,
+      "role": "simulation input",
+      "box_pt": [
+        339.07,
+        439.0593,
+        356.6195,
+        449.1786
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG9900",
+      "field": "VRW",
+      "component": null,
+      "unit": "m/s/√h",
+      "token": "0.01980#",
+      "value": 0.0198,
+      "role": "copied from HG1700",
+      "box_pt": [
+        393.79,
+        439.0593,
+        429.334,
+        449.1786
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG9900",
+      "field": "accel bandwidth",
+      "component": null,
+      "unit": "Hz",
+      "token": "100#",
+      "value": 100.0,
+      "role": "copied from HG1700",
+      "box_pt": [
+        473.5,
+        439.0593,
+        491.494,
+        449.1786
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    },
+    {
+      "study": "Sequeira",
+      "pdf_page": 4,
+      "table": 1,
+      "hardware": "HG9900",
+      "field": "frequency",
+      "component": null,
+      "unit": "Hz",
+      "token": "600#",
+      "value": 600.0,
+      "role": "copied from HG1700",
+      "box_pt": [
+        530.16,
+        439.0593,
+        548.1541,
+        449.1786
+      ],
+      "crop_pt": [
+        49,
+        366,
+        564,
+        452
+      ]
+    }
+  ],
+  "coordinates": "PDF points from upper left. Pages start at one. Row crops exclude headers.",
+  "scope": "External simulation decisions. Keep distinct from manufacturer inputs and observed data."
+}

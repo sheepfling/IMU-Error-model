@@ -1,4 +1,254 @@
 [
+  {
+    "devices": [
+      "livox_mid_360"
+    ],
+    "content": {
+      "family_name": "Livox LiDAR",
+      "profile_labels": {
+        "nominal": "Component proxy",
+        "m3dgr_experimental": "M3DGR · white noise and bias walk"
+      },
+      "notes": [
+        {
+          "section": "intro",
+          "text": "Noise uses TDK ICM-40609-D densities. The assembly filter and spectral convention are unverified. Livox states ICM40609. The -D suffix is unconfirmed.",
+          "profiles": [
+            "nominal"
+          ]
+        },
+        {
+          "section": "intro",
+          "profiles": [
+            "m3dgr_experimental"
+          ],
+          "text": "Independent fit to the assembled sensor. Each axis uses its own N and K. The plotted upturn is a prediction from the fit."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "livox_avia"
+    ],
+    "content": {
+      "family_name": "Livox LiDAR",
+      "profile_labels": {
+        "nominal": "Component proxy",
+        "m3dgr_experimental": "M3DGR · white noise and bias walk"
+      },
+      "notes": [
+        {
+          "section": "intro",
+          "text": "Noise uses Bosch BMI088 densities. The assembly filter and spectral convention are unverified. The chip test used ±3 g in normal mode.",
+          "profiles": [
+            "nominal"
+          ]
+        },
+        {
+          "section": "intro",
+          "profiles": [
+            "m3dgr_experimental"
+          ],
+          "text": "Independent fit to the assembled sensor. Each axis uses its own N and K. The plotted upturn is a prediction from the fit."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "livox_horizon"
+    ],
+    "content": {
+      "family_name": "Livox LiDAR",
+      "profile_labels": {
+        "nominal": "Component proxy"
+      },
+      "notes": [
+        {
+          "section": "intro",
+          "text": "Noise uses Bosch BMI088 densities. The assembly filter and spectral convention are unverified. The chip test used ±3 g in normal mode."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "intel_realsense_l515"
+    ],
+    "content": {
+      "family_name": "RealSense LiDAR",
+      "profile_labels": {
+        "nominal": "Component proxy · 200 Hz",
+        "rate_100_hz": "Component proxy · 100 Hz",
+        "rate_400_hz": "Component proxy · 400 Hz"
+      },
+      "notes": [
+        {
+          "section": "intro",
+          "text": "Noise uses Bosch BMI085 densities. The assembly filter and spectral convention are unverified. The component test used ±2 g. The assembly specifies ±4 g."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "ouster_os1_rev_c"
+    ],
+    "content": {
+      "family_name": "Ouster OS",
+      "profile_labels": {
+        "nominal": "Component proxy"
+      },
+      "notes": [
+        {
+          "section": "intro",
+          "text": "Noise uses TDK ICM-20948 densities. The assembly filter and spectral convention are unverified. 840-102xxx-C FW2.2.x 2021-12-18. No ranges inferred from other firmware."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "ouster_os1_rev_d"
+    ],
+    "content": {
+      "family_name": "Ouster OS",
+      "profile_labels": {
+        "nominal": "Component proxy"
+      },
+      "notes": [
+        {
+          "section": "intro",
+          "text": "Noise uses TDK ICM-20948 densities. The assembly filter and spectral convention are unverified. 840-102xxx-D FW2.2.x 2021-12-18. No ranges inferred from other firmware."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "ouster_os0_rev_7_1"
+    ],
+    "content": {
+      "family_name": "Ouster OS",
+      "profile_labels": {
+        "nominal": "Component proxy"
+      },
+      "notes": [
+        {
+          "section": "intro",
+          "text": "Noise uses TDK IAM-20680HT densities. The assembly filter and spectral convention are unverified. Rev7.1 FW3.0.x/3.1.x. No ranges inferred from other firmware."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "ouster_os1_rev_7_1"
+    ],
+    "content": {
+      "family_name": "Ouster OS",
+      "profile_labels": {
+        "nominal": "Component proxy"
+      },
+      "notes": [
+        {
+          "section": "intro",
+          "text": "Noise uses TDK IAM-20680HT densities. The assembly filter and spectral convention are unverified. Rev7.1 FW3.0.x/3.1.x. No ranges inferred from other firmware."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "xsens_mti_630"
+    ],
+    "content": {
+      "family_name": "MTi-600 series",
+      "profile_labels": {},
+      "notes": [
+        {
+          "section": "intro",
+          "text": "Standalone AHRS reference. The 400 Hz SDI limit concerns increments. In-run stability alone cannot specify a drift process."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "bmi085"
+    ],
+    "content": {
+      "family_name": "BMI08x",
+      "profile_labels": {},
+      "notes": [
+        {
+          "section": "intro",
+          "text": "BST-BMI085-DS000-16 rev1.6, 2021-11. ±2 g chip noise test, versus ±4 g assembly. Selectable ranges are left unset."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "bmi088"
+    ],
+    "content": {
+      "family_name": "BMI08x",
+      "profile_labels": {},
+      "notes": [
+        {
+          "section": "intro",
+          "text": "BST-BMI088-DS000-19 rev1.9, 2024-01. ±3 g, normal mode chip conditions. Selectable ranges are left unset."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "icm_40609_d"
+    ],
+    "content": {
+      "family_name": "TDK MEMS",
+      "profile_labels": {},
+      "notes": [
+        {
+          "section": "intro",
+          "text": "DS-000330 Rev1.2. Standalone -D component only. Selectable ranges are left unset."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "icm_20948"
+    ],
+    "content": {
+      "family_name": "TDK MEMS",
+      "profile_labels": {},
+      "notes": [
+        {
+          "section": "intro",
+          "text": "DS-000189 Rev1.6. 10 Hz noise bandwidth. Selectable ranges are left unset."
+        }
+      ]
+    }
+  },
+  {
+    "devices": [
+      "iam_20680ht"
+    ],
+    "content": {
+      "family_name": "TDK MEMS",
+      "profile_labels": {},
+      "notes": [
+        {
+          "section": "intro",
+          "text": "DS-000481 Rev1.0. low noise mode chip. Selectable ranges are left unset."
+        }
+      ]
+    }
+  },
   {"devices": ["sbg_pulse_40"], "content": {
     "display_name": "Pulse-40"
   }},
@@ -49,10 +299,24 @@
       {"section": "context", "text": "This 100 Hz comparison uses motion detection thresholds as rough noise scales. Its 7 s gyro and 10 s acceleration correlations are assumptions. It omits sensory adaptation and gravity sensing. No averaging interval has been validated for human performance."}
     ]
   }},
-  {"devices": ["iphone_like"], "content": {
-    "display_name": "iPhone-like model (legacy)"
+  {"devices": ["iphone_4"], "content": {
+    "family_name": "iPhone",
+    "profile_labels": {"nominal": "White noise (N)"},
+    "notes": [
+      {"section": "intro", "text": "Niu et al. (2015), Figure 2 and Table 3. Eight hours at 25 °C, Sensor Data app at 100 Hz."},
+      {"section": "plot_intro", "text": "Treat Table 3 numbers as hourly rates at one second per Figure 2. Literal square-root-hour units give 60 times more noise."}
+    ]
+  }},
+  {"devices": ["iphone_13_pro"], "content": {
+    "family_name": "iPhone",
+    "profile_labels": {"nominal": "White noise (N)", "bias_walk": "Experimental bias walk (N + K)"},
+    "notes": [
+      {"section": "intro", "text": "Lago (2023), Table 5.2. Eight-hour stationary Kalibr-Allan study at nominal 100 Hz."},
+      {"section": "plot_intro", "text": "Use SI acceleration per Appendix B despite the printed radians. Apply each scalar equally to three independent axes. Axis aggregation is unknown."}
+    ]
   }},
   {"devices": ["iphone_xr"], "content": {
+    "family_name": "iPhone",
     "profile_labels": {"nominal": "White noise (N)", "bias_walk": "Experimental bias walk (N + K)"},
     "notes": [
       {"section": "plot_intro", "profiles": ["bias_walk"], "text": "This hypothesis adds each reported K as independent bias diffusion. Only Y has printed curves. Predictions beyond the four-hour study are extrapolations."},
@@ -166,9 +430,9 @@
       {"edition": "Pulse-40 v1.0 Feb 2022", "page": 1, "label": "Product photo"}
     ]
   }},
-  {"devices": ["sbg_pulse_80"], "content": {
+  {"devices": ["sbg_pulse_80", "sbg_pulse_80_oem"], "content": {
     "figures": [
-      {"edition": "MK062EN preliminary v1.2 Mar 2025", "page": 1, "label": "Product photo"}
+      {"edition": "Pulse-80 MK062EN v2.1 Oct 2026", "page": 1, "label": "Box and OEM product photo"}
     ]
   }},
   {"devices": ["trimble_gs520"], "content": {
@@ -257,11 +521,6 @@
   {"devices": ["human"], "content": {
     "notes": [
       {"section": "model", "text": "Perceptual thresholds serve as illustrative noise levels for a human vestibular model.", "title": "Scope"}
-    ]
-  }},
-  {"devices": ["iphone_like"], "content": {
-    "notes": [
-      {"section": "model", "text": "This example uses iPhone XR axis means from Capuano et al. (2023), tables 4–7. The gyro bias was measured at 10 °/s. The 120 s drift time constant is assumed.", "title": "Scope"}
     ]
   }},
   {"devices": ["ideal"], "content": {

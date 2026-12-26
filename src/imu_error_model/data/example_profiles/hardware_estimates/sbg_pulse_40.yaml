@@ -21,6 +21,7 @@ metadata:
       date: "2025-05-01"
       role: specification
       archive_urls:
+        - "https://web.archive.org/web/20261225212052/https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications"
         - "https://web.archive.org/web/*/https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fsupport.sbg-systems.com%2Fsc%2Fimu%2Flatest%2Flegacy-pulse-40-v1%2Fperformance-specifications"
     - url: "https://www.sbg-systems.com/wp-content/uploads/Pulse-40_IMU-Leaflet.pdf"

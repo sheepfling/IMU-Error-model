@@ -1,0 +1,25 @@
+manufacturer,family,hardware,profiles,own_input,component_input,assumed_input,xyz_close_at_one_second,paired_fit_screen,separate_comparison,configured_alone_or_with_stress,stress_only,day_option,duration_qualified,open_profiles,isolated_white_profiles
+Analog Devices,adis1647x,7,15,7,0,0,0,1,3,0,4,7,0,0,7
+Analog Devices,adis165xx,13,23,13,0,0,4,7,13,0,0,13,0,0,10
+Apple,iphone,3,5,3,0,0,0,0,2,0,1,3,0,0,0
+Bosch,bmi08x,2,2,2,0,0,0,0,0,0,2,2,0,0,0
+Caterpillar,cat_3338538,1,4,0,0,1,0,0,1,0,0,1,0,0,0
+Caterpillar,cat_4336936,1,4,0,0,1,0,0,1,0,0,1,0,0,0
+Caterpillar,cat_5630598,1,4,0,0,1,0,0,1,0,0,1,0,0,0
+Caterpillar,cat_5967347,1,4,0,0,1,0,0,1,0,0,1,0,0,0
+Caterpillar,cat_6700535,1,4,0,0,1,0,0,1,0,0,1,0,0,0
+Honeywell,hg1120,3,6,3,0,0,0,0,3,0,0,3,0,0,0
+Honeywell,hg1125,3,3,3,0,0,0,0,3,0,0,3,0,0,0
+Honeywell,hg1700,5,10,5,0,0,0,0,5,0,0,5,0,0,5
+Honeywell,hg1930,3,6,3,0,0,0,0,3,0,0,3,0,0,0
+Honeywell,hg4930,12,21,12,0,0,0,0,12,0,0,12,0,0,0
+Honeywell,hg5700,3,6,3,0,0,0,0,3,0,0,3,0,0,3
+Honeywell,hg9900,1,2,1,0,0,0,0,1,0,0,1,0,0,1
+Intel,realsense_lidar,1,3,0,1,0,0,0,0,0,1,1,0,0,0
+Livox,livox_lidar,3,5,0,3,0,0,0,2,0,1,3,0,0,0
+Ouster,ouster_os,4,4,0,4,0,0,0,2,0,2,4,0,0,0
+SBG Systems,sbg_pulse,5,10,5,0,0,0,2,3,1,1,5,0,0,5
+TDK InvenSense,icm42688p,1,2,1,0,0,0,0,0,1,0,1,0,0,1
+TDK InvenSense,tdk_mems,3,3,3,0,0,0,0,1,0,2,3,0,0,0
+Trimble / CTCT,trimble_earthworks,3,12,0,0,3,0,0,3,0,0,3,0,0,0
+Xsens,mti_600,1,1,1,0,0,0,0,0,0,1,1,0,0,0

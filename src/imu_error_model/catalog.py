@@ -317,9 +317,20 @@ class WalkStudy(Specification):
 ####
 
 
+class WhiteNoiseFit(Specification):
+    """Independent assembly measurements accompanying a diffusion fit, in SI."""
+    source: ProfileSource
+    accel_density: AxisTriplet
+    gyro_density: AxisTriplet
+    revision: str = Field(min_length=1)
+####
+
+
 class BiasWalkStudy(Specification):
     """Experimental independent diffusion added to a white reference."""
     kind: Literal["bias_walk"]
+    fit: WhiteNoiseFit | None = None
+    label: str = Field(default="bias_walk", pattern=r"^[a-z][a-z0-9_]*$")
     description: str = Field(min_length=1)
     accel_m_s2_per_root_s: AxisTriplet
     gyro_rad_s_per_root_s: AxisTriplet
@@ -327,6 +338,10 @@ class BiasWalkStudy(Specification):
     def apply(self, base: LoadedProfile) -> LoadedProfile:
         if "white_noise_only" not in base.metadata.tags:
             raise ValueError("Bias walk study needs an isolated white reference")
+        ####
+        if self.fit:
+            fit = self.fit
+            base = _white_profile(base, fit.revision, fit.accel_density, fit.gyro_density, 1., 1., fit.source)
         ####
         def channel(axis: AxisConfig, walk: AxisTriplet) -> AxisConfig:
             return AxisConfig.model_validate(axis.model_dump() | {"bias_random_walk_density": walk})
@@ -493,12 +508,26 @@ class DeviceSpec(Specification):
     rate_evidence: EvidenceKind = EvidenceKind.ESTIMATE
     noise_evidence: EvidenceKind = EvidenceKind.ESTIMATE
     unknown_bandwidth: bool = False
+    additional_rates_hz: tuple[int, ...] = ()
     alternatives: dict[str, Alternative] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def check_performance(self) -> Self:
+        if self.additional_rates_hz:
+            if self.study or self.alternatives or self.reported or self.published or self.isolate_walk:
+                raise ValueError("rate variants require a single baseline")
+            ####
+            if min(self.additional_rates_hz) <= 0 or len(set(self.additional_rates_hz)) != len(self.additional_rates_hz):
+                raise ValueError("additional rates must be distinct and positive")
+            ####
+        ####
         if self.study and (self.reported or self.published or self.isolate_walk or self.study.kind in self.alternatives):
             raise ValueError("standalone noise study conflicts with another performance declaration")
+        ####
+        if isinstance(self.study, BiasWalkStudy) and self.study.label in {
+            "nominal", "stochastic", "optimistic", "pessimistic", *self.alternatives,
+        }:
+            raise ValueError("duplicate study name")
         ####
         if "nominal" in self.alternatives or (self.isolate_walk and "random_walk" in self.alternatives):
             raise ValueError("duplicate estimate name")

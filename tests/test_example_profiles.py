@@ -1,3 +1,5 @@
+import pytest
+
 from imu_error_model import (
     list_example_profile_categories,
     list_example_profiles,
@@ -9,7 +11,7 @@ from imu_error_model import (
 
 def test_packaged_example_profiles_are_discoverable() -> None:
     names = list_example_profiles()
-    assert len(names) == 14
+    assert len(names) == 13
     assert names == tuple(sorted(names))
     assert "ADIS16470.yaml" in names
     assert "hg9900.yaml" in names
@@ -19,10 +21,20 @@ def test_packaged_example_profiles_are_discoverable() -> None:
 def test_all_profile_categories_and_qualified_names_are_discoverable() -> None:
     assert list_example_profile_categories() == ("baselines", "hardware_estimates", "research")
     names = list_example_profiles(None)
-    assert len(names) == 68
+    assert len(names) == 83
+    assert "research/iphone_xr.yaml" in names
+    assert "hardware_estimates/iphone_like.yaml" not in names
     assert names == tuple(sorted(names))
     assert "baselines/ideal.yaml" in names
     assert "hardware_estimates/ADIS16470.yaml" in names
+####
+
+
+@pytest.mark.parametrize("name", ["iphone_like.yaml", "hardware_estimates/iphone_like.yaml"])
+def test_retired_phone_is_unavailable(name: str) -> None:
+    with pytest.raises(FileNotFoundError):
+        load_example_profile(name)
+    ####
 ####
 
 

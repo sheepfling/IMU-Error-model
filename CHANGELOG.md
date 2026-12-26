@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Add a [review by time scale](examples/imu_profiles/scale-review.md) for
+  each offering. Trace noise inputs to source values, compare model
+  predictions with reported Allan curves and check elapsed run evidence
+  separately. The optional `resolve_for_horizon` interface can warn or
+  reject unsupported requests. The offline catalog shows manufacturer
+  readings on the homepage and identifies simulated projections on
+  device pages.
+
+- Add integrated perception sensors, component links and separate Livox
+  assembly fits. Compare Xsens MTi-630 white noise with digitized study curves.
+
 - Share device presentation across built-in and external catalogs.
   Bind notes to reviewed profiles and drawings to inspected editions.
 
@@ -9,14 +20,16 @@
   Validate extensions, build offline plots and audit channel coverage.
   Reset omitted optional baseline terms when exporting alternate profiles.
 
-- Add an experimental iPhone XR reference with separate axis noise and
-  an optional bias walk. Preserve the original iPhone-like benchmark.
+- Add Apple iPhone 4, XR and 13 Pro to family discovery and comparison.
+  All three have white noise baselines. XR and 13 Pro also support experimental
+  bias walk. Retire `iphone_like` to regression tests. Both showcases now use
+  `iphone_xr`, whose nominal profile replaces mean-axis noise and assumed
+  drift with per-axis white noise.
 
 - Support independent bias diffusion alongside stationary drift and
   finite-band flicker. Include the walk in checkpoints, covariance and
   Allan analysis. Demonstrate the combined processes with a synthetic
-  gyro in Methodology. Compare real device baselines on the homepage
-  with a choice of gyroscope or accelerometer predictions.
+  gyro in Methodology.
 
 - Add optional per-axis quadratic thermal bias, with six experimental
   profile exports from four Analog Devices figures. Existing profiles

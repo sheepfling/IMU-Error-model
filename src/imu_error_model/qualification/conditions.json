@@ -1,0 +1,2123 @@
+[
+  {
+    "title": "Honeywell HG1120 performance specifications, July 2017",
+    "url": "https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG1120_PerfandEnvrioManual_Jul2017.pdf",
+    "sha256": "f7731a929008215843093d4e9b7fd4f7085610c3065ab3a1d8d62c65a86c3a3a",
+    "devices": [
+      "hg1120aa50",
+      "hg1120ba50",
+      "hg1120ca50"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 0.2,
+        "page": 5,
+        "text": "The 2017 guide targets full performance by 0.2 s under its environmental conditions.",
+        "location_pt": [
+          [
+            382.69,
+            101.91,
+            433.29,
+            112.68
+          ]
+        ]
+      },
+      {
+        "sensor": "accel",
+        "kind": "bias_window",
+        "seconds": 3600,
+        "page": 5,
+        "text": "Table 1 limits its accelerometer in-run stability specification to periods shorter than one hour. The catalog uses a separate brochure for the walk inputs.",
+        "location_pt": [
+          [
+            215.8,
+            257.86,
+            237.0,
+            267.3
+          ]
+        ]
+      },
+      {
+        "sensor": "gyro",
+        "kind": "bias_window",
+        "seconds": 3600,
+        "page": 6,
+        "text": "Table 5 limits its gyro in-run stability entry to periods shorter than one hour. The printed unit includes a per-g factor. No drift coefficient is inferred.",
+        "location_pt": [
+          [
+            215.8,
+            302.22,
+            237.0,
+            311.66
+          ]
+        ]
+      }
+    ],
+    "pages": 11
+  },
+  {
+    "title": "Honeywell HG1930, N61-1637-001-002, December 2018",
+    "url": "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf",
+    "sha256": "53e500c40ad8756c803578400e44e22a964633c780c07d739b510166b7ee7854",
+    "devices": [
+      "hg1930aa50",
+      "hg1930ba50",
+      "hg1930ca50"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 0.35,
+        "page": 2,
+        "text": "Honeywell describes a 350 ms startup capability. The settling of each factory configuration remains unknown.",
+        "location_pt": [
+          [
+            225.49,
+            629.15,
+            262.49,
+            638.8
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 2,
+        "text": "The catalog uses the 100 Hz guidance stream. The 600 Hz control stream can have different filtering.",
+        "location_pt": [
+          [
+            366.21,
+            169.45,
+            413.56,
+            177.58
+          ],
+          [
+            425.31,
+            169.45,
+            468.02,
+            177.58
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 2,
+        "text": "The in-run entry is an Allan bias-instability coefficient. Repeatability includes thermal and tumble residuals, so it cannot identify a startup distribution.",
+        "location_pt": [
+          [
+            257.57,
+            538.09,
+            343.12,
+            546.21
+          ],
+          [
+            434.91,
+            518.64,
+            490.96,
+            526.76
+          ],
+          [
+            265.15,
+            555.6,
+            321.0,
+            563.72
+          ]
+        ]
+      }
+    ],
+    "pages": 2
+  },
+  {
+    "title": "Honeywell HG4930 performance specifications, July 2017",
+    "url": "https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf",
+    "sha256": "bd64757b8f310fe417083a5b163fce2565e5f85f97ea2a31a18c4273fb0dcad3",
+    "devices": [
+      "hg4930aa51",
+      "hg4930ba51",
+      "hg4930ca51"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 5,
+        "page": 5,
+        "text": "The older guide targets full performance by 5 s. Use the separate 2025 conditions for the catalog grades.",
+        "location_pt": [
+          [
+            383.26,
+            491.95,
+            425.88,
+            502.72
+          ],
+          [
+            382.28,
+            108.73,
+            424.9,
+            119.5
+          ]
+        ]
+      },
+      {
+        "sensor": "gyro",
+        "kind": "bias_window",
+        "seconds": 3600,
+        "page": 5,
+        "text": "Table 4 qualifies its gyro bias stability entry for less than an hour. This historical condition applies only to the named grades and edition.",
+        "location_pt": [
+          [
+            215.8,
+            667.49,
+            237.0,
+            676.93
+          ]
+        ]
+      }
+    ],
+    "pages": 12
+  },
+  {
+    "title": "Honeywell HG4930, N61-3380-000-000, December 2025",
+    "url": "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf",
+    "sha256": "dd24621f24f22b3c3bdc1d8d551e30f8400c907595ad15618d64f80135400298",
+    "devices": [
+      "hg4930aa51",
+      "hg4930ab50",
+      "hg4930an01",
+      "hg4930an04",
+      "hg4930ba51",
+      "hg4930ca51",
+      "hg4930cb50",
+      "hg4930cn01",
+      "hg4930cn04"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 15,
+        "page": 2,
+        "text": "The standard time to full performance is 15 s. The simulation starts in its configured operating state.",
+        "location_pt": [
+          [
+            184.07,
+            159.62,
+            226.33,
+            169.2
+          ]
+        ]
+      },
+      {
+        "sensor": "gyro",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 2,
+        "text": "Footnote 2 gives a separate gyro stability magnitude above 0.5 °/h for a month of constant operation. It supplies no Allan time series.",
+        "location_pt": [
+          [
+            295.19,
+            499.88,
+            330.0,
+            508.26
+          ]
+        ]
+      },
+      {
+        "sensor": "gyro",
+        "kind": "range",
+        "seconds": null,
+        "page": 2,
+        "text": "The ±400 °/s operating range exceeds the full-performance range of ±375 °/s on X and ±325 °/s on Y and Z.",
+        "location_pt": [
+          [
+            111.3,
+            255.0,
+            124.29,
+            263.38
+          ],
+          [
+            202.21,
+            451.54,
+            217.05,
+            461.11
+          ],
+          [
+            268.65,
+            451.54,
+            283.49,
+            461.11
+          ],
+          [
+            335.09,
+            451.54,
+            349.93,
+            461.11
+          ],
+          [
+            203.38,
+            686.05,
+            218.22,
+            695.62
+          ],
+          [
+            269.82,
+            686.05,
+            284.66,
+            695.62
+          ],
+          [
+            336.26,
+            686.05,
+            351.1,
+            695.62
+          ]
+        ],
+        "full_performance_dps": [
+          375,
+          325,
+          325
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 2,
+        "text": "The standard 600/100 Hz pair describes output rates. The table lists 70 Hz at −90° phase and 180 Hz at −3 dB. Use the ordering table for the selected rate.",
+        "location_pt": [
+          [
+            184.07,
+            232.61,
+            212.49,
+            242.18
+          ],
+          [
+            184.07,
+            110.97,
+            219.17,
+            120.54
+          ]
+        ]
+      }
+    ],
+    "pages": 4
+  },
+  {
+    "title": "Honeywell HG4930 S-Class, N61-2067-000-012, October 2019",
+    "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+    "sha256": "8d796404f40ef3b0aa8bda6b8988d51f5c24f595aac17c49e3fd0ab077664bb3",
+    "devices": [
+      "hg4930as36",
+      "hg4930bs36",
+      "hg4930cs36"
+    ],
+    "notes": [
+      {
+        "sensor": "gyro",
+        "kind": "range",
+        "seconds": null,
+        "page": 2,
+        "text": "The ±400 °/s operating range exceeds the full-performance range of ±325 °/s.",
+        "location_pt": [
+          [
+            111.79,
+            572.14,
+            124.64,
+            580.52
+          ]
+        ],
+        "full_performance_dps": [
+          325,
+          325,
+          325
+        ]
+      },
+      {
+        "sensor": "gyro",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 2,
+        "text": "The gyro footnote reports more than 0.5 °/h after one month of constant operation. It gives no estimator or intermediate time history.",
+        "location_pt": [
+          [
+            199.1,
+            560.14,
+            278.31,
+            568.52
+          ],
+          [
+            101.22,
+            560.14,
+            114.22,
+            568.52
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 2,
+        "text": "At 3,600 Hz output, the S-Class table lists −3 dB bandwidths of 470 Hz for rate and 225 Hz for acceleration. Noise samples do not reproduce the filter response.",
+        "location_pt": [
+          [
+            204.52,
+            398.27,
+            233.14,
+            407.82
+          ],
+          [
+            204.52,
+            410.51,
+            233.14,
+            420.06
+          ],
+          [
+            204.52,
+            422.75,
+            221.64,
+            432.3
+          ]
+        ]
+      }
+    ],
+    "pages": 2
+  },
+  {
+    "title": "Trimble GS520 specification sheet",
+    "url": "https://www.sitechnorcal.com/sites/default/files/2022-08/SpecSheet-GS520_Sensor.pdf",
+    "sha256": "b54c8887a4670bd919b414be4325c16376a85d48f4bbfd21426e91b9940ce14b",
+    "devices": [
+      "trimble_gs520"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "warmup",
+        "seconds": 240,
+        "page": 1,
+        "text": "Typical warm-up at 20 °C is four minutes. No heater or startup transient is simulated.",
+        "location_pt": [
+          [
+            219.12,
+            334.59,
+            253.46,
+            343.44
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "warmup",
+        "seconds": 600,
+        "page": 1,
+        "text": "Maximum warm-up at −40 °C is ten minutes. This limit belongs to GS520 alone.",
+        "location_pt": [
+          [
+            219.12,
+            345.87,
+            257.86,
+            354.72
+          ]
+        ]
+      }
+    ],
+    "pages": 2
+  },
+  {
+    "title": "TDK ICM-42688-P, DS-000347 Rev. 1.8",
+    "url": "https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf",
+    "sha256": "7f904aec7d6b0b4a68b5038da1c29ee2919d895c07a1fd2c697346159e5d3fc9",
+    "devices": [
+      "ICM-42688-P"
+    ],
+    "notes": [
+      {
+        "sensor": "gyro",
+        "kind": "startup",
+        "seconds": 0.03,
+        "page": 11,
+        "text": "The gyro drive readiness entry is 30 ms after enabling the gyro.",
+        "location_pt": [
+          [
+            45.36,
+            521.2,
+            127.26,
+            529.24
+          ]
+        ]
+      },
+      {
+        "sensor": "accel",
+        "kind": "startup",
+        "seconds": 0.01,
+        "page": 12,
+        "text": "The accelerometer entry gives 10 ms from sleep to valid data.",
+        "location_pt": [
+          [
+            48.48,
+            400.94,
+            140.29,
+            408.98
+          ]
+        ]
+      }
+    ],
+    "pages": 112
+  },
+  {
+    "title": "Bosch BST-BMI085-DS000-16 rev1.6, 2021-11",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi085-ds001.pdf",
+    "sha256": "415b081d17c116ddaf33e58a775a46f1ab9136b3baca338d8806a3e2def99f3a",
+    "devices": [
+      "bmi085"
+    ],
+    "notes": [
+      {
+        "sensor": "gyro",
+        "kind": "startup",
+        "seconds": 0.03,
+        "page": 8,
+        "text": "The gyro startup entry specifies 30 ms from power-off to within ±1 °/s of the final value.",
+        "location_pt": [
+          [
+            269.88,
+            492.62,
+            326.04,
+            506.83
+          ]
+        ]
+      },
+      {
+        "sensor": "accel",
+        "kind": "startup",
+        "seconds": 0.001,
+        "page": 8,
+        "text": "The accelerometer entry gives 1 ms to the first valid sample from suspend.",
+        "location_pt": [
+          [
+            243.24,
+            273.02,
+            318.46,
+            287.23
+          ]
+        ]
+      }
+    ],
+    "pages": 50
+  },
+  {
+    "title": "Bosch BST-BMI088-DS000-19 rev1.9, 2024-01",
+    "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf",
+    "sha256": "53ab734dba49ac202fa6182fc2b545df6c6d7459c9fec6e851a1209e6bac417e",
+    "devices": [
+      "bmi088"
+    ],
+    "notes": [
+      {
+        "sensor": "gyro",
+        "kind": "startup",
+        "seconds": 0.03,
+        "page": 8,
+        "text": "The gyro startup entry specifies 30 ms from power-off to within ±1 °/s of the final value.",
+        "location_pt": [
+          [
+            269.88,
+            471.53,
+            326.04,
+            486.61
+          ]
+        ]
+      },
+      {
+        "sensor": "accel",
+        "kind": "startup",
+        "seconds": 0.001,
+        "page": 8,
+        "text": "The accelerometer entry gives 1 ms to the first valid sample from suspend.",
+        "location_pt": [
+          [
+            243.24,
+            246.17,
+            318.46,
+            261.25
+          ]
+        ]
+      }
+    ],
+    "pages": 62
+  },
+  {
+    "title": "TDK ICM-20948, DS-000189 Rev. 1.6",
+    "url": "https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf",
+    "sha256": "0588625f4f1d6d27382a4322f48073dc0ce569e537c63786b13aab3eeb76b718",
+    "devices": [
+      "icm_20948"
+    ],
+    "notes": [
+      {
+        "sensor": "gyro",
+        "kind": "startup",
+        "seconds": 0.035,
+        "page": 11,
+        "text": "The gyro startup entry gives 35 ms from full-chip sleep.",
+        "location_pt": [
+          [
+            232.73,
+            442.6,
+            331.02,
+            451.6
+          ]
+        ]
+      },
+      {
+        "sensor": "accel",
+        "kind": "startup",
+        "seconds": 0.02,
+        "page": 12,
+        "text": "Acceleration startup from sleep is listed as 20 ms.",
+        "location_pt": [
+          [
+            214.85,
+            397.22,
+            279.07,
+            406.22
+          ]
+        ]
+      },
+      {
+        "sensor": "accel",
+        "kind": "startup",
+        "seconds": 0.03,
+        "page": 12,
+        "text": "The cold-start entry is 30 ms with a 1 ms supply ramp.",
+        "location_pt": [
+          [
+            214.85,
+            408.74,
+            271.96,
+            417.74
+          ]
+        ]
+      }
+    ],
+    "pages": 89
+  },
+  {
+    "title": "Analog Devices ADIS16470, Rev. C",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf",
+    "sha256": "9dfd66104949ab8a8ec69612d2adde25ee9a8d1293e3331db0bffafa22d93523",
+    "devices": [
+      "ADIS16470"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 0.252,
+        "page": 4,
+        "text": "Power-on to data availability is listed as 252 ms. Thermal settling and filter response are excluded.",
+        "location_pt": [
+          [
+            45.0,
+            256.08,
+            136.02,
+            265.08
+          ]
+        ]
+      }
+    ],
+    "pages": 36
+  },
+  {
+    "title": "Analog Devices ADIS16475, Rev. D",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+    "sha256": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+    "devices": [
+      "ADIS16475-1",
+      "ADIS16475-2",
+      "ADIS16475-3"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 0.252,
+        "page": 4,
+        "text": "Power-on to data availability is listed as 252 ms. Thermal settling and filter response are excluded.",
+        "location_pt": [
+          [
+            45.0,
+            403.25,
+            136.56,
+            413.43
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": 1800000,
+        "page": 4,
+        "text": "The bias repeatability test used 500 h of high-temperature operation at 105 °C. This does not specify the spread of fresh startup offsets.",
+        "location_pt": [
+          [
+            316.56,
+            546.17,
+            347.49,
+            554.66
+          ]
+        ]
+      }
+    ],
+    "pages": 37
+  },
+  {
+    "title": "Analog Devices ADIS16477, Rev. E",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
+    "sha256": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+    "devices": [
+      "ADIS16477-1",
+      "ADIS16477-2",
+      "ADIS16477-3"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 0.252,
+        "page": 5,
+        "text": "Power-on to data availability is listed as 252 ms. Thermal settling and filter response are excluded.",
+        "location_pt": [
+          [
+            62.36,
+            455.92,
+            136.38,
+            465.96
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": 1800000,
+        "page": 5,
+        "text": "The bias repeatability test used 500 h of high-temperature operation at 105 °C. This does not specify the spread of fresh startup offsets.",
+        "location_pt": [
+          [
+            326.85,
+            603.22,
+            356.86,
+            613.26
+          ]
+        ]
+      }
+    ],
+    "pages": 41
+  },
+  {
+    "title": "Analog Devices ADIS16505, Rev. C",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf",
+    "sha256": "08ec4726d0b99939a168380d4c6e1387e66012908a3105665acd0fbd5a23c477",
+    "devices": [
+      "ADIS16505-1",
+      "ADIS16505-2",
+      "ADIS16505-3"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 0.31,
+        "page": 5,
+        "text": "Power-on to data availability is listed as 310 ms. Thermal settling and filter response are excluded.",
+        "location_pt": [
+          [
+            63.0,
+            318.0,
+            154.59,
+            327.0
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": 1800000,
+        "page": 5,
+        "text": "The bias repeatability test used 500 h of high-temperature operation at 105 °C. This does not specify the spread of fresh startup offsets.",
+        "location_pt": [
+          [
+            334.56,
+            477.68,
+            365.49,
+            485.18
+          ]
+        ]
+      },
+      {
+        "sensor": "gyro",
+        "kind": "plot_settling",
+        "seconds": 36000,
+        "page": 11,
+        "text": "The gyro Allan plot follows ten hours of settling. This is preparation time. The recording length remains unknown.",
+        "location_pt": [
+          [
+            161.81,
+            297.19,
+            190.06,
+            305.17
+          ],
+          [
+            161.81,
+            493.57,
+            190.05,
+            501.55
+          ],
+          [
+            161.81,
+            689.89,
+            190.06,
+            697.87
+          ]
+        ]
+      }
+    ],
+    "pages": 41
+  },
+  {
+    "title": "Analog Devices ADIS16507, Rev. A",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf",
+    "sha256": "52500b70664ba64eba57783c3f3dc4c93d9506b94e1ae0238d8ad4c8c8be40fc",
+    "devices": [
+      "ADIS16507-1",
+      "ADIS16507-2",
+      "ADIS16507-3"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 0.31,
+        "page": 5,
+        "text": "Power-on to data availability is listed as 310 ms. Thermal settling and filter response are excluded.",
+        "location_pt": [
+          [
+            63.0,
+            318.0,
+            154.59,
+            327.0
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": 1800000,
+        "page": 5,
+        "text": "The bias repeatability test used 500 h of high-temperature operation at 105 °C. This does not specify the spread of fresh startup offsets.",
+        "location_pt": [
+          [
+            334.56,
+            477.68,
+            365.49,
+            485.18
+          ]
+        ]
+      },
+      {
+        "sensor": "gyro",
+        "kind": "plot_settling",
+        "seconds": 36000,
+        "page": 11,
+        "text": "The gyro Allan plot follows ten hours of settling. This is preparation time. The recording length remains unknown.",
+        "location_pt": [
+          [
+            161.81,
+            297.19,
+            190.06,
+            305.17
+          ],
+          [
+            161.81,
+            493.57,
+            190.05,
+            501.55
+          ],
+          [
+            161.81,
+            689.89,
+            190.05,
+            697.87
+          ]
+        ]
+      }
+    ],
+    "pages": 42
+  },
+  {
+    "title": "Analog Devices ADIS16500, Rev. A",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16500.pdf",
+    "sha256": "e928fd4d3cb466daeca98e675b670ae8b124ffc10f3fd57b143c3c42128c6a2d",
+    "devices": [
+      "ADIS16500"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 0.31,
+        "page": 4,
+        "text": "Power-on to data availability is listed as 310 ms. Thermal settling and filter response are excluded.",
+        "location_pt": [
+          [
+            45.0,
+            562.56,
+            136.59,
+            571.56
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": 1800000,
+        "page": 5,
+        "text": "The bias repeatability test used 500 h of high-temperature operation at 105 °C. This does not specify the spread of fresh startup offsets.",
+        "location_pt": [
+          [
+            334.56,
+            180.44,
+            365.49,
+            187.94
+          ]
+        ]
+      },
+      {
+        "sensor": "gyro",
+        "kind": "plot_settling",
+        "seconds": 36000,
+        "page": 11,
+        "text": "The gyro Allan plot follows ten hours of settling. This is preparation time. The recording length remains unknown.",
+        "location_pt": [
+          [
+            161.82,
+            297.19,
+            190.07,
+            305.17
+          ]
+        ]
+      }
+    ],
+    "pages": 40
+  },
+  {
+    "title": "Analog Devices ADIS16501, Rev. B",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16501.pdf",
+    "sha256": "ca279538663f8d237cea64467465f7e6b40f9ee53e972d028b0a03fe661e9fee",
+    "devices": [
+      "ADIS16501"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 0.342,
+        "page": 4,
+        "text": "Power-on to data availability is listed as 342 ms. Thermal settling and filter response are excluded.",
+        "location_pt": [
+          [
+            62.36,
+            574.12,
+            136.37,
+            584.16
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": 1800000,
+        "page": 5,
+        "text": "The bias repeatability test used 500 h of high-temperature operation at 105 °C. This does not specify the spread of fresh startup offsets.",
+        "location_pt": [
+          [
+            326.85,
+            99.22,
+            356.86,
+            109.26
+          ]
+        ]
+      },
+      {
+        "sensor": "gyro",
+        "kind": "plot_settling",
+        "seconds": 36000,
+        "page": 11,
+        "text": "The gyro Allan plot follows ten hours of settling. This is preparation time. The recording length remains unknown.",
+        "location_pt": [
+          [
+            262.91,
+            273.69,
+            291.79,
+            283.73
+          ]
+        ]
+      }
+    ],
+    "pages": 45
+  },
+  {
+    "title": "Analog Devices ADIS16575/76/77, Rev. 0",
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
+    "sha256": "c934ac2e06737a7a6537dcf85338e0460a0fc87c08b3878b32ec4c0fd3a8e5cc",
+    "devices": [
+      "ADIS16575-2",
+      "ADIS16576-2",
+      "ADIS16576-3",
+      "ADIS16577-2",
+      "ADIS16577-3"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "startup",
+        "seconds": 0.282,
+        "page": 3,
+        "text": "Power-on to data availability is listed as 282 ms. Thermal settling and filter response are excluded.",
+        "location_pt": [
+          [
+            62.36,
+            475.02,
+            136.37,
+            485.06
+          ]
+        ]
+      }
+    ],
+    "pages": 46
+  },
+  {
+    "title": "Honeywell HG1700 N61-1619-000-002 Feb 2022",
+    "url": "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf",
+    "sha256": "47a2bad4ca08d86788fa3aa9afcd1f85def8397f74a10162e1a8b5f7ee2120e9",
+    "devices": [
+      "hg1700ag58",
+      "hg1700ag59",
+      "hg1700ag60",
+      "hg1700ag61",
+      "hg1700ag71"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 2,
+        "text": "The 100 Hz guidance and 600 Hz control outputs serve different purposes. A configured rate does not reproduce the factory filter.",
+        "location_pt": [
+          [
+            392.31,
+            155.54,
+            416.31,
+            163.92
+          ],
+          [
+            469.96,
+            155.54,
+            494.31,
+            163.92
+          ],
+          [
+            68.64,
+            385.77,
+            153.5,
+            395.95
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 2,
+        "text": "Honeywell combines stability and repeatability in the bias figure. The two components and their time scales cannot be recovered from this total.",
+        "location_pt": [
+          [
+            200.42,
+            278.97,
+            261.07,
+            289.15
+          ],
+          [
+            42.8,
+            290.97,
+            144.93,
+            301.15
+          ]
+        ]
+      }
+    ],
+    "pages": 2
+  },
+  {
+    "title": "Honeywell HG5700 N61-2474-000-001 Jun 2021",
+    "url": "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf",
+    "sha256": "a3b0ca56b2d7ddef148dcb793a933f8f6609b9ea1e12b42e01425b663b0fcf84",
+    "devices": [
+      "hg5700aa01",
+      "hg5700ba01",
+      "hg5700ca01"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 1,
+        "text": "The simulation uses the 600 Hz control rate. The brochure also describes a 100 Hz guidance output and configurable filtering.",
+        "location_pt": [
+          [
+            258.02,
+            386.74,
+            284.78,
+            396.67
+          ],
+          [
+            170.64,
+            386.74,
+            197.39,
+            396.67
+          ],
+          [
+            404.0,
+            552.23,
+            432.98,
+            561.8
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 1,
+        "text": "The full-temperature table separates repeatability and in-run stability. It gives no duration or drift correlation time.",
+        "location_pt": [
+          [
+            91.55,
+            484.2,
+            203.19,
+            494.54
+          ],
+          [
+            102.6,
+            511.27,
+            155.79,
+            520.31
+          ],
+          [
+            245.16,
+            511.27,
+            300.03,
+            520.31
+          ],
+          [
+            404.0,
+            343.73,
+            433.9,
+            353.3
+          ],
+          [
+            164.52,
+            514.77,
+            200.35,
+            523.81
+          ],
+          [
+            307.52,
+            514.77,
+            343.36,
+            523.81
+          ]
+        ]
+      }
+    ],
+    "pages": 1
+  },
+  {
+    "title": "Honeywell HG1125 N61-2427-000-001 Mar 2021",
+    "url": "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf",
+    "sha256": "e3ad31c49e071415ae1f1da67bf426995d7c31d7706ebbfc5b11df3475e466a4",
+    "devices": [
+      "hg1125aa01",
+      "hg1125ba01",
+      "hg1125ca01"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 1,
+        "text": "The catalog selects the 100 Hz guidance rate. The 145 Hz bandwidth is specified at −90° phase. It cannot serve as a −3 dB cutoff.",
+        "location_pt": [
+          [
+            211.42,
+            488.14,
+            236.38,
+            498.07
+          ],
+          [
+            211.42,
+            501.56,
+            236.38,
+            511.49
+          ],
+          [
+            211.42,
+            514.95,
+            265.38,
+            524.88
+          ],
+          [
+            59.68,
+            488.11,
+            100.67,
+            498.19
+          ],
+          [
+            62.08,
+            501.53,
+            103.07,
+            511.61
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 1,
+        "text": "The full-temperature table gives separate 1σ repeatability and in-run stability. No stability interval or filter transfer function is given.",
+        "location_pt": [
+          [
+            115.77,
+            557.12,
+            227.41,
+            567.45
+          ],
+          [
+            164.47,
+            577.69,
+            191.26,
+            586.74
+          ],
+          [
+            305.77,
+            577.69,
+            332.57,
+            586.74
+          ],
+          [
+            99.98,
+            581.19,
+            154.84,
+            590.24
+          ],
+          [
+            243.41,
+            581.19,
+            298.28,
+            590.24
+          ]
+        ]
+      }
+    ],
+    "pages": 1
+  },
+  {
+    "title": "Honeywell HG9900 N61-1638-001-002 Dec 2018",
+    "url": "https://web.archive.org/web/20260123092034/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit/documents/hon-aero-n61-1638-000-000-hg9900-inertial-measurement-unit-brochure-en.pdf?download=false",
+    "sha256": "e8e9522904f3c23efd44efbbbb9c337e33ee76b40afbb65e238d3b7b5fabf925",
+    "devices": [
+      "hg9900"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 2,
+        "text": "The brochure describes filtered rates and compensated increments at 300 Hz. Matching that rate alone cannot reproduce the compensation or frequency response.",
+        "location_pt": [
+          [
+            113.22,
+            350.84,
+            136.42,
+            360.87
+          ],
+          [
+            113.22,
+            367.64,
+            136.42,
+            377.67
+          ],
+          [
+            137.86,
+            367.64,
+            179.48,
+            377.67
+          ]
+        ]
+      },
+      {
+        "sensor": "gyro",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 2,
+        "text": "The 1σ gyro bias bound does not separate startup from time-varying bias. The one-hour correlation in the baseline is assumed.",
+        "location_pt": [
+          [
+            48.43,
+            456.01,
+            85.72,
+            466.04
+          ],
+          [
+            65.16,
+            494.86,
+            102.46,
+            504.89
+          ],
+          [
+            133.54,
+            447.61,
+            157.66,
+            457.64
+          ]
+        ]
+      }
+    ],
+    "pages": 2
+  },
+  {
+    "title": "SBG Pulse-40 v1.0 Feb 2022",
+    "url": "https://web.archive.org/web/20220204161653/https://www.sbg-systems.com/wp-content/uploads/Pulse-40_IMU-Leaflet.pdf",
+    "sha256": "6e35b307b944bfe1e3329589a1e902a726dc798e6b1e998f23fc2235a7f1fa38",
+    "devices": [
+      "sbg_pulse_40"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 3,
+        "text": "The preliminary leaflet uses one year of accelerated aging for repeatability. This is a separate test from the Allan characterization and applies to the earlier hardware.",
+        "location_pt": [
+          [
+            144.56,
+            261.09,
+            205.46,
+            270.84
+          ],
+          [
+            43.73,
+            271.09,
+            117.09,
+            280.84
+          ],
+          [
+            36.85,
+            210.49,
+            82.92,
+            219.5
+          ]
+        ]
+      }
+    ],
+    "pages": 4
+  },
+  {
+    "title": "SBG Pulse-40 V2 MK012EN v2.1 Aug 2026",
+    "url": "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf",
+    "sha256": "08dbf85b693e8c7e995dd87b61c59f8c6bbdeef5424e9a3c8e4adf7b4bc1f7d4",
+    "devices": [
+      "sbg_pulse_40_v2"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 2,
+        "text": "The V2 leaflet separates one-year repeatability from in-run instability. A repeatability period cannot establish an Allan averaging limit.",
+        "location_pt": [
+          [
+            36.86,
+            215.07,
+            127.24,
+            224.08
+          ],
+          [
+            42.97,
+            276.76,
+            116.33,
+            286.51
+          ]
+        ]
+      }
+    ],
+    "pages": 2
+  },
+  {
+    "title": "SBG Pulse-80 MK062EN v2.1 Oct 2026",
+    "url": "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf",
+    "sha256": "6d817e9a1827b20a04a5708259f569caff6ec7aa07a3270c57a5726b72a7498a",
+    "devices": [
+      "sbg_pulse_80",
+      "sbg_pulse_80_oem"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 2,
+        "text": "Accelerated aging covers a nominal year. That condition does not indicate a year of continuous measurement. The two packages share a performance figure.",
+        "location_pt": [
+          [
+            91.2,
+            93.33,
+            184.28,
+            104.03
+          ],
+          [
+            36.76,
+            198.83,
+            109.12,
+            207.84
+          ]
+        ]
+      }
+    ],
+    "pages": 2
+  },
+  {
+    "title": "SBG Pulse-20 MK072EN v1.1 Feb 2026",
+    "url": "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-20-MK072EN.pdf",
+    "sha256": "5dfa460e19842a92cdad090242719bb81b519844c30f082fde468f365ffd61ab",
+    "devices": [
+      "sbg_pulse_20"
+    ],
+    "notes": [
+      {
+        "sensor": "accel",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 2,
+        "text": "The preliminary leaflet gives 0.02 m/s/√h over temperature. The catalog uses the guide's constant-temperature 0.03 m/s/√h. The two sources remain unresolved.",
+        "location_pt": [
+          [
+            218.97,
+            209.63,
+            248.81,
+            219.58
+          ],
+          [
+            36.85,
+            93.33,
+            93.23,
+            104.03
+          ]
+        ]
+      }
+    ],
+    "pages": 2
+  },
+  {
+    "title": "Livox Avia user guide, v1.0, 2020-10",
+    "url": "https://www.sachtleben-technology.com/assets/downloads/livox-avia-user-manual.pdf",
+    "sha256": "dde03f541c815d8afc1d159073422cf31b66b84080770642d5df27c8912f9100",
+    "devices": [
+      "livox_avia"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 4,
+        "text": "The guide identifies a BMI088 and a 200 Hz IMU stream. A bare-board test cannot establish the assembled sensor’s response.",
+        "location_pt": [
+          [
+            292.5,
+            189.79,
+            317.04,
+            200.07
+          ],
+          [
+            66.47,
+            199.29,
+            88.26,
+            209.57
+          ]
+        ]
+      }
+    ],
+    "pages": 24
+  },
+  {
+    "title": "Livox Horizon user guide, v1.0, 2019-10",
+    "url": "https://www.livoxtech.com/3296f540ecf5458a8829e01cf429798e/assets/horizon/Livox%20Horizon%20user%20manual%20v1.0.pdf",
+    "sha256": "3e7594bd4531c44f2a8f2f3b5e5d1077c8378dfa48a08582765be3b295f08680",
+    "devices": [
+      "livox_horizon"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 4,
+        "text": "The guide identifies a BMI088 and a 200 Hz IMU stream. A bare-board test cannot establish the assembled sensor’s response.",
+        "location_pt": [
+          [
+            304.06,
+            326.71,
+            329.66,
+            337.72
+          ],
+          [
+            62.11,
+            348.71,
+            85.46,
+            359.72
+          ]
+        ]
+      }
+    ],
+    "pages": 31
+  },
+  {
+    "title": "Livox Mid-360 user guide, v1.2, 2024-04",
+    "url": "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/02/Livox_Mid-360_User_Manual_EN.pdf",
+    "sha256": "3f202c845330023d50eee086cc522918ec8b1279446c4286ea3d38722400cab2",
+    "devices": [
+      "livox_mid_360"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 17,
+        "text": "The default IMU stream runs at 200 Hz. The guide identifies the axes and location but leaves the chip model unspecified.",
+        "location_pt": [
+          [
+            251.57,
+            68.62,
+            275.11,
+            80.33
+          ],
+          [
+            153.95,
+            57.62,
+            183.91,
+            69.33
+          ]
+        ]
+      }
+    ],
+    "pages": 24
+  },
+  {
+    "title": "Ouster OS0 data sheet, Rev7.1 FW3.0.x/3.1.x",
+    "url": "https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os0.pdf",
+    "sha256": "cb7c0df12c5a29e9355760ac925f3b6c78215956d16d6eb88f59c47089f486d7",
+    "devices": [
+      "ouster_os0_rev_7_1"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 3,
+        "text": "This revision identifies the IAM-20680HT and a 100 Hz IMU stream. The specified data latency below 10 ms does not establish clock jitter or bias stability.",
+        "location_pt": [
+          [
+            32.0,
+            184.1,
+            117.21,
+            194.97
+          ],
+          [
+            229.84,
+            246.71,
+            287.22,
+            257.58
+          ],
+          [
+            180.18,
+            199.4,
+            224.62,
+            210.27
+          ]
+        ]
+      }
+    ],
+    "pages": 8
+  },
+  {
+    "title": "Ouster OS1 data sheet, Rev7.1 FW3.0.x/3.1.x",
+    "url": "https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os1.pdf",
+    "sha256": "6be6428376f836c7aa78d823b70392b5ef98c7e0be5f93c4119aaa114303915c",
+    "devices": [
+      "ouster_os1_rev_7_1"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 3,
+        "text": "This revision identifies the IAM-20680HT and a 100 Hz IMU stream. The specified data latency below 10 ms does not establish clock jitter or bias stability.",
+        "location_pt": [
+          [
+            32.04,
+            184.32,
+            117.35,
+            195.2
+          ],
+          [
+            230.1,
+            247.0,
+            287.55,
+            257.88
+          ],
+          [
+            180.39,
+            199.64,
+            224.88,
+            210.52
+          ]
+        ]
+      }
+    ],
+    "pages": 8
+  },
+  {
+    "title": "Ouster OS1 data sheet, 840-102xxx-C FW2.2.x 2021-12-18",
+    "url": "https://data.ouster.io/downloads/datasheets/datasheet-revc-v2p2-os1.pdf",
+    "sha256": "12b2ab01f4b91686e4205bd80d79828fdc74c905cba509c7532390912aeef550",
+    "devices": [
+      "ouster_os1_rev_c"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 2,
+        "text": "This revision identifies the ICM-20948 and a 100 Hz IMU stream. The specified data latency below 10 ms does not establish clock jitter or bias stability.",
+        "location_pt": [
+          [
+            65.18,
+            330.37,
+            151.16,
+            339.75
+          ],
+          [
+            271.73,
+            391.66,
+            317.42,
+            401.03
+          ],
+          [
+            221.64,
+            346.07,
+            266.47,
+            355.44
+          ]
+        ]
+      }
+    ],
+    "pages": 4
+  },
+  {
+    "title": "Ouster OS1 data sheet, 840-102xxx-D FW2.2.x 2021-12-18",
+    "url": "https://data.ouster.io/downloads/datasheets/datasheet-revd-v2p2-os1.pdf",
+    "sha256": "f98fca460b54c8ad5fe44f8e285b08887332fe43e8059a943900d4671ee33957",
+    "devices": [
+      "ouster_os1_rev_d"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 2,
+        "text": "This revision identifies the ICM-20948 and a 100 Hz IMU stream. The specified data latency below 10 ms does not establish clock jitter or bias stability.",
+        "location_pt": [
+          [
+            65.18,
+            330.37,
+            151.16,
+            339.75
+          ],
+          [
+            271.73,
+            391.66,
+            317.42,
+            401.03
+          ],
+          [
+            221.64,
+            346.07,
+            266.47,
+            355.44
+          ]
+        ]
+      }
+    ],
+    "pages": 5
+  },
+  {
+    "title": "Intel RealSense L515, Rev003",
+    "url": "https://realsenseai.com/wp-content/uploads/2025/06/Intel_RealSense_LiDAR_L515_Datasheet_Rev003.pdf",
+    "sha256": "95a06aad98ca2182b106a8e65955af817e25a3e07892b06b06b5172f5c5a1677",
+    "devices": [
+      "intel_realsense_l515"
+    ],
+    "notes": [
+      {
+        "sensor": "accel",
+        "kind": "output",
+        "seconds": null,
+        "page": 13,
+        "text": "Table 3-9 identifies the BMI085 and ±4 g. The three selectable acceleration rates are 100, 200 and 400 Hz.",
+        "location_pt": [
+          [
+            356.95,
+            634.86,
+            414.37,
+            644.6
+          ],
+          [
+            356.95,
+            684.42,
+            440.71,
+            694.16
+          ],
+          [
+            356.95,
+            667.86,
+            373.6,
+            677.6
+          ]
+        ]
+      },
+      {
+        "sensor": "gyro",
+        "kind": "output",
+        "seconds": null,
+        "page": 14,
+        "text": "The gyro supports 100, 200 and 400 Hz at ±1,000 °/s. These settings alone cannot identify the digital filter.",
+        "location_pt": [
+          [
+            356.95,
+            97.18,
+            440.71,
+            106.92
+          ],
+          [
+            356.95,
+            80.62,
+            383.9,
+            90.36
+          ]
+        ]
+      }
+    ],
+    "pages": 25
+  },
+  {
+    "title": "Xsens MTi-630, February 2025",
+    "url": "https://www.xsens.com/hubfs/MTi%20product%20leaflet_07022025_MTi-630.pdf",
+    "sha256": "fb4643a6304241da887b6d27118c1532dc38c8a0eeff20d8649a42f36a4ad29c",
+    "devices": [
+      "xsens_mti_630"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 1,
+        "text": "The 2 kHz ceiling differs from the 400 Hz strapdown output. The −3 dB bandwidths are 520 Hz for rate and 500 Hz for acceleration. No output filter or attitude solution is simulated.",
+        "location_pt": [
+          [
+            451.88,
+            639.73,
+            469.04,
+            647.69
+          ],
+          [
+            193.61,
+            488.73,
+            215.27,
+            496.69
+          ],
+          [
+            193.61,
+            572.72,
+            216.2,
+            580.68
+          ]
+        ]
+      }
+    ],
+    "pages": 1
+  },
+  {
+    "title": "Trimble EC520 Controller specification sheet",
+    "url": "https://www.sitech-japan.com/stj/file/solutions/Spec_Sheet-EC520.pdf",
+    "sha256": "c1bb71db09b4f940291e30996501e574316489d6d74ed1e0b3605a3c55b75458",
+    "devices": [
+      "trimble_ec520"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 1,
+        "text": "The controller includes a six-axis body sensor. No inertial sample rate or stability interval is given. The 100 Hz GS520 simulation is borrowed.",
+        "location_pt": [
+          [
+            453.11,
+            242.88,
+            520.86,
+            250.84
+          ],
+          [
+            255.82,
+            631.9,
+            320.39,
+            639.86
+          ]
+        ]
+      }
+    ],
+    "pages": 2
+  },
+  {
+    "title": "Lago, 2023, §3.1 and Table 5.2",
+    "url": "https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf",
+    "sha256": "21af16762ba3963a5c1c207f2839d016ee1f22b8e5c48e55000cc46392eb3c1f",
+    "devices": [
+      "iphone_13_pro"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 33,
+        "text": "A phone rested on a table for eight hours. The fitted coefficients in Table 5.2 lack a published curve and an axis-by-axis test interval.",
+        "location_pt": [
+          [
+            259.11,
+            673.5,
+            316.4,
+            685.46
+          ],
+          [
+            394.47,
+            673.5,
+            466.57,
+            685.46
+          ]
+        ]
+      }
+    ],
+    "pages": 80
+  },
+  {
+    "title": "Niu et al., Education Sciences, 2015",
+    "url": "https://www.mdpi.com/2227-7102/5/1/26",
+    "sha256": "cefa689dfb03731bbe9aa66057b24d37be6174a76c429c89af8f66ee7c8bc698",
+    "devices": [
+      "iphone_4"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "output",
+        "seconds": null,
+        "page": 3,
+        "text": "The authors selected 100 Hz in the app. It is a test setting, independent of the chip’s internal acquisition rate.",
+        "location_pt": [
+          [
+            87.9,
+            707.31,
+            122.94,
+            720.59
+          ]
+        ]
+      },
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 6,
+        "text": "The static record covers eight hours at 25 °C. Figure 2 and Table 3 leave a unit ambiguity for the one-second intercept.",
+        "location_pt": [
+          [
+            106.25,
+            345.13,
+            161.94,
+            358.41
+          ],
+          [
+            308.86,
+            345.13,
+            394.56,
+            358.41
+          ]
+        ]
+      }
+    ],
+    "pages": 21
+  },
+  {
+    "title": "Capuano et al., Sensors, 2023",
+    "url": "https://www.mdpi.com/1424-8220/23/17/7609",
+    "sha256": "a981fad44669cab55213dc3a12bf3001896ab421798d608acd071a7d6019bd2e",
+    "devices": [
+      "iphone_xr"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "test_condition",
+        "seconds": null,
+        "page": 4,
+        "text": "The single-position test lasted four hours. Only Y appears in the published curves. The axis tables give separate fitted coefficients.",
+        "location_pt": [
+          [
+            540.61,
+            109.71,
+            561.8,
+            119.82
+          ],
+          [
+            184.08,
+            93.99,
+            291.15,
+            104.1
+          ]
+        ]
+      }
+    ],
+    "pages": 25
+  },
+  {
+    "title": "TDK ICM-40609-D, DS-000330 Rev. 1.2",
+    "url": "https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf",
+    "sha256": "5e6eaca4dcd0443b40eb681dfa16345ce3d81134d7a8fe7030a9a0ea214dacb2",
+    "devices": [
+      "icm_40609_d"
+    ],
+    "notes": [
+      {
+        "sensor": "gyro",
+        "kind": "startup",
+        "seconds": 0.03,
+        "page": 10,
+        "text": "Table 1 specifies gyro drive readiness 30 ms after enable. The density is specified at 10 Hz.",
+        "location_pt": [
+          [
+            38,
+            479,
+            566,
+            494
+          ],
+          [
+            38,
+            541,
+            566,
+            553
+          ]
+        ]
+      },
+      {
+        "sensor": "accel",
+        "kind": "startup",
+        "seconds": 0.01,
+        "page": 11,
+        "text": "Table 2 lists 10 ms from sleep until valid acceleration data. The density is specified at 10 Hz.",
+        "location_pt": [
+          [
+            38,
+            362,
+            566,
+            375
+          ],
+          [
+            38,
+            411,
+            566,
+            423
+          ]
+        ]
+      }
+    ],
+    "pages": 86
+  },
+  {
+    "title": "TDK IAM-20680HT, DS-000481 Rev. 1.0",
+    "url": "https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf",
+    "sha256": "99cc7a4856091326ad2f39d0db87a1bf4f95f98d71cea335f2edda64563712a5",
+    "devices": [
+      "iam_20680ht"
+    ],
+    "notes": [
+      {
+        "sensor": "gyro",
+        "kind": "startup",
+        "seconds": null,
+        "page": 9,
+        "text": "Table 1 gives a typical 35 ms and maximum 50 ms gyro wake time at 25 °C. Rev. 1.0 lists 0.005 °/s/√Hz at 306 Hz noise bandwidth. The Rev. 1.1 density table gives the same value.",
+        "location_pt": [
+          [
+            38,
+            362,
+            566,
+            384
+          ],
+          [
+            38,
+            407,
+            566,
+            419
+          ]
+        ]
+      },
+      {
+        "sensor": "accel",
+        "kind": "startup",
+        "seconds": 0.02,
+        "page": 10,
+        "text": "Table 2 gives a maximum accelerometer wake time of 20 ms at 25 °C. Rev. 1.0 lists 135 µg/√Hz at 235 Hz noise bandwidth in low-noise mode. The Rev. 1.1 density table gives the same value.",
+        "location_pt": [
+          [
+            38,
+            345,
+            566,
+            368
+          ],
+          [
+            38,
+            379,
+            566,
+            391
+          ]
+        ]
+      }
+    ],
+    "pages": 53
+  },
+  {
+    "title": "Trimble Part Numbers +",
+    "url": "https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf",
+    "sha256": "f6e1090f87bed24f8f5b65c4f7d51045c849c70b11ee9ec2c7b04ad7adf15cfc",
+    "devices": [
+      "cat_4336936",
+      "trimble_gs510"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "identity",
+        "seconds": null,
+        "page": 14,
+        "text": "The parts list cross-references Cat 433-6936 with GS420 and 552-6116 with GS510. It gives no timing or accuracy equivalence to GS520.",
+        "location_pt": [
+          [
+            376.75,
+            102.85,
+            423.08,
+            117.5
+          ],
+          [
+            376.75,
+            126.35,
+            445.07,
+            141.0
+          ],
+          [
+            376.75,
+            149.85,
+            419.43,
+            164.5
+          ],
+          [
+            376.75,
+            173.35,
+            429.2,
+            188.0
+          ]
+        ]
+      }
+    ],
+    "pages": 18
+  },
+  {
+    "title": "NMI 6/20A/15 Rev. 1, December 2025",
+    "url": "https://web.archive.org/web/20261225215851id_/https://www.industry.gov.au/sites/default/files/nmi/certificates-approval/2026-01/6-20a-15_r1.pdf",
+    "sha256": "c2144d00aaf74a503b7064704cbac949530e29d9ce9be4d107fe29ddf7062770",
+    "devices": [
+      "cat_5630598",
+      "cat_5967347"
+    ],
+    "notes": [
+      {
+        "sensor": "both",
+        "kind": "installation",
+        "seconds": null,
+        "page": 3,
+        "text": "The approval lists both assemblies as chassis inclination sensors. Five degrees is the loader’s weighing cutoff. Sensor accuracy and sampling remain unspecified.",
+        "location_pt": [
+          [
+            210.1,
+            685.36,
+            260.93,
+            698.74
+          ],
+          [
+            282.36,
+            685.36,
+            332.7,
+            698.74
+          ],
+          [
+            253.06,
+            726.88,
+            307.03,
+            740.26
+          ]
+        ]
+      }
+    ],
+    "pages": 17
+  }
+]

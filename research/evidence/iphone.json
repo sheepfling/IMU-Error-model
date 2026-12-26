@@ -2230,24 +2230,24 @@
       "revision": "2023 journal version",
       "pdf_url": "https://pdfs.semanticscholar.org/a3fc/9d46d68523cd665829bb90136712d1894b18.pdf",
       "source_sha256": null,
-      "archive_url": null,
-      "archive_replay_verified": false
+      "archive_url": "https://web.archive.org/web/20261225210310/https://www.mdpi.com/1424-8220/23/17/7609",
+      "archive_replay_verified": true
     },
     "lago2023": {
       "url": "https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf",
       "title": "Arthur Lago (2023), MSc dissertation",
       "revision": "2023 thesis",
-      "source_sha256": null,
-      "archive_url": null,
-      "archive_replay_verified": false
+      "source_sha256": "21af16762ba3963a5c1c207f2839d016ee1f22b8e5c48e55000cc46392eb3c1f",
+      "archive_url": "https://web.archive.org/web/20261225210259/https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf",
+      "archive_replay_verified": true
     },
     "niu2015": {
       "url": "https://doi.org/10.3390/educsci5010026",
       "title": "Niu et al. (2015), Education Sciences 5, 26",
       "revision": "2015 journal version",
       "source_sha256": null,
-      "archive_url": null,
-      "archive_replay_verified": false
+      "archive_url": "https://web.archive.org/web/20261225210252/https://www.mdpi.com/2227-7102/5/1/26",
+      "archive_replay_verified": true
     }
   }
 }

@@ -10,7 +10,7 @@ from zlib import crc32
 import numpy as np
 
 from imu_error_model import ImuConfig, catalog, load_profile_document_stream
-from examples.catalog_allan import predictions
+from examples.catalog_explorer import figure_review, figure_studies
 from examples.catalog_data import simulate
 from examples.catalog_experiments import stochastic_reference
 
@@ -38,7 +38,8 @@ def check(path: Path, channel: str | None) -> None:
         assert page.evaluate("echarts.version") == "6.0.0"
         read = "e=>echarts.getInstanceByDom(e).getOption()"
         hero = page.locator(".hero .previewChart")
-        featured_ids = ["ADIS16470", "sbg_pulse_40", "hg5700ba01"]
+        featured_ids = ["ADIS16470", "sbg_pulse_40_v2", "sbg_pulse_80"]
+        studies = figure_studies()
         selector = page.locator(".hero select")
         assert selector.input_value() == "Gyroscope"
         for sensor, axis, unit in [("Gyroscope", "Gyro X", "°/s"), ("Accelerometer", "Accel X", "m/s²")]:
@@ -46,10 +47,18 @@ def check(path: Path, channel: str | None) -> None:
             assert page.locator(".hero h3").inner_text() == sensor + " Allan deviation"
             assert f"Allan deviation ({unit})" in hero.locator("svg text").all_text_contents()
             for name, line in zip(featured_ids, hero.evaluate(read)["series"], strict=True):
-                profile = catalog[name].resolve("nominal")
-                expected, _ = predictions(profile.config, profile.sample_period_s)
-                assert "Analytical prediction" in line["name"]
-                np.testing.assert_array_equal(line["data"], np.column_stack((expected.tau, expected.values[axis])))
+                fit = studies[name]["fits"][axis.split()[0].lower()]
+                figure = fit["figure"]
+                label = "unspecified" if name == "ADIS16470" else "X"
+                expected = fit["overlays"]["Digitized figure"][label][0]
+                assert "Digitized figure" in line["name"] and line["symbol"] == "diamond"
+                trace = figure_review(catalog[name].offerings[0])[axis.split()[0].lower()]["traces"][label]
+                data = [point for point in line["data"] if point is not None]
+                assert len(line["data"])-len(data) == len(trace["gap_indices"])
+                np.testing.assert_array_equal(data, np.column_stack((trace["tau_s"],trace["deviation"])))
+                # Extra check points never enter the historical fit.
+                original = [pair for pair in data if pair[0] in figure["tau_s"]]
+                np.testing.assert_array_equal(original, np.column_stack((figure["tau_s"],expected)))
             ####
             toggle = page.locator(".previewLegend button").first
             toggle.click()
@@ -68,6 +77,60 @@ def check(path: Path, channel: str | None) -> None:
         # Start the default comparison workflow without the previous selection.
         page.reload()
         page.wait_for_selector("#query")
+        toggle = page.get_by_text("Time horizon evidence", exact=True)
+        toggle.click()
+        horizons = toggle.locator("..")
+        horizons.locator("table").wait_for()
+        assert horizons.locator("tbody tr").count() == len(catalog.offerings())
+        assert "Figure reproduction" in horizons.inner_text()
+        assert "Figure trend stress test" in horizons.inner_text()
+        assert "MEMS class stress test" in horizons.inner_text()
+        page.fill("#query", "iphone_xr")
+        with page.expect_download() as evidence:
+            horizons.get_by_text("Download horizon JSON").click()
+        ####
+        records = json.loads(evidence.value.path().read_text())
+        assert {r["profile"] for r in records} == {"nominal", "bias_walk"}
+        for row in records:
+            assert row["coverage"]["profile"] == row["profile"]
+            assert row["coverage"]["physical_run_limit_s"] is None
+            source_cells = row["usage"]["source_inputs"]["cells"]
+            assert all(c["page"] in (6, 7) for c in source_cells)
+            assert any(c["field"] == "gyro_k" for c in source_cells) == (row["profile"] == "bias_walk")
+        ####
+        assert all(r["source_record_s"] == 14400 and r["physical_run_limit_s"] is None for r in records)
+        page.fill("#query", "")
+        toggle.click()
+        matrix = page.locator(".coverageMatrix")
+        matrix.locator("summary").click()
+        matrix.locator("table").wait_for()
+        assert matrix.locator("tbody tr").count() == len(hardware)
+        assert "46 with reported stability" in matrix.inner_text()
+        for name, evidence in [
+            ("BMI088", "Trace only"),
+            ("ICM-42688-P", "Separate study"),
+            ("iPhone 4", "Provisional trace"),
+            ("HG5700BA01", "No matched trace"),
+        ]:
+            page.fill("#query", name)
+            assert evidence in matrix.inner_text(), matrix.inner_text()
+        ####
+        page.fill("#query", "")
+        matrix.get_by_text("Tail RMS (decades)", exact=True).click()
+        matrix.get_by_label("Sensor").select_option("Accelerometer")
+        assert "47 with reported stability" in matrix.inner_text()
+        page.fill("#query", "ADIS16500")
+        assert "Withheld" in matrix.inner_text()
+        matrix.get_by_label("Review").select_option("Noise")
+        assert "Derived" in matrix.inner_text()
+        with page.expect_download() as review:
+            matrix.get_by_text("Download coverage JSON").click()
+        ####
+        (entry,) = json.loads(review.value.path().read_text())
+        assert entry["accel"]["review"]["screen"] == "boundary"
+        assert entry["gyro"]["terms"]["rate_random_walk"] == "disabled · zero"
+        page.fill("#query", "")
+        matrix.locator("summary").click()
         headers = page.locator(".list thead th")
         for column in [4, 2, 3, 5]:
             header = headers.nth(column)
@@ -106,6 +169,42 @@ def check(path: Path, channel: str | None) -> None:
         chart.scroll_into_view_if_needed()
         host = chart.locator(".chartHost")
         assert page.locator('#model select').last.input_value() == "X"
+        host.wait_for()
+        assert "source rises 33% while the selected profile falls 37%" in chart.inner_text()
+        endpoint = figure_review(catalog["ADIS16470"].offerings[0])["gyro"]["traces"]["unspecified"]["tau_s"][-1]
+        assert 3590 < endpoint < 3610
+        assert max(line["data"][-1][0] for line in host.evaluate(read)["series"]) == endpoint
+        page.get_by_text("Chart options", exact=True).click()
+        page.get_by_label("Show projections beyond source figures").check()
+        page.wait_for_selector(".principal svg")
+        assert max(line["data"][-1][0] for line in host.evaluate(read)["series"]) == 86400
+        page.get_by_label("Show projections beyond source figures").uncheck()
+        page.get_by_text("Chart options", exact=True).click()
+        page.wait_for_selector(".principal svg")
+        if chart.get_by_text("Download experimental long-duration profile").count():
+            traces = host.evaluate(read)["series"]
+            assert not any("Long-duration fit" in line["name"] or "Fit simulation · 512" in line["name"] for line in traces)
+            assert "Long-duration fit hidden" in chart.inner_text()
+            chart.locator(".horizon summary").first.click()
+            times = chart.locator(".horizon table").first.locator("tbody td:nth-child(2)")
+            assert times.all_text_contents() == ["2 h", "4 h", "8 h", "12 h", "24 h"]
+            chart.get_by_text("Sensitivity to an omitted bias walk").click()
+            assert "Illustrative stress test" in chart.inner_text()
+            with page.expect_download() as projection:
+                chart.get_by_text("Download horizon results", exact=False).click()
+            ####
+            report = json.loads(projection.value.path().read_text())
+            assert report["native"]["duration_s"] == 7200
+            assert report["windows"]["gyro"][-1]["record_s"] == 16 * 86400
+            assert report["long_fit"]["scores"]["gyro"]["windows"][-1]["requested_s"] == 86400
+            with page.expect_download() as alternative:
+                chart.get_by_text("Download experimental long-duration profile").click()
+            ####
+            profile = load_profile_document_stream(StringIO(alternative.value.path().read_text()))
+            assert not profile.metadata.active
+            assert np.all(np.asarray(profile.config.gyroscope.bias_random_walk_density) > 0)
+            chart.locator(".horizon summary").first.click()
+        ####
         page.get_by_text("Chart options", exact=True).click()
         page.locator('#model select').last.select_option("All axes")
         page.wait_for_function("document.querySelector('.plot .axes') !== null")
@@ -118,6 +217,23 @@ def check(path: Path, channel: str | None) -> None:
         assert len(host.evaluate(read)["series"]) == 6
         chart.get_by_role("button", name="━ Y", exact=True).click()
         assert "0.008" in page.locator("#model tbody:visible").inner_text()
+        source_panel = page.get_by_text("Source values for this profile", exact=True)
+        source_panel.click()
+        source_table = source_panel.locator("..")
+        assert "0.008" in source_table.inner_text()
+        assert "resolve_for_horizon" in page.get_by_text("Use in Python", exact=True).locator("..").text_content()
+        first_page = source_table.locator("tbody th a").first
+        assert (first_page.get_attribute("href") or "").endswith("#page=3")
+        if "source-pdfs/" not in (first_page.get_attribute("href") or ""):
+            assert "web.archive.org/" in (first_page.get_attribute("href") or "")
+        ####
+        with page.expect_download() as source_values:
+            page.get_by_text("Download source values", exact=True).click()
+        ####
+        source_doc = json.loads(source_values.value.path().read_text())
+        assert source_doc["profile"] == "band_density" and source_doc["cells"][0]["field"] == "gyro_density"
+        assert source_doc["cells"][0]["printed"] == "0.008" and source_doc["cells"][0]["page"] == 3
+        source_panel.click()
         with page.expect_download() as download:
             page.get_by_text("Export profile JSON").click()
         ####
@@ -235,8 +351,137 @@ def check(path: Path, channel: str | None) -> None:
         page.locator("#model select").first.select_option("Band density")
         page.wait_for_url("**/band_density?model")
         assert "300 s bias" not in page.locator("#model").inner_text()
+        # The record length, published averaging times and physical run
+        # qualification are separate, including when another study extends one axis.
+        def review_at(name: str, label: str, *, use_accel: bool = False, run: bool = False) -> str:
+            page.goto(path.resolve().as_uri() + "#/device/" + name + "?model")
+            page.wait_for_selector("#model .axisNote")
+            page.wait_for_selector(".principal svg")
+            if use_accel:
+                page.get_by_label("Sensor", exact=True).select_option("Accelerometer")
+            ####
+            panel = page.locator("#model .intervalReview" if run else "#model .averagingReview")
+            if not panel.evaluate("e => e.open"):
+                panel.locator("summary").first.click()
+            ####
+            panel.get_by_role("button", name=label, exact=True).click()
+            return panel.inner_text()
+        ####
+
+        day = review_at("icm_20948", "24 h")
+        assert "Study 95% limits" in day and "Model low" in day and "2 whole windows of 24 h" in day
+        assert "ICM-20948 trend sensitivity" in day and "Close at sampled points" in day
+        day_axis = page.get_by_label("Axis", exact=True)
+        if not day_axis.is_visible():
+            page.get_by_text("Chart options", exact=True).click()
+        ####
+        day_axis.select_option("Z")
+        day_result = page.locator("#model .caseReadings").inner_text()
+        assert "Model high" in day_result and "0.2073×" in day_result
+        day_axis.select_option("X")
+        window_review = review_at("ADIS16477-2", "2 h")
+        assert "A source point falls outside the fit window" in window_review
+        assert "Figure trend stress test" in window_review
+        early_review = review_at("ADIS16477-2", "1 s")
+        assert "Short-time fit" in early_review
+        repeated = review_at("ADIS16470", "30 min")
+        assert "0 of 12 traces close" in repeated and "0 of 20" in repeated
+        assert "fails the independent comparison" in repeated
+        assert "Unassigned study traces" in review_at("ICM-42688-P", "30 min")
+        page.get_by_label("Sensor", exact=True).select_option("Accelerometer")
+        assert not page.locator("#model .averagingReview").is_visible()
+        secondary = review_at("bmi088", "12 h", use_accel=True)
+        assert "Separate study only" in secondary and "Independent comparisons" in secondary
+        page.get_by_label("Sensor", exact=True).select_option("Gyroscope")
+        assert "Independent comparisons" not in page.locator("#model .averagingReview").inner_text()
+        assert "Outside this test window" in review_at("hg1120ca50", "2 h", run=True)
+        assert "No physical run duration" in review_at("hg5700aa01", "2 h", run=True)
+        assert "Rev. 1.0 lists 0.005" in review_at("iam_20680ht", "2 h", run=True)
+        assert "Reviewed archive" in page.locator("#model .intervalReview").inner_text()
+        # Conditions and noise use two independently recovered editions.
+        density = page.locator("#model .inputCitation a").filter(has_text="Reviewed archive")
+        assert "iam-20680ht-v1.1.pdf#page=9" in (density.get_attribute("href") or "")
+        condition = page.locator("#model .intervalReview a").filter(has_text="Reviewed archive")
+        assert "Rev.1.0" in (condition.first.get_attribute("href") or "")
+        # The Livox assembly fit has its own source. Only its component proxy cites TDK.
+        review_at("livox_mid_360/m3dgr_experimental", "2 h", run=True)
+        assert "M3DGR" in (page.locator("#model .inputCitation").text_content() or "")
+        walk = page.locator("#model .intervalReview .walkTiming")
+        page.get_by_label("Sensor", exact=True).select_option("Gyroscope")
+        assert "39.865 s" in walk.inner_text() and "angle variance after 39.86 s" in walk.inner_text()
+        page.get_by_label("Sensor", exact=True).select_option("Accelerometer")
+        assert "velocity variance after 51.865 s" in walk.inner_text()
+        page.get_by_label("Sensor", exact=True).select_option("Gyroscope")
+        for name in ("icm_40609_d", "livox_mid_360/nominal"):
+            review_at(name, "2 h", run=True)
+            links = page.locator("#model .inputCitation a")
+            archive = links.filter(has_text="Reviewed archive").get_attribute("href") or ""
+            assert "ds-000330_icm-40609-d_v1.2.pdf#page=10" in archive
+            assert not walk.count()
+            if name.startswith("livox_"):
+                assert "39.865 s" in (page.locator("#model .scenario .walkTiming").text_content() or "")
+            ####
+        ####
+        sensitive = review_at("ADIS16500", "2 h", use_accel=True)
+        assert "sensitive to the reading precision" in sensitive and "one-point shift" in sensitive
+        page.get_by_label("Sensor", exact=True).select_option("Gyroscope")
+        pulse_review = review_at("sbg_pulse_80", "2 h")
+        assert "experimental fit passes" in pulse_review and "2-pixel shift" in pulse_review
+        assert "selected white noise alone exceeds" in day
+        selector = page.get_by_label("Axis", exact=True)
+        if not selector.is_visible():
+            page.get_by_text("Chart options", exact=True).click()
+        ####
+        selector.select_option("Y")
+        limitations = page.locator("#model .averagingReview").inner_text()
+        assert "plotted change is too steep" in limitations and "experimental fit passes" in limitations
+        selector.select_option("X")
+        assert "plotted change is too steep" not in page.locator("#model .averagingReview").inner_text()
+        chart.scroll_into_view_if_needed()
+        pulse = host.evaluate(read)["series"]
+        for label in ("Long-duration fit","Fit simulation · 512"):
+            fitted = next((line for line in pulse if label in line["name"]), None)
+            assert fitted, f"Missing {label}. Rebuild the horizon and research.allan.long_profiles reports before the site."
+            assert max(point[0] for point in fitted["data"] if point) >= 7200
+        ####
+        page.goto(path.resolve().as_uri() + "#/device/hg5700aa01")
+        calibration = page.locator(".gradeCalibration")
+        calibration.locator("summary").click()
+        calibration.locator(".chartHost svg").wait_for()
+        host_cal = calibration.locator(".chartHost")
+        assert [len(v["data"]) for v in host_cal.evaluate(read)["series"]] == [26, 24, 22]
+        calibration.get_by_label("Calibration figure").select_option("Accelerometer misalignment")
+        assert [v["name"] for v in host_cal.evaluate(read)["series"]] == ["Axy", "Axz"]
+        assert "arcsec" in (host_cal.get_attribute("aria-label") or "")
+        with page.expect_download() as export_calibration:
+            calibration.get_by_text("Download calibration points").click()
+        ####
+        calibration_data = json.loads(export_calibration.value.path().read_bytes())
+        assert len(calibration_data["panels"]) == 6
+        assert {r["part"] for r in calibration_data["readings"]["panels"]} == {"HG5700AA01"}
+        page.goto(path.resolve().as_uri() + "#/device/hg5700ba01")
+        page.get_by_role("heading", name="HG5700BA01", exact=True).wait_for()
+        assert page.locator(".gradeCalibration").count() == 0
+        page.goto(path.resolve().as_uri() + "#/device/hg4930ca51?model")
+        case = page.locator("#model .scenario")
+        case.locator("summary").click()
+        assert case.locator("tbody tr").count() == 9
+        assert "24 h" in case.locator("tbody tr").last.inner_text()
+        with page.expect_download() as exported:
+            case.get_by_text("Download scenario profile", exact=True).click()
+        ####
+        study = load_profile_document_stream(StringIO(exported.value.path().read_text()), fmt="json")
+        assert not study.metadata.active and study.config.gyroscope.bias_random_walk_density == 1.0139e-7
+        page.get_by_label("Overlay proxy on Allan chart").check()
+        chart.scroll_into_view_if_needed()
+        host.wait_for()
+        assert any("HG4930 family proxy" in line["name"] for line in host.evaluate(read)["series"])
         page.goto(path.resolve().as_uri() + "#/device/sbg_pulse_40_v2")
         page.wait_for_selector("#model .axisNote")
+        prior = page.locator('.refs a[href*="20250316063854"]')
+        assert "V1 hardware" in prior.inner_text()
+        assert "Feb 2022" in (prior.get_attribute("title") or "")
+        assert page.locator('.refs a[href*="20261225214045"]').count() == 1
         axis = page.get_by_label("Axis", exact=True)
         assert not axis.is_visible()
         assert "same parameters" in page.locator(".axisNote").inner_text()
@@ -246,6 +491,48 @@ def check(path: Path, channel: str | None) -> None:
         page.wait_for_selector("#model .axisNote")
         assert axis.is_visible()
         assert "angular random walk" in page.locator(".axisNote").inner_text()
+        reproduction = page.get_by_text("Longer runs · Figure reproduction", exact=True)
+        reproduction.click()
+        reproduction.locator("..").get_by_role("checkbox").check()
+        page.locator("#model .principal").get_by_text("The purple fit uses later readings", exact=False).wait_for()
+        assert "Experimental fit screen" not in page.locator("#model .principal").inner_text()
+        page.goto(path.resolve().as_uri() + "#/device/ADIS16477-2?model")
+        bounded = page.get_by_text("Longer runs · Bounded figure fit", exact=True)
+        bounded.click()
+        bounded.locator("..").get_by_role("checkbox").check()
+        chart.get_by_text("The 25 °C fit covers", exact=False).wait_for()
+        chart.scroll_into_view_if_needed()
+        fitted = next(line for line in host.evaluate(read)["series"] if "Bounded figure fit" in line["name"])
+        times = [point[0] for point in fitted["data"] if point]
+        assert min(times) == 0.1 and max(times) == 7200
+        # Same identity, two independent choices. Enabling extrapolation must
+        # never extend the bounded comparison or promote its qualification.
+        title = page.get_by_text("Extrapolation · Figure trend stress test", exact=True)
+        title.click()
+        drawer = title.locator("..")
+        trace_details = drawer.get_by_text("Figure readings and fit errors")
+        trace_details.click()
+        assert trace_details.locator("..").locator("tbody tr").count() == 6
+        with page.expect_download() as exported:
+            drawer.get_by_text("Download scenario profile", exact=True).click()
+        ####
+        study = load_profile_document_stream(StringIO(exported.value.path().read_text()), fmt="json")
+        assert "stress_only" in study.metadata.tags and not study.metadata.active
+        drawer.get_by_label("Overlay stress test and simulation").check()
+        chart.get_by_text("Stress fit · shown between", exact=False).wait_for()
+        chart.scroll_into_view_if_needed()
+        rows = host.evaluate(read)["series"]
+        stress = next(line for line in rows if "Figure trend stress test" in line["name"])
+        times = [point[0] for point in stress["data"] if point]
+        assert min(times) >= 0.1 and 7200 < max(times) < 20000
+        page.get_by_text("Chart options", exact=True).click()
+        page.get_by_label("Show projections beyond source figures").check()
+        chart.scroll_into_view_if_needed()
+        rows = host.evaluate(read)["series"]
+        for name, end in (("Bounded figure fit", 7200), ("Figure trend stress test", 86400), ("Stress simulation", 86400)):
+            series_item = next(line for line in rows if name in line["name"])
+            assert max(point[0] for point in series_item["data"] if point) == end
+        ####
         page.goto(path.resolve().as_uri() + "#/device/hg9900")
         page.wait_for_selector(".refs .explain")
         assert "0.0021 °/√h" in page.locator(".refs .explain").inner_text()
@@ -290,15 +577,37 @@ def check(path: Path, channel: str | None) -> None:
         assert research_file.value.suggested_filename == "hg5700aa01-research.json"
         page.locator(".siblings").get_by_text("HG5700BA01").click()
         page.wait_for_url("**/device/hg5700ba01")
+        review = page.locator("#model .intervalReview")
+        review.locator("summary").click()
+        review.get_by_role("button", name="24 h", exact=True).click()
+        assert "12.02×" in review.inner_text()
+        timing = review.locator(".timingStudy")
+        assert "Allan deviation at 24 h (°/s)" in timing.inner_text()
+        assert "Angle SD after 24 h (°)" in timing.inner_text()
+        assert "4.25×" in timing.inner_text() and "1.023×" in timing.inner_text()
+        assert "300 s" in timing.locator("tbody tr").first.inner_text()
+        sort_timing = timing.get_by_role("button", name="Bias timing")
+        sort_timing.click()
+        sort_timing.click()
+        assert timing.locator("tbody tr").first.inner_text().startswith("12 h test")
+        page.set_viewport_size({"width": 320, "height": 844})
+        assert timing.locator(".scroll").evaluate("el=>el.scrollWidth<=el.clientWidth")
+        page.set_viewport_size({"width": 1360, "height": 940})
+        review.get_by_role("button", name="2 h", exact=True).click()
+        assert "1.474×" in timing.inner_text() and "4.25×" not in timing.inner_text()
+        review.get_by_role("button", name="1 s", exact=True).click()
+        assert "Check startup calibration" in review.inner_text()
+        assert "Allan deviation at 1 s" in timing.inner_text()
+        review.locator("summary").click()
         page.get_by_role("heading",name="HG5700BA01",exact=True).wait_for()
         page.get_by_text("Chart options", exact=True).wait_for()
         chart.scroll_into_view_if_needed()
         page.get_by_text("Analytical prediction", exact=False).first.wait_for()
         curves = host.evaluate(read)["series"]
-        assert curves[1]["data"][-1][0] == 36000
+        assert curves[1]["data"][-1][0] == 86400
         assert curves[0]["data"][-1][0] < 1
         assert curves[2]["type"] == "scatter"
-        assert curves[2]["data"][-1][0] >= 10000
+        assert curves[2]["data"][-1][0] >= 23 * 3600
         page.get_by_text("Chart options", exact=True).click()
         page.get_by_label("Allan variance", exact=True).check()
         page.wait_for_selector('.principal[data-title="Allan variance"] svg')
@@ -376,12 +685,77 @@ def check(path: Path, channel: str | None) -> None:
         ####
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth") == 390
-        page.goto(path.resolve().as_uri() + "#/device/iphone_xr")
-        assert "Reported Allan coefficients" in page.locator("#model").inner_text()
+        page.goto(path.resolve().as_uri() + "#/perception")
+        page.get_by_role("heading", name="Integrated perception sensors").wait_for()
+        page.locator(".previewChart svg").first.wait_for()
+        assert page.evaluate("document.documentElement.scrollWidth") == 390
+        assert "Hesai QT128" in page.locator("main").inner_text()
+        page.get_by_text("Livox Avia · M3DGR", exact=True).click()
+        page.wait_for_url("**/livox_avia/m3dgr_experimental")
+        page.get_by_text("IMU component · Bosch BMI088 →", exact=True).wait_for()
+        assert "independent" in page.locator("main").inner_text().lower()
+        for device in ("livox_avia", "livox_mid_360"):
+            page.goto(path.resolve().as_uri() + "#/device/" + device)
+            page.locator("#model .principal").scroll_into_view_if_needed()
+            page.locator("#model .horizonScope").filter(has_text="M3DGR assembly fit").wait_for()
+            selector = page.locator("#model select").first
+            assert "M3DGR" in selector.input_value()
+            selector.select_option("Component proxy")
+            page.wait_for_url("**/" + device + "/nominal?model")
+            page.locator("#model .principal").scroll_into_view_if_needed()
+            page.locator("#model .horizonScope").filter(has_text="Proxy noise").wait_for()
+            assert selector.input_value() == "Component proxy"
+        ####
+        page.goto(path.resolve().as_uri() + "#/device/xsens_mti_630")
+        page.get_by_text("Xsens · three-hour stationary study", exact=True).click()
+        page.locator("details[open] .chartHost svg").nth(1).wait_for()
+        assert page.evaluate("document.documentElement.scrollWidth") == 390
+        page.goto(path.resolve().as_uri() + "#/catalog/Apple")
+        page.get_by_role("link", name="iPhone (3)", exact=True).click()
+        page.wait_for_url("**/catalog/Apple/iphone")
+        page.get_by_role("heading", name="Phone studies and profiles").wait_for()
+        assert "Apple iPhone 13 Pro · 17 records" in page.locator("main").inner_text()
+        assert "Apple iPhone 4 · 48 records" in page.locator("main").inner_text()
+        assert page.evaluate("document.documentElement.scrollWidth") == 390
+        for name, key in (("iPhone 4", "iphone_4"), ("iPhone 13 Pro", "iphone_13_pro")):
+            page.get_by_role("link", name=name + " · White noise (N)", exact=True).click()
+            page.wait_for_url("**/device/" + key)
+            page.get_by_role("heading", name="Allan coefficients", exact=True).wait_for()
+            assert page.evaluate("document.documentElement.scrollWidth") == 390
+            page.get_by_role("link", name="Browse all iPhone studies →").click()
+        ####
+        page.get_by_role("link", name="iPhone XR · White noise (N)", exact=True).click()
+        page.wait_for_url("**/device/iphone_xr")
+        assert "Allan coefficients" in page.locator("#model").inner_text()
         page.locator("#model select").first.select_option(label="Experimental bias walk (N + K)")
         page.wait_for_url("**/iphone_xr/bias_walk?model")
         assert "independent bias diffusion" in page.locator("#model").inner_text()
         assert page.evaluate("document.documentElement.scrollWidth") == 390
+        for family_id, chart_count, note in (
+            ("hg1700", 4, "quadratic temperature trend"),
+            ("hg1930", 2, "0.062 °/√h"),
+            ("hg4930", 0, "original coefficients"),
+        ):
+            page.goto(path.resolve().as_uri() + "#/catalog/Honeywell/" + family_id)
+            summary = page.get_by_text("Family research · tested grade unknown", exact=True)
+            summary.click()
+            research_panel = summary.locator("..")
+            assert note in research_panel.inner_text()
+            if chart_count:
+                research_panel.locator(".chartHost svg").nth(chart_count - 1).wait_for()
+            ####
+            assert research_panel.locator(".chartHost svg").count() == chart_count
+            assert page.evaluate("document.documentElement.scrollWidth") == 390
+            with page.expect_download() as family_file:
+                research_panel.get_by_text("Export family research").click()
+            ####
+            payload = json.loads(family_file.value.path().read_text())
+            assert payload["family"] == family_id and payload["tested_suffix"] is None
+            assert sum(len(s["figures"]) for s in payload["studies"]) == chart_count
+            if family_id == "hg4930":
+                assert payload["coefficients"][0]["n_si"] == 1.009e-5
+            ####
+        ####
         page.goto(path.resolve().as_uri() + "#/device/hg4930ca51")
         checks = page.get_by_text("Calibration evidence and sensitivity", exact=True)
         checks.click()
@@ -476,6 +850,12 @@ def check(path: Path, channel: str | None) -> None:
             });
             if(!document.querySelector('#model') || document.documentElement.scrollWidth>390 ||
                /NaN|Infinity|undefined/.test(document.querySelector('main').innerHTML))throw Error(path);
+            const inputs=document.querySelector('#model .inputCitation')?.closest('details');
+            if(inputs){
+              inputs.open=true;
+              if(document.documentElement.scrollWidth>390)throw Error('Source disclosure overflow '+path);
+              inputs.open=false;
+            }
             if(path.startsWith('/device/hg1930')){
               const ppm={a:1000,b:800,c:600}[path.split('/')[2][6]];
               if(!document.querySelector('main').textContent.includes('gyro '+ppm+' ppm'))throw Error(path);

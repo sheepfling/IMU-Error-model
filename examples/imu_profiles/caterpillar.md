@@ -38,15 +38,27 @@ reports 100 Hz output (10 ms). Internal sampling and bandwidth are unknown.
 
 The [parts list, p. 14](https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf#page=14)
 lists GS420 84420-10-625, GS510 205510-11 and GS520 95520-10-625.
+The [archived parts list](https://web.archive.org/web/20261225215917id_/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20+.pdf#page=14)
+and [GCS list, p. 4](https://web.archive.org/web/20261225215848id_/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/GCS%20Parts%204-12-25.pdf#page=4)
+document part identities. Historical CAT links use the older part-number
+route, including the [Spanish listing for 333-8538](https://web.archive.org/web/20211127090557id_/https://parts.cat.com/es/catcorp/333-8538).
 [SITECH Germany](https://shop.sitech.de/products/gyro-sensor-gs520)
 also lists 95520-10. Keep both identifiers searchable. Revision
 equivalence and the underlying MEMS supplier remain unverified.
+
+The [Options and Accessories Kit Guide, AEXQ4186-00, p. 25](https://web.archive.org/web/20260213083852id_/https://s7d2.scene7.com/is/content/Caterpillar/CM20250311-0e8c8-46c11#page=25)
+identifies kit 642-3881 and references installation document M0162933.
+The 2026-12-25 22:20:43 UTC Wayback capture of the kit listing identifies
+596-7347 as the sensor. Replay required the original campaign query.
+The clean URL returned HTTP 404, so this capture is excluded from catalog
+coverage. The 596-7347 and both 670-0535 captures from the same review
+showed bot checks instead of parts listings.
 
 The [Monnoyeur training material](https://fr.scribd.com/document/818093833/5031-Technologie-Embarquees-Des-Tracteurs-Sur-Chaines) describes GS420 precision of 0.00875 °/s
 and 0.0199 m/s². Its definition and test conditions are unclear. Leave
 quantization, noise and accuracy independent of these figures.
 
-[Australian NMI certificate 6/20A/15 revision 1](https://www.industry.gov.au/sites/default/files/nmi/certificates-approval/2026-01/6-20a-15_r1.pdf), technical schedule and
+[Australian NMI certificate 6/20A/15 revision 1](https://www.industry.gov.au/sites/default/files/nmi/certificates-approval/2026-01/6-20a-15_r1.pdf), [archived p. 3](https://web.archive.org/web/20261225215851id_/https://www.industry.gov.au/sites/default/files/nmi/certificates-approval/2026-01/6-20a-15_r1.pdf#page=3) and
 figure 5, lists 563-0598, 596-7347 and 616-4042 as alternatives for chassis
 tilt sensing in a Cat 966 weighing system. That evidence applies to the
 weighing system. It establishes neither supersession nor common electronics.

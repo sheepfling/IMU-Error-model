@@ -62,6 +62,17 @@ th,td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 thead th{padding:0}
 thead button{border:0;background:transparent;color:inherit;font:inherit;width:100%;display:flex;justify-content:space-between;text-align:left;align-items:center;gap:6px;padding:11px 12px}
 thead button::after{content:'↕';color:#607681}
+.inputCitation a:first-child{overflow-wrap:anywhere}
+.inputCitation a:not(:first-child),.parameterUnit{white-space:nowrap}
+.sourceValues th[scope=row]{width:45%;overflow-wrap:normal}
+.sourceValues th small{display:block;font-weight:400;font-size:13px}
+.sourceValues td span{display:inline-block;white-space:nowrap;margin-right:1.25em}
+.sourceValues td span:last-child{margin-right:0}
+@media(max-width:680px){
+ .sourceValues td span{display:block;margin-right:0}
+ :is(.sourceValues,.valueEvidence) thead button{overflow-wrap:normal;gap:3px;padding:10px 6px}
+ .valueEvidence tbody td{overflow-wrap:normal}
+}
 thead [aria-sort] button{color:var(--teal);background:var(--pale)}
 thead [aria-sort=ascending] button::after{content:'↑'}
 thead [aria-sort=descending] button::after{content:'↓'}
@@ -168,6 +179,18 @@ footer{padding:25px 0;margin-top:20px;border-top:1px solid var(--line);font-size
 .reader section:first-child{padding-top:24px}
 .reader .links{margin-top:16px}
 .reader .prose{margin:0}
+.horizon{margin:14px 0;padding-top:10px;border-top:1px solid var(--line)}
+.horizon summary{font-weight:600}
+.horizon td,.horizon th{white-space:nowrap;font-variant-numeric:tabular-nums}
+.horizon p{font-size:14px}
+.coverageMatrix{margin:16px 0}
+.coverageMatrix .scroll{max-height:60vh}
+.coverageMatrix th{position:sticky;top:0;white-space:nowrap;z-index:1}
+.coverageMatrix :is(th,td):first-child{position:sticky;left:0;background:white;box-shadow:1px 0 var(--line)}
+.coverageMatrix th:first-child{z-index:2}
+.coverageMatrix td{white-space:nowrap;font-size:13px;padding:9px 12px}
+.coverageMatrix .links{margin:12px 0}
+.coverageMatrix summary{font-weight:600}
 .showcase{min-width:0}
 .showcaseHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
 .showcaseHead select{font-size:13px}
@@ -294,6 +317,56 @@ dialog::backdrop{background:#172e3b65}
  .largeFigure{padding:10px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.runSupport,.scenario{font-size:14px;color:var(--muted);margin:.45rem 0}
+.scenario summary{font-weight:600;font-size:16px}
+.scenario[open]{padding-bottom:14px;border-bottom:1px solid var(--line)}
+.scenario .scenarioWarning{color:var(--amber);max-width:88ch;margin:.6rem 0}
+.scenario table{max-width:740px;margin:.5rem 0}
+.scenario .links{margin-top:.7rem}
+.scenario label:not([hidden]){display:flex;align-items:center;gap:6px;color:var(--teal);font-weight:600}
+.scenario input{width:18px;height:18px;accent-color:var(--teal)}
+.averagingReview,.intervalReview{margin:.45rem 0}
+.averagingReview .links,.intervalReview .links{margin:.65rem 0;gap:6px}
+.averagingReview summary,.intervalReview summary{font-weight:600}
+.readingSources{margin:.75rem 0}
+.caseReadings{margin:.7rem 0 1rem;font-size:14px}
+.caseReadings dl{margin:.2rem 0}
+.caseReadings dl>div{display:grid;grid-template-columns:minmax(140px,1fr) 3fr;gap:.2rem 1rem;padding:.35rem 0}
+.caseReadings dd{margin:0;font-variant-numeric:tabular-nums}
+.caseReadings dt{font-weight:550}
+.caseReadings dd small{display:block}
+@media(max-width:650px){.caseReadings dl>div{grid-template-columns:1fr}}
+.oneReading{display:grid;grid-template-columns:1fr 1.5fr 1.25fr;gap:1rem;align-items:start;padding:.75rem 0;margin:.6rem 0;border-block:1px solid var(--border,#dbe4e8);font-variant-numeric:tabular-nums}
+.oneReading dt{font-size:.875rem;color:#496176;margin:0 0 .15rem}
+.oneReading dd{margin:0;font-weight:550;overflow-wrap:anywhere}
+.oneReading dd small{font-weight:400}
+@media(max-width:650px){
+ .oneReading{grid-template-columns:1fr;gap:.55rem}
+ .oneReading>div{display:flex;gap:10px;justify-content:space-between}
+ .oneReading dt{flex:0 0 42%}
+ .oneReading dd{text-align:right;font-size:.91rem}
+ .averagingReview .links,.intervalReview .links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .averagingReview .links button,.intervalReview .links button{padding:.4em .15em;white-space:nowrap}
+}
+.readingSources small{margin:.25rem 0}
+.timingStudy{margin:1rem 0}
+.timingStudy table{min-width:455px;font-variant-numeric:tabular-nums}
+.timingStudy .scroll{margin:.5rem 0}
+.timingStudy strong{display:block;margin-bottom:.3rem}
+.timingStudy .factor{color:var(--muted)}
+.timingStudy .reading{display:block}
+@media(max-width:580px){
+ .timingStudy table{min-width:0;table-layout:fixed;font-size:13px;line-height:1.4}
+ .timingStudy th:first-child{width:29%}
+ .timingStudy :is(td,th){white-space:normal;overflow-wrap:anywhere}
+ .timingStudy td,.timingStudy thead button{padding:8px 3px}
+ .timingStudy thead button{display:block}
+ .timingStudy thead button::after{margin-left:3px}
+ .timingStudy .factor{display:block}
+ .timingStudy .reading+.reading{margin-top:.35rem}
+}
+.averagingReview button[aria-pressed=true],
+.intervalReview button[aria-pressed=true]{background:#00695c;color:white;text-decoration:underline}
 </style>
 <header><div class="wrap"><a class="brand" href="#/catalog">
 <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#00695c" stroke-width="2"><path d="M16 2 29 9v14l-13 7L3 23V9zM3 9l13 7 13-7M16 16v14"/><path d="M9 6l14 7v7" opacity=".55"/></svg>
@@ -310,7 +383,7 @@ IMU Error Model Catalog</a>
 async function start(){
 const bytes=Uint8Array.from(atob('/*DATA*/'),c=>c.charCodeAt(0));
 const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-const {featured,phones,biasStudies,thermalStudies,traces,ffiRuns,calibrations,research,studies,devices,assemblies,gs520,local,editions,alternatePages,datasetDir,familyWalk}=await new Response(stream).json();
+const {coverage,featured,phones,lidar,biasStudies,thermalStudies,traces,ffiRuns,familyStudies,familyCoefficients,gradeCalibration,calibrations,research,studies,devices,assemblies,gs520,local,editions,sourceCaptures,alternatePages,supportingArchives,datasetDir,familyWalk}=await new Response(stream).json();
 const el=id=>document.getElementById(id);
 const records=new Map(devices.map(d=>[d.identity.name,d]));
 const record=r=>records.get(r.identity.name);
@@ -342,23 +415,56 @@ function localPdf(c){
  const hash=c.inspection?.sha256;
  return location.protocol==='file:'&&local.includes(hash)?'source-pdfs/'+hash+'.pdf':null;
 }
+function reviewedSource(url,digest){
+ if(!digest)return null;
+ if(sourceCaptures[digest])return {url:sourceCaptures[digest],label:'Reviewed archive'};
+ const edition=editions[url.split('#')[0]];
+ if(edition?.sha256===digest&&edition.matching_capture){
+  return {url:edition.matching_capture.split('#')[0],label:'Archive with matching pages'};
+ }
+ return null;
+}
+function captureDate(url){
+ const stamp=url.split('/')[4];
+ return stamp.slice(0,4)+'-'+stamp.slice(4,6)+'-'+stamp.slice(6,8);
+}
 function editionLinks(bar,c){
  const url=c.source.url.split('#')[0],pdf=editions[url];
+ const supporting=supportingArchives[url];
+ if(supporting)link(bar,supporting.url,'Supporting evidence · '+supporting.label+' ↗').title=supporting.note;
+ if(pdf?.historical_capture){
+  const prior=pdf.historical_warning||'Historical PDF';
+  link(bar,pdf.historical_capture,prior+' · '+captureDate(pdf.historical_capture)+' ↗').title=pdf.historical_edition;
+  link(bar,pdf.matching_capture,'Byte-matched backup · '+captureDate(pdf.matching_capture)+' ↗').title=pdf.match;
+ }
  const alternate=alternatePages[url];
- if(alternate)link(bar,alternate,'Alternate page capture · '+alternate.split('/')[4].slice(0,4)+' ↗');
- if(!pdf)return;
+ if(alternate){
+  const label=alternate.includes('/parts.cat.com/')?
+   (alternate.includes('/es/')?'Historical CAT listing (Spanish)':'Historical CAT listing'):'Alternate URL capture';
+  link(bar,alternate,label+' · '+alternate.split('/')[4].slice(0,4)+' ↗');
+ }
+ if(!pdf||pdf.matching_capture===c.capture)return;
  if(location.protocol==='file:'&&local.includes(pdf.sha256)){
   const fragment=new URL(c.source.url).hash;
   link(bar,'source-pdfs/'+pdf.sha256+'.pdf'+fragment,'Local PDF · '+pdf.edition+' ↗');
  }
- if(pdf.matching_capture)link(bar,pdf.matching_capture,'Matching archive · '+pdf.edition+' ↗').title=pdf.match;
+ if(pdf.matching_capture&&!pdf.historical_capture)link(bar,pdf.matching_capture,'Matching archive · '+pdf.edition+' ↗').title=pdf.match;
 }
 function historical(bar,c){
  if(!c?.capture)return;
+ const pdf=editions[c.source.url.split('#')[0]];
+ for(const url of c.source.archive_urls){
+  if(url===pdf?.historical_capture||url===pdf?.matching_capture)continue;
+  if(url!==c.capture&&/^https:\/\/web\.archive\.org\/web\/\d{14}(?:id_)?\//.test(url)&&url.endsWith('/'+c.source.url)){
+   link(bar,url,'Other capture · '+captureDate(url)+' ↗');
+  }
+ }
  const label=c.timestamp.slice(0,10);
- const hash=c.inspection?.sha256;
  if(localPdf(c))link(bar,localPdf(c),'Local PDF · '+label+' ↗');
- link(bar,c.capture,(hash?'Archived PDF':'Archived page')+' · '+label+' ↗').title=c.timestamp;
+ if(pdf?.historical_capture)return;
+ const kind=c.inspection?.format;
+ const title=kind==='markdown'?'Archived Markdown':kind==='pdf'?'Archived PDF':'Archived page';
+ link(bar,c.capture,title+' · '+label+' ↗').title=c.timestamp;
 }
 function download(obj,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));

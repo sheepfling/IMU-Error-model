@@ -45,7 +45,11 @@ The three device identities remain distinct.
 | [GS510](https://parts.cat.com/en/catcorp/product/552-6116) | Cat 552-6116 identifies the sensor. No independent inertial performance data established here. | All numerical values are GS520 proxies. Disable clipping. |
 | [EC520](https://www.sitech-japan.com/stj/file/solutions/Spec_Sheet-EC520.pdf) | EC520 sheet p. 1 confirms an integrated six-axis IMU. SITECH describes GS520 integration. | Assume GS520 parameters and disable clipping. Controller timing, filtering and revision equivalence remain unverified. |
 
-Cat identifies 554-8938 as EC520-W. The generic EC520 estimate remains
+The [archived SITECH Germany listing](https://web.archive.org/web/20261225215938id_/https://shop.sitech.de/products/gyro-sensor-gs520)
+reports 100 Hz output for GS520 part 95520-10. It does not establish the internal sample rate.
+
+The [Cat declaration](https://web.archive.org/web/20261225215935id_/https://s7d2.scene7.com/is/content/Caterpillar/CM20210611-94f33-bd548)
+lists 470-0175, 520-2824 and 554-8938 for EC520-W. The generic EC520 estimate remains
 a proxy for this variant. See the [Cat listing](https://parts.cat.com/en/catcorp/product/554-8938). Verify serial-specific
 Cat 320 applicability, installation position and firmware before assigning
 a machine configuration. No MEMS part has been identified. Treat heating

@@ -86,7 +86,7 @@ def rms(ratio):
 def reference(axis, tau):
     result = density_covariance(axis).diagonal()[:, None] / tau
     for time, std in zip(*flicker_component_parameters(axis), strict=True):
-        result += ou_variance(tau, time, std)
+        result += ou_variance(tau, time, std[:, None] if np.ndim(std) else std)
     ####
     if np.any(axis.bias_random_walk_density):
         result += np.broadcast_to(axis.bias_random_walk_density, (3,))[:, None] ** 2 * tau / 3
@@ -101,13 +101,20 @@ def reference(axis, tau):
 ####
 
 
-def fit(axis: AxisConfig, f: Figure | PulseFigure):
+def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None, span: float = 1.0):
+    """Use alternating samples by default or hold out a contiguous tail for sensitivity checks."""
     tau = np.array(f.tau_s)
     # No claim of axis-specific behavior for unlabeled ADIS16470 traces.
     y = np.array([f.values.get(a, f.values.get("unspecified")) for a in "XYZ"]) * UNITS[f.unit]
     q = density_covariance(axis).diagonal()
     white = q[:, None] / tau
-    train = np.arange(len(tau)) % 2 == 0
+    train = np.arange(len(tau)) % 2 == 0 if prefix is None else np.arange(len(tau)) < prefix
+    # Keep the same time grid across splits. No held-out amplitudes enter the fit.
+    lower = max(1.0, min(tau))
+    upper = max(tau) / 2
+    times = np.geomspace(lower, upper, 25)
+    if span > 1:
+        times = np.concatenate((times, np.geomspace(upper, upper * span, 25)[1:]))
     valid = ~train
     # Preserve published walk. Compare single additional stationary components.
     # Broad band is a fixed hypothesis, not an estimate of sensor bandwidth.
@@ -119,7 +126,7 @@ def fit(axis: AxisConfig, f: Figure | PulseFigure):
     )
     flicker = sum(ou_variance(tau, t, s) for t, s in zip(*flicker_component_parameters(bank), strict=True))
     best = None
-    for time in [None, *np.geomspace(max(1.0, min(tau)), max(tau) / 2, 25)]:
+    for time in [None, *times]:
         shape = flicker if time is None else ou_variance(tau, time, 1.0)
         levels = np.geomspace(y[:, train].min() / 10, 10 * np.median(y[:, train][:, -3:]), 201)
         trials = white + levels[:, None, None] ** 2 * shape
@@ -134,7 +141,7 @@ def fit(axis: AxisConfig, f: Figure | PulseFigure):
     base = rms(np.sqrt(reference(axis, tau))[:, valid] / y[:, valid])
     noise = rms(np.sqrt(white[:, valid]) / y[:, valid])
     # Screen on held-out points. Reject large residuals or marginal improvements.
-    boundary = time in (max(1.0, min(tau)), max(tau) / 2)
+    boundary = time in (lower, upper * span)
     accept = not boundary and score < 0.15 and score < 0.8 * min(noise, base)
     fitted = AxisConfig(
         white_noise_density=axis.white_noise_density,

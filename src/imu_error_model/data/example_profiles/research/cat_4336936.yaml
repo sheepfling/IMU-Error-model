@@ -20,10 +20,12 @@ metadata:
       date: "2026-12-24"
       role: part_listing
       archive_urls:
+        - "https://web.archive.org/web/20220525131702id_/https://parts.cat.com/en/catcorp/433-6936"
         - "https://web.archive.org/web/*/https://parts.cat.com/en/catcorp/product/433-6936"
     - url: "https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/GCS%20Parts%204-12-25.pdf#page=4"
       date: "2026-12-24"
       archive_urls:
+        - "https://web.archive.org/web/20261225215848id_/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/GCS%20Parts%204-12-25.pdf#page=4"
         - "https://web.archive.org/web/*/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/GCS%20Parts%204-12-25.pdf"
     - url: "https://fr.scribd.com/document/818093833/5031-Technologie-Embarquees-Des-Tracteurs-Sur-Chaines"
       date: "2026-12-24"

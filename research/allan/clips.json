@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-25",
+  "reviewed": "2026-12-26",
   "coordinates": "Top-left origin, x right, y down. [left, top, right, bottom]. PDF points at 72/in or native pixels with exclusive right and bottom. Frames in source coordinates.",
   "sources": {
     "5d1cafad56b186305185e3bc20eb468bed030721ae56dd9a9d55efaa3b683e94": {
@@ -8,7 +8,8 @@
       "format": "png",
       "guides": [
         "https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual/performance-specifications"
-      ]
+      ],
+      "archive": "https://web.archive.org/web/20261225213916id_/https://support.sbg-systems.com/download/attachments/160303331/pulse_20_av_acc.png?version=1&modificationDate=1797437389425&api=v2"
     },
     "ba99529bfc5eaa13af62727bf9f5868432ca1201c56422c904316e6854e2f9ea": {
       "url": "https://support.sbg-systems.com/download/attachments/160303331/pulse_20_av_gyr.png?version=1&modificationDate=1797437410846&api=v2",
@@ -16,7 +17,8 @@
       "format": "png",
       "guides": [
         "https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual/performance-specifications"
-      ]
+      ],
+      "archive": "https://web.archive.org/web/20261225213916id_/https://support.sbg-systems.com/download/attachments/160303331/pulse_20_av_gyr.png?version=1&modificationDate=1797437410846&api=v2"
     },
     "5166e8187b30e005f7cf89e030465c4e942dbda44fc1b22c9944646fcc3bf902": {
       "url": "https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_acc.png?version=1&modificationDate=1797436862075&api=v2",
@@ -24,7 +26,8 @@
       "format": "png",
       "guides": [
         "https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications"
-      ]
+      ],
+      "archive": "https://web.archive.org/web/20261225213953id_/https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_acc.png?version=1&modificationDate=1797436862075&api=v2"
     },
     "34a01a0c2f8d6abb93323ceb4ac667f8665e87e5938f85282f51203e6ff45197": {
       "url": "https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_gyr.png?version=2&modificationDate=1797437043532&api=v2",
@@ -32,7 +35,8 @@
       "format": "png",
       "guides": [
         "https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications"
-      ]
+      ],
+      "archive": "https://web.archive.org/web/20261225213953id_/https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_gyr.png?version=2&modificationDate=1797437043532&api=v2"
     },
     "19648cec6614a5be0cdcf0b0e009e4c0b61df805f12fab3d5280fdd384547a12": {
       "url": "https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_acc.png?version=1&modificationDate=1797437527048&api=v2",
@@ -41,7 +45,8 @@
       "guides": [
         "https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications",
         "https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual/performance-specifications"
-      ]
+      ],
+      "archive": "https://web.archive.org/web/20261225214024id_/https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_acc.png?version=1&modificationDate=1797437527048&api=v2"
     },
     "2ab93177beee08e52948476a371f084db8da4f2f722bb6de6c5660c42e9785ec": {
       "url": "https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_gyr.png?version=1&modificationDate=1797437552542&api=v2",
@@ -50,7 +55,8 @@
       "guides": [
         "https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications",
         "https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual/performance-specifications"
-      ]
+      ],
+      "archive": "https://web.archive.org/web/20261225214024id_/https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_gyr.png?version=1&modificationDate=1797437552542&api=v2"
     },
     "6e35b307b944bfe1e3329589a1e902a726dc798e6b1e998f23fc2235a7f1fa38": {
       "edition": "Pulse-40 v1.0 Feb 2022",
@@ -167,6 +173,18 @@
       "edition": "ADIS16575/76/77 Rev 0",
       "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
       "archive": "https://web.archive.org/web/20250322004700/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
+      "format": "pdf"
+    },
+    "f3b9053bc8a10e108d87e17d571392e8d9d6042e7071165fe42c301b4e9826ec": {
+      "url": "https://ir-api.ua.edu/api/core/bitstreams/c4f3c18f-6263-4b0d-a102-6ecc0599aabf/content",
+      "archive": "https://web.archive.org/web/20261018023940id_/https://ir-api.ua.edu/api/core/bitstreams/c4f3c18f-6263-4b0d-a102-6ecc0599aabf/content",
+      "edition": "Luong (2025), HG4930, unspecified grade",
+      "format": "pdf"
+    },
+    "27f483571786d449592104437790f63bc6ee8f201fb419e6c20503126127b4d3": {
+      "url": "https://www.xsens.com/hubfs/Downloads/Leaflets/MTi%20600-series%20Datasheet.pdf",
+      "archive": "https://web.archive.org/web/20261205210014id_/https://www.xsens.com/hubfs/Downloads/Leaflets/MTi%20600-series%20Datasheet.pdf",
+      "edition": "Xsens MTi 600-series Datasheet, MT1603P Rev. 2020.B",
       "format": "pdf"
     }
   },
@@ -1816,6 +1834,66 @@
         0,
         3
       ]
+    },
+    {
+      "file": "hg4930-luong-figure_6_16a.png",
+      "kind": "family_study",
+      "source": "f3b9053bc8a10e108d87e17d571392e8d9d6042e7071165fe42c301b4e9826ec",
+      "devices": [
+        "HG4930 (grade unspecified)"
+      ],
+      "page": 187,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        72,
+        82,
+        494,
+        364
+      ],
+      "note": "Figure 6.16(a). The caption says Allan variance but the axes say deviation. The averaging time unit is unresolved. Excluded from fitting."
+    },
+    {
+      "file": "hg4930-luong-table_6_3.png",
+      "kind": "family_study",
+      "source": "f3b9053bc8a10e108d87e17d571392e8d9d6042e7071165fe42c301b4e9826ec",
+      "devices": [
+        "HG4930 (grade unspecified)"
+      ],
+      "page": 188,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        151,
+        65,
+        455,
+        202
+      ],
+      "note": "Table 6.3. Only the right-hand column refers to HG4930. These coefficients precede estimator tuning."
+    },
+    {
+      "file": "xsens-mti-600-tables-6-7.png",
+      "kind": "specification_table",
+      "source": "27f483571786d449592104437790f63bc6ee8f201fb419e6c20503126127b4d3",
+      "devices": [
+        "xsens_mti_630"
+      ],
+      "page": 13,
+      "page_size_pt": [
+        595.4400024414062,
+        841.6799926757812
+      ],
+      "crop_pt": [
+        68,
+        124,
+        505,
+        417
+      ],
+      "note": "Tables 6 and 7 agree with the February 2025 MTi-630 leaflet on noise density, in-run stability and bandwidth. Footnote 4 allows component changes. The IILABS Allan plots have separate sources."
     }
   ]
 }

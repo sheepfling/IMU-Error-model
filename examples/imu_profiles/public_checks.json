@@ -1,4 +1,60 @@
 {
+  "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/02/Livox_Mid-360_User_Manual_EN.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://www.sachtleben-technology.com/assets/downloads/livox-avia-user-manual.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://www.livoxtech.com/3296f540ecf5458a8829e01cf429798e/assets/horizon/Livox%20Horizon%20user%20manual%20v1.0.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://realsenseai.com/wp-content/uploads/2025/06/Intel_RealSense_LiDAR_L515_Datasheet_Rev003.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://data.ouster.io/downloads/datasheets/datasheet-revc-v2p2-os1.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://data.ouster.io/downloads/datasheets/datasheet-revd-v2p2-os1.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os0.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os1.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://www.xsens.com/hubfs/MTi%20product%20leaflet_07022025_MTi-630.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi085-ds001.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://product.tdk.com.cn/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Indexed tables only. Original bytes unavailable."
+  },
+  "https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Indexed tables only. Original bytes unavailable."
+  },
   "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf": {
     "checked_on": "2026-12-24",
     "result": "HTTP 404"

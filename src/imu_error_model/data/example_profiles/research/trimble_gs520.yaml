@@ -28,6 +28,7 @@ metadata:
     - url: "https://parts.cat.com/en/catcorp/product/470-4959"
       date: "2026-12-24"
       archive_urls:
+        - "https://web.archive.org/web/20220517180307id_/https://parts.cat.com/en/catcorp/470-4959"
         - "https://web.archive.org/web/*/https://parts.cat.com/en/catcorp/product/470-4959"
 
 accelerometer:

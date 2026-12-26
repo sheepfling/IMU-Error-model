@@ -9,10 +9,11 @@ The profiles are shipped inside the wheel under
 `imu_error_model.data.example_profiles`, so installed users can access the same
 versioned resources without assuming a repository checkout or filesystem layout.
 
-Every numeric value is a notional and approximate estimate derived from
-datasheets or other published sources; none is authoritative. The `baseline`
-tag identifies a project simulation baseline; it does not indicate a vendor
-baseline or validated hardware configuration.
+The [review by time scale](scale-review.md) separates published specifications,
+converted inputs, study fits, estimates and borrowed values. A `baseline`
+tag identifies a project simulation setting. The source may describe a
+different bandwidth, temperature, grade or calibration. No built-in profile
+has a verified duration for accumulated hardware error.
 
 ## Convert a datasheet estimate
 
@@ -140,9 +141,9 @@ The noiseless profile is kept in the separate `baselines` category and is not
 included in the hardware-estimate listing.
 
 Included examples cover Honeywell HG1700/HG5700/HG9900 variants, ADIS16470,
-ICM-42688-P, SBG Pulse-40, the iPhone XR study, the legacy iPhone-like
-benchmark and a human vestibular approximation. The last three are
-reference models for comparison.
+ICM-42688-P, SBG Pulse-40, and the Apple iPhone family. Its [five profiles](../../docs/catalog.md#apple-iphone-family)
+model experimental output from the iPhone 4, XR and 13 Pro. The human vestibular
+approximation remains a separate comparison reference.
 
 Before using an estimate, verify its units, parameter interpretation, source
 revision, and whether each value is measured data or a modeling assumption.

@@ -197,8 +197,9 @@ def run(key: tuple[str, str]) -> Run:
 
 def basis(name: str, profile: str) -> str:
     """Describe what a passing run can establish about the source row."""
-    if name == "iphone_xr":
-        return catalog[name].estimates[profile].description
+    device = catalog[name]
+    if device.identity.family == "iphone" or "lidar_research" in device.resolve().metadata.tags:
+        return device.estimates[profile].description
     ####
     if profile == "random_walk" or (name == "ICM-42688-P" and profile == "band_density"):
         return catalog[name].estimates[profile].description
@@ -242,7 +243,7 @@ def basis(name: str, profile: str) -> str:
     if name.startswith(("trimble_", "cat_")):
         return "GS520 proxy. No verified device-specific noise."
     ####
-    if name in {"ideal", "human", "iphone_like"}:
+    if name in {"ideal", "human"}:
         return "Nonhardware reference"
     ####
     raise ValueError(f"Review new model {name}")
@@ -299,6 +300,8 @@ def summary(results: list[Run], path: Path) -> None:
                 ####
             elif name.startswith("ADIS"):
                 condition = "10–40 Hz sensitivity" if profile == "band_density" else "Typical 1σ"
+            elif name in {"iphone_4", "iphone_13_pro"}:
+                condition = "Eight-hour static phone study"
             elif name == "iphone_xr":
                 condition = "Four-hour static phone study"
             elif name.startswith("sbg_"):
@@ -318,14 +321,16 @@ def summary(results: list[Run], path: Path) -> None:
             elif name == "hg9900":
                 condition = "300 Hz configuration, product-page walks"
             ####
-            public = source or next(iter(device.documentation), None)
+            study = device.identity.family == "iphone" or profile == "m3dgr_experimental"
+            documents = device.sources(profile) if study else device.documentation
+            public = source or next(iter(documents), None)
             if name.startswith("hg1700") and profile == "random_walk":
                 public = next(s for s in device.documentation if s.snapshot_url)
             ####
             if name == "hg1700ag58" and profile == "nominal":
                 public = next(s for s in device.documentation if str(s.url).endswith("/HG1700-SPAN58.pdf"))
             ####
-            archived = next((s.snapshot_url for s in device.documentation if s.snapshot_url), None)
+            archived = next((s.snapshot_url for s in documents if s.snapshot_url), None)
             bias = result.bias
             writer.writerow(
                 [

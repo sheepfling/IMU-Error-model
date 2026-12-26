@@ -1,17 +1,46 @@
 # Catalog numerical qualification
 
+The [current review by time scale](scale-review.md)
+covers 159 physical-device profiles and two controls. It separates
+coefficient checks, finite simulations, measured curves and elapsed
+runs. See [how to check a requested time](../../docs/catalog.md#check-evidence-for-a-requested-time).
+
+In the current run, all 161 profiles passed the simulator check. The largest
+relative discrepancy was 5.51% across the tested Allan clusters. Each run
+used 16,384 stationary samples. The startup check used 2,048 resets where
+applicable. These checks assess numerical reproduction of the selected
+parameters. They leave hardware performance at elapsed durations unverified.
+
+## Earlier regression runs
+
 Reviewed 2026-12-24 with the isolated walk and XYZ density studies. One run covered each
 of 67 devices and all 139 advertised configurations. The 64 hardware
-entries include engineering proxies. Ideal, human and iPhone-like are
-reference cases. All simulator checks passed. Physical calibration remains
+entries included engineering proxies. That run also included the ideal and
+human references and the since-retired phone proxy. All simulator checks passed. Physical calibration remains
 open for every device.
 
-On 2026-12-25, two additional iPhone XR runs used 16,384 samples each
-at 100 Hz. Across six axes and clusters of 1, 4 and 16 samples, maximum
-relative errors against predicted Allan deviation were 3.15% for white
-noise and 2.07% with bias walk enabled. These short intervals test the
-simulator. They cannot validate long-term phone drift. The original
-review totals below exclude these two runs.
+On 2026-12-25, all five Apple iPhone profiles passed the same 12% tolerance
+with 16,384 stationary samples each at 100 Hz. The table gives maximum
+relative errors against predicted Allan deviation across six axes and
+clusters of 1, 4 and 16 samples. The original totals below exclude these runs.
+
+| Device | White baseline | White plus bias walk |
+| --- | ---: | ---: |
+| iPhone 4 | 3.35% | Unavailable |
+| iPhone XR | 3.14% | 2.07% |
+| iPhone 13 Pro | 2.21% | 3.05% |
+
+These checks cover simulator behavior through 0.16 s. They cannot establish
+long-term phone drift or settle the [source units](../../research/evidence/README.md#phone-studies).
+
+## Phone study sources
+
+- XR uses [Capuano et al., Tables 4–5](https://www.mdpi.com/1424-8220/23/17/7609) ([Wayback replay](https://web.archive.org/web/20261225210310/https://www.mdpi.com/1424-8220/23/17/7609)).
+- iPhone 4 uses [Niu et al.](https://www.mdpi.com/2227-7102/5/1/26) ([Wayback replay](https://web.archive.org/web/20261225210252/https://www.mdpi.com/2227-7102/5/1/26)),
+  [Figure 2 and Table 3](https://mdpi-res.com/d_attachment/education/education-05-00026/article_deploy/education-05-00026.pdf).
+
+- iPhone 13 Pro uses [Lago, Tables 5.2 and B.1](https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf) ([Wayback replay](https://web.archive.org/web/20261225210259/https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf))
+  with the [Kalibr noise convention](https://github.com/ethz-asl/kalibr/wiki/IMU-Noise-Model).
 
 ## Reproduce the review
 
@@ -181,7 +210,7 @@ split. The tests check the combined budget and both contributions.
   not establish sensor equivalence. No stochastic row is measured.
 
 - Ideal checks zero error. Human maps perceptual thresholds to illustrative
-  noise. The phone proxy uses the iPhone XR axis means from
+  noise. The retired phone fixture used the iPhone XR axis means from
   Capuano et al., Sensors 23(17), 7609, tables 4–7, and assumed 120 s
   drift. The gyro bias row was measured at 10 °/s.
   A mean bias does not determine power-cycle variance.

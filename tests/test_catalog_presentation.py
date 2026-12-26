@@ -6,12 +6,20 @@ from shutil import copytree
 
 import pytest
 
-from examples.catalog_explorer import citations, device_records, entries, registers, research_links
+from examples.catalog_explorer import citations, device_records, entries, family_photos, registers, research_links
 from imu_error_model import Catalog, catalog
 from imu_error_model.plugins import load_package
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_unverified_brochure_never_supplies_a_photo(tmp_path: Path) -> None:
+    assert family_photos(tmp_path) == {}
+    digest = "a3b0ca56b2d7ddef148dcb793a933f8f6609b9ea1e12b42e01425b663b0fcf84"
+    (tmp_path / f"{digest}.pdf").write_bytes(b"unverified")
+    assert family_photos(tmp_path) == {}
+####
 
 
 def test_reviewed_variants_and_sources() -> None:

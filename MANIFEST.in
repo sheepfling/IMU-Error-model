@@ -18,7 +18,6 @@ include examples/catalog_charts.js
 include examples/catalog_coverage.js
 include examples/catalog_inspector.js
 include examples/catalog_guide.js
-include examples/hg5700.jpg
 recursive-include examples/vendor echarts.min.js LICENSE NOTICE
 include research/README.md
 include research/manifest.json

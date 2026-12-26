@@ -720,6 +720,28 @@ def research_notes() -> dict:
 ####
 
 
+def family_photos(directory: Path) -> dict[str, str]:
+    """Map reviewed brochure editions to base64 JPEGs from the optional local cache."""
+    edition = "N61-2474-000-001 Jun 2021"
+    digest = next(record["sha256"] for record in supplemental("pdf_editions").values() if record["edition"] == edition)
+    path = directory / f"{digest}.pdf"
+    if not path.is_file():
+        return {}
+    ####
+    pdf = path.read_bytes()
+    if hashlib.sha256(pdf).hexdigest() != digest:
+        return {}
+    ####
+    # Honeywell HG5700, p. 1, object 347. The original DCT stream is already a
+    # JPEG. Offsets apply only to this byte-identical edition of the brochure.
+    image = pdf[96832:180951]
+    if hashlib.sha256(image).hexdigest() != "180be2bc4a5d80f480d16a1970b0c61651de3e1026cd642834b54efccd9cc6eb":
+        raise ValueError("Unexpected HG5700 photograph in verified brochure")
+    ####
+    return {edition: base64.b64encode(image).decode("ascii")}
+####
+
+
 def local_pdfs(directory: Path) -> list[str]:
     checks, _ = registers()
     verified = []
@@ -932,7 +954,7 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
     charts += "\n" + Path(__file__).with_name("catalog_coverage.js").read_text(encoding="utf-8")
     inspector = Path(__file__).with_name("catalog_inspector.js").read_text(encoding="utf-8")
     companion = Path(__file__).with_name("catalog_guide.js").read_text(encoding="utf-8")
-    photo = base64.b64encode(Path(__file__).with_name("hg5700.jpg").read_bytes()).decode("ascii")
+    photo = json.dumps(family_photos(Path("artifacts/source-pdfs")))
     demos = {key: [item.model_dump() for item in items] for key, items in experiments().items()}
     demos["accumulation"] = [accumulation_example().model_dump()]
     packed_demos = compress(json.dumps(demos, allow_nan=False, separators=(",", ":")).encode())

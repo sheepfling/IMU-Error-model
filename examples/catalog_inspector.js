@@ -1347,11 +1347,17 @@ function devicePage(box,r){
   anchor(bar,'Compare variants →',familyUrl(r));
  }
  const actions=node(about,'div','','links visuals');
- if(assets(r).photo_edition){
-  const photo=node(grid,'figure','','photo');
-  const img=node(photo,'img','');img.src='data:image/jpeg;base64,/*PHOTO*/';img.alt=maker(r)+' '+familyName(r)+' family IMU';
-  const c=r.citations.find(c=>c.inspection?.edition===assets(r).photo_edition);
-  if(c)link(node(photo,'figcaption',''),localPdf(c)||c.capture,'© '+maker(r)+' · Family photo, p. 1 ↗');
+ const edition=assets(r).photo_edition,brochure=edition&&r.citations.find(c=>c.inspection?.edition===edition);
+ if(brochure){
+  const jpeg=(/*PHOTO*/)[edition];
+  let caption=actions;
+  if(jpeg){
+   const photo=node(grid,'figure','','photo');
+   const img=node(photo,'img','');img.src='data:image/jpeg;base64,'+jpeg;img.alt=maker(r)+' '+familyName(r)+' family IMU';
+   caption=node(photo,'figcaption','');
+  }
+  const url=localPdf(brochure)||brochure.capture||brochure.source.url;
+  link(caption,url.split('#')[0]+'#page=1','© '+maker(r)+' · Family photo, p. 1 ↗');
  }else visualReferences(actions,base);
  compareLink(actions,r,'Compare →');
  const specs=node(grid,'div','','stats specs'),values=fields(r);

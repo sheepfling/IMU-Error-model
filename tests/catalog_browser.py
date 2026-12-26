@@ -681,8 +681,11 @@ def check(path: Path, channel: str | None) -> None:
         assert page.locator("#finder").evaluate("a=>a===document.activeElement")
         page.locator("#finder").fill("68905700-AA01")
         page.locator("#finder").press("Enter")
-        page.wait_for_selector(".photo img")
-        assert page.locator(".photo img").evaluate("e=>e.naturalWidth") == 726
+        photo = page.get_by_role("link", name="© Honeywell · Family photo, p. 1 ↗")
+        assert (photo.get_attribute("href") or "").endswith(".pdf#page=1")
+        if page.locator(".photo").count():
+            page.wait_for_function("document.querySelector('.photo img')?.naturalWidth === 726")
+        ####
         page.get_by_text("Supplementary research · 18 records", exact=True).click()
         with page.expect_download() as research_file:
             page.get_by_text("Export research evidence", exact=True).click()

@@ -20,6 +20,8 @@ artifacts/
 # Research originals are identified by URL and digest. See research/README.md.
 *.[pP][dD][fF]
 *.[pP][nN][gG]
+*.[jJ][pP][gG]
+*.[jJ][pP][eE][gG]
 research/**/*.[zZ][iI][pP]
 lidar_imu_provenance_pdfs*.zip
 research/sources/

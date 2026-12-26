@@ -1295,9 +1295,10 @@ results. Expand **Figure data and controls** to download the selected
 example, including its settings, units and paper section.
 
 The HG5700 family photograph comes from Honeywell brochure
-N61-2474-000-001 (June 2021), page 1. The catalog embeds the original
-JPEG with a link to the source. The illustration represents the family
-and does not identify an ordering suffix.
+N61-2474-000-001 (June 2021), page 1. The catalog links to that page.
+If the verified brochure is in `artifacts/source-pdfs/` at build time,
+the builder also embeds its original JPEG for offline viewing. It never
+downloads a photo. The image represents the family as a whole.
 
 The methodology guide contains selected passages from
 [the mathematical specification](imu_error_model.tex). The catalog renders

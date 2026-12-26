@@ -1,0 +1,147 @@
+"""Location and ownership of the offline research records. No network or writes on read."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+import json
+from pathlib import Path
+from typing import Literal, Self
+
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
+
+ROOT = Path(__file__).resolve().parent
+MANIFEST = ROOT / "manifest.json"
+
+
+def _members(items: list[tuple[str, object]]) -> dict[str, object]:
+    """Map JSON member names to their original values, rejecting silent overwrites."""
+    result = dict(items)
+    if len(items) != len(result):
+        raise ValueError("Duplicate JSON member")
+    ####
+    return result
+####
+
+
+def decode(text: str | bytes) -> object:
+    """Use the same full-precision number parser as the source readers."""
+    return json.loads(text, object_pairs_hook=_members)
+####
+
+
+def diagnostic_bytes(data: object) -> bytes:
+    """Keep numeric vectors and short diagnostic records together without rounding their values."""
+
+    def compact(value: object) -> str:
+        return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    ####
+
+
+    def render(value: JsonValue, indent: str) -> str:
+        line = compact(value)
+        if len(line) <= 360 or not isinstance(value, (dict, list)):
+            return line
+        ####
+        child = indent + "  "
+        if isinstance(value, dict):
+            lines = [compact(k) + ": " + render(v, child) for k, v in value.items()]
+        elif any(isinstance(item, (dict, list)) for item in value):
+            lines = [render(v, child) for v in value]
+        else:
+            return line
+        ####
+        return line[0] + "\n" + child + (",\n" + child).join(lines) + "\n" + indent + line[-1]
+    ####
+
+
+    # Normalize tuples, integer keys and NumPy scalar values as in the numerical generators.
+    return (render(json.loads(compact(data)), "") + "\n").encode()
+####
+
+
+class Record(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
+####
+
+
+class Dataset(Record):
+    """One input or result and the Python module that produces or checks it."""
+
+    path: str = Field(pattern=r"^[a-z_]+/(data|results)/[a-z0-9_]+\.(jsonl?|csv)$")
+    owner: str = Field(pattern=r"^(research|examples)(\.[A-Za-z_][a-z0-9_]*)+$")
+    ledger: bool
+
+    @property
+    def file(self) -> Path:
+        return ROOT / self.path
+    ####
+####
+
+
+class Table(Record):
+    """Column names in CSV order and their non-null JSON types."""
+
+    dataset: str
+    channel: str
+    required_channels: tuple[str, ...] = ()
+    columns: dict[str, Literal["text", "number", "flag", "array", "object"]]
+####
+
+
+class Manifest(Record):
+    """Dataset IDs identify files. Each grouped table name identifies its layout."""
+
+    version: Literal[1]
+    datasets: dict[str, Dataset]
+    tables: dict[str, Table]
+
+    @model_validator(mode="after")
+    def validate_layout(self) -> Self:
+        files = [entry.path for entry in self.datasets.values()]
+        if len(files) != len(set(files)):
+            raise ValueError("Duplicate dataset path")
+        ####
+        grouped = {key for key, entry in self.datasets.items() if entry.path.endswith(".jsonl")}
+        for name, table in self.tables.items():
+            if table.dataset not in grouped:
+                raise ValueError(f"Missing or repeated grouped dataset for {name}")
+            ####
+            grouped.remove(table.dataset)
+            if any(table.columns.get(key) != "text" for key in ("device", "profile", table.channel)):
+                raise ValueError(f"Missing identity column in {name}")
+            ####
+            if table.channel in ("device", "profile") or len(set(table.required_channels)) != len(
+                table.required_channels
+            ):
+                raise ValueError(f"Invalid channel layout in {name}")
+            ####
+        ####
+        if grouped:
+            raise ValueError(f"Missing layouts for {sorted(grouped)}")
+        ####
+        return self
+    ####
+
+
+    def check_files(self) -> None:
+        """Require an owner and a single manifest entry for each research data file."""
+        declared = {entry.file for entry in self.datasets.values()}
+        found = {p for ext in ("csv", "json", "jsonl") for p in ROOT.rglob(f"*.{ext}") if p != MANIFEST}
+        if declared != found:
+            raise ValueError(f"Check research inventory: {sorted(declared ^ found)}")
+        ####
+        for entry in self.datasets.values():
+            module = ROOT.parent.joinpath(*entry.owner.split(".")).with_suffix(".py")
+            if not module.is_file() or entry.file.is_symlink():
+                raise ValueError(f"Check dataset and owner for {entry.path}")
+            ####
+        ####
+    ####
+####
+
+
+@lru_cache
+def manifest() -> Manifest:
+    """Read the reviewed layout without importing or running any referenced module."""
+    return Manifest.model_validate(decode(MANIFEST.read_bytes()))
+####

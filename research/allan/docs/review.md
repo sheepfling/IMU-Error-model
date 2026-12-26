@@ -65,7 +65,7 @@ for the 21 baselines below. Source IDs refer to the [register](../../evidence/da
 
 ## Calibration and digital output
 
-The matrix joins baseline rows of the [calibration review](../../evidence/results/calibration.csv)
+The matrix joins baseline rows of the [calibration review](../../evidence/results/calibration.jsonl)
 for 41 devices and links temperature figure identifiers for 15. Shared
 family traces follow the existing temperature studies. Repeatability
 records for 36 devices include operating-condition residuals or bounds

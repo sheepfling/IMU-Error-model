@@ -359,7 +359,7 @@ model. See the [methods and residuals](../research/allan/docs/stress.md).
 ### Inspect the evidence
 
 Open **Time horizon evidence** beneath the directory filters to compare
-all profiles or download the filtered JSON. The [sensor register](../research/allan/results/horizons.csv)
+all profiles or download the filtered JSON. The [sensor register](../research/allan/results/horizons.jsonl)
 also gives per-axis comparisons with the reviewed figures. A source record
 duration is not a validated run length. Empty intervals mean no screened
 support. Use strict resolution when a prediction requires support.

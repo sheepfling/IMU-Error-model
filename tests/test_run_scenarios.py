@@ -335,6 +335,7 @@ def test_two_level_register_keeps_gaps_and_excludes_references() -> None:
 def test_numeric_paths_recover_original_figures_without_pdfs() -> None:
     import csv
     from research.allan.figure_paths import HERE, verify_paths
+    from research.allan.fit import Figure
     from research.allan.window_fit import READINGS
 
     records = verify_paths()
@@ -344,7 +345,7 @@ def test_numeric_paths_recover_original_figures_without_pdfs() -> None:
     assert {p.sha256 for p in records} <= links
     assert len(records) == 27 and sum(len(p.strokes) for p in records) == 77
     assert sum(len(stroke) for p in records for strokes in p.strokes.values() for stroke in strokes) == 35167
-    assert sum(len(p.grids()[0]["tau_s"]) * len(p.strokes) for p in records) == 1485
+    assert sum(len(Figure.model_validate(p.grids().points).tau_s) * len(p.strokes) for p in records) == 1485
     with READINGS.open(encoding="utf-8") as stream:
         points = list(csv.DictReader(stream))
     ####

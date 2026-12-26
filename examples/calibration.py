@@ -1,6 +1,6 @@
 """Generate calibration evidence and isolated sensitivity checks without changing profiles."""
 
-import csv
+from collections.abc import Iterator
 import json
 from math import pi
 from pathlib import Path
@@ -329,6 +329,7 @@ def review(name: str, profile: str, register: dict) -> list[CalibrationRow]:
 
 
 def qualification() -> dict[str, dict[str, list[CalibrationRow]]]:
+    """Index calibration checks first by device ID, then by profile name."""
     register = json.loads((ROOT / "research/evidence/data/register.json").read_text(encoding="utf-8"))
     register["captures"] = json.loads((ROOT / "examples/imu_profiles/archive_checks.json").read_text(encoding="utf-8"))
     result = {}
@@ -344,18 +345,25 @@ def qualification() -> dict[str, dict[str, list[CalibrationRow]]]:
 
 
 
-if __name__ == "__main__":
-    with (ROOT / "research/evidence/results/calibration.csv").open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(
-            stream, fieldnames=["device", "profile", *CalibrationRow.model_fields], lineterminator="\n"
-        )
-        writer.writeheader()
-        for device_id, entries in qualification().items():
-            for label, checks in entries.items():
-                for row in checks:
-                    writer.writerow(dict(device=device_id, profile=label, **row.model_dump()))
-                ####
+def calibration_records() -> Iterator[dict[str, object]]:
+    """Yield named calibration fields with the exact device and profile they apply to."""
+    for device_id, entries in qualification().items():
+        for label, checks in entries.items():
+            for row in checks:
+                yield dict(device=device_id, profile=label, **row.model_dump(mode="json"))
             ####
         ####
     ####
+####
+
+
+if __name__ == "__main__":
+    if not __package__:
+        import sys
+
+        sys.path.insert(0, str(ROOT))
+    ####
+    from research.tables import location, serialize
+
+    location("calibration").write_bytes(serialize("calibration", calibration_records()))
 ####

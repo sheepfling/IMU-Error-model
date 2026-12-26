@@ -16,6 +16,10 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 RESEARCH_CHECKS = (
+    "research/records.py",
+    "research/tables.py",
+    "research/allan/audit.py",
+    "research/allan/figure_paths.py",
     "research/allan/fit.py",
     "research/allan/pulse.py",
     "research/allan/pulse_records.py",

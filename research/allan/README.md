@@ -6,7 +6,7 @@ The original manufacturer fit below uses a frozen set of 24 devices.
 Use the [decision ledger](../README.md) to follow a specific offering from
 its source to the paired screen, including candidates that were withheld.
 
-The [coverage file](results/coverage.csv) records the 161 existing profiles for
+The [coverage file](results/coverage.jsonl) records the 161 existing profiles for
 81 physical devices and two reference models. Each profile has separate
 gyro and acceleration rows. The [score table](results/scores.csv) and
 [fit data](results/fits.json) describe additional experimental candidates.
@@ -14,7 +14,7 @@ They do not change the 159 physical-device profiles.
 
 ## Baselines and reference models
 
-Filter [coverage.csv](results/coverage.csv) by profile `nominal` for every
+Filter [coverage.jsonl](results/coverage.jsonl) by profile `nominal` for every
 device and channel. For each baseline, both channels enable the same
 subset of the five stochastic mechanisms. All 81 physical devices have white noise.
 The following 20 also have turn-on bias and stationary Gauss–Markov drift.
@@ -73,7 +73,7 @@ uses published angle and velocity walks to set white noise.
 
 The hardware-specification audit found reported nonzero stability
 with no dynamic bias in 86 hardware profiles across 51 devices.
-Of these, 45 are baselines. The [scale register](results/horizons.csv) also
+Of these, 45 are baselines. The [scale register](results/horizons.jsonl) also
 includes two phone-study baselines with reported amplitudes, bringing
 the wider comparison to 88 profiles across 53 devices. Some phone
 readings and unit conventions remain provisional.

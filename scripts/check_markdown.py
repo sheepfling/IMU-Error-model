@@ -31,7 +31,7 @@ PUBLIC_GUIDE = re.compile(
 FORBIDDEN = re.compile(r"INBOX/|research/sources/|manual|source document", re.IGNORECASE)
 LINK = re.compile(r"(?<!!)\[[^]]*]\(([^)]+)\)")
 MALFORMED_LINK = re.compile(r"(?<!!)\[[^]\n]+]\([^)\n]*$")
-SOURCE_SUFFIXES = {".c", ".cfg", ".cpp", ".h", ".json", ".py", ".tex", ".toml", ".yaml", ".yml"}
+SOURCE_SUFFIXES = {".c", ".cfg", ".cpp", ".h", ".json", ".jsonl", ".py", ".tex", ".toml", ".yaml", ".yml"}
 
 def markdown_files() -> list[Path]:
     return sorted(

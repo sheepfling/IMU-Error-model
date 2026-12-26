@@ -9,7 +9,8 @@ import pytest
 
 from examples.catalog_explorer import figure_studies
 from imu_error_model import catalog, load_profile_document_stream
-from research.allan.audit import HERE, audit
+from research.allan.audit import HERE, audit, fields
+from research.tables import read_table
 from research.allan.fit import Figure, PulseFigure, fit
 
 
@@ -17,12 +18,11 @@ def test_coverage_matches_resolved_catalog() -> None:
     rows = audit()
     assert len(rows) == len(list(catalog.offerings())) * 2
     assert len({(r.device, r.profile, r.channel) for r in rows}) == len(rows)
-    with (HERE / "results/coverage.csv").open() as stream:
-        saved = list(csv.DictReader(stream))
-    ####
+    saved = list(read_table("coverage"))
     for row, line in zip(rows, saved, strict=True):
         assert (row.device, row.profile, row.channel) == (line["device"], line["profile"], line["channel"])
-        assert json.loads(line["inputs_si"]) == row.inputs.model_dump(mode="json")
+        assert line["inputs_si"] == row.inputs.model_dump(mode="json")
+        assert line == fields(row)
         assert all(line[key] == status for key, status in row.terms.items())
     ####
     gaps = {r.device for r in rows if r.profile == "nominal" and r.missing_dynamics}

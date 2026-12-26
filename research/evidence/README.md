@@ -63,7 +63,7 @@ matrix, digital output checks and the disposition of all 24 figure fits.
 
 ## Calibration review
 
-Run `python -m examples.calibration` to regenerate the [review matrix](results/calibration.csv).
+Run `python -m examples.calibration` to regenerate the [review matrix](results/calibration.jsonl).
 The catalog invokes the same Python function at build time. Open **Detailed
 specifications** and **Calibration evidence and sensitivity** on a reviewed
 device. Choose a profile to see the applicable source conditions and export

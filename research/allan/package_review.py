@@ -14,8 +14,10 @@ from examples.catalog_explorer import horizon_report
 from examples.horizon import TIMES
 from imu_error_model import catalog
 from research.allan import bmi085_guides, ledger, paired
+from research.records import MANIFEST, manifest
+from research.tables import csv_export
 from research.allan.cells import FILE, checks, minimum_checks
-from research.allan.horizons import HERE, OUT, timing_rows, write
+from research.allan.horizons import OUT, timing_rows, write
 from research.allan.related import archive_rows, calibration_readings, cell_rows, family_data, pulse_readings, related_coefficients, simulation_rows
 
 GUIDE = Path("examples/imu_profiles/scale-review.md")
@@ -45,14 +47,16 @@ COMPANIONS = (
     "examples/imu_profiles/trimble.md",
     "examples/noiseless_model.py",
     "examples/qualify_catalog.py",
-    "research/allan/results/axis_sensitivity.csv",
+    "examples/calibration.py",
+    "examples/thermal_study.py",
+    "examples/bias_study.py",
+    "research/__init__.py",
+    "research/records.py",
+    "research/tables.py",
     "research/allan/package_review.py",
     "research/allan/paired.py",
     "research/evidence/docs/bias.md",
-    "research/evidence/results/calibration.csv",
     "research/evidence/docs/thermal.md",
-    "research/lidar/data/dataset_leads.json",
-    "research/lidar/data/parameter_coverage.csv",
     "src/imu_error_model/data/example_profiles/catalog.json",
     "src/imu_error_model/data/example_profiles/hardware_estimates/ADIS16470.yaml",
     "src/imu_error_model/data/example_profiles/hardware_estimates/human.yaml",
@@ -98,6 +102,11 @@ CSV_FILES = (
     "adis16470_finite",
 )
 README = """# Catalog evidence and time scales
+
+Open [mechanism coverage](artifacts/catalog-scales/coverage.csv),
+[calibration](artifacts/catalog-scales/calibration.csv) or the
+[time register](artifacts/catalog-scales/profiles.csv) in a spreadsheet.
+The [research manifest](research/manifest.json) identifies the source files and readers.
 
 Start with [families](research/evidence/results/family_coverage.csv) to count hardware once.
 Use [profile coverage](research/evidence/results/scale_coverage.csv) to choose a short-term
@@ -188,6 +197,7 @@ def check_rows(path, expected, *columns):
 
 
 def files():
+    registry = manifest()
     reviewed = ledger.check()
     offerings = catalog.offerings()
     pairs = [(r.device, r.profile) for r in offerings]
@@ -225,7 +235,7 @@ def files():
         "axis",
         "requested_s",
     )
-    if (OUT / "profiles.csv").read_bytes() != (HERE / "results/horizons.csv").read_bytes():
+    if (OUT / "profiles.csv").read_bytes() != csv_export("horizons"):
         raise ValueError("Regenerate the per-profile register")
 
     for r in offerings:
@@ -274,35 +284,38 @@ def files():
     yield Path("examples/catalog_family_studies.py")
     yield Path("examples/horizon.py")
     yield Path("examples/horizon_native.py")
-    for path in (ledger.LEDGER, ledger.TABLE, ledger.SOURCES):
-        yield path.relative_to(ledger.ROOT)
+    yield ledger.LEDGER.relative_to(ledger.ROOT)
+    yield MANIFEST.relative_to(ledger.ROOT)
+    for dataset in registry.datasets.values():
+        yield dataset.file.relative_to(ledger.ROOT)
     for name in reviewed.inputs:
-        yield Path(name) if "/" in name else Path("src/imu_error_model/qualification") / name
+        if not name.startswith("research/"):
+            yield Path(name) if "/" in name else Path("src/imu_error_model/qualification") / name
     yield Path("src/imu_error_model/qualification/ledger.py")
     yield Path("src/imu_error_model/qualification/scenarios.py")
     yield Path("src/imu_error_model/qualification/coverage.py")
     yield Path("research/allan/run_scenarios.py")
     yield Path("research/README.md")
     yield Path("research/evidence/README.md")
-    yield Path("research/evidence/results/scale_coverage.csv")
-    yield Path("research/evidence/results/family_coverage.csv")
-    yield Path("research/evidence/results/curve_limits.csv")
-    yield Path("research/evidence/results/short_windows.csv")
-    yield Path("research/evidence/results/walk_times.csv")
     yield Path("src/imu_error_model/qualification/usage.py")
     yield Path("research/evidence/ipnt.py")
+    yield Path("research/evidence/trace.py")
+    yield Path("research/evidence/bias_trace.py")
+    yield Path("research/evidence/ingest.py")
+    yield Path("research/evidence/source_coverage.py")
+    yield Path("research/lidar/verify.py")
     yield Path("research/lidar/xsens.py")
     yield Path("research/lidar/xsens_curves.py")
     yield Path("docs/catalog.md")
     yield Path("research/lidar/README.md")
     yield Path("LICENSE")
     for name in (
-        "results/horizons.csv",
         "docs/horizon.md",
         "docs/stress.md",
-        "results/coverage.csv",
-        "results/review.csv",
         "README.md",
+        "audit.py",
+        "axis_sensitivity.py",
+        "review.py",
         "ledger.py",
         "fit.py",
         "long_profiles.py",
@@ -318,7 +331,6 @@ def files():
         "tabulated.py",
         "hg1700.py",
         "simulation_sources.py",
-        "results/scores.csv",
         "docs/review.md",
         "related.py",
         "cells.py",
@@ -378,13 +390,16 @@ def archive(path, paths, *, readme=README):
     try:
         with ZipFile(tmp, "w") as z:
             store("README.md", readme.encode())
+            if readme == README:
+                for name in ("coverage", "calibration"):
+                    store(f"artifacts/catalog-scales/{name}.csv", csv_export(name))
             for item in sorted(paths):
                 if (
                     item.is_absolute()
                     or ".." in item.parts
                     or item.is_symlink()
                     or not item.resolve().is_relative_to(Path.cwd().resolve())
-                    or (item.suffix not in (".json", ".md", ".csv", ".py")
+                    or (item.suffix not in (".json", ".jsonl", ".md", ".csv", ".py")
                         and item.as_posix() not in COMPANIONS and item.name != "LICENSE")
                 ):
                     raise ValueError(f"Unexpected report input {item}")

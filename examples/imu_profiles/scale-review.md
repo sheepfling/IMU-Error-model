@@ -4,7 +4,7 @@ The [evidence ledger](../../research/README.md) explains how to reproduce
 the [decision for each profile](../../research/evidence/results/ledger.csv), inspect the
 original figure and check an archived source.
 
-Reviewed 26 December 2026. The [profile register](../../research/allan/results/horizons.csv) contains
+Reviewed 26 December 2026. The [profile register](../../research/allan/results/horizons.jsonl) contains
 one row per sensor for 159 hardware profiles on 81 devices, plus the
 ideal and human references. It identifies the input being reproduced,
 configured mechanisms, limitations, evidence, and experimental alternatives.

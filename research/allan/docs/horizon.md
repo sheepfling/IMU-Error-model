@@ -487,7 +487,7 @@ together using the [catalog API](../../../docs/catalog.md#compare-a-longer-run).
 
 ## Catalog evidence limits
 
-The [profile register](../results/horizons.csv) covers all 159 hardware profiles
+The [profile register](../results/horizons.jsonl) covers all 159 hardware profiles
 and both references, with separate gyroscope and acceleration rows.
 Run `python -m research.allan.horizons` after generating the numerical
 reports. It refuses a missing or stale report. The directory's **Time

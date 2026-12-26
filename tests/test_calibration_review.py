@@ -1,11 +1,10 @@
 """Check evidence, profile selection and unit conversion independently of the website."""
 
-import csv
-from pathlib import Path
 
 import numpy as np
 
 from examples.calibration import qualification
+from research.tables import read_table
 from imu_error_model import AxisConfig, catalog
 from imu_error_model.distortions import apply_distortions
 from imu_error_model.thermal import ThermalState
@@ -16,10 +15,7 @@ def test_calibration_matrix() -> None:
     assert len(data) == 41
     assert sum(map(len, data.values())) == 80
     assert "hg4930as36" not in data
-    path = Path(__file__).resolve().parents[1] / "research/evidence/results/calibration.csv"
-    with path.open(encoding="utf-8") as stream:
-        saved = list(csv.DictReader(stream))
-    ####
+    saved = list(read_table("calibration"))
     expected = []
     for device, entries in data.items():
         for profile, rows in entries.items():
@@ -44,10 +40,12 @@ def test_calibration_matrix() -> None:
     assert len(expected) == len(saved) == 605
     for current, record in zip(expected, saved, strict=True):
         for key, value in current.items():
+            field = record[key]
             if isinstance(value, float):
-                np.testing.assert_allclose(float(record[key]), value, rtol=1e-9)
+                assert isinstance(field, float)
+                np.testing.assert_allclose(field, value, rtol=1e-9)
             else:
-                assert record[key] == (value or "")
+                assert field == value
             ####
         ####
     ####

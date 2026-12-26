@@ -10,6 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
+from research.records import diagnostic_bytes
+
 from examples.catalog_family_studies import family_data, related_coefficients
 from examples.horizon import RUNS, WINDOWS, window
 from imu_error_model import AxisConfig, catalog
@@ -365,6 +367,6 @@ def build() -> tuple[dict, dict]:
 
 if __name__ == "__main__":
     scenarios, diagnostics = build()
-    for path, data in ((TARGET, scenarios), (DIAGNOSTICS, diagnostics)):
-        path.write_text(json.dumps(data, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
+    TARGET.write_text(json.dumps(scenarios, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
+    DIAGNOSTICS.write_bytes(diagnostic_bytes(diagnostics))
     print(f"Generated {len(scenarios)} sensitivity cases")

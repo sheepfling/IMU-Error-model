@@ -1,10 +1,11 @@
 """Check crop inventory against the model audit without requiring source downloads."""
 
-import csv
 import json
 from pathlib import Path
 
 import pytest
+
+from research.tables import read_table
 
 ROOT = Path(__file__).resolve().parents[1] / "research" / "allan"
 
@@ -14,11 +15,9 @@ def test_characterization_sources() -> None:
     clips = manifest["clips"]
     assert len({c["file"] for c in clips}) == len(clips)
     assert {c["source"] for c in clips} == set(manifest["sources"])
-    with (ROOT / "results/coverage.csv").open(encoding="utf-8") as stream:
-        missing = {
-            r["device"] for r in csv.DictReader(stream) if r["profile"] == "nominal" and r["missing_dynamics"] == "True"
-        }
-    ####
+    missing = {
+        str(r["device"]) for r in read_table("coverage") if r["profile"] == "nominal" and r["missing_dynamics"]
+    }
     tables = {d for c in clips if c["kind"] == "specification_table" for d in c["devices"] if d.startswith("hg")}
     assert tables == {d for d in missing if d.startswith("hg")}
     native = [c for c in clips if "crop_px" in c]

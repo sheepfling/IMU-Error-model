@@ -1,6 +1,7 @@
 """Reconcile hardware baselines and separately test inactive stationary fits."""
 
 import csv
+from research.tables import read_table
 import json
 from collections import Counter
 from pathlib import Path
@@ -64,10 +65,9 @@ def matrix() -> list[dict]:
     studies = json.loads((HERE / "results/fits.json").read_text(encoding="utf-8"))
     register = json.loads((EVIDENCE / "data/register.json").read_text(encoding="utf-8"))
     records = {device: register["devices"][label] for label, device in register["matches"].items() if device}
-    with (EVIDENCE / "results/calibration.csv").open(encoding="utf-8") as stream:
-        checks = Counter(
-            (r["device"], r["channel"].lower()) for r in csv.DictReader(stream) if r["profile"] == "nominal"
-        )
+    checks = Counter(
+        (r["device"], str(r["channel"]).lower()) for r in read_table("calibration") if r["profile"] == "nominal"
+    )
     sweeps: dict[tuple[str, str], set[str]] = {}
     for file, effect in [("bias_traces", "bias"), ("traces", "gain")]:
         for trace in json.loads((EVIDENCE / "data" / (file + ".json")).read_text(encoding="utf-8")):

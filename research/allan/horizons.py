@@ -13,6 +13,7 @@ import numpy as np
 
 from examples.catalog_explorer import horizon_report, interval_review
 from examples.horizon import TIMES, timing_study
+from research.tables import location, serialize
 from imu_error_model import catalog
 from imu_error_model.qualification import figure_comparison, horizon_evidence, profile_scope, repeated_studies
 from imu_error_model.qualification.comparison import passes
@@ -591,7 +592,7 @@ if __name__ == "__main__":
     checks, points, agreements = [], [], []
     data = list(inventory(checks=checks, points=points, agreements=agreements))
     OUT.mkdir(parents=True, exist_ok=True)
-    write(data, HERE / "results/horizons.csv")
+    location("horizons").write_bytes(serialize("horizons", data))
     write(data, OUT / "profiles.csv")
     write(checks, OUT / "scales.csv")
     write(list(timing_rows()), OUT / "bias_timing.csv")

@@ -29,6 +29,7 @@ from imu_error_model.qualification import (
 )
 from . import cells, qualification, simulation_sources
 from .fit import HERE, Figure, Fit, PulseFigure
+from research.records import manifest
 from .growth import MODELS, assess, components
 from .long_profiles import FIELDS, screen
 from .replay import compare
@@ -46,59 +47,10 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def digests():
-    """Cover reviewed inputs, including separate panels and unassigned family material."""
+def digests() -> dict[str, str]:
+    """Map each reviewed input path to the SHA-256 of its LF-normalized contents."""
     paths = [
-        *(
-            HERE / name
-            for name in (
-                "data/clips.json",
-                "results/points.json",
-                "data/pulse_points.json",
-                "data/pulse_axes.json",
-                "data/pulse_checks.json",
-                "data/pulse_interleaved.json",
-                "data/pulse_columns.json",
-                "results/endpoint_checks.json",
-                "data/coefficients.json",
-                "data/simulation_inputs.json",
-                "results/hg1700_checks.json",
-                "results/fits.json",
-                "results/growth.json",
-                "results/growth.csv",
-                "results/long_profiles.csv",
-                "results/adis_edges.json",
-                "data/adis_paths.json",
-                "data/adis_window.csv",
-                "data/supplement.json",
-                "data/replication.json",
-                "data/related.json",
-                "results/family_transfer.json",
-                "results/stress_checks.json",
-                "data/bmi085.json",
-                "data/bmi085_oxford.json",
-                "data/bmi085_guides.json",
-                "data/iphone4_kos.json",
-                "data/bmi088.json",
-                "data/icm20948.json",
-            )
-        ),
-        *(
-            HERE.parent / "evidence" / name
-            for name in ("data/register.json", "data/traces.json", "data/hg1930_runs.json", "data/iphone.json", "data/yu_2023.json")
-        ),
-        *(
-            HERE.parent / "lidar" / name
-            for name in (
-                "data/register.json",
-                "data/analytic_allan_curves.csv",
-                "data/xsens_measured_figure_digitized.csv",
-                "results/xsens_screen.csv",
-                "data/xsens_guides.json",
-                "results/xsens_guides.json",
-            )
-        ),
-        RECOVERY,
+        *(dataset.file for dataset in manifest().datasets.values() if dataset.ledger),
         LINKS / "archive_checks.json",
         LINKS / "pdf_editions.json",
         *(RESOURCES / name for name in ("source_cells.json", "conditions.json", "figures.json", "run_scenarios.json", "stress_cases.json")),
@@ -496,6 +448,7 @@ def verify(expected, saved):
 
 
 def check(*, refit=False):
+    manifest().check_files()
     expected = build(refit=refit)
     verify(expected, load_ledger(LEDGER))
     for path, regenerate in ((TABLE, table), (SOURCES, sources)):

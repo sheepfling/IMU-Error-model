@@ -198,7 +198,7 @@ if e.figure and e.fit:
 | Competing processes | [Candidate coefficients](allan/results/growth.csv), [curves and sensitivity](allan/results/growth.json), [paired decisions by axis](allan/results/long_profiles.csv) and [screening rules](allan/docs/horizon.md) |
 | Secondary checks | [Repeat studies](allan/data/replication.json), [Xsens diagnostics](lidar/results/xsens_screen.csv), [transfer checks](allan/transfer.py) and [forward prediction](allan/forecast.py) |
 | Unassigned studies | [Honeywell plots](allan/data/related.json) and [family reader](../examples/catalog_family_studies.py). Keep the unknown suffix explicit. |
-| Time support | [Per-profile and sensor register](allan/results/horizons.csv) and [packaged readings](../src/imu_error_model/qualification/figures.json) |
+| Time support | [Per-profile and sensor register](allan/results/horizons.jsonl) and [packaged readings](../src/imu_error_model/qualification/figures.json) |
 
 In a checkout, `research.allan.ledger.load_fit_inputs()` loads typed
 `Figure` or `PulseFigure` objects keyed by device and sensor. For family

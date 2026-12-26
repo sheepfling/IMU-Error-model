@@ -11,6 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
+from research.records import diagnostic_bytes
+
 from examples.horizon import RUNS, WINDOWS
 from imu_error_model import AxisConfig, catalog
 from imu_error_model.config import ProfileDocument
@@ -341,6 +343,6 @@ def build() -> tuple[dict, dict]:
 
 if __name__ == "__main__":
     cases, audit = build()
-    for path, result in ((DATA, cases), (AUDIT, audit)):
-        path.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)+"\n", encoding="utf-8")
+    DATA.write_text(json.dumps(cases, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    AUDIT.write_bytes(diagnostic_bytes(audit))
     print(f"{len(cases)} separate stress cases. No change to nominal profiles or qualification.")

@@ -11,6 +11,8 @@ from pathlib import Path
 
 import numpy as np
 
+from research.records import diagnostic_bytes
+
 from examples.catalog_family_studies import DATA, decoded
 from imu_error_model import AxisConfig, catalog
 from . import tabulated
@@ -162,5 +164,5 @@ def build() -> dict:
 
 
 if __name__ == "__main__":
-    REPORT.write_text(json.dumps(build(), indent=2, ensure_ascii=False, allow_nan=False)+"\n")
+    REPORT.write_bytes(diagnostic_bytes(build()))
     print(REPORT)

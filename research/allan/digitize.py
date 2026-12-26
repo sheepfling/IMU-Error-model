@@ -5,9 +5,9 @@ from hashlib import sha256
 from pathlib import Path
 import json
 if __package__:
-    from .figure_paths import FigurePath, PATHS
+    from .figure_paths import FigurePath, PATHS, path_bytes
 else:
-    from figure_paths import FigurePath, PATHS
+    from figure_paths import FigurePath, PATHS, path_bytes
 import pymupdf
 
 parser = argparse.ArgumentParser(description=__doc__)
@@ -143,7 +143,7 @@ original = (Path(__file__).parent / "results/points.json")
 if args.paths:
     if out != json.loads(original.read_bytes()) or edges != json.loads(original.with_name("adis_edges.json").read_bytes()):
         raise ValueError("Source extraction changed. Check the original grids and endpoints before capturing paths.")
-    PATHS.write_text("[\n" + ",\n".join(record.model_dump_json() for record in paths) + "\n]\n", encoding="utf-8")
+    PATHS.write_bytes(path_bytes(paths))
 elif args.edges:
     if json.loads(original.read_bytes()) != out:
         raise ValueError("Source extraction changed. Check the original grids before extending them.")

@@ -1,16 +1,18 @@
 """Report resolved simulation terms separately from evidence for hardware behavior."""
 
-import csv
 import json
 from pathlib import Path
 from examples.catalog_terms import terms
 
 import numpy as np
-from pydantic import BaseModel
+from pydantic import BaseModel, JsonValue
+from research.tables import csv_export, location, serialize
 from imu_error_model import AxisConfig, Catalog, catalog
 from imu_error_model.qualification import profile_scope
 
 HERE = Path(__file__).parent
+
+
 class Coverage(BaseModel):
     device: str
     profile: str
@@ -30,11 +32,11 @@ class Coverage(BaseModel):
 ####
 
 
-
-
 def audit(index: Catalog = catalog) -> list[Coverage]:
     sheets = {
-        name: "Rev. " + f["revision"] for f in json.loads((HERE / "results/points.json").read_text()) for name in f["devices"]
+        name: "Rev. " + f["revision"]
+        for f in json.loads((HERE / "results/points.json").read_text())
+        for name in f["devices"]
     }
     rows = []
     for offering in index.offerings():
@@ -47,7 +49,13 @@ def audit(index: Catalog = catalog) -> list[Coverage]:
         for sensor, axis in (("gyro", p.config.gyroscope), ("accel", p.config.accelerometer)):
             reference = getattr(scope, sensor).stability
             stability = list(reference.xyz) if reference else None
-            missing = bool(stability and any(stability) and not (np.any(axis.bias_std) or np.any(axis.bias_random_walk_density) or np.any(axis.flicker_bias_std)))
+            missing = bool(
+                stability
+                and any(stability)
+                and not (
+                    np.any(axis.bias_std) or np.any(axis.bias_random_walk_density) or np.any(axis.flicker_bias_std)
+                )
+            )
             explanation = offering.description
             if missing:
                 explanation += " " + (
@@ -96,22 +104,25 @@ def audit(index: Catalog = catalog) -> list[Coverage]:
 ####
 
 
+def fields(row: Coverage) -> dict[str, JsonValue]:
+    """Map audit columns to native values, including the complete SI inputs and source arrays."""
+    record = row.model_dump(mode="json", exclude={"terms", "inputs", "sources"}) | row.terms
+    record["source_inputs"] = json.loads(row.source_inputs) if row.source_inputs else None
+    record["inputs_si"] = row.inputs.model_dump(mode="json")
+    record["sources"] = row.sources
+    return record
+####
 
 
-def write(index: Catalog = catalog, output: Path = HERE / "results/coverage.csv") -> None:
+def write(index: Catalog = catalog, output: Path | None = None) -> None:
+    """Store the per-device snapshot, or a separate spreadsheet when explicitly requested."""
     rows = audit(index)
-    with output.open("w", newline="", encoding="utf-8") as stream:
-        writer = None
-        for r in rows:
-            data = r.model_dump(exclude={"terms", "inputs", "sources"}) | r.terms
-            data["inputs_si"] = r.inputs.model_dump_json()
-            data["sources"] = " | ".join(r.sources)
-            if writer is None:
-                writer = csv.DictWriter(stream, fieldnames=list(data), lineterminator="\n")
-                writer.writeheader()
-            ####
-            writer.writerow(data)
-        ####
+    path = output or location("coverage")
+    records = [fields(row) for row in rows]
+    if path.suffix == ".jsonl":
+        path.write_bytes(serialize("coverage", records))
+    else:
+        path.write_bytes(csv_export("coverage", records))
     ####
     gaps = [r for r in rows if r.missing_dynamics]
     print(len(rows), len(gaps), len({r.device for r in gaps}), len({r.device for r in gaps if r.profile == "nominal"}))
@@ -119,8 +130,6 @@ def write(index: Catalog = catalog, output: Path = HERE / "results/coverage.csv"
         sorted({r.device for r in gaps if r.profile != "nominal"} - {r.device for r in gaps if r.profile == "nominal"})
     )
 ####
-
-
 
 
 if __name__ == "__main__":
@@ -139,9 +148,9 @@ if __name__ == "__main__":
     selected = selected.with_plugins(*args.plugin)
     validate_catalog(selected)
     if args.include or args.plugin:
-        if not args.output or args.output.resolve() == (HERE / "results/coverage.csv").resolve():
+        if not args.output or args.output.resolve() == location("coverage").resolve():
             parser.error("Specify a separate --output file for an extended catalog")
         ####
     ####
-    write(selected, args.output or HERE / "results/coverage.csv")
+    write(selected, args.output)
 ####

@@ -5,11 +5,11 @@ XYZ axes of the manufacturer's reference trace. No inverse modeling here.
 """
 
 import argparse
-import json
 from pathlib import Path
 
 import numpy as np
 
+from research import captures
 from research.allan.capture.additional_figures import additional
 from research.allan.capture.component_studies import COORDS, coordinates, source_drawings
 from research.allan.models.growth import components
@@ -136,8 +136,8 @@ def array_study(directory):
 
 
 def read_studies():
-    data = json.loads(SOURCE.read_bytes())
-    prototype = json.loads(COORDS.read_bytes())["uci"]
+    data = captures.read(SOURCE)
+    prototype = captures.read(COORDS)["uci"]
     panels = prototype.pop("panels")
     data["icm_20948"] = {
         s: dict(
@@ -151,7 +151,7 @@ def read_studies():
         )
         for s, panel in panels.items()
     }
-    poster = json.loads(SOURCE.with_name("supplement.json").read_bytes())["bmi088"]["accel"]
+    poster = captures.read(SOURCE.with_name("supplement.json"))["bmi088"]["accel"]
     data["bmi088"] = {
         "poster": dict(
             poster,
@@ -239,7 +239,7 @@ if __name__ == "__main__":
     parser.add_argument("--sources", type=Path, required=True)
     args = parser.parse_args()
     data = {"ADIS16470": repetitions(args.sources), "ICM-42688-P": array_study(args.sources)}
-    SOURCE.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
+    captures.write(SOURCE, data)
     for key, study in read_studies().items():
         for group, panel in study.items():
             print(key, group, sum(len(t[1]) for t in source_traces(panel)))

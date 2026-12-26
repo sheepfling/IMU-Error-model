@@ -10,6 +10,7 @@ from pydantic import BaseModel, TypeAdapter
 from examples.studies.thermal_study import TARGETS
 from imu_error_model import catalog
 from imu_error_model.qualification import ProfileReview, load_ledger
+from .captures import DATA, book
 from .records import ROOT, Record, decode, manifest
 
 PACKAGE = ROOT.parent / "src/imu_error_model"
@@ -63,6 +64,9 @@ class _Sweep(BaseModel):
 @lru_cache
 def _panels(path: Path, member: str = "") -> tuple[_Panel, ...]:
     """Return the source order, preserving panel indices for JSON Pointers."""
+    if path.parent == DATA:
+        return tuple(_Panel.model_validate(record, from_attributes=True) for record in book(path).records)
+    ####
     raw = decode(path.read_bytes())
     if member:
         if not isinstance(raw, dict):
@@ -184,26 +188,28 @@ def _locations(review: ProfileReview, sensor: Sensor | None) -> Iterator[Locatio
     ####
 
     datasets = manifest().datasets
-    for role, path, key in (
-        ("Conditions", QUALIFICATION / "conditions.json", ""),
-        ("Crop", datasets["allan.clips"].file, "clips"),
-        ("PDF coordinates", datasets["allan.adis_paths"].file, ""),
-        ("Image coordinates", datasets["allan.pulse_points"].file, ""),
-    ):
-        for i, panel in enumerate(_panels(path, key)):
+    labels = {
+        "allan.clips": "Crop",
+        "allan.adis_paths": "PDF coordinates",
+        "allan.pulse_points": "Image coordinates",
+        "allan.pulse_columns": "Pixel readings",
+        "allan.pulse_axes": "Axis labels",
+        "allan.supplement": "Additional readings",
+        "allan.replication": "Repeat runs",
+    }
+    sources = {"Conditions": QUALIFICATION / "conditions.json"}
+    sources.update({key: row.file for key, row in datasets.items() if row.file.parent == DATA and row.file.suffix == ".json"})
+    for key, path in sources.items():
+        for i, panel in enumerate(_panels(path)):
             if name in panel.devices and (not sensor or panel.sensor in (None, sensor)):
                 shared = tuple(d for d in panel.devices if d != name)
-                label = f"{role} ({panel.sensor})" if panel.sensor else role
-                yield _at(label, path, *((key, i) if key else (i,)), shared=shared)
-                if path == datasets["allan.pulse_points"].file and panel.sha256:
-                    yield _at(
-                        "Pixel readings", datasets["allan.pulse_columns"].file, "panels", panel.sha256, shared=shared
-                    )
-                    axes = datasets["allan.pulse_axes"].file
-                    if panel.sha256 in _member_keys(axes):
-                        yield _at("Axis labels", axes, panel.sha256, shared=shared)
-                    ####
-                ####
+                role = labels.get(key, "Conditions" if key == "Conditions" else "Source reading")
+                label = (
+                    f"{role} ({panel.sensor})"
+                    if panel.sensor and role not in ("Pixel readings", "Axis labels")
+                    else role
+                )
+                yield _at(label, path, *((i,) if key == "Conditions" else ("records", i)), shared=shared)
             ####
         ####
     ####
@@ -216,12 +222,6 @@ def _locations(review: ProfileReview, sensor: Sensor | None) -> Iterator[Locatio
                 shared = tuple(d for d in targets if d != name)
                 yield _at(f"{role} ({channel})", path, i, shared=shared)
             ####
-        ####
-    ####
-    for dataset in ("allan.replication", "allan.supplement"):
-        file = datasets[dataset].file
-        if name in _member_keys(file):
-            yield _at("Additional readings", file, name)
         ####
     ####
     figures = QUALIFICATION / "figures.json"

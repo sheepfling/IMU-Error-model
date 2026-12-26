@@ -45,6 +45,18 @@ def diagnostic_bytes(data: object) -> bytes:
         child = indent + "  "
         if isinstance(value, dict):
             lines = [compact(k) + ": " + render(v, child) for k, v in value.items()]
+        elif all(isinstance(row, list) and all(isinstance(n, (int, float)) for n in row) for row in value):
+            # Keep source-coordinate pairs together. Split long paths at row
+            # boundaries so individual points and discontinuities remain reviewable.
+            lines = []
+            for row in value:
+                pair = compact(row)
+                if lines and len(lines[-1]) + len(pair) < 700:
+                    lines[-1] += "," + pair
+                else:
+                    lines.append(pair)
+                ####
+            ####
         elif any(isinstance(item, (dict, list)) for item in value):
             lines = [render(v, child) for v in value]
         else:

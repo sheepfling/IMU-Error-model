@@ -1,7 +1,6 @@
 """Recover Pulse mean traces from pinned, original SBG figures (requires Pillow)."""
 
 from hashlib import sha256
-import json
 from pathlib import Path
 from collections.abc import Sequence
 from typing import NamedTuple
@@ -9,6 +8,7 @@ from typing import NamedTuple
 import numpy as np
 from PIL import Image, ImageDraw
 
+from research import captures
 from research.allan.capture.pulse_records import Clip, JointReading, Pixel
 
 HERE = Path(__file__).parents[1]
@@ -107,9 +107,9 @@ def independent_samples(rgb: np.ndarray, clip: Clip, joint: list[JointReading]) 
 
 def extract_independent() -> None:
     """Leave the original fit inputs unchanged. Source coordinates in pixels from the upper left."""
-    manifest = json.loads((HERE / "data/clips.json").read_text())
-    original = json.loads((HERE / "data/pulse_points.json").read_text())
-    checks = json.loads((HERE / "data/pulse_checks.json").read_text())
+    manifest = captures.read(HERE / "data/clips.json")
+    original = captures.read(HERE / "data/pulse_points.json")
+    checks = captures.read(HERE / "data/pulse_checks.json")
     result = {}
     output = Path("artifacts/pulse-review")
     output.mkdir(parents=True, exist_ok=True)
@@ -141,12 +141,12 @@ def extract_independent() -> None:
             im.save(output / ("axes_" + clip["file"]))
         ####
     ####
-    (HERE / "data/pulse_axes.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    captures.write(HERE / "data/pulse_axes.json", result)
 ####
 
 
 def run() -> None:
-    manifest = json.loads((HERE / "data/clips.json").read_text())
+    manifest = captures.read(HERE / "data/clips.json")
     output = Path("artifacts/pulse-review")
     output.mkdir(parents=True, exist_ok=True)
     figures = []
@@ -189,7 +189,7 @@ def run() -> None:
             )
         )
     ####
-    (HERE / "data/pulse_points.json").write_text(json.dumps(figures, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
+    captures.write(HERE / "data/pulse_points.json", figures)
 ####
 
 

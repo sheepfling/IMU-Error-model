@@ -7,6 +7,7 @@ from zlib import crc32
 import json
 import numpy as np
 from pydantic import BaseModel, ConfigDict
+from research import captures
 from research.allan.capture.pulse_records import PulseFigure as PulseFigure
 from examples.catalog.allan import density_covariance, ensemble, predictions
 from examples.catalog.experiments import ou_variance
@@ -186,7 +187,7 @@ def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None,
 
 def run() -> None:
     figures: list[Figure | PulseFigure] = [Figure.model_validate(f) for f in json.loads((HERE / "results/points.json").read_text())]
-    figures.extend(PulseFigure.model_validate(f) for f in json.loads((HERE / "data/pulse_points.json").read_text()))
+    figures.extend(PulseFigure.model_validate(f) for f in captures.read(HERE / "data/pulse_points.json"))
     results = {}
     for name in sorted({n for f in figures for n in f.devices}):
         p = catalog[name].resolve()

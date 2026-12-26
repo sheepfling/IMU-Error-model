@@ -4,9 +4,9 @@ Use --phone and --oxford only to repeat extraction. The numerical evidence
 is sufficient for ordinary builds and offline validation without a PDF.
 """
 
+from research import captures
 from argparse import ArgumentParser
 from hashlib import sha256
-import json
 from pathlib import Path
 
 import numpy as np
@@ -132,8 +132,8 @@ def decode(grid: list, values: np.ndarray) -> np.ndarray:
 def additional() -> dict:
     """One panel per axis for independent comparison, never an additional baseline truth set."""
     book = {}
-    kos = json.loads(PHONE.read_bytes())
-    ox = json.loads(OXFORD.read_bytes())
+    kos = captures.read(PHONE)
+    ox = captures.read(OXFORD)
     if (kos["sha256"], ox["sha256"]) != (KOS, BUCHANAN):
         raise ValueError("Unknown figure editions")
 
@@ -176,8 +176,8 @@ if __name__ == "__main__":
     parser.add_argument("--oxford", type=Path)
     args = parser.parse_args()
     if args.phone:
-        PHONE.write_text(json.dumps(phone(args.phone), indent=2, ensure_ascii=False) + "\n")
+        captures.write(PHONE, phone(args.phone))
     if args.oxford:
-        OXFORD.write_text(json.dumps(oxford(args.oxford), separators=(",", ":"), ensure_ascii=False) + "\n")
+        captures.write(OXFORD, oxford(args.oxford))
     for d, studies in additional().items():
         print(d, sum(len(r["samples"]["values"]) for r in studies.values()), "selected readings")

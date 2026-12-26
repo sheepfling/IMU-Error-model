@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from research import captures
 
 import numpy as np
 
@@ -107,7 +108,7 @@ def build() -> dict:
     yi = data["Yi_Allan"]["accel"]["K"]
     b = data["Yi_adopted"]["accel"]["B"][0]
     panels = []
-    for r in json.loads(DATA.read_bytes()):
+    for r in captures.read(DATA):
         study, sensor, axis = r["study"], r["sensor"], r["axis"]
         if r["sha256"] != tabulated.SOURCES[study][1]:
             raise ValueError("Inconsistent study editions")

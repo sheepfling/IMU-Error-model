@@ -9,7 +9,6 @@ import argparse
 from collections.abc import Iterator, Mapping, Set
 from dataclasses import dataclass
 from hashlib import sha256
-import json
 from math import ceil, floor, log
 from pathlib import Path
 from typing import Literal, TypedDict
@@ -17,6 +16,7 @@ from typing import Literal, TypedDict
 import numpy as np
 from pydantic import BaseModel, ConfigDict, TypeAdapter
 
+from research import captures
 from research.allan.models.endpoint import EXTRA
 from research.allan.models.fit import HERE, UNITS
 from research.allan.capture.pulse_records import Clip, EndpointCheck, Frame, JointCheck, LogTicks, Pixel, PulseFigure
@@ -138,12 +138,12 @@ def separated(centers: Mapping[int, float], used: Set[int]) -> list[int]:
 
 def figures() -> Iterator[Panel]:
     """Join unique source calibrations to the columns reserved by earlier studies."""
-    independent = TypeAdapter(dict[str, dict[str, list[Pixel]]]).validate_json((HERE / "data/pulse_axes.json").read_bytes())
-    checks = JointCheck.model_validate_json((HERE / "data/pulse_checks.json").read_bytes())
-    old = EndpointCheck.model_validate_json(EXTRA.read_bytes())
-    register = json.loads((HERE / "data/clips.json").read_bytes())
+    independent = TypeAdapter(dict[str, dict[str, list[Pixel]]]).validate_python(captures.read(HERE / "data/pulse_axes.json"))
+    checks = JointCheck.model_validate(captures.read(HERE / "data/pulse_checks.json"))
+    old = EndpointCheck.model_validate(captures.read(EXTRA))
+    register = captures.read(HERE / "data/clips.json")
     clips = {c["source"]: Clip.model_validate(c) for c in register["clips"] if c.get("log_ticks")}
-    for f in TypeAdapter(list[PulseFigure]).validate_json((HERE / "data/pulse_points.json").read_bytes()):
+    for f in TypeAdapter(list[PulseFigure]).validate_python(captures.read(HERE / "data/pulse_points.json")):
         digest = f.sha256
         clip = clips[digest]
         if (clip.log_ticks != f.log_ticks or clip.unit != f.unit
@@ -221,8 +221,8 @@ def extract(cache: Path) -> VisibilityStudy:
 
 def readings() -> Iterator[PulseReading]:
     """Yield each disjoint reading and each readable earlier endpoint once per panel and axis."""
-    record = VisibilityStudy.model_validate_json(DATA.read_bytes())
-    old = EndpointCheck.model_validate_json(EXTRA.read_bytes())
+    record = VisibilityStudy.model_validate(captures.read(DATA))
+    old = EndpointCheck.model_validate(captures.read(EXTRA))
     panels = {p.figure.sha256: p for p in figures()}
     if panels.keys() != record.panels.keys():
         raise ValueError("Changed Pulse panel inventory")
@@ -282,9 +282,8 @@ if __name__ == "__main__":
     if args.images:
         book = extract(args.images).model_dump(mode="json")
         if args.write:
-            DATA.write_text(json.dumps(book, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
-                            .replace(',"score":[', ',\n"score":[') + "\n", encoding="utf-8")
-        elif book != json.loads(DATA.read_bytes()):
+            captures.write(DATA, ',"score":[')
+        elif book != captures.read(DATA):
             raise ValueError("Unexpected source columns or extra readings")
         ####
     ####

@@ -7,6 +7,7 @@ from io import StringIO
 import numpy as np
 import pytest
 
+from research import captures
 from examples.catalog_explorer import figure_studies
 from imu_error_model import catalog, load_profile_document_stream
 from research.allan.audit import HERE, audit, fields
@@ -42,7 +43,7 @@ def test_digitized_paths_and_fit_exports() -> None:
         Figure.model_validate(f) for f in json.loads((HERE / "results/points.json").read_text())
     ]
     assert len(sources) == 27
-    pulse = [PulseFigure.model_validate(f) for f in json.loads((HERE / "data/pulse_points.json").read_text())]
+    pulse = [PulseFigure.model_validate(f) for f in captures.read(HERE / "data/pulse_points.json")]
     assert len(pulse) == 6
     sources.extend(pulse)
     for name, study in studies.items():
@@ -96,8 +97,8 @@ def test_digitized_paths_and_fit_exports() -> None:
 
 def test_pulse_pixels_and_fit_sensitivity() -> None:
     """Shift the reading grid by two pixels in each direction and repeat the screen."""
-    clips = {c["source"]: c for c in json.loads((HERE / "data/clips.json").read_text())["clips"]}
-    for data in json.loads((HERE / "data/pulse_points.json").read_text()):
+    clips = {c["source"]: c for c in captures.read(HERE / "data/clips.json")["clips"]}
+    for data in captures.read(HERE / "data/pulse_points.json"):
         f = PulseFigure.model_validate(data)
         clip = clips[f.sha256]
         assert clip["log_ticks"] == f.log_ticks.model_dump(mode="json")

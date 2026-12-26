@@ -4,6 +4,7 @@ These are deliberately outside the per-profile qualification API. The readings
 are in the plots' printed units and retain the source figure for each axis.
 """
 
+from research import captures
 import json
 from math import degrees, sqrt
 from pathlib import Path
@@ -37,7 +38,7 @@ def hg1700():
         "Hou": "https://www.ucalgary.ca/engo_webdocs/NES/04.20201.HaiyingHou.pdf",
         "Yi": "https://earthsciences.osu.edu/sites/earthsciences.osu.edu/files/report-484.pdf",
     }
-    data = json.loads(DATA.read_bytes())
+    data = captures.read(DATA)
     for edition, digest, hours, conditions in [
         (
             "Hou",

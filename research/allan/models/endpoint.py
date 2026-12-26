@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+from research import captures
 from imu_error_model.qualification import figure_comparison, run_scenario, stress_case
 
 from research.allan.capture.figure_paths import verify_paths
@@ -35,9 +36,9 @@ def extract(cache: Path) -> dict:
     source = cache / (HASH + ".png")
     if sha256(source.read_bytes()).hexdigest() != HASH:
         raise ValueError("Expected the original Pulse-80 gyroscope figure")
-    figure, = (r for r in json.loads((HERE / "data/pulse_points.json").read_bytes()) if r["sha256"] == HASH)
-    previous = json.loads((HERE / "data/pulse_axes.json").read_bytes())[HASH]
-    joint = json.loads((HERE / "data/pulse_checks.json").read_bytes())
+    figure, = (r for r in captures.read(HERE / "data/pulse_points.json") if r["sha256"] == HASH)
+    previous = captures.read(HERE / "data/pulse_axes.json")[HASH]
+    joint = captures.read(HERE / "data/pulse_checks.json")
     if joint["sha256"] != HASH:
         raise ValueError("Recheck supplemental readings")
     columns = sorted(set(
@@ -73,8 +74,8 @@ def interleaved() -> dict[str, tuple[np.ndarray, np.ndarray]]:
     """Map visible mean labels to averaging seconds and SI rate deviations."""
     from research.allan.validation.qualification import read as calibrate
 
-    record = json.loads(EXTRA.read_bytes())
-    original, = (r for r in json.loads((HERE / "data/pulse_points.json").read_bytes()) if r["sha256"] == HASH)
+    record = captures.read(EXTRA)
+    original, = (r for r in captures.read(HERE / "data/pulse_points.json") if r["sha256"] == HASH)
     ticks = record["log_ticks"]
     if (record["sha256"], record["unit"], ticks) != (HASH, "°/h", original["log_ticks"]):
         raise ValueError("Changed Pulse source or calibration")
@@ -142,7 +143,7 @@ def study(device, sensor, axis, checks):
     # Bound x sensitivity for a possible slope of -1 as well as -1/2.
     allowance = max(trace.reading_allowance_decades, trace.edge_height_decades + trace.edge_position_decades)
     if device == PULSE:
-        (ax, va), (bx, vb) = json.loads(EXTRA.read_bytes())["log_ticks"]["x_px_seconds"]
+        (ax, va), (bx, vb) = captures.read(EXTRA)["log_ticks"]["x_px_seconds"]
         allowance = trace.reading_allowance_decades + abs(np.log10(vb/va)/(bx-ax))
     elif device == "xsens_mti_630":
         from research.lidar import xsens_curves
@@ -223,6 +224,6 @@ if __name__ == "__main__":
     parser.add_argument("--images", type=Path, help="Re-read original PNG from a digest-named file")
     args = parser.parse_args()
     if args.images:
-        EXTRA.write_text(json.dumps(extract(args.images), indent=2, ensure_ascii=False) + "\n")
+        captures.write(EXTRA, extract(args.images))
     RESULT.write_text(json.dumps(build(), indent=2, ensure_ascii=False, allow_nan=False) + "\n")
     print(RESULT)

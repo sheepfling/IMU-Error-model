@@ -4,10 +4,10 @@ Run with --sources DIR containing cmu.pdf, uci.pdf and huang.pdf. A normal evide
 needs only the resulting coordinates. Nothing here changes a device model.
 """
 
+from research import captures
 import argparse
 import csv
 from hashlib import sha256
-import json
 from pathlib import Path
 
 import numpy as np
@@ -209,7 +209,7 @@ def huang(paths):
 
 
 def board_study():
-    study = json.loads(HUANG_PATH.read_bytes())
+    study = captures.read(HUANG_PATH)
     result = {}
     for sensor, panel in study["panels"].items():
         axes = {}
@@ -218,7 +218,7 @@ def board_study():
             axes[axis] = dict(tau_s=t.tolist(), values=var.tolist())
         result[sensor] = dict(
             axes=axes,
-            unit="(°/s)²" if sensor == "gyro" else "(m/s²)²",
+            unit=captures.PANEL_UNITS["bmi088"][sensor],
             reading_allowance_decades=0.012,
             **{k: study[k] for k in ("title", "source", "sha256", "condition")},
         )
@@ -226,7 +226,7 @@ def board_study():
 
 
 def component_study():
-    study = json.loads(COORDS.read_bytes())["cmu"]
+    study = captures.read(COORDS)["cmu"]
     results = {}
     for sensor, panels in study["panels"].items():
         axes = {}
@@ -236,7 +236,7 @@ def component_study():
         # A quarter point on this figure is ~0.0105 log10 decades.
         results[sensor] = dict(
             axes=axes,
-            unit="°/h" if sensor == "gyro" else "m/s²",
+            unit=captures.PANEL_UNITS["cmu"][sensor],
             reading_allowance_decades=0.011,
             **{k: study[k] for k in ("title", "source", "sha256", "condition")},
         )
@@ -249,10 +249,11 @@ def secondary_rows():
     from research.allan.models.growth import components
 
     profile = catalog["icm_20948"].resolve()
-    data = json.loads(COORDS.read_bytes())["uci"]
+    data = captures.read(COORDS)["uci"]
     for sensor, panel in data["panels"].items():
         cfg = profile.config.gyroscope if sensor == "gyro" else profile.config.accelerometer
-        unit, factor = ("°/s", np.pi / 180) if sensor == "gyro" else ("mg", 0.00980665)
+        unit = captures.PANEL_UNITS["uci"][sensor]
+        factor = np.pi / 180 if sensor == "gyro" else 0.00980665
         for label in panel["points"]:
             times, obs = coordinates(panel, label)
             usable = times >= profile.sample_period_s
@@ -290,8 +291,8 @@ if __name__ == "__main__":
             uci=jao(source_drawings(args.sources / "uci.pdf", UCI)),
         )
         board = huang(source_drawings(args.sources / "huang.pdf", HUANG))
-        HUANG_PATH.write_text(json.dumps(board, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-        COORDS.write_text(json.dumps(raw, ensure_ascii=False, separators=(",", ":")) + "\n")
+        captures.write(HUANG_PATH, board)
+        captures.write(COORDS, raw)
     rows = list(secondary_rows())
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", newline="") as handle:

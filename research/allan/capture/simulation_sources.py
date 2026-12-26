@@ -8,9 +8,9 @@ from __future__ import annotations
 import argparse
 from collections.abc import Iterator
 from hashlib import sha256
-import json
 from pathlib import Path
 
+from research import captures
 from imu_error_model import AxisConfig, catalog
 
 PATH = (Path(__file__).parents[1] / "data/simulation_inputs.json")
@@ -109,7 +109,7 @@ def extract(directory: Path) -> dict:
 
 def rows() -> Iterator[dict]:
     """Yield the printed model inputs and cited alternatives with direct PDF references."""
-    record = json.loads(PATH.read_bytes())
+    record = captures.read(PATH)
     if record["schema_version"] != 1 or record["sources"] != DOCUMENTS:
         raise ValueError("Unrecognized secondary study editions")
     for row in record["cells"]:
@@ -149,7 +149,7 @@ if __name__ == "__main__":
     if args.sources:
         captured = extract(args.sources)
         if args.write:
-            PATH.write_text(json.dumps(captured, ensure_ascii=False, indent=2, allow_nan=False)+"\n", encoding="utf-8")
-        elif captured != json.loads(PATH.read_bytes()):
+            captures.write(PATH, captured)
+        elif captured != captures.read(PATH):
             raise ValueError("Study table or page positions changed")
     print(len(list(rows())), "model inputs or cited timings. No fitted hardware values.")

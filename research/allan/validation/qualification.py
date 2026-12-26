@@ -5,6 +5,7 @@ from hashlib import sha256
 
 import numpy as np
 
+from research import captures
 from imu_error_model import catalog
 from research.allan.capture.component_studies import board_study, component_study
 from research.allan.capture.replication import compile_repeats, read_studies
@@ -72,7 +73,7 @@ def read(value, ticks):
 
 def individual_points(figure, axes):
     """Visible portions of one mean trace do not authorize an all-axis fit."""
-    extra = json.loads((HERE / "data/pulse_axes.json").read_bytes()).get(figure["sha256"], {})
+    extra = captures.read(HERE / "data/pulse_axes.json").get(figure["sha256"], {})
     ticks = figure["log_ticks"]
     for axis, pixels in extra.items():
         readings = [(read(x, ticks["x_px_seconds"]), read(y, ticks["y_px_value"])) for x, y in pixels]
@@ -127,7 +128,7 @@ def pulse_allowance(ticks):
 
 
 def add_comparisons(index, studies, lidar):
-    extra = json.loads((HERE / "data/supplement.json").read_bytes())
+    extra = captures.read(HERE / "data/supplement.json")
     extra["icm_20948"] = component_study()
     # Keep the earlier X-only poster as its own external comparison.
     extra["bmi088"] = board_study()
@@ -231,7 +232,7 @@ def add_comparisons(index, studies, lidar):
 
 def include_check_points(figure):
     """Add newly read points after the fit and its original screens are frozen."""
-    checks = json.loads((HERE / "data/pulse_checks.json").read_bytes())
+    checks = captures.read(HERE / "data/pulse_checks.json")
     if figure["sha256"] != checks["sha256"] or figure["sensor"] != checks["sensor"]:
         return
     if any(p[0] in {q[0] for q in figure["pixels"]} for p in checks["pixels"]):

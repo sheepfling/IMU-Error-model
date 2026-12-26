@@ -10,6 +10,7 @@ import json
 import numpy as np
 from pydantic import TypeAdapter
 
+from research import captures
 from examples.qualification.horizon import TIMES
 from examples.qualification.source_review import registers
 from imu_error_model import catalog
@@ -96,9 +97,9 @@ def archive_captures():
 
 def load_fit_inputs():
     """Validate both source schemas. Preserve the original grid before later checks."""
-    sources = read(HERE / "data/clips.json")["sources"]
+    sources = captures.read(HERE / "data/clips.json")["sources"]
     figures = TypeAdapter(list[Figure | PulseFigure]).validate_python(
-        read(HERE / "results/points.json") + read(HERE / "data/pulse_points.json")
+        read(HERE / "results/points.json") + captures.read(HERE / "data/pulse_points.json")
     )
     result = {}
     for f in figures:
@@ -371,7 +372,7 @@ def sources(ledger: EvidenceLedger):
             add("external simulation", identity, entry["url"], entry["sha256"])
     ipnt = calibration_record()
     add("temperature calibration", "hg5700aa01", ipnt["url"], ipnt["sha256"])
-    for digest, item in read(HERE / "data/bmi085.json")["sources"].items():
+    for digest, item in captures.read(HERE / "data/bmi085.json")["sources"].items():
         add("wavelet study" if "Bakalli" in item["edition"] else "supporting reference",
             "bmi085", item["url"], digest)
     for study in family_data():
@@ -379,7 +380,7 @@ def sources(ledger: EvidenceLedger):
             add("unassigned family", study["family"], panel["url"], panel["sha256"])
     for record in related_coefficients():
         add("unassigned family", record["family"], record["source"], record["source_sha256"])
-    for digest, item in read(HERE / "data/clips.json")["sources"].items():
+    for digest, item in captures.read(HERE / "data/clips.json")["sources"].items():
         add("clip", item["edition"], item["url"], digest)
         if item.get("archive") and not ledger.source(item["url"], digest).captures:
             leads[digest] = item["archive"]

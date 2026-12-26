@@ -7,12 +7,12 @@ No observations from this module are inputs to profile fitting or time eligibili
 import argparse
 from collections.abc import Iterator
 from hashlib import sha256
-import json
 from math import radians
 from pathlib import Path
 
 import numpy as np
 
+from research import captures
 from examples.catalog.family_studies import DATA, HOU, YI, calibration_readings, family_data, related_coefficients
 from research.allan.horizons import OUT, write
 from research.allan.capture.tabulated import cell_rows
@@ -171,8 +171,8 @@ if __name__ == "__main__":
     if args.sources:
         readings = extract(args.sources)
         if args.write:
-            DATA.write_text(json.dumps(readings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        elif readings != json.loads(DATA.read_bytes()):
+            captures.write(DATA, readings)
+        elif readings != captures.read(DATA):
             raise ValueError("Coordinate register changed")
     OUT.mkdir(exist_ok=True, parents=True)
     results = list(archive_rows(family_data()))

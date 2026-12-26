@@ -7,11 +7,11 @@ gyroscope model, another sample rate or the behavior of a LiDAR assembly.
 import argparse
 from collections.abc import Iterator
 from hashlib import sha256
-import json
 from pathlib import Path
 
 import numpy as np
 
+from research import captures
 from imu_error_model import AxisConfig
 from research.allan.capture.additional_figures import BUCHANAN, OXFORD, additional, decode, oxford, oxford_paths
 from research.allan.models.growth import components
@@ -21,7 +21,7 @@ GUIDES = OXFORD.with_name("bmi085_guides.json")
 
 def extract(path: Path) -> dict:
     """Read the author’s circles and stars, verifying axis color, guide and time alignment."""
-    source = json.loads(OXFORD.read_bytes())
+    source = captures.read(OXFORD)
     if oxford(path) != source:
         raise ValueError("Recheck Oxford page and measured paths")
     _, plots = oxford_paths(path)
@@ -59,8 +59,8 @@ def extract(path: Path) -> dict:
 
 def coefficients() -> Iterator[dict]:
     """Return six original source locations and the corresponding decoded guide intercepts."""
-    book = json.loads(GUIDES.read_bytes())
-    source = json.loads(OXFORD.read_bytes())
+    book = captures.read(GUIDES)
+    source = captures.read(OXFORD)
     if (book["version"] != 1 or book["source_prefix_sha256"] != BUCHANAN or book["complete_pdf"]
             or book["panel_sha256"] != sha256(OXFORD.read_bytes().replace(b"\r\n", b"\n")).hexdigest()):
         raise ValueError("Changed guide source")
@@ -128,7 +128,7 @@ if __name__ == "__main__":
     if args.pdf:
         result = extract(args.pdf)
         if args.write:
-            GUIDES.write_text(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False)+"\n", encoding="utf-8")
-        elif result != json.loads(GUIDES.read_bytes()):
+            captures.write(GUIDES, result)
+        elif result != captures.read(GUIDES):
             raise ValueError("Guide markers differ from retained coordinates")
     print(len(list(coefficients())), "fitted markers,", len(list(comparison())), "response comparisons")

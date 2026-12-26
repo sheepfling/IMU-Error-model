@@ -8,10 +8,10 @@ from __future__ import annotations
 import argparse
 from collections.abc import Iterator
 from hashlib import sha256
-import json
 from pathlib import Path
 import re
 
+from research import captures
 from examples.catalog.family_studies import HOU, YI
 from research.allan.capture.replication import ADIS
 
@@ -114,7 +114,7 @@ def extract(directory: Path) -> dict:
 
 def load() -> dict:
     """Return the original tables keyed by study and printed number with all unreported cells intact."""
-    record = json.loads(PATH.read_bytes())
+    record = captures.read(PATH)
     for key, (_, digest, url, family) in SOURCES.items():
         if record["sources"][key] != dict(sha256=digest, url=url, family=family):
             raise ValueError(f"Source mismatch for {key}")
@@ -172,8 +172,8 @@ if __name__ == "__main__":
     if args.sources:
         captured = extract(args.sources)
         if args.write:
-            PATH.write_text(json.dumps(captured, ensure_ascii=False, indent=2, allow_nan=False)+"\n")
-        elif captured != json.loads(PATH.read_bytes()):
+            captures.write(PATH, captured)
+        elif captured != captures.read(PATH):
             raise ValueError("Changed source cells or locations")
     for name, part in load().items():
         print(name, sum(c is not None for r in part["cells"].values() for c in r.values()), "cells")

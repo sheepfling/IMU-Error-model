@@ -1,5 +1,6 @@
 """Recover the Allan curve grids from numerical PDF coordinates without source binaries."""
 
+from research import captures
 from collections.abc import Iterator, Sequence
 from itertools import pairwise
 import json
@@ -207,22 +208,22 @@ class FigurePath(BaseModel):
 
 def path_bytes(records: Sequence[FigurePath]) -> bytes:
     """Serialize one panel at a time without rounding, interpolation or sampling."""
-    lines = []
+    items = []
     for record in records:
         raw = record.model_dump(mode="json", exclude={"strokes"})
         raw["strokes"] = {
             axis: [[p.model_dump() if isinstance(p, Polyline) else p for p in compact(stroke)] for stroke in strokes]
             for axis, strokes in record.strokes.items()
         }
-        lines.append(json.dumps(raw, ensure_ascii=False, allow_nan=False, separators=(",", ":")))
+        items.append(raw)
     ####
-    return ("[\n" + ",\n".join(lines) + "\n]\n").encode()
+    return captures.encode("adis_paths", items)
 ####
 
 
 def load_paths(path: Path = PATHS) -> list[FigurePath]:
     """Load one entry per document/page/figure. Shared variant panels occur once."""
-    records = TypeAdapter(list[FigurePath]).validate_python(json.loads(path.read_bytes()))
+    records = TypeAdapter(list[FigurePath]).validate_python(captures.read(path))
     if len({(p.sha256, p.page, p.figure) for p in records}) != len(records):
         raise ValueError("Duplicate source figure")
     ####

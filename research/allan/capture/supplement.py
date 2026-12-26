@@ -5,9 +5,9 @@ This optional provenance step requires PyMuPDF and Pillow. The regular catalog
 build uses the checked-in coordinates, without downloading or storing the sources.
 """
 
+from research import captures
 import argparse
 from hashlib import sha256
-import json
 from pathlib import Path
 
 import numpy as np
@@ -234,4 +234,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path, required=True)
     result = extract(parser.parse_args().sources)
-    (HERE / "data/supplement.json").write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+    captures.write(HERE / "data/supplement.json", result)

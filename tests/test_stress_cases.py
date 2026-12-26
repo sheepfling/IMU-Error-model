@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
+from research import captures
 from examples.catalog.allan import density_covariance
 from examples.qualification.horizon import window
 from imu_error_model import catalog, load_profile_document_stream
@@ -28,7 +29,7 @@ def test_additional_studies_preserve_original_ordinates_and_calibration() -> Non
     assert {k: sum(len(panel["samples"]["tau_s"]) for panel in v.values()) for k, v in book.items()} == {
         "iphone_4": 96, "bmi085": 93,
     }
-    phone = json.loads(additional_figures.PHONE.read_bytes())
+    phone = captures.read(additional_figures.PHONE)
     for obs in repeated_studies("iphone_4"):
         trace = obs.traces[obs.axis]
         assert tuple(2.**e for e in range(-6, 10)) == trace.tau_s
@@ -41,7 +42,7 @@ def test_additional_studies_preserve_original_ordinates_and_calibration() -> Non
     ####
     source = load_ledger().source(phone["url"], phone["sha256"])
     assert len(source.captures) == 2 and all(c.sha256 == phone["sha256"] for c in source.captures)
-    oxford = json.loads(additional_figures.OXFORD.read_bytes())
+    oxford = captures.read(additional_figures.OXFORD)
     assert not oxford["complete_pdf"] and oxford["page_object"] == 860
     assert sum(len(s["xy_pt"]) for s in oxford["axes"].values()) == 8959
     for panel in repeated_studies("bmi085"):
@@ -60,7 +61,7 @@ def test_oxford_markers_are_guide_parameters_separate_from_actual_paths() -> Non
     assert [m["caption_time_s"] for m in markers] == [1]*3 + [3]*3
     np.testing.assert_allclose([m["value"] for m in markers],
                                [.0011608264, .0019059968, .00141184, 4.87965e-5, .0001215611, 3.61265e-5], rtol=2e-6)
-    book = json.loads(additional_figures.OXFORD.read_bytes())
+    book = captures.read(additional_figures.OXFORD)
     assert not book["complete_pdf"] and book["pdf_page"] == 31
     rows = list(bmi085_guides.comparison())
     assert len(rows) == 186
@@ -78,7 +79,7 @@ def test_oxford_markers_are_guide_parameters_separate_from_actual_paths() -> Non
 
 
 def test_normalized_bmi085_shapes_are_conditional_on_the_edition_and_scale() -> None:
-    raw = json.loads(bmi085.FILE.read_bytes())
+    raw = captures.read(bmi085.FILE)
     assert sum(len(t["points"]) for p in raw["panels"] for t in p["traces"]) == 828
     for sensor in ("gyro", "accel"):
         t, relative, info = bmi085.replicated(sensor)
@@ -278,7 +279,7 @@ def test_all_trace_checks_identify_structural_and_white_input_limits() -> None:
 
 
 def test_short_pulse_readings_are_replayable_without_inventing_a_hidden_axis() -> None:
-    book = json.loads(pulse_visibility.DATA.read_bytes())
+    book = captures.read(pulse_visibility.DATA)
     records = list(pulse_visibility.readings())
     assert Counter(r["basis"] for r in records) == {"additional": 53, "endpoint check": 12}
     assert len({(r["sha256"], r["axis"], r["x_px"]) for r in records}) == 65
@@ -307,11 +308,11 @@ def test_short_pulse_readings_are_replayable_without_inventing_a_hidden_axis() -
 
 
 def test_pulse_reading_rejects_changed_provenance(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    book = json.loads(pulse_visibility.DATA.read_bytes())
+    book = captures.read(pulse_visibility.DATA)
     first = next(iter(book["panels"].values()))
     first["devices"] = ["unreviewed_variant"]
-    modified = tmp_path / "columns.json"
-    modified.write_text(json.dumps(book))
+    modified = tmp_path / "pulse_columns.json"
+    captures.write(modified, book)
     monkeypatch.setattr(pulse_visibility, "DATA", modified)
     with pytest.raises(ValueError, match="Changed Pulse references"):
         list(pulse_visibility.readings())
@@ -435,10 +436,10 @@ def test_coefficient_cells_keep_reported_errors_and_absences() -> None:
 def test_sorted_json_preserves_table_axes_units_and_missing_cells(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from research.allan.capture import tabulated
 
-    source = json.loads(tabulated.PATH.read_bytes())
+    source = captures.read(tabulated.PATH)
     reference = list(tabulated.cell_rows())
-    path = tmp_path / "cells.json"
-    path.write_text(json.dumps(source, sort_keys=True), encoding="utf-8")
+    path = tmp_path / "coefficients.json"
+    captures.write(path, json.loads(json.dumps(source, sort_keys=True)))
     monkeypatch.setattr(tabulated, "PATH", path)
     ordered = list(tabulated.cell_rows())
     # Sorting the register can change table order but never the order of rows or columns in a table.
@@ -452,7 +453,7 @@ def test_sorted_json_preserves_table_axes_units_and_missing_cells(tmp_path: Path
         ####
     ####
     del source["tables"]["Yi-B.7"]["cells"]["gyro_Y"]["K"]
-    path.write_text(json.dumps(source), encoding="utf-8")
+    captures.write(path, source)
     with pytest.raises(ValueError, match="Corrupt table layout"):
         tabulated.load()
     ####

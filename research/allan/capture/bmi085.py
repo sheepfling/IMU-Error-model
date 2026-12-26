@@ -6,11 +6,11 @@ replay uses the saved coordinates and requires neither.
 """
 
 from hashlib import sha256
-import json
 from pathlib import Path
 
 import numpy as np
 
+from research import captures
 from research.allan.models.growth import solve
 
 HERE = Path(__file__).parents[1]
@@ -122,7 +122,7 @@ def decode(panel: dict) -> tuple[np.ndarray, np.ndarray]:
 
 def replicated(sensor: str) -> tuple[np.ndarray, np.ndarray, dict]:
     """Return averaging seconds, normalized deviations and edition comparisons for X only."""
-    data = json.loads(FILE.read_bytes())
+    data = captures.read(FILE)
     panels = [p for p in data["panels"] if p["channel"] == sensor]
     if [(p["sha256"], p["figure"], p["axis"]) for p in panels] != [
         (EARLY, 2, "X"), (EARLY, 7, "X"), (LATE, 1, "X"), (LATE, 6, "X")
@@ -201,4 +201,4 @@ if __name__ == "__main__":
     import sys
 
     output = extract(Path(sys.argv[1]))
-    FILE.write_text(json.dumps(output, ensure_ascii=False, allow_nan=False, indent=2) + "\n")
+    captures.write(FILE, output)

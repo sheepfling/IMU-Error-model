@@ -56,6 +56,7 @@ COMPANIONS = (
     "examples/studies/bias_study.py",
     "research/__init__.py",
     "research/__main__.py",
+    "research/captures.py",
     "research/index.py",
     "research/records.py",
     "research/tables.py",

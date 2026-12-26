@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from research import captures
 from imu_error_model.qualification import load_ledger
 from research.allan.capture.figure_paths import Polyline, Segment, compact, expand, load_paths, path_bytes
 from research.records import Manifest, decode, diagnostic_bytes, manifest
@@ -31,6 +32,25 @@ def test_manifest_accounts_for_every_data_file_and_ledger_input() -> None:
     ####
     with pytest.raises(ValueError, match="Duplicate JSON member"):
         decode('{"x":{"value":0,"value":null}}')
+    ####
+####
+
+
+def test_capture_schema_preserves_native_observations(tmp_path: Path) -> None:
+    for source in captures.DATA.glob("*.json"):
+        record = captures.book(source)
+        assert captures.encode(record.dataset, record.extract()) == source.read_bytes().replace(b"\r\n", b"\n")
+    ####
+    images = captures.book(captures.DATA / "clips.json")
+    unassigned = [r for r in images.records if r.observation["devices"] == ["HG4930 (grade unspecified)"]]
+    assert len(unassigned) == 2 and not any(r.devices for r in unassigned)
+    assert {row.extent for row in captures.book(captures.DATA / "bmi085_oxford.json").records} == {"prefix"}
+    sample = captures.book(captures.DATA / "pulse_points.json")
+    modified = tmp_path / "pulse_points.json"
+    altered = sample.records[0].model_copy(update={"unit": "incorrect"})
+    modified.write_text(sample.model_copy(update={"records": (altered, *sample.records[1:])}).model_dump_json())
+    with pytest.raises(ValueError, match="inconsistent observation index"):
+        captures.book(modified)
     ####
 ####
 
@@ -125,9 +145,10 @@ def test_compact_paths_preserve_discontinuities_and_source_precision(tmp_path: P
     assert packed[0].polyline == [a, b, c, c]
     assert list(expand(packed)) == stroke
     old = load_paths()[0].model_dump(mode="json")
-    file = tmp_path / "panel.json"
+    file = tmp_path / "adis_paths.json"
     file.write_bytes(diagnostic_bytes([old]))
     assert json.loads(file.read_bytes()) == [old]
+    file.write_bytes(captures.encode("adis_paths", [old]))
     file.write_bytes(path_bytes(load_paths(file)))
     assert load_paths(file)[0].model_dump(mode="json") == old
 ####

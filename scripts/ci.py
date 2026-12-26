@@ -17,6 +17,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 RESEARCH_CHECKS = (
     "research/__main__.py",
+    "research/captures.py",
     "research/index.py",
     "research/records.py",
     "research/tables.py",

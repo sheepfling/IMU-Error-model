@@ -5,13 +5,14 @@ from pathlib import Path
 
 import pytest
 
+from research import captures
 from research.tables import read_table
 
 ROOT = Path(__file__).resolve().parents[1] / "research" / "allan"
 
 
 def test_characterization_sources() -> None:
-    manifest = json.loads((ROOT / "data/clips.json").read_text(encoding="utf-8"))
+    manifest = captures.read(ROOT / "data/clips.json")
     clips = manifest["clips"]
     assert len({c["file"] for c in clips}) == len(clips)
     assert {c["source"] for c in clips} == set(manifest["sources"])

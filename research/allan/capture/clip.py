@@ -9,6 +9,7 @@ from typing import Any
 from urllib.request import urlopen
 from zipfile import ZipFile
 
+from research import captures
 from imu_error_model.qualification import load_ledger
 
 MANIFEST = (Path(__file__).parents[1] / "data/clips.json")
@@ -84,7 +85,7 @@ def card(c: dict[str, Any], source: dict[str, Any]) -> str:
 
 
 def build(root: Path, fetch: bool = False) -> None:
-    manifest = json.loads(MANIFEST.read_text())
+    manifest = captures.read(MANIFEST)
     paths = {k: source_path(root, k, s, fetch) for k, s in manifest["sources"].items()}
     out = root / "characterization-clips"
     out.mkdir(parents=True, exist_ok=True)

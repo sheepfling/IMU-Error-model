@@ -14,8 +14,9 @@ They do not change the 159 physical-device profiles.
 
 ## Baselines and reference models
 
-Filter [coverage.jsonl](results/coverage.jsonl) by profile `nominal` for every
-device and channel. For each baseline, both channels enable the same
+Use the [table reader or spreadsheet export](../README.md#read-or-export-the-review-tables)
+to expand [coverage.jsonl](results/coverage.jsonl). Filter by profile `nominal`
+for every device and channel. For each baseline, both channels enable the same
 subset of the five stochastic mechanisms. All 81 physical devices have white noise.
 The following 20 also have turn-on bias and stationary Gauss–Markov drift.
 

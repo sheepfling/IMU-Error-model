@@ -1,0 +1,267 @@
+"""Find the editable inputs for one offering without copying the evidence into per-device files."""
+
+from collections.abc import Iterator
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, TypeAdapter
+
+from examples.thermal_study import TARGETS
+from imu_error_model import catalog
+from imu_error_model.qualification import ProfileReview, load_ledger
+from .records import ROOT, Record, decode, manifest
+
+PACKAGE = ROOT.parent / "src/imu_error_model"
+PROFILES = PACKAGE / "data/example_profiles"
+QUALIFICATION = PACKAGE / "qualification"
+Sensor = Literal["gyro", "accel"]
+
+
+class Location(Record):
+    """One file and optional JSON Pointer. Shared identities name records to recheck after a correction."""
+
+    role: str
+    path: str
+    pointer: str = ""
+    shared_with: tuple[str, ...] = ()
+####
+
+
+class Entry(Record):
+    """A view of a reviewed offering, separate from raw evidence and alternative models."""
+
+    device: str
+    profile: str
+    draw_seed: int | None
+    decision: str
+    reason: str
+    input_kind: str
+    input_device: str | None
+    coverage: dict[Sensor, str]
+    locations: tuple[Location, ...]
+    consumers: tuple[str, ...]
+####
+
+
+class _Panel(BaseModel):
+    """Read only the routing metadata. Numerical validation stays with each dataset's reader."""
+
+    devices: tuple[str, ...]
+    sensor: Sensor | None = None
+    profiles: tuple[str, ...] = ()
+    sha256: str | None = None
+####
+
+
+class _Sweep(BaseModel):
+    device: str
+    channel: Literal["Gyroscope", "Accelerometer"]
+####
+
+
+@lru_cache
+def _panels(path: Path, member: str = "") -> tuple[_Panel, ...]:
+    """Return the source order, preserving panel indices for JSON Pointers."""
+    raw = decode(path.read_bytes())
+    if member:
+        if not isinstance(raw, dict):
+            raise ValueError(f"Expected a named collection in {path}")
+        ####
+        raw = raw[member]
+    ####
+    return TypeAdapter(tuple[_Panel, ...]).validate_python(raw)
+####
+
+
+def _at(role: str, path: Path, *keys: str | int, shared: tuple[str, ...] = ()) -> Location:
+    """Use checkout-relative paths and RFC 6901 escaping for JSON member names."""
+    pointer = "".join("/" + str(key).replace("~", "~0").replace("/", "~1") for key in keys)
+    return Location(role=role, path=path.relative_to(ROOT.parent).as_posix(), pointer=pointer, shared_with=shared)
+####
+
+
+@lru_cache
+def _mappings() -> dict[str, tuple[Location, ...]]:
+    """Map canonical device IDs to their explicit catalog and research register entries."""
+    found: dict[str, list[Location]] = {name: [] for name in catalog}
+    package = PROFILES / "catalog.json"
+    data = decode(package.read_bytes())
+    if not isinstance(data, dict):
+        raise ValueError("Expected the packaged catalog")
+    ####
+    for name in data["devices"]:
+        found[name].append(_at("Catalog", package, "devices", name))
+    ####
+    for name, key in data["envelope_refs"].items():
+        siblings = tuple(k for k, v in data["envelope_refs"].items() if v == key and k != name)
+        found[name].append(_at("Shared scenario", package, "envelopes", key, shared=siblings))
+    ####
+    for dataset, key in (("evidence.register", "matches"), ("lidar.register", "models"), ("evidence.iphone", None)):
+        path = manifest().datasets[dataset].file
+        register = decode(path.read_bytes())
+        if not isinstance(register, dict):
+            raise ValueError(f"Expected a register in {path}")
+        ####
+        # The phone register is keyed by the exact Apple aliases. No fuzzy or family matching.
+        mapping = (
+            register[key]
+            if key
+            else {
+                alias: name
+                for name in catalog
+                for alias in catalog[name].identity.aliases
+                if alias in register["devices"]
+            }
+        )
+        for label, name in mapping.items():
+            if name is not None:
+                if label not in register["devices"]:
+                    raise ValueError(f"Missing register label {label}")
+                ####
+                found[name].append(_at("Research register", path, "devices", label))
+            ####
+        ####
+    ####
+    for dataset in manifest().datasets.values():
+        for device in dataset.context_for:
+            found[device].append(_at("Related study", dataset.file))
+        ####
+    ####
+    return {name: tuple(refs) for name, refs in found.items()}
+####
+
+
+def _donor(review: ProfileReview) -> str | None:
+    """Distinguish borrowed parameters from the assembly studied in another offering."""
+    if review.noise_input == "scenario_proxy":
+        (donor,) = (r.target for r in catalog[review.device].identity.relationships if r.kind == "uses_estimate")
+        return donor
+    ####
+    return review.source_device
+####
+
+
+def model_file(review: ProfileReview) -> Path:
+    """Find the YAML that defines the reviewed model, including shared scenario templates."""
+    source = catalog[review.device].resolve(review.profile, seed=review.draw_seed).source_path
+    if source.parts[:2] != ("package:", "imu_error_model.data.example_profiles") or ".." in source.parts:
+        raise ValueError(f"Unrecognized catalog path {source}")
+    ####
+    return PROFILES.joinpath(*source.parts[2:])
+####
+
+
+@lru_cache
+def _sweeps(path: Path) -> tuple[_Sweep, ...]:
+    return TypeAdapter(tuple[_Sweep, ...]).validate_python(decode(path.read_bytes()))
+####
+
+
+def _locations(review: ProfileReview, sensor: Sensor | None) -> Iterator[Location]:
+    """Locate the selected parameters first, then device-level context, without transferring donor curves."""
+    name = review.device
+    yield _at("Model", model_file(review))
+    yield from _mappings()[name]
+    donor = _donor(review)
+    if donor and donor != name:
+        for item in _mappings()[donor]:
+            if item.role == "Research register":
+                yield item.model_copy(update={"role": f"Donor register ({donor})"})
+            ####
+        ####
+    ####
+    if review.source_device:
+        profile = "nominal" if review.noise_input == "component_proxy" else review.profile
+        cells = QUALIFICATION / "source_cells.json"
+        ((index, row),) = (
+            (i, r)
+            for i, r in enumerate(_panels(cells, "rows"))
+            if review.source_device in r.devices and profile in r.profiles
+        )
+        shared = tuple(d for d in row.devices if d != review.source_device)
+        yield _at(f"Printed inputs ({review.source_device})", cells, "rows", index, shared=shared)
+    ####
+
+    datasets = manifest().datasets
+    for role, path, key in (
+        ("Conditions", QUALIFICATION / "conditions.json", ""),
+        ("Crop", datasets["allan.clips"].file, "clips"),
+        ("PDF coordinates", datasets["allan.adis_paths"].file, ""),
+        ("Image coordinates", datasets["allan.pulse_points"].file, ""),
+    ):
+        for i, panel in enumerate(_panels(path, key)):
+            if name in panel.devices and (not sensor or panel.sensor in (None, sensor)):
+                shared = tuple(d for d in panel.devices if d != name)
+                label = f"{role} ({panel.sensor})" if panel.sensor else role
+                yield _at(label, path, *((key, i) if key else (i,)), shared=shared)
+                if path == datasets["allan.pulse_points"].file and panel.sha256:
+                    yield _at(
+                        "Pixel readings", datasets["allan.pulse_columns"].file, "panels", panel.sha256, shared=shared
+                    )
+                    axes = datasets["allan.pulse_axes"].file
+                    if panel.sha256 in _member_keys(axes):
+                        yield _at("Axis labels", axes, panel.sha256, shared=shared)
+                    ####
+                ####
+            ####
+        ####
+    ####
+    for dataset, role in (("evidence.traces", "Thermal gain"), ("evidence.bias_traces", "Thermal bias")):
+        path = datasets[dataset].file
+        for i, trace in enumerate(_sweeps(path)):
+            targets = TARGETS.get(trace.device, (trace.device,))
+            channel = "gyro" if trace.channel == "Gyroscope" else "accel"
+            if name in targets and (not sensor or sensor == channel):
+                shared = tuple(d for d in targets if d != name)
+                yield _at(f"{role} ({channel})", path, i, shared=shared)
+            ####
+        ####
+    ####
+    for dataset in ("allan.replication", "allan.supplement"):
+        file = datasets[dataset].file
+        if name in _member_keys(file):
+            yield _at("Additional readings", file, name)
+        ####
+    ####
+    figures = QUALIFICATION / "figures.json"
+    if name in _member_keys(figures):
+        yield _at("Compiled curves", figures, name)
+    ####
+####
+
+
+@lru_cache
+def _member_keys(path: Path) -> frozenset[str]:
+    data = decode(path.read_bytes())
+    if not isinstance(data, dict):
+        raise ValueError(f"Expected JSON object in {path}")
+    ####
+    return frozenset(data)
+####
+
+
+def lookup(device: str, profile: str = "nominal", *, sensor: Sensor | None = None) -> Entry:
+    """Join one reviewed profile to its source locations and explicit downstream proxy users.
+
+    Coverage maps the requested sensor names to the recorded curve review codes.
+    A reference to a device-level document alone confers no qualification on a profile.
+    """
+    ledger = load_ledger()
+    name = catalog[device].name
+    review = ledger.review(name, profile)
+    consumers = tuple(f"{r.device}/{r.profile}" for r in ledger.reviews if r.device != name and _donor(r) == name)
+    coverage: dict[Sensor, str] = {"gyro": review.gyro.coverage, "accel": review.accel.coverage}
+    return Entry(
+        device=name,
+        profile=profile,
+        draw_seed=review.draw_seed,
+        decision=review.decision,
+        reason=review.reason,
+        input_kind=review.noise_input,
+        input_device=_donor(review),
+        coverage={sensor: coverage[sensor]} if sensor else coverage,
+        locations=tuple(_locations(review, sensor)),
+        consumers=consumers,
+    )
+####

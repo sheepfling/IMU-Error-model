@@ -1138,6 +1138,11 @@ also covers historical variants without active profiles.
 
 ### Model coverage and datasheet fits
 
+To trace a particular profile in the checkout, run
+`python -m research ADIS16475-1 --sensor accel`. The
+[device lookup](../research/README.md#find-one-imu) locates the model,
+printed inputs, shared panels and applicable research records.
+
 See the [profile coverage audit and figure study](../research/allan/README.md)
 for the full term inventory, digitization procedure and fit scores.
 Diamonds trace the published figure where one is available. Provisional

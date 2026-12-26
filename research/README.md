@@ -5,6 +5,97 @@ profile. Each row says what was checked, which input the model uses, and
 why a fit was kept separate, withheld or skipped. [Source retrieval](evidence/results/sources.csv)
 lists the live links and the recovery options for the reviewed tables and curves.
 
+## Find one IMU
+
+Run these commands from the checkout with the package installed. They read
+the saved evidence offline and leave both the models and the review untouched.
+
+```sh
+python -m research --list
+python -m research ADIS16475-1 --sensor accel
+python -m research intel_realsense_l515
+python -m research livox_avia --profile m3dgr_experimental --json
+```
+
+The lookup starts with the decision for one profile (default `nominal`).
+It locates its YAML, the relevant catalog entry and the original readings
+where available. After `#`, follow the JSON Pointer from the root of the
+file. Array indices start at zero. Run the lookup again after editing a file
+because a new row can move those indices.
+
+- **Shared figures.** The ADIS16475 accelerometer panel applies to all
+  three variants. Its gyroscope panels are distinct. Check the device list
+  on the particular figure before changing any readings.
+
+- **Borrowed parameters.** The L515 uses BMI085 coefficients. The donor
+  record explains their origin. Its characterization curves belong to the
+  component. Run `python -m research bmi085` to find dependent profiles.
+
+- **Different conditions.** Livox Avia's experimental profile uses an
+  assembly study. Its nominal profile uses a component estimate. A shared
+  device name alone gives no reason to update both.
+
+The file list includes contextual studies. A crop or study in this list
+does not establish an accepted fit. Use the [review API](#load-a-decision-and-its-curves)
+for the precise fit, the source links and the recorded limitations.
+
+## Read or export the review tables
+
+Each topic keeps original observations and source records in `data/`,
+reproducible outputs in `results/`, and longer explanations in `docs/`.
+Run the Python modules from the repository root. The [manifest](manifest.json)
+lists the file, its producer or checker, and whether the ledger pins its
+digest. The optional `context_for` lists explicit device links for studies
+without their own catalog keys. It has no effect on parameter selection.
+
+Use JSON for structured studies and CSV for small, flat tables. The three
+wide tables share a [JSON Lines reader](tables.py). Each line records one
+device. `shared` holds identical fields within that device, `channels` holds
+channel-specific fields, and `groups` names profiles with the same remaining
+observations. Every field occurs once in a reconstructed row. Lists, units,
+booleans, numbers and explicit nulls retain their meanings.
+
+```python
+from research.tables import read_table
+
+for row in read_table("horizons", device="ADIS16475-1"):
+    print(row["profile"], row["sensor"], row["active_terms"], row["physical_run_limit_s"])
+```
+
+For a spreadsheet, export the original column order and full precision
+outside the research tree. A blank field in the CSV can represent a null.
+
+```sh
+python -m research --csv horizons > horizons.csv
+python -m research --csv coverage > coverage.csv
+python -m research --csv calibration > calibration.csv
+```
+
+## Correct or extend the evidence
+
+1. Locate the device and profile. Check the revision, test conditions,
+   units and axis labels against the [retrieved source](#retrieve-a-source).
+   Keep an older edition when adding a conflicting one. Preserve the
+   numerical transcription, coordinates, digest and retrieval links.
+
+2. Edit the underlying observation or its importer. For a new study add
+   its path and owning module to the manifest. Mark inputs to a ledger
+   decision with `ledger`. Use explicit device and profile IDs. Leave
+   unknown grades unassigned.
+
+3. Rebuild the affected outputs with the owning module. For example,
+   `python -m research.allan.audit` rewrites coverage and
+   `python -m examples.calibration` rewrites calibration. The
+   [time register](allan/docs/horizon.md) also requires numerical reports.
+   Check shared panels and dependent assemblies. Review model changes
+   separately from changes to transcriptions.
+
+4. [Reproduce the decision](#reproduce-the-decision) and inspect the
+   proposal before replacing a reviewed snapshot. Run
+   `python -m research.allan.ledger --refit` and
+   `python -m pytest tests/test_research_records.py tests/test_research_index.py`.
+   A new catalog plugin can supply a model without inheriting a review.
+
 ## Where are the transcriptions?
 
 Keep the numerical evidence in the repository. Retain external PDFs and

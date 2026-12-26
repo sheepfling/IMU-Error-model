@@ -13,7 +13,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 from examples.catalog_explorer import horizon_report
 from examples.horizon import TIMES
 from imu_error_model import catalog
+from imu_error_model.qualification import load_ledger
 from research.allan import bmi085_guides, ledger, paired
+from research.index import model_file
 from research.records import MANIFEST, manifest
 from research.tables import csv_export
 from research.allan.cells import FILE, checks, minimum_checks
@@ -51,6 +53,8 @@ COMPANIONS = (
     "examples/thermal_study.py",
     "examples/bias_study.py",
     "research/__init__.py",
+    "research/__main__.py",
+    "research/index.py",
     "research/records.py",
     "research/tables.py",
     "research/allan/package_review.py",
@@ -58,8 +62,6 @@ COMPANIONS = (
     "research/evidence/docs/bias.md",
     "research/evidence/docs/thermal.md",
     "src/imu_error_model/data/example_profiles/catalog.json",
-    "src/imu_error_model/data/example_profiles/hardware_estimates/ADIS16470.yaml",
-    "src/imu_error_model/data/example_profiles/hardware_estimates/human.yaml",
     "src/imu_error_model/data/example_profiles/presentation.json",
     "src/imu_error_model/interfaces.py",
     "src/imu_error_model/measurement_v1.json",
@@ -196,6 +198,11 @@ def check_rows(path, expected, *columns):
         raise ValueError(f"{path} is missing {len(pending)} rows including {min(pending)}")
 
 
+def reviewed_models() -> set[Path]:
+    """Allow only the YAML inputs for actual reviewed offerings in the archive."""
+    return {model_file(r).relative_to(ledger.ROOT) for r in load_ledger().reviews}
+
+
 def files():
     registry = manifest()
     reviewed = ledger.check()
@@ -279,6 +286,7 @@ def files():
     yield Path("artifacts/horizon/summary.csv")
     yield GUIDE
     yield from map(Path, COMPANIONS)
+    yield from sorted(reviewed_models())
     yield Path("examples/imu_profiles/honeywell.md")
     yield Path("examples/imu_profiles/qualification.md")
     yield Path("examples/catalog_family_studies.py")
@@ -377,6 +385,8 @@ def check_references(z: ZipFile) -> None:
 def archive(path, paths, *, readme=README):
     """Stable ordering, timestamps and content hashes. Never emit partial output."""
 
+    models = reviewed_models() if readme == README else set()
+
     def store(name, data):
         if name in stored:
             raise ValueError(f"Repeated review file {name}")
@@ -400,7 +410,7 @@ def archive(path, paths, *, readme=README):
                     or item.is_symlink()
                     or not item.resolve().is_relative_to(Path.cwd().resolve())
                     or (item.suffix not in (".json", ".jsonl", ".md", ".csv", ".py")
-                        and item.as_posix() not in COMPANIONS and item.name != "LICENSE")
+                        and item.as_posix() not in COMPANIONS and item not in models and item.name != "LICENSE")
                 ):
                     raise ValueError(f"Unexpected report input {item}")
                 store(item.as_posix(), item.read_bytes())

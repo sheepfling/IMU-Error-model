@@ -70,6 +70,7 @@ class Dataset(Record):
     path: str = Field(pattern=r"^[a-z_]+/(data|results)/[a-z0-9_]+\.(jsonl?|csv)$")
     owner: str = Field(pattern=r"^(research|examples)(\.[A-Za-z_][a-z0-9_]*)+$")
     ledger: bool
+    context_for: tuple[str, ...] = ()
 
     @property
     def file(self) -> Path:

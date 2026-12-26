@@ -367,6 +367,99 @@ dialog::backdrop{background:#172e3b65}
 }
 .averagingReview button[aria-pressed=true],
 .intervalReview button[aria-pressed=true]{background:#00695c;color:white;text-decoration:underline}
+.recordWindows{margin:12px 0;color:var(--muted);font-size:14px}
+.recordWindows>div{display:flex;gap:4px;margin-top:7px}
+.recordWindows span{flex:1;background:#e9f4f1;color:#07594e;text-align:center;padding:8px 1px;border-inline-start:2px solid var(--teal);font-size:13px}
+#accumulation .chartHost{height:clamp(290px,32vw,382px)}
+#accumulation .controls{background:none;float:right;margin:0 0 6px 10px;padding:0}
+#accumulation .figures{clear:both}
+#model .controls{justify-content:flex-start}
+#model .plot .row button,#model .plot .menu summary{min-width:34px;min-height:34px;text-align:center;font-size:15px}
+#model .plot .menu summary{padding:5px}
+#model .plot .legend:empty{display:none}
+.coverageGrid,.responseGrid{display:grid;gap:12px 3%;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.coverageGrid{margin:15px 0 8px;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr)}
+.coverageGrid dl,.coverageGrid dd{margin:0}
+.coverageGrid dl>div{display:grid;grid-template-columns:148px 1fr;gap:8px;align-items:baseline;font-size:14px;padding:3px 0}
+.coverageGrid dt{color:var(--muted)}
+.coverageGrid dd{font-weight:560}
+.timeCoverage dd{display:grid;grid-template-columns:1fr minmax(98px,33%);align-items:center;gap:10px}
+.timeCoverage dd:not(:has(.timeRuler)){display:block}
+.timeRuler{position:relative;border-bottom:1px solid #cbd9dc;margin:0 5px;align-self:center}
+.timeRuler i{position:absolute;height:6px;width:2px;top:-3px;background:var(--teal)}
+.timeCoverage>div:nth-child(2) i{background:#924513;width:6px;transform:rotate(45deg)}
+.timeCoverage>div:nth-child(3) i{background:var(--blue)}
+.scopeNote{margin:10px 0;color:#405869;max-width:104ch}
+.responseGrid{margin-block:16px 22px}
+.responseGrid .principal{min-height:0}
+.responseGrid .principal .chartHost{height:clamp(300px,27vw,350px)}
+.primarySlot .plot summary{padding-inline-start:0}
+.accumulation{border-top:1px solid var(--line);padding-top:16px}
+.accumulation h3{font-size:17px;margin:5px 0}
+.accumulation>.duration{margin:14px 0}
+.duration .links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.duration button{padding:7px 2px;font-size:13px}
+.duration button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal);font-weight:650}
+.elapsedResult{margin:14px 0 10px}
+.projectedValue{padding:12px 16px;background:var(--pale);border-left:3px solid var(--teal)}
+.projectedValue+.projectedValue{margin-top:6px}
+.projectedValue strong{font-size:clamp(21px,2vw,27px);color:var(--ink);font-weight:640;letter-spacing:-.025em}
+.projectedValue:has(+.projectedValue),.projectedValue+.projectedValue{padding:7px 13px}
+.projectedValue:has(+.projectedValue) strong,.projectedValue+.projectedValue strong{font-size:19px}
+.altOptions label{display:flex;align-items:center;gap:7px;padding-block:4px;cursor:pointer;color:var(--teal);font-weight:560}
+.altOptions input{margin:0;accent-color:var(--teal);width:17px;height:17px;flex-shrink:0}
+.relative{padding:9px 14px 3px;border-left:3px solid #b86828;margin-top:8px}
+.relative strong{color:var(--amber);font-size:19px;margin-right:12px}
+.relative span{font-size:14px}
+.projectionNote,.chartCaption,.elapsedResult small{font-size:13px;line-height:1.5}
+.projectionNote{margin:8px 0}
+.projectionDetails{font-size:14px;margin:8px 0}
+.projectionDetails th button{padding:8px 2px}
+.projectionDetails td{padding:6px 4px;font-size:13px}
+.assumptions{border-top:1px solid var(--line);padding:14px 0 6px}
+.assumptions h3{margin:0 0 7px}
+.assumptions>details,.assumptions .horizon,.additionalPlots{border:0;font-size:14px;margin:0;padding:0}
+.assumptions summary,.additionalPlots>summary{font-size:14px;padding:5px 0;font-weight:580}
+.assumptions .axisNote{margin:4px 0 9px}
+.axisNote>a:first-of-type{margin-left:.4em}
+.additionalPlots[open]>.plots{margin-bottom:16px}
+.modelCoverage .scroll{margin-bottom:5px}
+.modelCoverage table td,.modelCoverage table th button{padding:7px 10px}
+@media(min-width:521px) and (max-width:1060px){
+ #model .controls{width:100%;gap:12px 24px}
+ #model .controls>small:first-child{flex-basis:100%}
+ #model .controls label{gap:6px}
+ #model .controls details[open]{flex-basis:100%}
+}
+@media(max-width:980px){
+ .coverageGrid dl>div{grid-template-columns:142px 1fr;font-size:13px}
+ .timeCoverage dd{grid-template-columns:1fr minmax(70px,29%)}
+ .responseGrid{grid-template-columns:1fr}
+ .duration .links{grid-template-columns:repeat(10,minmax(0,1fr))}
+}
+@media(max-width:820px){
+ .coverageGrid{grid-template-columns:1fr;gap:0}
+ .coverageGrid dl>div{grid-template-columns:152px 1fr;font-size:14px}
+ .duration .links{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .duration button{min-height:37px}
+ .responseGrid .principal .chartHost{height:290px}
+}
+@media(max-width:520px){
+ #accumulation .controls{float:none;margin:10px 0}
+ .coverageGrid dl>div{grid-template-columns:39% 1fr;gap:6px;font-size:13px}
+ .timeCoverage dd{display:block}
+ .timeRuler{display:block;margin:7px 6px 5px 0}
+ #model .controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+ #model .controls label{display:block}
+ #model .controls label:first-of-type:not(:has([aria-label=Sensor])),#model .controls>small{grid-column:1/-1}
+ #model .controls select{width:100%;font-size:14px}
+ #model .controls details{grid-column:1/-1}
+ #model .controls details label{display:flex}
+ .modelCoverage .scroll table{min-width:610px}
+ .modelCoverage .scroll{border-inline-end:1px solid var(--line)}
+ .projectionDetails table{min-width:360px}
+ .projectionDetails th button{font-size:13px}
+}
 </style>
 <header><div class="wrap"><a class="brand" href="#/catalog">
 <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#00695c" stroke-width="2"><path d="M16 2 29 9v14l-13 7L3 23V9zM3 9l13 7 13-7M16 16v14"/><path d="M9 6l14 7v7" opacity=".55"/></svg>

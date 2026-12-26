@@ -14,6 +14,7 @@ include examples/imu_profiles/*.json
 include examples/catalog_explorer.html
 include examples/catalog_paper.html
 include examples/catalog_charts.js
+include examples/catalog_coverage.js
 include examples/catalog_inspector.js
 include examples/catalog_guide.js
 include examples/hg5700.jpg

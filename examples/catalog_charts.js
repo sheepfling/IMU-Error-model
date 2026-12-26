@@ -1,6 +1,7 @@
 // The browser consumes display-unit values from catalog_data.py. Zoom and visibility
 // only affect rendering. Downloads always use the original numerical series.
 const channels=['Gyro X','Gyro Y','Gyro Z','Accel X','Accel Y','Accel Z'];
+const sampleLabel='Simulation at configured rate';
 const colors=['#006958','#974819','#2659b0','#893b86','#7a6011','#256a85'];
 let plotView='Gyro X';
 function selectControl(parent,label,items,current,onChange,{compact=false}={}){
@@ -115,6 +116,7 @@ function expandControl(parent,box,title){
   };
   dialog.showModal();button.focus();
  };
+ return button;
 }
 function previewChart(fig,rows,featuredChannel){
  const channel=featuredChannel||'Gyro X',gyro=channel==='Gyro X';
@@ -123,17 +125,27 @@ function previewChart(fig,rows,featuredChannel){
  host.setAttribute('role','img');host.setAttribute('aria-label',(featuredChannel?title+' · digitized manufacturer readings':channelName(channel)+' Allan deviation')+' ('+unit+') versus averaging time in seconds');
  const chart=chartInstance(host);
  const kinds=featuredChannel?[]:[['preview','Analytical prediction']];
- if(!featuredChannel)kinds.push(['native','Native simulation'],['median','Simulation median']);
+ if(!featuredChannel)kinds.push(['native',sampleLabel],['median','Simulation median']);
  const sets=featuredChannel?rows.map(r=>[r]):groups(rows,r=>JSON.stringify([r.preview_signature,r.preview_x,r.preview_y]));
  const series=[],lines=[];
  const legend=node(fig,'figcaption','','axes previewLegend');
  const hidden=new Set();
+ const visible=()=>series.filter(t=>!hidden.has(t.owner)&&!hidden.has(t.kind));
+ const refresh=()=>chart.setOption({series:visible()},{replaceMerge:['series']});
  const controls=node(fig,'div','','links previewActions');
  expandControl(controls,fig,title);
  const menu=fold(controls,'Figure data');
  if(featuredChannel){
   anchor(controls,'Compare these sensors →',withView('#/compare/'+rows.map(selectionId).join('/')));
   node(menu,'small','Approximate readings from manufacturer figures. Breaks mark gaps larger than half a decade. The comparison opens the catalog models alongside the readings.');
+ }else if(rows.some(r=>r.native_y.length||r.median_y.length)){
+  const label=node(menu,'label','');
+  const checks=node(label,'input','');checks.type='checkbox';
+  label.append(' Show simulated checks');
+  const optional=kinds.slice(1).map(k=>k[1]);
+  optional.forEach(k=>hidden.add(k));
+  checks.onchange=()=>{optional.forEach(k=>checks.checked?hidden.delete(k):hidden.add(k));refresh()};
+  node(menu,'small','Solid lines show one run at the configured rate. Dots show the simulated median per scale before clipping and quantization. These check the model equations only.');
  }
  const tools=node(menu,'div','','links');
  sets.forEach((members,i)=>{
@@ -147,7 +159,7 @@ function previewChart(fig,rows,featuredChannel){
    const hide=button.getAttribute('aria-pressed')==='true';
    button.setAttribute('aria-pressed',String(!hide));
    for(const r of members)if(hide)hidden.add(displayName(r));else hidden.delete(displayName(r));
-   chart.setOption({series:series.filter(t=>!hidden.has(t.owner))},{replaceMerge:['series']});
+   refresh();
   };
   for(const r of members){
    const owner=displayName(r);
@@ -168,17 +180,21 @@ function previewChart(fig,rows,featuredChannel){
      lineStyle:{width:1.4},connectNulls:false,data:y.flatMap((v,j)=>trace.gap_indices.includes(j)?[null,[x[j],v]]:[[x[j],v]])});
     continue;
    }
-   node(entry,'small',coverageLabel(r)+' · '+human(r.offering.noise_evidence)+' noise inputs');
+   node(entry,'small',joinLabel(modelLabel(r,channel),noiseBasis(r,'gyro')));
+   node(entry,'small','Allan samples · '+timeEvidence(r,channel).evidence);
    for(const [kind,label] of kinds){
     const x=r[kind+'_x'],y=r[kind+'_y'];
     if(!y.length)continue;
-    lines.push({label:owner,profile:key(r),channel,color,name:label,x,y});
+    const printed=traceFor(sourceFor(r,'gyro','X'),'X');
+    const figureRange=printed?[printed.tau_s[0],printed.tau_s.at(-1)]:null;
+    lines.push({label:owner,device:r.identity.name,profile:key(r),channel,color,name:label,x,y,figureRange,markers:kind==='median',
+     gaps:printed?.gap_indices.map(j=>[printed.tau_s[j-1],printed.tau_s[j]]),basis:noiseBasis(r,'gyro')});
     node(entry,'small',label+' · '+numberLabel(x[0])+'–'+numberLabel(x.at(-1))+' s');
     if(kind==='preview'&&r!==members[0])continue;
     const data=y.map((v,j)=>[x[j],v]).filter(([t,v])=>t>0&&v>0);
     const name=(kind==='preview'?names:owner)+' · '+label;
-    series.push({owner,name,type:kind==='median'?'scatter':'line',color,
-     symbolSize:3,showSymbol:false,lineStyle:{type:kind==='preview'?'dashed':'solid',width:1.6},data});
+    series.push({owner,name,kind:label,type:kind==='median'?'scatter':'line',color,
+     symbolSize:3,showSymbol:false,lineStyle:{type:kind==='preview'?'dashed':'solid',width:1.8},data});
    }
   }
  });
@@ -188,10 +204,9 @@ function previewChart(fig,rows,featuredChannel){
     p.seriesName+'\n'+p.value[0]+' s\n'+p.value[1]+' '+unit:
     p.seriesName+' · '+numberLabel(p.value[0])+' s · '+numberLabel(p.value[1])+' °/s').join('\n'),
    axisPointer:crosshair()},
-  xAxis:axisOptions('Averaging time (s)','log','x'),yAxis:axisOptions(featuredChannel?'Allan deviation ('+unit+')':ordinate('Allan deviation',unit,channel).label,'log','y'),series});
- const detail=node(fig,'small',featuredChannel?'Diamonds trace published curves. ADIS16470 leaves the axis unspecified. Test conditions differ.':rows.some(r=>r.median_y.length)?
-  'Model projections · dashed prediction, solid native simulation and dots for the median of 21 additive simulations. Long-term accuracy is unverified.':
-  'Dashed · analytical prediction only.');
+  xAxis:axisOptions('Averaging time (s)','log','x'),yAxis:axisOptions(featuredChannel?'Allan deviation ('+unit+')':ordinate('Allan deviation',unit,channel).label,'log','y'),series:visible()});
+ const detail=node(fig,'small',featuredChannel?'Diamonds trace published curves. ADIS16470 leaves the axis unspecified. Test conditions differ.':
+  'Dashed lines show configured predictions. Averaging beyond the source readings is extrapolation. No run duration is validated.');
  controls.before(detail);
  saveChart(node(menu,'div','','links'),chart,{chart:'Allan deviation',channel:featuredChannel?title.split(' ')[0]:channel,context:featuredChannel?'Digitized manufacturer figures · '+title.split(' ')[0]:'Configured profiles · '+channelName(channel),xlabel:'Averaging time (s)',ylabel:unit,lines},hidden);
 }
@@ -209,7 +224,7 @@ function addStressLines(lines,h,common,squared,project){
   name:'Stress simulation · '+curve.runs+' runs',
   basis:'Mean Allan variance or its square root. '+curve.windows+' adjacent blocks per run, before clipping and rounding. '+note});
  const reading=curve.readings?.[c];
- if(reading)lines.push({...common,published:true,markers:true,overlay:true,dash:'solid',color:'#2f678c',
+ if(reading&&fit)lines.push({...common,published:true,markers:true,overlay:true,dash:'solid',color:'#2f678c',
   name:fit?'Kos et al. · digitized':'Oxford · separate study',source:reading.url,source_sha256:reading.sha256,
   x:reading.tau,y:reading.values[squared],basis:reading.title+'. '+reading.condition});
 }
@@ -234,12 +249,12 @@ function tracesFor(rows,datasets,title,view,extended,project,showProxy=false,sho
    const color=colors[index]||'hsl('+((index*137)%360)+',65%,35%)';
    const label=identity.label(r,channel);
    for(const trace of f.traces){
-    const optional=Boolean(f.prediction&&trace.name!=='Simulated');
-    if(optional&&(!extended||trace.name==='White model'))continue;
+    const optional=Boolean(f.prediction&&extended);
+    if(f.prediction&&(trace.name==='White model'||!extended&&trace.name!=='Simulated'))continue;
     const y=trace.values[channel];
     if(!y)continue;
     const dash=trace.name==='From published walk'?'dotted':trace.name==='White model'||trace.name.endsWith('assumption')?'dashed':'solid';
-    lines.push({profile:key(r),channel,label,color,dash,name:f.prediction&&trace.name==='Simulated'?'Native simulation':trace.name,basis:trace.basis,x:f.x,y,optional});
+    lines.push({profile:key(r),channel,label,color,dash,name:f.prediction&&trace.name==='Simulated'?sampleLabel:trace.name,basis:trace.basis,x:f.x,y,optional});
    }
    const prediction=f.prediction;
    if(!extended||!prediction?.values[channel])return;
@@ -273,25 +288,28 @@ function tracesFor(rows,datasets,title,view,extended,project,showProxy=false,sho
     }
    }
    const study=source&&studies[r.identity.name];
-   const printed=traceFor(source,channel.at(-1));
-   if(printed&&(!source.traces.unspecified||j===0)){
-    const unnamed=Boolean(source.traces.unspecified);
-    const name='Digitized figure'+(unnamed?' · axis unspecified':'')+(source.provisional?' · provisional':'');
-    lines.push({...common,name,published:true,overlay:rows.length===1,provisional:source.provisional,
-     label:unnamed&&rows.length===1?'':label,color:rows.length===1&&selected.length===1?'#a34e16':color,
+   const observed=sourceFor(r,view.startsWith('Gyro')?'gyro':'accel',channel.at(-1));
+   const printed=traceFor(observed,channel.at(-1));
+   if(printed&&(!observed.traces.unspecified||j===0)){
+    const unnamed=Boolean(observed.traces.unspecified);
+    const name=(observed.separate?'Separate study':'Digitized figure')+(unnamed?' · axis unspecified':'')+(observed.provisional?' · provisional':'');
+    lines.push({...common,name,published:true,overlay:rows.length===1,provisional:observed.provisional,
+     sourceAxis:unnamed?'unspecified':channel.at(-1),separate:observed.separate,gap_indices:printed.gap_indices,
+     label:unnamed?identity.owner(r):label,color:rows.length===1&&selected.length===1?'#a34e16':color,
      markers:true,dash:'solid',x:printed.tau_s,y:title==='Allan variance'?printed.variance:printed.deviation,
-     source:source.url,source_sha256:source.source_sha256,basis:source.title+' · '+source.condition});
+     source:observed.url,source_sha256:observed.source_sha256,basis:observed.title+' · '+observed.condition});
    }
    if(study&&rows.length===1){
     const fit=study.fits[channel.startsWith('Gyro')?'gyro':'accel'];
     const f=fit.figure;
     const basis=f.image_url?f.edition+' · '+f.condition+' · digitized from the original image. Fits use baseline white noise.':'Analog Devices Rev. '+f.revision+' · Fig. '+f.figure+' · '+f.condition+' · digitized from PDF paths, approximate. Fits use baseline white noise.';
     for(const [name,series] of Object.entries(fit.overlays)){
-     const simulated=name==='Fit simulation median',published=name==='Digitized figure';
-     if(published||simulated&&!multiscale)continue;
+     const simulated=name==='Fit simulation median';
+     if(name==='Digitized figure'||simulated&&!multiscale)continue;
      const axis=series.unspecified?'unspecified':channel.at(-1);
-     lines.push({...common,name:axis==='unspecified'?name+' · axis unspecified':name,optional:!published,overlay:true,published,
-      source_sha256:f.sha256,color:published?'#a34e16':'#71359b',markers:published||simulated,dash:published||simulated?'solid':'dashed',
+     if(axis==='unspecified'&&j>0)continue;
+     lines.push({...common,name:axis==='unspecified'?name+' · axis unspecified':name,optional:true,overlay:true,
+      source_sha256:f.sha256,color:'#71359b',markers:simulated,dash:simulated?'solid':'dashed',
       x:simulated?fit.simulation_tau_s:f.tau_s,y:series[axis][Number(title==='Allan variance')],basis});
     }
     const trial=study.growth.fits[channel.startsWith('Gyro')?'gyro':'accel'];
@@ -303,10 +321,10 @@ function tracesFor(rows,datasets,title,view,extended,project,showProxy=false,sho
     if(long&&intervals?.length){
      const axis='XYZ'.indexOf(channel.at(-1));
      const method=long.code==='FR'?'Flicker + bias walk':'Finite-band flicker';
-     lines.push({...common,intervals,name:'Long-duration fit',color:'#a82879',dash:'dashed',
+     lines.push({...common,intervals,optional:true,name:'Long-duration fit',color:'#a82879',dash:'dashed',
       x:long.curve.tau,y:long.curve.values[squared][axis],
       basis:method+' · experimental prediction within figure support. '+basis});
-     if(long.simulation.tau.some(t=>intervals.some(([a,b])=>a<=t&&t<=b)))lines.push({...common,intervals,name:'Fit simulation · '+alternative.runs+' runs',
+     if(long.simulation.tau.some(t=>intervals.some(([a,b])=>a<=t&&t<=b)))lines.push({...common,intervals,optional:true,name:'Fit simulation · '+alternative.runs+' runs',
       color:'#a82879',markers:true,dash:'solid',x:long.simulation.tau,y:long.simulation.values[squared][axis],
       basis:method+' · '+(squared?'Mean Allan variance':'Square root of mean Allan variance')+
        ' · '+alternative.blocks+' adjacent windows per run before clipping and rounding.'});
@@ -318,7 +336,7 @@ function tracesFor(rows,datasets,title,view,extended,project,showProxy=false,sho
      const median=i===1;
      if(median&&!multiscale)continue;
      const values=curves[squared];
-     lines.push({...common,name,optional:i>1||!preferred,growth:true,
+     lines.push({...common,name,optional:true,growth:true,
       color:palette[i],markers:median,dash:median?'solid':i>2?'dotted':'dashed',
       x:median?trial.simulation_tau_s:f.tau_s,y:values[values.length===1?0:'XYZ'.indexOf(channel.at(-1))],
       basis:basis+' Experimental comparison within sampled support. '+(median?study.growth.runs+' runs per scale.':'Independent variance sum.')});
@@ -329,7 +347,7 @@ function tracesFor(rows,datasets,title,view,extended,project,showProxy=false,sho
    const samples=multiscale?.[title==='Allan variance'?'variance':'deviation'][channel];
    if(samples){
     for(const [idx,name] of [[1,'Simulation median · '+multiscale.runs+' runs'],[0,'Simulation P10'],[2,'Simulation P90']]){
-     lines.push({...common,name,color:rows.length===1&&selected.length===1?(idx===1?'#245abb':'#925111'):color,dash:'dotted',markers:true,optional:idx!==1,x:multiscale.tau,y:samples[idx],basis:multiscale.scope});
+     lines.push({...common,name,color:rows.length===1&&selected.length===1?(idx===1?'#245abb':'#925111'):color,dash:'dotted',markers:true,optional:true,x:multiscale.tau,y:samples[idx],basis:multiscale.scope});
     }
    }
    const terms=Object.entries(prediction.components[channel]);
@@ -342,7 +360,9 @@ function tracesFor(rows,datasets,title,view,extended,project,showProxy=false,sho
    for(const line of lines.slice(first)){
     line.device=r.identity.name;
     if(line.stress)continue;
-    const trace=traceFor(source,line.channel.at(-1));
+    const axis=line.channel.at(-1);
+    const trace=traceFor(sourceFor(r,view.startsWith('Gyro')?'gyro':'accel',axis),axis);
+    if(trace?.gap_indices.length)line.gaps=trace.gap_indices.map(j=>[trace.tau_s[j-1],trace.tau_s[j]]);
     const span=trace?[trace.tau_s[0],trace.tau_s.at(-1)]:null;
     line.figureRange=span;
     if(!line.published&&span&&!project&&extended)line.displayEnd=span[1];
@@ -351,6 +371,22 @@ function tracesFor(rows,datasets,title,view,extended,project,showProxy=false,sho
  });
  const {xlabel,xunit,scale,units,note}=figure;
  return {chart:chartTitle(title,view),context:identity.context,channel:view,xlabel:xlabel+' ('+xunit+')',xunit,ylabel:units[view.split(' ')[0]],scale,note,sources,lines};
+}
+function saveCSV(rows,filename){
+ const content=rows.map(row=>row.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));a.download=filename;
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function timeStatus(line,t){
+ if(line.published)return line.provisional?'Provisional digitization':line.separate?'Separate study':'Digitized observation';
+ if(line.stress)return line.figureRange&&t>=line.figureRange[0]&&t<=line.figureRange[1]?'Stress only · inside sample span':'Unqualified extrapolation';
+ if(line.intervals)return line.intervals.some(([lo,hi])=>lo<=t&&t<=hi)?'Within experimental screen':'Outside experimental screen';
+ if(line.figureRange){
+  if(t<line.figureRange[0]||t>line.figureRange[1])return 'Extrapolation';
+  return line.gaps?.some(([lo,hi])=>lo<t&&t<hi)?'Gap in source readings':'Figure span only';
+ }
+ return line.figureRange===null?'Model only · no matching curve':'';
 }
 function saveChart(menu,chart,model,hidden){
  const {chart:title,channel,xlabel,ylabel,lines}=model;
@@ -385,16 +421,19 @@ function saveChart(menu,chart,model,hidden){
   }finally{URL.revokeObjectURL(image.src)}
  };
  node(menu,'button','CSV').onclick=()=>{
-  const csv=[['Profile','Channel','Series',xlabel,ylabel,'Device','Source','Source SHA-256','Time evidence'],...lines.flatMap(l=>l.x.map((v,i)=>{
-   let status='';
-   if(l.published)status=l.provisional?'Provisional digitization':'Digitized observation';
-   else if(l.stress)status=l.figureRange&&v>=l.figureRange[0]&&v<=l.figureRange[1]?'Stress only · inside sample span':'Unqualified extrapolation';
-   else if(l.intervals)status=l.intervals.some(([lo,hi])=>lo<=v&&v<=hi)?'Within experimental screen':'Outside experimental screen';
-   else if(l.figureRange)status=v<l.figureRange[0]||v>l.figureRange[1]?'Extrapolation':'Figure span only';
-   else if(l.figureRange===null)status='Unverified model';
-   return [l.profile,l.channel,l.name,v,l.y[i],l.device||'',l.source||'',l.source_sha256||'',status];
-  }))];
-  save(new Blob([csv.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n')],{type:'text/csv'}),'csv');
+  function role(l){
+   if(l.published)return 'Source reading';
+   if(l.stress)return l.markers?'Sensitivity simulation':'Sensitivity test';
+   if(l.component)return 'Analytical component';
+   if(l.markers||l.name===sampleLabel||l.name==='Simulated')return 'Simulation';
+   if(l.intervals||l.growth||l.overlay)return 'Experimental fit';
+   if(l.name.endsWith('assumption'))return 'Sensitivity test';
+   return 'Model prediction';
+  }
+  const csv=[['Profile','Channel','Series',xlabel,ylabel,'Device','Source','Source SHA-256','Time evidence','Source axis','Role','Basis'],...lines.flatMap(l=>l.x.map((v,i)=>
+   [l.profile,l.channel,l.name,v,l.y[i],l.device,l.source,l.source_sha256,timeStatus(l,v),l.sourceAxis||l.axis,role(l),l.basis]
+  ))];
+  saveCSV(csv,filename+'.csv');
  };
  node(menu,'button','Arrays').onclick=()=>download(model,filename+'.json');
 }
@@ -426,7 +465,7 @@ function renderFigure(box,model,visibility){
  if(yDisplay.factor!==1)model.display=yDisplay;
  const row=node(box,'div','','row');node(row,'h3',title);
  const actions=node(row,'div','','links');
- expandControl(actions,box,title);
+ const expand=expandControl(actions,box,title);
  const menu=fold(actions,'•••');menu.className='menu';
  menu.firstChild.setAttribute('aria-label',title+' options and downloads');
  const tools=node(menu,'div','','links');
@@ -460,7 +499,7 @@ function renderFigure(box,model,visibility){
   const visible=lines.map((l,i)=>{
    if(hidden.has(l.name)||hidden.has(l.label)||l.name==='Simulation P10')return [];
    let label=l.label;
-   if(allan&&(!l.markers||l.name.endsWith('axis unspecified'))&&l.name!=='Native simulation'&&model.channel.endsWith('XYZ')){
+   if(allan&&!l.published&&(!l.markers||l.name.endsWith('axis unspecified'))&&l.name!==sampleLabel&&model.channel.endsWith('XYZ')){
     if(seen.some(r=>sameReference(l,r)))return [];
     seen.push(l);
     const axes=lines.filter(r=>!hidden.has(r.label)&&sameReference(l,r)).map(r=>r.channel.at(-1));
@@ -480,8 +519,24 @@ function renderFigure(box,model,visibility){
    }
    const extent=zoom.map(z=>xmin+(xmax-xmin)*z/100);
    const data=!log&&l.name==='Simulated'?displayPoints(points[i],extent,host.clientWidth):valid[i];
-   return [{name:joinLabel(label,l.name),type:l.markers?'scatter':'line',symbol:l.published?'diamond':'circle',symbolSize:l.published?7:4,showSymbol:false,connectNulls:false,
-    color:l.color,lineStyle:{type:l.dash,width:l.component?1.4:l.dash==='solid'?1.6:2.2},data}];
+   const base={name:joinLabel(label,l.name),type:l.markers?'scatter':'line',symbol:l.published?'diamond':'circle',symbolSize:l.published?7:4,showSymbol:false,connectNulls:false,
+    color:l.color,lineStyle:{type:l.dash,width:l.component?1.4:l.dash==='solid'?1.6:2.2},data};
+   if(!l.figureRange||l.name!=='Analytical prediction')return [base];
+   // Split at actual model points. Never add a measured sample at a boundary.
+   const parts=[];
+   let prev=null;
+   for(const p of data){
+    if(!p){prev=null;continue}
+    const unsupported=timeStatus(l,p[0])!=='Figure span only';
+    if(!prev||parts.at(-1).outside!==unsupported){
+     parts.push({...base,outside:unsupported,data:prev?[prev]:[],
+      name:joinLabel(base.name,unsupported&&'outside source coverage'),
+      lineStyle:{...base.lineStyle,opacity:unsupported ? .46 : 1}});
+    }
+    parts.at(-1).data.push(p);
+    prev=p;
+   }
+   return parts;
   }).flat();
   return visible;
  }
@@ -490,7 +545,9 @@ function renderFigure(box,model,visibility){
   const traces=series();
   const available=traces.some(t=>t.data.some(Boolean));
   host.hidden=!available;
-  empty.textContent=available?'':!lines.length?'No full-scale range configured.':!traces.length?'Select a legend entry to show a series.':'No positive values on logarithmic axes.';
+  expand.hidden=!available&&!box.classList.contains('big');
+  for(const button of tools.querySelectorAll('button'))if(!['CSV','Arrays'].includes(button.textContent))button.hidden=!available;
+  empty.textContent=available?'':allan&&model.sources.every(s=>s.horizon.usage.noise_input==='zero')?'The ideal reference has zero Allan error. Zero has no position on a logarithmic axis.':!lines.length?'No full-scale range configured.':!traces.length?'Select a legend entry to show a series.':'No positive values on logarithmic axes.';
   if(!available){chart.clear();return}
   chart.resize();
   const x=axisOptions(xlabel,scale,'x'),y=axisOptions(yDisplay.label,scale,'y');
@@ -524,7 +581,7 @@ function renderFigure(box,model,visibility){
   if(entries.length<2)continue;
   const legend=node(box,'div','','legend axes');
   const optional=field==='name'&&lines.some(l=>l.optional);
-  const references=optional?fold(box,'Error contributions and reference data'):null;
+  const references=optional?fold(box,'Error contributions, fits and simulations'):null;
   const more=optional?node(references,'div','','legend axes'):null;
   if(optional&&lines.some(l=>l.overlay&&!l.published)){
    const compare=node(more,'button','Toggle experimental fit');
@@ -547,7 +604,7 @@ function renderFigure(box,model,visibility){
   const bank=optional&&lines.some(l=>l.component&&l.name.startsWith('Flicker ·'))?
    node(fold(references,'Individual flicker time scales'),'div','','legend axes'):null;
   for(const key of entries){
-   if(key==='Simulation P10')continue;
+   if(!key||key==='Simulation P10')continue;
    const line=lines.find(l=>l[field]===key);
    const dest=more&&line.optional?(key.startsWith('Flicker ·')?bank:more):legend;
    const symbol=field==='label'?'━':line.published?'◆':key==='Simulation P90'?'▥':line.markers?'•':styles[line.dash];
@@ -568,34 +625,34 @@ function renderFigure(box,model,visibility){
   toggle(key,show);paint();
  });
  for(const key of visibility.hidden)toggle(key,false);
+ const notes=fold(box,allan?'Simulation details':'Values and assumptions');
  if(allan){
-  if(shared.length&&shared.every(l=>l.processes.length===1&&l.processes[0]==='White model'))
-   node(box,'small','Selected profile · white noise only. The falling prediction omits time-varying bias and cannot establish long-term accuracy.');
-  if(model.sources.length>1&&lines.some(l=>l.published))node(box,'small','Diamonds show digitized readings where available. Test conditions differ.');
-  if(model.sources.length===1&&model.sources[0].figureStudy&&lines.some(l=>l.published))node(box,'small','Digitized points are approximate. '+(model.sources[0].figureStudy.figure.values.unspecified?'The manufacturer did not label a specific axis.':'The figure reports separate axes.')+(model.sources[0].figureStudy.boundary?' The earlier stationary fit reached a time-constant bound and is for diagnosis only.':''));
-  const stress=lines.find(l=>l.stress);
-  if(stress)node(box,'small',stress.displayEnd!=null?
-   'Stress fit · shown between the first and last calibration samples. Use Chart options for extrapolation.':
-   'Stress projection · a hypothetical trend. Dots check the simulator against the same assumptions.');
-  const growth=model.sources[0]?.growth;
-  const replay=lines.find(l=>l.name.startsWith('Figure reproduction'));
-  if(lines.some(l=>l.name==='Bounded figure fit')){
-   node(box,'small','The 25 °C fit covers 0.1–7,200 s of averaging time. Reading uncertainty can change the outcome. Accumulated drift remains unverified.');
-  }else if(replay){
-   node(box,'small','Figure reproduction · The purple fit uses later readings. The prediction check failed. '+(replay.intervals?'Each axis stops at its source limits.':'Beyond the figure, continued growth is an assumption.'));
-  }else if(lines.some(l=>l.name==='Short-time figure fit'||l.name==='100 Hz board fit')){
-   node(box,'small','The short fit covers sampled 0.1–1 s averaging times only. Other curves still use the selected profile.');
-  }else if(growth&&!stress){
-   const times=growth.tau_s;
-   const method=model.sources[0].longMethod;
-   const ranges=lines.find(l=>l.name==='Long-duration fit')?.intervals;
-   if(model.sources[0].fitWithheld)node(box,'small','Long-duration fit hidden. No interval passes both the original and independent checks.');
-   if(ranges)node(box,'small','Experimental fit screen · '+ranges.map(([a,b])=>numberLabel(a)+'–'+numberLabel(b)+' s').join(', ')+'. The fit is hidden outside these intervals.');
-   node(box,'small',(method?'Long-duration fit · '+method+' with baseline white noise. Open Projections through 24 hours for fit checks and profile download. ':growth.preferred?'Magenta · flicker + bias walk and its simulation median. ':'Optional flicker + walk comparison. ')+
-    'Original fitting grid '+numberLabel(times[0])+'–'+numberLabel(times.at(-1))+' s. A rising curve alone cannot identify random walk.');
+  const main=node(box,'small','','chartCaption');notes.before(main);
+  const printed=lines.filter(l=>l.published);
+  if(printed.length){
+   const spans=lines.filter(l=>l.name==='Analytical prediction'&&l.figureRange);
+   const earlier=spans.some(l=>l.x[0]<l.figureRange[0]);
+   const later=spans.some(l=>l.displayEnd==null&&l.x.at(-1)>l.figureRange[1]);
+   const clipped=spans.some(l=>l.displayEnd!=null&&l.x.at(-1)>l.displayEnd);
+   const messages=['Diamonds are approximate readings.'];
+   if(earlier||later||spans.some(l=>l.gaps))messages.push('Faint segments lack matching readings.');
+   if(clipped)messages.push('For matched curves, later projections are hidden.');
+   main.textContent=messages.join(' ');
+  }else if(shared.length){
+   main.textContent='Model prediction only. No matching source curve for this selection.';
+  }else if(lines.some(l=>l.name===sampleLabel)&&valid.some(points=>points.some(Boolean)))main.textContent='One simulated record at the configured output rate.';
+  if(identical)node(main,'span',' Identical axis predictions share one line.');
+  if(lines.some(l=>l.stress))node(main,'span',' The stress test is hypothetical.');
+  if(lines.some(l=>l.name==='Bounded figure fit'))node(main,'span',' The fit uses the 25 °C figure through 7,200 s of averaging.');
+  if(lines.some(l=>l.name.startsWith('Figure reproduction')))node(main,'span',' The retrospective fit failed forward prediction.');
+  if(lines.some(l=>l.name==='Short-time figure fit'||l.name==='100 Hz board fit'))node(main,'span',' The short fit uses only 0.1–1 s readings.');
+  node(notes,'small','Agreement between generated samples and the analytical prediction checks the implementation. Evaluating physical accuracy requires independent measurements.');
+  node(notes,'small','Dots summarize independent simulations at each scale before clipping and rounding.');
+  for(const s of model.sources){
+   if(s.fitWithheld)node(notes,'small','The long-duration fit has no interval passing both figure and independent checks.');
+   const intervals=s.horizon.alternative_intervals_s[model.channel.startsWith('Gyro')?'gyro':'accel'];
+   if(intervals?.length)node(notes,'small','Separate experimental fit · '+intervals.map(([a,b])=>timeLabel(a)+' – '+timeLabel(b)).join(', ')+' of averaging time only.');
   }
-  if(identical)node(box,'small','Axes with identical predictions share a dashed line. Each axis retains its own simulation.');
-  if(lines.some(l=>l.markers&&!l.published))node(box,'small','Dots summarize independent simulations at each scale before clipping and rounding.');
   const labels=new Set();
   for(const s of model.sources){
    for(const [key,marks] of Object.entries(s.landmarks)){
@@ -607,16 +664,15 @@ function renderFigure(box,model,visibility){
     if(label)labels.add(joinLabel(owner,label));
    }
   }
-  for(const text of labels)node(box,'small',text);
+  for(const text of labels)node(notes,'small',text);
  }
- const notes=fold(box,allan?'Simulation details':'Values and assumptions');
  if(allan)node(notes,'small',title==='Allan variance'?'Variance uses squared rate units. White noise has slope −1 and rate random walk +1.':'Deviation is the square root of variance. White noise has slope −½ and rate random walk +½.');
  if(allan)for(const s of model.sources){
   const m=s.multiscale;
   node(notes,'small',s.device+' · '+s.profileLabel+' · '+s.frequency_hz+' Hz · '+(s.proxy?'Proxy · ':'')+human(s.evidence)+' noise. '+s.assumptions);
   if(s.figureStudy)node(notes,'small','Diamonds show digitized values. Purple dots show candidate simulation medians. The candidate uses baseline white noise and '+s.figureStudy.process+' · '+s.figureStudy.runs+' runs per scale · seed '+s.figureStudy.seed+'. See Manufacturer curves and experimental fits below.');
   if(s.growth)node(notes,'small','Walk fit · '+s.growth.runs+' runs per scale · seed '+s.growth.seed+'. Separate fits keep the baseline white noise fixed. GM drift uses a stationary Gauss–Markov process. The fit components belong to the flicker + walk candidate.');
-  if(s.samples)node(notes,'small','Native simulation · '+s.samples+' samples over '+s.duration_s+' s · seed '+s.seed+' · overlapping Allan estimator, stride one sample · τ '+s.nativeTau[0]+'–'+s.nativeTau.at(-1)+' s.');
+  if(s.samples)node(notes,'small','Configured-rate simulation · '+s.samples+' samples over '+s.duration_s+' s · seed '+s.seed+' · overlapping Allan estimator, stride one sample · τ '+s.nativeTau[0]+'–'+s.nativeTau.at(-1)+' s.');
   const predictions=lines.filter(l=>l.profile===s.selection&&l.name==='Analytical prediction');
   if(!predictions.length)continue;
   const terms=new Set(predictions.flatMap(l=>l.processes));
@@ -633,8 +689,8 @@ function renderFigure(box,model,visibility){
  node(notes,'small','Ctrl + wheel or pinch to zoom. Drag to pan. CSV and arrays include all points for the selected channels.');
  for(const basis of new Set(lines.map(l=>l.basis)))node(notes,'small',basis);
  if(title.includes('spectral'))for(const s of model.sources)node(notes,'small','Welch segment · '+s.segment+' samples');
- paint();
  saveChart(tools,chart,model,hidden);
+ paint();
 }
 // Compare the selected profile and the published triplets separately. A
 // different simulated draw or digitized observation is not a specification.
@@ -655,7 +711,10 @@ function horizonDetails(box,rows,datasets,view){
  const gyro=view.startsWith('Gyro'),sensor=gyro?'gyro':'accel',unit=gyro?'°/s':'m/s²';
  const factor=gyro?180/Math.PI:1,axes=view.split(' ')[1];
  const reports=datasets.map(d=>d.horizon_report);
- const scope=node(box,'div','','horizonScope');
+ if(!reports.some(Boolean))return;
+ const panel=fold(box,'Numerical checks and projection tables · '+channelName(view));
+ panel.className='horizon';
+ const scope=node(panel,'div','','horizonScope');
  node(scope,'strong','Physical run duration unverified');
  node(scope,'small','Allan deviation describes changes between adjacent averages. Even a 24 h run cannot supply two adjacent 24 h averages.');
  rows.forEach((r,i)=>{
@@ -688,10 +747,7 @@ function horizonDetails(box,rows,datasets,view){
   const ratios=readings.map(([a,v])=>(a==='unspecified'?'Unspecified axis':a)+' ×'+numberLabel(v.figure_over_prediction));
   if(ratios.length)node(scope,'small',name+'Digitized deviation ÷ selected prediction at '+numberLabel(src.last_s)+' s · '+ratios.join(', ')+'.');
  });
- if(!reports.some(Boolean))return;
- const panel=fold(box,'Projections through 24 hours · '+channelName(view));
- panel.className='horizon';
- node(panel,'small','Zero input, thermal effects off. The native run lasts two hours. Separate additive simulations use 16 consecutive windows per path, equivalent to 16 days for a 24-hour average. Accumulated errors cover one window.');
+ node(panel,'small','Zero input, thermal effects off. The simulation at the configured output rate lasts two hours. Separate additive simulations use 16 consecutive windows per path, equivalent to 16 days for a 24-hour average. Accumulated errors cover one window.');
  rows.forEach((r,i)=>{
   const report=reports[i];
   node(panel,'h3',displayName(r)+' · '+labelFor(r));
@@ -708,6 +764,8 @@ function horizonDetails(box,rows,datasets,view){
    timeSource(panel,matched);
    const ends=selectedTraces(matched,axes).map(a=>matched.traces[a]?.tau_s.at(-1));
    node(panel,'small',ends.every(Boolean)?'Last common reading · '+numberLabel(Math.min(...ends))+' s. Trace coverage alone cannot validate this profile.':'The source omits at least one selected axis.');
+  }else if(timeEvidence(r,view).times.length){
+   node(panel,'small','The available curve comes from a separate study. See Model assumptions for its conditions.');
   }else if(studyPanels(r,sensor,axes).length){
    node(panel,'small','The published traces have no named axis. Open Allan evidence to compare their spread.');
   }else node(panel,'small','No matched Allan trace. Long-term hardware performance remains unverified.');
@@ -785,7 +843,7 @@ function horizonDetails(box,rows,datasets,view){
   }
   if(gyro&&last.variance.startup[1].some(v=>v>0))node(panel,'small','Angle is an unwrapped integral. An uncompensated startup offset persists for the entire run.');
   const n=report.native;
-  node(panel,'small',n.samples.toLocaleString('en-US')+' native intervals · seed '+n.seed+' · '+report.runs+' independent runs per averaging time, '+report.blocks+' adjacent windows each. Simulated σₐ is the square root of mean Allan variance.');
+  node(panel,'small',n.samples.toLocaleString('en-US')+' simulated sample intervals · seed '+n.seed+' · '+report.runs+' independent runs per averaging time, '+report.blocks+' adjacent windows each. Simulated σₐ is the square root of mean Allan variance.');
   node(panel,'button','Download horizon results · '+displayName(r)).onclick=()=>download(report,report.device+'-'+report.profile+'-horizon.json');
  });
  node(panel,'small','Accumulated errors are per-axis standard deviations before clipping and quantization. Startup bias contributes to accumulation but cancels in Allan differences. Position assumes fixed axes and no navigation corrections. Simulation agreement does not qualify physical hardware.');
@@ -794,7 +852,7 @@ function horizonDetails(box,rows,datasets,view){
 // One numerical reading can belong to a single axis or to an unnamed trace.
 // Comparisons and brackets come from the Python evidence index.
 let averagingSeconds=7200,runSeconds=7200;
-const timeLabel=t=>t>=3600?numberLabel(t/3600)+' h':t>=60?numberLabel(t/60)+' min':numberLabel(t)+' s';
+const timeLabel=t=>t>=3600&&t%3600===0?numberLabel(t/3600)+' h':t>=60&&t%60===0?numberLabel(t/60)+' min':numberLabel(t)+' s';
 const timesFor=rows=>[...new Set(rows.flatMap(r=>[...Object.values(r.horizon.comparison),...r.horizon.repeats].flatMap(s=>Object.keys(s.cases).map(Number))))].sort((a,b)=>a-b);
 function comparisonLabel(r){
  return r.edge_sensitive?'Near plot limit · '+readingLabels[r.status]:readingLabels[r.status];
@@ -1199,17 +1257,21 @@ function axisFitReview(parent,r){
 }
 function runSupport(parent,r,change,changeShort,changeStress){
  const h=r.horizon,s=h.scenario;
- if(r.identity.kind!=='hardware')return ()=>{};
- const info=node(parent,'div','','runSupport');
- node(info,'strong','Run duration · ');
- info.append('Accumulated error has no verified duration. ');
+ if(r.identity.kind!=='hardware'){
+  node(parent,'small',h.usage.restriction);
+  return ()=>{};
+ }
+ const info=fold(parent,'Profile evidence and limitations');
+ info.className='runSupport';
+ node(info,'p',h.usage.purpose+'. '+h.usage.restriction);
+ node(info,'small',h.note);
+ if(assets(r).coefficient_study)node(info,'small','Independent axes at 100 Hz. Clipping is disabled. The configured phone ranges are unknown.');
+ for(const part of ['intro','context','plot_intro'])readerNotes(info,r,part);
  if(h.coverage){
   const c=h.coverage;
-  node(info,'small','Short-term input · '+c.short_basis+' · 1 s Allan check · '+c.short_check+'.');
-  if(!s&&(!h.stress_case||c.long_basis==='Configured bias dynamics'))node(info,'small','Longer runs · '+c.long_basis+'. '+(c.long_basis==='Configured bias dynamics'?'Their time dependence is unverified.':c.limitation));
+  node(info,'small','Both sensors at 1 s of averaging · '+c.short_check+'.');
+  if(h.close_xyz_s.length)node(info,'small','All axes match at sampled times of '+h.close_xyz_s.map(timeLabel).join(', ')+'.');
  }
- if(h.close_xyz_s.length)info.append('Both sensors match the primary XYZ figures at sampled averaging times of '+h.close_xyz_s.map(timeLabel).join(', ')+'. ');
- else if(!h.coverage&&Object.keys(h.comparison).length)info.append('No all-axis agreement established for both sensors at the sampled Allan times. ');
  const limits=h.conditions.filter(c=>c.kind==='bias_window'&&c.seconds!=null);
  for(const c of limits)info.append('Published '+(c.sensor==='both'?'bias':c.sensor+' bias')+' condition < '+timeLabel(c.seconds)+'. ');
  let shortToggle;
@@ -1244,7 +1306,7 @@ function runSupport(parent,r,change,changeShort,changeStress){
  const panels=[];
  if(s)panels.push(runPanel(parent,r,s,change,false));
  if(h.stress_case)panels.push(runPanel(parent,r,h.stress_case,changeStress,true));
- if(!panels.length&&!Object.keys(h.comparison).length)info.append('No matched two-sensor Allan interval.');
+
  return extended=>{updateShort(extended);for(const refresh of panels)refresh(extended)};
 }
 function stressTraceTable(panel,s){
@@ -1328,78 +1390,61 @@ function runPanel(parent,r,s,change,stress){
 }
 function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
  const simulated=rows.every(r=>r.curves);
- const coverage=new Set(rows.map(coverageLabel));
- if(coverage.size>1)node(parent,'p','These profiles include different error processes. A lower curve can reflect omitted bias terms.');
- if(rows.length===1){
-  const use=rows[0].horizon.usage;
-  node(parent,'small',use.purpose+'. '+use.restriction,'useScope');
- }
+ const single=rows.length===1;
+ const coverageBox=node(parent,'div','','modelCoverage');
+ const response=node(parent,'div','','responseGrid');
+ const grid=node(response,'div','','primarySlot');
+ const elapsed=node(response,'div','','accumulation');
+ const assumptions=node(parent,'div','','assumptions');
+ node(assumptions,'h3','Model assumptions');
+ const axisNote=node(assumptions,'small','','axisNote');
  const choices=['Allan deviation','Full-scale residual'];
  if(simulated)choices.splice(1,0,'Amplitude spectral density','Rate error','Integrated drift','Power spectral density','FFT amplitude');
  let visibility;
  let showProxy=false,showShort=false,showStress=false;
- const support=rows.length===1?runSupport(parent,rows[0],v=>{showProxy=v;redraw()},v=>{showShort=v;redraw()},v=>{showStress=v;redraw()}):()=>{};
- const averaging=averagingReview(parent,rows,()=>plotView);
- const review=intervalReview(parent,rows,()=>plotView);
- const grid=node(parent,'div','','plots');
- const additional=fold(parent,'More plots · power spectrum, FFT and full-scale residual');
- additional.hidden=!simulated;
+ const averaging=averagingReview(assumptions,rows,()=>plotView);
+ const review=intervalReview(assumptions,rows,()=>plotView);
+ const support=single?runSupport(assumptions,rows[0],v=>{showProxy=v;redraw()},v=>{showShort=v;redraw()},v=>{showStress=v;redraw()}):()=>{};
+ const reports=node(assumptions,'div','','reportSlot');
+ const additional=fold(parent,simulated?'More plots · spectra, time series and full-scale residual':'Full-scale residual');
+ additional.className='additionalPlots';
  const extra=node(additional,'div','','plots');
  let datasets,extended=true,project=false;
  const [sensor,axis]=plotView.split(' ');
  selectControl(controls,'Sensor',['Gyroscope','Accelerometer'],sensor==='Gyro'?'Gyroscope':'Accelerometer',v=>{
   plotView=(v==='Gyroscope'?'Gyro':'Accel')+' '+plotView.split(' ')[1];redraw();
  });
- const axisSelect=selectControl(controls,'Axis',['X','Y','Z','All axes'],axis==='XYZ'?'All axes':axis,v=>{
+ selectControl(controls,'Axis',['X','Y','Z','All axes'],axis==='XYZ'?'All axes':axis,v=>{
   plotView=plotView.split(' ')[0]+' '+(v==='All axes'?'XYZ':v);redraw();
  });
  const options=fold(controls,'Chart options');
- const axisNote=node(parent,'small','','axisNote');
- grid.before(axisNote);
  function describeAxes(){
   const [sensor,axis]=plotView.split(' ');
-  const summaries=rows.map(r=>axisSummary(r,sensor));
-  const fittedAxes=extended&&(showShort||(showStress&&rows[0].horizon.stress_case?.traces.length>0)||(showProxy&&['axis_fit','replay','window_fit'].includes(rows[0].horizon.scenario?.kind)));
-  const shared=!fittedAxes&&summaries.every(s=>!s.configured&&!s.different.length);
-  const label=axisSelect.parentElement;
-  if(shared)options.querySelector('summary').after(label);
-  else controls.insertBefore(label,options);
   axisNote.replaceChildren();
-  if(rows.length>1)node(axisNote,'strong',plotIdentity(rows,plotView).context+' — ');
-  summaries.forEach(({configured,different},i)=>{
-   if(shared&&i)return;
-   const prefix=rows.length>1&&!shared?displayName(rows[i])+' · ':'';
-   const spec=different.length?'Published values vary by axis for '+different.join(', ')+'. ':'';
-   const model=configured?'The selected model uses axis-specific parameters.':shared&&rows.length>1?'Each model uses the same parameters across its axes.':'The model uses the same parameters for X, Y and Z.';
-   node(axisNote,'span',prefix+spec+model+' ');
+  const summaries=rows.map(r=>axisSummary(r,sensor));
+  const shared=summaries.every(s=>!s.configured&&!s.different.length);
+  if(shared){
+   node(axisNote,'span','X, Y and Z use the same parameters. '+(axis==='XYZ'?'Simulated samples can differ across axes. ':''));
+  }else summaries.forEach(({configured,different},i)=>{
+   if(!configured&&!different.length)return;
+   const who=single?'':displayName(rows[i])+' · ';
+   node(axisNote,'span',who+(different.length?'Published '+different.join(' and ')+' varies by axis. ':'')+
+    (configured?'The model uses axis-specific parameters. ':'The model uses shared parameters. '));
   });
-  if(fittedAxes)node(axisNote,'span','The overlaid fit uses separate axis estimates. ');
-  if(shared)node(axisNote,'span',axis==='XYZ'?'Separate simulation draws can differ.':(rows.length===1?'Showing '+axis+' as a representative axis. ':'')+'See Chart options for other axes.');
-  if(extended){
-   for(const r of rows){
-    const kind=sensor==='Gyro'?'gyro':'accel';
-    const source=r.horizon.comparison[kind];
-    const who=rows.length>1?displayName(r)+' · ':'';
-    const model=r.horizon.usage[kind];
-    const ids=selectedTraces(source,axis).filter(a=>source.traces[a]);
-    const traces=ids.map(a=>source.traces[a]);
-    const span=traces.length?[Math.max(...traces.map(x=>x.tau_s[0])),Math.min(...traces.map(x=>x.tau_s.at(-1)))]:null;
-    const printed=Object.keys(source?.traces||{});
-    const axisInfo=source?.traces.unspecified?' · axis unspecified':printed.length===1?' · '+printed[0]+' only':'';
-    const missing=source&&!source.traces.unspecified?[...axis].filter(a=>!printed.includes(a)):[];
-    const note=span?'◆ '+source.title+axisInfo+' · '+numberLabel(span[0])+'–'+numberLabel(span[1])+' s'+(source.provisional?' · provisional reading':'')+'. '+
-     (project?'Outside this range the model extrapolates.':'Later projections are hidden for axes with readings.'):
-     source?'No '+axis+' reading. Select '+printed.join('/')+' in Chart options to see the source.':'Model only · no verified averaging interval.';
-    if(model&&!source){
-     if(model.correlation_s&&model.terms.includes('startup')&&r.horizon.basis!=='extension')node(axisNote,'small',who+'Averaging down depends on an assumed '+numberLabel(model.correlation_s)+' s drift correlation. Startup bias persists. No verified run duration.');
-     else if(model.terms.join()==='white')node(axisNote,'small',who+'Only white noise is modeled. Startup bias and drift are missing even for short runs.');
-     else node(axisNote,'small',who+note);
-     continue;
-    }
-    node(axisNote,'small',who+note+(span&&missing.length?' Model only for '+missing.join('/')+'.':''));
+  if(extended&&(showShort||showProxy||showStress))node(axisNote,'span','Overlays leave the selected configuration unchanged.');
+  if(single){
+   const h=rows[0].horizon,info=timeEvidence(rows[0],plotView);
+   const source=info.primary||info.sources[0];
+   if(source)timeSource(axisNote,source);
+   if(info.gaps)node(axisNote,'small','Missing readings remain blank. A model line across a gap is a prediction only.');
+   const stability=h.usage[sensor==='Gyro'?'gyro':'accel'].stability;
+   if(stability){
+    const readings=[...axis].map(a=>stability.xyz['XYZ'.indexOf(a)]);
+    const values=new Set(readings).size===1?numberLabel(readings[0]):readings.map((v,i)=>axis[i]+' '+numberLabel(v)).join(' / ');
+    const label=stability.is_allan_minimum?'Reported Allan minimum':'Reported bias stability';
+    node(axisNote,'small',label+' · '+values+' '+stability.unit+'. This value alone cannot determine how bias evolves in time.');
    }
   }
-
  }
 
  function option(label,callback){
@@ -1408,20 +1453,21 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
   input.onchange=()=>{callback(input.checked);redraw()};
  }
  option('Allan variance',checked=>{choices[0]=checked?'Allan variance':'Allan deviation'});
- if(rows.some(r=>Object.keys(r.horizon.figure_ranges_s).length))
+ if(rows.some(r=>Object.keys(r.horizon.figure_ranges_s).length||r.horizon.repeats.some(s=>s.points)))
   option('Show projections beyond source figures',checked=>{project=checked});
- if(simulated)option('Native-rate simulation only',checked=>{extended=!checked});
+ if(simulated)option('Only samples simulated at the configured rate',checked=>{extended=!checked});
+ function loadFigure(box){
+  datasets??=Promise.all(rows.map(unpack));
+  datasets.then(values=>{
+   if(!box.isConnected)return;
+   box.replaceChildren();renderFigure(box,tracesFor(rows,values,box.dataset.title,plotView,extended,project,showProxy,showShort,showStress),visibility);
+   if(box.classList.contains('principal'))horizonDetails(reports,rows,values,plotView);
+  }).catch(error=>{box.textContent='Chart data unavailable. Keep the matching catalog-data folder beside the HTML file.';console.error(error)});
+ }
  const observer=new IntersectionObserver(entries=>{
   for(const entry of entries){
    if(!entry.isIntersecting||!entry.target.isConnected)continue;
-   const box=entry.target;
-   observer.unobserve(box);
-   datasets??=Promise.all(rows.map(unpack));
-   datasets.then(values=>{
-    if(!box.isConnected)return;
-    box.replaceChildren();renderFigure(box,tracesFor(rows,values,box.dataset.title,plotView,extended,project,showProxy,showShort,showStress),visibility);
-    if(box.classList.contains('principal'))horizonDetails(box,rows,values,plotView);
-   }).catch(error=>{box.textContent='Chart data unavailable. Keep the matching catalog-data folder beside the HTML file.';console.error(error)});
+   observer.unobserve(entry.target);loadFigure(entry.target);
   }
  },{rootMargin:'160px'});
  function redraw(){
@@ -1431,6 +1477,9 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
   const next=url+(query?'?'+query:'');
   if(url.startsWith('#/compare/'))lastComparison=next;
   history.replaceState(null,'',next);
+  modelCoverage(coverageBox,rows,plotView);
+  accumulationPanel(elapsed,rows,plotView);
+  reports.replaceChildren();
   describeAxes();
   review();averaging();support(extended);
   disposePlots();
@@ -1438,9 +1487,11 @@ function plotPanel(parent,rows,controls=node(parent,'div','','controls')){
   visibility={hidden:new Set(),listeners:[]};
   grid.replaceChildren();extra.replaceChildren();
   choices.forEach((title,i)=>{
-   const box=node(i<4?grid:extra,'div','','plot');
+   const box=node(i===0?grid:extra,'div','','plot');
    box.dataset.title=title;if(!i)box.classList.add('principal');
-   node(box,'h3',chartTitle(title,plotView));observer.observe(box);
+   node(box,'h3',chartTitle(title,plotView));
+   // A change in the assumptions below the chart also refreshes the report.
+   if(!i&&datasets)loadFigure(box);else observer.observe(box);
   });
  }
 

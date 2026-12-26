@@ -972,9 +972,45 @@ URL and makes no claim of identical content.
 
 ### Inspect a device
 
-Under **Error characterization**, select a parameterization or a
-measurement condition. Only supported choices appear. For devices with
-sensitivity presets choose a scenario or the saved draw. Expand
+Under **Model coverage**, choose a profile, sensor and axis. These
+selections apply to the Allan plot, accumulated error and assumptions.
+The summary names the noise source, turn-on offset and changing bias
+processes. A missing process contributes nothing to the calculation.
+Its physical magnitude may still be unknown.
+
+The time rows answer four different questions. Where timing evidence
+exists, the marks show individual times on the same logarithmic scale.
+
+| Row | Interpretation |
+|---|---|
+| Allan samples · τ | Averaging times read from the source curve. Check the axis, gaps and test conditions. |
+| Recording length | Duration of the underlying experiment when reported. A separate study keeps its own duration. |
+| Elapsed projection · T | Time since the modeled run started, at the selected output rate. |
+| Physical run validation | Independent evidence for elapsed prediction accuracy. No hardware profile currently has such a limit. |
+
+**Accumulated error** shows the per-axis standard deviation of the
+uncorrected angle or velocity change. Python evaluates the first integral
+on the native sample grid with the same moments as `examples/horizon.py`.
+Independent additive variances sum, including the persistent turn-on
+variance multiplied by T². This calculation precedes clipping and
+quantization. It excludes changing temperature, deterministic motion
+errors, gravity coupling and navigation corrections. An angle can exceed
+one revolution.
+
+The selector covers 1 s to 24 h and starts at 1 h. A sensitivity case is
+optional and leaves the profile untouched. Its value is neither a measured
+limit nor a probability bound. For instance, the RealSense L515 uses
+BMI085 component noise. A separate study of the component cannot
+validate the assembly. The gyro X projection at 1 h is 0.84° with the
+selected white noise and about 6.26° under the hypothetical component
+trend. Use **All values and downloads** for full-precision JSON or CSV,
+including the selected profile, supplied alternatives and their
+limitations. A missing physical duration remains null in JSON and blank
+in CSV. No scenario is continued beyond its available elapsed examples.
+
+Under **Model assumptions**, review source conditions, individual
+averaging times and optional numerical reports. **More plots** opens the
+spectral and time-domain results in simulated builds. Expand
 **Simulation settings and qualification** under the plots for adjustments,
 numerical results and SI settings. Seeded draws have precomputed summaries. Custom sliders
 export a separate configuration for evaluation in Python. Plots use the selected saved profile.
@@ -997,7 +1033,8 @@ Search matches part numbers, aliases, families, tags and device names.
 Family bars start at zero and scale independently for angular and velocity
 random walk. The preview groups analytical predictions only when their
 component curves, time grids and totals match. **Figure data** lists
-the individual profiles and the averaging times for each series.
+the individual profiles and the averaging times for each series. Use
+**Show simulated checks** to compare the predictions with generated data.
 
 Use **Add device** on **Compare** to choose up to four profiles, including
 different profiles of one sensor. **Show differences only** compares raw
@@ -1083,17 +1120,17 @@ The resolver never silently substitutes a fit.
 
 ### Reading the multiscale Allan plots
 
-When axis inputs agree, one axis represents the model. Use **Chart options**
-to inspect separate draws and original figure points. If specifications or
-model inputs vary, the axis selector stays visible. The default shows X-axis gyroscope
-Allan deviation. **All axes** keeps separate simulations and consolidates
-identical predictions within each profile. **Chart options** lets you switch
-to Allan variance in squared rate units or isolate the native simulation.
-**Simulation details** lists the sampling and averaging limits.
-The default figure uses three sources.
+The default shows X-axis gyroscope Allan deviation. **All axes** keeps
+separate simulations and consolidates identical predictions within each
+profile. **Chart options** switches to Allan variance in squared units
+or isolates the record simulated at the configured rate. **Simulation
+details** lists the sampling and averaging limits.
 
-- **Solid** shows the actual seeded measurement record including configured
-  output processing. Cluster starts advance by one native sample.
+- **Diamonds** show digitized source readings where available. Unnamed
+  axes remain unnamed. The chart leaves gaps in the readings. Fainter
+  dashes identify model values outside a matched trace or inside a gap.
+  Enable later projections in **Chart options**. A prediction without a
+  source curve is entirely model-based.
 
 - **Dashed** gives the continuous-time additive expectation from sections
   4 and 6 of the paper. White noise, stationary or wandering bias and
@@ -1101,10 +1138,13 @@ The default figure uses three sources.
   square root is taken after summation. The flicker total already includes
   its individual components. Constant startup error cancels.
 
-- **Dots** give the median of 21 independent additive simulations at each
-  block scale. **Error contributions and reference data** includes the 10th and 90th
-  percentiles across runs. These describe finite-record scatter. No
-  confidence interval or effective degrees of freedom is inferred.
+**Error contributions, fits and simulations** exposes optional checks.
+A solid line shows one seeded measurement record including configured
+output processing. Cluster starts advance by one native sample. Dots
+give the median of 21 independent additive simulations at each block
+scale. The 10th and 90th percentiles describe finite-record scatter.
+Agreement with the prediction checks the implementation. Physical
+validation requires separate measurements.
 
 The analytical grid starts at the native period and reaches 86,400 s
 for the current catalog. Points through 36,000 s keep their original
@@ -1116,7 +1156,8 @@ The plotted time span makes no claim about manufacturer test duration.
 The independent ensembles retain the original short scales and extend
 toward 24 hours. The final plotted median uses the last complete
 block multiple within the daily window. For the exact requested
-horizons open **Projections through 24 hours** below the Allan chart.
+horizons open **Numerical checks and projection tables** under **Model
+assumptions** when the corresponding report has been generated.
 A separate ensemble of 512 paths checks 2, 4, 8, 12 and 24 hours to the
 nearest native sample. Its simulated deviation is the square root of
 mean variance, which differs from the chart median. The 4–24 h values
@@ -1168,7 +1209,8 @@ the GS520 controls and declare a uses-estimate relationship to it.
 Optional Cat assembly details live in `examples/cat_specs.py`.
 The full `python -m scripts.ci all` run generates the same page. GitHub
 Actions uploads it as `imu-catalog` from the Python 3.12 job. A clean
-checkout builds the page without saved numerical results.
+checkout includes analytical accumulated errors and source readings even
+when the optional numerical run reports are absent.
 Opening an external reference requires internet access.
 
 Run `python examples/qualify_catalog.py` before building the browser

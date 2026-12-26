@@ -62,6 +62,7 @@ class Example(BaseModel):
     seed: int | None = None
     dt: float | None = None
     samples: int | None = None
+    disjoint_windows: int | None = None
 ####
 
 
@@ -451,7 +452,8 @@ def analysis_examples() -> list[Example]:
                     reference_config=ImuConfig(gyroscope=cfg),
                     dt=dt,
                     samples=n,
-                    caption=f"Overlapping Allan estimates end at {stats.tau_s[-1]:g} s with {stats.pair_count[-1]} dependent pairs. Predictions cover 0.0625–1,024 s. At the last estimate only four disjoint blocks fit. The simulated {view} includes the wandering bias, which has no stationary reference here.",
+                    disjoint_windows=n // int(clusters[-1]),
+                    caption=f"Overlapping Allan estimates end at {stats.tau_s[-1]:g} s with {stats.pair_count[-1]} dependent pairs. Predictions cover 0.0625–1,024 s. The simulated {view} includes the wandering bias, which has no stationary reference here.",
                     plots=[allan, spectral],
                 )
             )

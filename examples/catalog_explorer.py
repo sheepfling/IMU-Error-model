@@ -6,6 +6,7 @@ import csv
 import gzip
 import hashlib
 import json
+import sys
 from dataclasses import asdict, replace
 from functools import lru_cache
 from math import degrees
@@ -24,35 +25,25 @@ from imu_error_model.quantities import Specification
 from imu_error_model.qualification import ProfileScope, figure_comparison, horizon_evidence, load_ledger, model_coverage, profile_scope, repeated_studies, resolve_for_horizon, run_scenario, short_noise_case, stress_case
 
 
-if __package__:
-    from .catalog_allan import predictions
-    from .catalog_cases import readings as option_readings
-    from .bias_study import bias_studies
-    from .thermal_study import studies as thermal_studies
-    from .calibration import qualification as calibration_checks
-    from .catalog_experiments import experiments
-    from .catalog_family_studies import family_data, grade_calibration, related_coefficients
-    from .horizon_native import TIMES as NATIVE_TIMES, fingerprint
-    from .catalog_terms import terms
-    from .catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
-    from .cat_specs import ASSEMBLIES, GS520Sheet
-    from .qualify_catalog import OUTPUT, Run
-    from .source_review import Inspection, PublicCheck, registers
-else:
-    from catalog_allan import predictions
-    from catalog_cases import readings as option_readings
-    from bias_study import bias_studies
-    from thermal_study import studies as thermal_studies
-    from calibration import qualification as calibration_checks
-    from catalog_experiments import experiments
-    from catalog_family_studies import family_data, grade_calibration, related_coefficients
-    from horizon_native import TIMES as NATIVE_TIMES, fingerprint
-    from catalog_terms import terms
-    from catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
-    from cat_specs import ASSEMBLIES, GS520Sheet
-    from qualify_catalog import OUTPUT, Run
-    from source_review import Inspection, PublicCheck, registers
+# Keep the script entry point and module builds on the same numerical helpers.
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 ####
+
+from examples.catalog_allan import predictions
+from examples.catalog_cases import readings as option_readings
+from examples.bias_study import bias_studies
+from examples.thermal_study import studies as thermal_studies
+from examples.calibration import qualification as calibration_checks
+from examples.catalog_experiments import experiments
+from examples.catalog_projection import accumulation_example, projections
+from examples.catalog_family_studies import family_data, grade_calibration, related_coefficients
+from examples.horizon_native import TIMES as NATIVE_TIMES, fingerprint
+from examples.catalog_terms import terms
+from examples.catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
+from examples.cat_specs import ASSEMBLIES, GS520Sheet
+from examples.qualify_catalog import OUTPUT, Run
+from examples.source_review import Inspection, PublicCheck, registers
 
 
 class DocumentLabels(Specification):
@@ -317,9 +308,18 @@ def panel_review(row:ProfileOffering, index: Catalog=catalog) -> list[dict]:
             ids=list(source.traces)
             label=ids[0]+"–"+ids[-1] if ids[0].startswith("IMU") else "Unnamed axes"
         ####
+        points = None
+        if len(source.traces) == 1 and source.axis in source.traces and source.axis != "unspecified":
+            # A separate, named trace is still evidence when no primary curve
+            # exists. Do not turn many recordings into a synthetic average.
+            trace = source.traces[source.axis]
+            y = np.asarray(trace.observed_si) * (180 / np.pi if source.sensor == "gyro" else 1.)
+            points = dict(tau_s=trace.tau_s, deviation=y.tolist(), variance=np.square(y).tolist(),
+                          gap_indices=trace.gap_indices())
+        ####
         panels.append(dict(
             label=label,title=source.title,url=source.url,condition=source.condition,source_sha256=source.source_sha256,
-            sample_hz=source.sample_hz,record_s=source.record_s,group=source.group,
+            sample_hz=source.sample_hz,record_s=source.record_s,group=source.group,points=points,
             sensor=source.sensor,axis=source.axis,printed_statistic=source.printed_statistic,
             extent_s=(min(t[0] for t in readings),max(t[-1] for t in readings)),
             cases={str(t):asdict(source.at(t)) for t in REVIEW_TIMES}))
@@ -537,6 +537,14 @@ def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0
                 evidence["proxy_curve"] = {"tau": deviation.tau, "values": [deviation.values, variance.values]}
             ####
         ####
+        alternatives = {role: case for role, case in (
+            ("scenario", scenario), ("stress_case", stress_case(row.device, row.profile, index=index))
+        ) if case is not None}
+        evidence["accumulation"] = projections(document, alternatives)
+        evidence["process_evidence"] = {
+            key: terms(axis, key, parameters, row.noise_evidence.value)
+            for key, axis in (("gyro", config.gyroscope), ("accel", config.accelerometer))
+        }
         evidence["white_below_minimum_s"] = {
             "gyro": usage.gyro.white_below_minimum_s(),
             "accel": usage.accel.white_below_minimum_s(),
@@ -919,10 +927,12 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
     packed = base64.b64encode(gzip.compress(payload, mtime=0)).decode("ascii")
     template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
     charts = Path(__file__).with_name("catalog_charts.js").read_text(encoding="utf-8")
+    charts += "\n" + Path(__file__).with_name("catalog_coverage.js").read_text(encoding="utf-8")
     inspector = Path(__file__).with_name("catalog_inspector.js").read_text(encoding="utf-8")
     companion = Path(__file__).with_name("catalog_guide.js").read_text(encoding="utf-8")
     photo = base64.b64encode(Path(__file__).with_name("hg5700.jpg").read_bytes()).decode("ascii")
     demos = {key: [item.model_dump() for item in items] for key, items in experiments().items()}
+    demos["accumulation"] = [accumulation_example().model_dump()]
     packed_demos = compress(json.dumps(demos, allow_nan=False, separators=(",", ":")).encode())
     inspector = companion.replace("/*EXAMPLES*/", packed_demos) + "\n" + inspector.replace("/*PHOTO*/", photo)
     vendor = Path(__file__).with_name("vendor")

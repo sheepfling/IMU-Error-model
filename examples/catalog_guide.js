@@ -7,8 +7,10 @@ function experiment(parent,id){
  const controls=node(figure,'div','','controls');
  const legend=node(figure,'div','','axes');
  const panel=node(figure,'div','','figures');
+ const windows=id==='analysis'?node(figure,'div','','recordWindows'):null;
  const caption=node(figure,'figcaption','');
  if(id==='analysis')expandControl(controls,figure,'Allan deviation and spectrum');
+ if(id==='accumulation')expandControl(controls,figure,'Accumulated angle');
  caption.setAttribute('aria-live','polite');
  const meta=fold(figure,'Figure data and controls');
  const info=node(meta,'small','');
@@ -40,18 +42,25 @@ function experiment(parent,id){
    const plots=current.plots;
    selects.forEach((s,i)=>{s.parentNode.hidden=!(keys[i] in settings);s.value=settings[keys[i]]||''});
    caption.textContent=current.caption;
+   if(windows){
+    const last=plots[0].extra_x.Simulation.at(-1);
+    windows.replaceChildren();
+    node(windows,'strong',settings.Record+' simulated record · '+current.disjoint_windows+' non-overlapping windows at the last estimate');
+    const strip=node(windows,'div','');
+    for(let j=0;j<current.disjoint_windows;j++)node(strip,'span','τ = '+timeLabel(last));
+   }
    info.textContent='Paper §'+current.paper+(seed!=null?' · '+('Seed '+seed)+' · '+samples+' samples · Δt '+dt+' s':'')+' · Ctrl + wheel to zoom, drag to pan.';
    panel.querySelectorAll('.chartHost').forEach(h=>{activeCharts.get(h)();activeCharts.delete(h)});
    panel.replaceChildren();legend.replaceChildren();
    const names=[...new Set(plots.flatMap(p=>Object.keys(p.lines)))];
-   const color=name=>({Ideal:'#667887',Simulation:'#00695c',Combined:'#172e3b',White:'#225ab0','Gauss–Markov':'#a25212',Flicker:'#754999',Walk:'#526823'}[name]||colors[names.indexOf(name)%colors.length]);
-   const component=name=>id==='analysis'&&!['Combined','Simulation'].includes(name);
+   const color=name=>({Ideal:'#667887',Simulation:'#00695c',Combined:'#172e3b',White:'#225ab0','Gauss–Markov':'#a25212',Flicker:'#754999',Walk:'#526823','Turn-on bias':'#914568'}[name]||colors[names.indexOf(name)%colors.length]);
+   const component=name=>['analysis','accumulation'].includes(id)&&!['Combined','Simulation'].includes(name);
    charts=plots.map((p,index)=>{
     const slot=node(panel,'div','');
-    const title=id==='analysis'?(index?settings.Spectrum==='PSD'?'Power spectral density':'Amplitude spectral density':'Allan deviation'):'';
+    const title=id==='accumulation'?'Accumulated angle':id==='analysis'?(index?settings.Spectrum==='PSD'?'Power spectral density':'Amplitude spectral density':'Allan deviation'):'';
     if(title)node(slot,'h3',title);
     const raw=p.unit==='Allan deviation (rad/s)'?'rad/s':p.unit;
-    const yDisplay=title||['°/s','rad/s','m/s²'].includes(raw)?ordinate(title,raw,raw==='m/s²'?'Accel':'Gyro'):
+   const yDisplay=id==='accumulation'?{label:raw,unit:'rad'}:title||['°/s','rad/s','m/s²'].includes(raw)?ordinate(title,raw,raw==='m/s²'?'Accel':'Gyro'):
      {label:raw==='rad'?'Angle (rad)':raw,unit:raw};
     const host=node(slot,'div','','chartHost');
     host.setAttribute('role','img');host.setAttribute('aria-label',joinLabel(title,yDisplay.label)+' versus '+p.xlabel+' · '+Object.keys(p.lines).join(', '));
@@ -83,7 +92,7 @@ function experiment(parent,id){
     charts.forEach(c=>c.group='guide-'+id);echarts.connect('guide-'+id);
    }
    for(const name of names){
-    const label=id==='analysis'?({Walk:'Rate random walk',Combined:'Analytical prediction',White:'White noise'}[name]||name):name;
+    const label=['analysis','accumulation'].includes(id)?({Walk:'Rate random walk',Combined:'Analytical prediction',White:'White noise'}[name]||name):name;
     const b=node(legend,'button',(component(name)?'··· ':plots.some(p=>p.references.includes(name))||name==='Ideal'?'┄ ':'━ ')+label);
     b.style.color=color(name);b.setAttribute('aria-pressed','true');
     b.onclick=()=>{
@@ -172,19 +181,27 @@ function readingGuide(box){
  anchor(analysis,'See modeled drift and flicker in ADIS16470 →','#/device/ADIS16470?model');
  text(analysis,'The paper uses non-overlapping blocks. Here the start advances one sample at a time. Overlapping pairs share observations. Even a long list of pairs can represent only a few independent intervals at large averaging times. The continuous reference curves can differ from discrete samples near the sample interval.');
  text(analysis,'Allan variance is half the mean squared difference of adjacent averages. Allan deviation is its square root, in the original rate units. A constant startup offset disappears on subtraction. Use repeated starts to measure it.');
- text(analysis,'On device pages the solid trace comes from the full simulator. Dots summarize independent runs of additive noise at each scale. Each block preserves the joint distribution of the last native state and the mean of all native outputs before clipping and rounding. P10 and P90 show variation across runs, not confidence bounds on hardware.');
+ text(analysis,'On device pages, diamonds mark digitized readings and dashed lines show the selected model. Expand the simulation controls for a single run at the configured rate or the median across runs at each scale. The block simulation preserves the joint distribution of the last native state and the mean output before clipping and rounding. P10 and P90 describe variation across simulated runs.');
  guideLink(analysis,'White density, bias_std and bias_correlation_time · §4.5','stationary-first-order-gaussmarkov-bias');
  const config=fold(analysis,'Model inputs and spectral conventions');
  text(config,'Figure 6.1 adapted for a 16 Hz gyro. Seed 81 drives a single simulation with a constant startup draw (σ 0.01 rad/s), white noise (0.004 rad/s/√Hz), stationary drift (σ 0.002 rad/s, 4 s), independent bias_random_walk_density (0.00055 rad/s/√s) and eight flicker components (0.05–80 s, target 0.002 rad/s at 2 s). Shorter records use the same initial samples. Clipping and rounding are off.');
  text(config,'Welch averages mean-removed 256-sample Hann windows with 50% overlap. The one-sided interior white power density is 2N². Nyquist is undoubled and DC is omitted on log axes. Amplitude density is the square root of power density. The dashed spectral lines use the sampled autocovariance before windowing.');
  text(analysis,'A published bias instability coefficient needs a stated convention. A plateau may correspond to 0.664 times that coefficient. The model’s flicker_bias_std directly targets Allan deviation at the geometric center of the time band. The stationary drift σ describes a different process.');
  guideLink(analysis,'Independent variances · Eq. 6.10','addition-of-independent-allan-variances');
- const growth=chapter('propagation','How errors accumulate','Downstream error');
+ const growth=chapter('propagation','How errors accumulate','Accumulated error');
+ text(growth,'An average and an integral answer different questions. A constant turn-on bias cancels between adjacent averages. Its angle error keeps growing throughout the run. White noise averages down, yet its accumulated spread grows with the square root of elapsed time.');
+ experiment(growth,'accumulation');
+ text(growth,'Follow one contribution at a time. A correlated bias can average down after its correlation time. A free bias walk keeps wandering. Uncertainty in that choice can dominate a long projection even when two short records look alike.');
+ guideLink(growth,'White-noise covariance growth · §7.3','white-noise-covariance-growth');
+ node(growth,'h3','From increments to motion');
  node(growth,'strong','Illustrative downstream error propagation — not an INS simulation');
  text(growth,'Compare the signed effect of a positive bias with the ensemble standard deviation from white noise. Assume ideal integration, no feedback or frame rotation and small tilt near level with fixed gravity of 9.80665 m/s². A gyro bias can produce cubic horizontal position growth through gravity projection.');
  experiment(growth,'growth');
  guideLink(growth,'Constant bias and gravity projection · §7.2','constant-bias-approximations');
  const evidence=chapter('evidence','From a specification to a profile','Catalog evidence');
+ text(evidence,'A source curve gives readings at particular averaging times (τ). Its recording length describes the experiment. The elapsed time (T) on a device page asks how much random error the model accumulates after initialization. A verified run duration would require independent checks of that prediction.');
+ text(evidence,'The RealSense L515 uses component noise from a Bosch BMI085. Compare the selected prediction with the optional stress test to see how an assumed slow bias changes the spread. The component study cannot establish how the assembled instrument behaves.');
+ anchor(evidence,'Explore the L515 projection →','#/device/intel_realsense_l515?model');
  const icm=baseline(records.get('ICM-42688-P'));
  text(evidence,'The ICM-42688-P datasheet gives accelerometer densities of 65, 65 and 70 µg/√Hz. Multiplying by 9.80665 × 10⁻⁶ converts each value to m/s²/√Hz. Their squares form the diagonal of noise_covariance. Zero cross terms and the spectral convention are modeling choices. The generated traces show what follows from those choices.');
  const refs=node(evidence,'div','','links');

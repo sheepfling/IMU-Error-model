@@ -393,7 +393,7 @@ function proxyNote(box,rows){
   'Devices marked Proxy borrow ranges and timing. Matching noise assumptions do not establish equivalent hardware.'),'warn');
 }
 function directory(box,rows,sort={}){
- const list=tableHead(box,['Device','Manufacturer / vendor','Accel range','Gyro range','Configured rate','Profiles','Model basis'],'list',sort);
+ const list=tableHead(box,['Device','Manufacturer / vendor','Accel range','Gyro range','Configured rate','Profiles','Noise basis'],'list',sort);
  for(const item of rows){
   const r=preferred(record(item));
   const tr=node(list,'tr',''),name=node(tr,'td','');
@@ -407,9 +407,7 @@ function directory(box,rows,sort={}){
   }
   const count=record(r).profiles.length;
   node(tr,'td',countLabel(count,'profile')).sortKey=count;
-  const basis=[...new Set(['accel_range','gyro_range','output_rate'].map(k=>human(r.parameters[k].evidence)))];
-  if(isPerceptionModel(r))basis.push(human(r.offering.noise_evidence)+' noise');
-  node(tr,'td',basis.join(' / '),isProxy(r)?'proxy':'');
+  node(tr,'td',noiseBasis(r),isProxy(r)?'proxy':'');
 
  }
 }
@@ -498,13 +496,13 @@ function modelMatrix(box){
   const profiles=matches.flatMap(r=>record(r).profiles);
   intro.textContent=countLabel(profiles.length,'profile')+' · The input check stays at 1 s. The sensor columns compare the selected averaging time against nearby digitized readings. Low or high means at least one point differs by a factor above 1.41 after allowing for reading uncertainty. Expand a result for source times and ratios. No physical run duration is validated.';
   downloadAll.onclick=()=>download(profiles.map(r=>({device:r.identity.name,profile:r.offering.profile,draw_seed:r.seed,noise:r.offering.noise_evidence,sources:r.offering.sources,...r.horizon})),'horizon-evidence.json');
-  const body=tableHead(table,['Device','Profile','Input · 1 s check','Longer runs','Evidence','Source record','Gyro · '+timeLabel(averagingSeconds),'Accel · '+timeLabel(averagingSeconds),'Native simulation','Max simulated τ']);
+  const body=tableHead(table,['Device','Profile','Input · 1 s Allan check','Model or sensitivity study','Evidence','Recording length','Gyro · '+timeLabel(averagingSeconds),'Accel · '+timeLabel(averagingSeconds),'Simulated record at output rate','Longest simulated τ']);
   for(const r of profiles){
    const tr=node(body,'tr',''),h=r.horizon;
    anchor(node(tr,'td',''),displayName(r),deviceUrl(r));
    node(tr,'td',labelFor(r));
    const c=h.coverage;
-   node(tr,'td',c?c.short_basis+' · '+c.short_check:(r.identity.kind==='hardware'?'Unreviewed':'Reference'));
+   node(tr,'td',c?noiseBasis(r)+' · '+c.short_check:(r.identity.kind==='hardware'?'Unreviewed':'Reference'));
    if(c){
     const view=fold(node(tr,'td',''),c.long_basis);
     node(view,'small',c.limitation);
@@ -520,7 +518,10 @@ function modelMatrix(box){
    for(const [key,ranges] of Object.entries(h.alternative_intervals_s||{})){
     node(detail,'small','Separate experimental fit · '+human(key)+' · '+(ranges.length?ranges.map(([lo,hi])=>numberLabel(lo)+'–'+numberLabel(hi)+' s').join(', '):'Independent check failed.'));
    }
-   node(tr,'td',h.source_record_s?numberLabel(h.source_record_s/3600)+' h':'—').sortKey=h.source_record_s;
+   const lengths=[...new Set(h.repeats.map(p=>p.record_s).filter(t=>t&&t!==h.source_record_s))];
+   const recording=node(tr,'td',h.source_record_s?timeLabel(h.source_record_s):lengths.length?'':'—');
+   recording.sortKey=h.source_record_s??lengths[0]??null;
+   for(const t of lengths)node(recording,'small',timeLabel(t)+' · separate study');
    for(const sensor of ['gyro','accel'])sourceCell(node(tr,'td',''),r,sensor,averagingSeconds);
    const maxTau=h.numerical_tau_s.at(-1);
    node(tr,'td',h.native_s?numberLabel(h.native_s/3600)+' h':'—').sortKey=h.native_s;
@@ -1366,9 +1367,8 @@ function devicePage(box,r){
    node(specs.lastChild,'small','Configured · '+(isProxy(r)?(presentation(r).proxy_name?presentation(r).proxy_name+' proxy':'Proxy'):matches?'matches published value':human(r.offering.noise_evidence).toLowerCase()));
   }
  }
- proxyNote(intro,[r]);
  const {coefficient_study}=assets(r);
- readerNotes(about,r,'intro');
+ if(i.kind!=='hardware')readerNotes(about,r,'intro');
  if(isPerceptionModel(r)){
   anchor(actions,'Integrated perception sensors →','#/perception');
   const donor=i.relationships.find(rel=>rel.kind==='uses_estimate');
@@ -1380,15 +1380,14 @@ function devicePage(box,r){
   const fit=d.profiles.find(p=>p.offering.profile==='m3dgr_experimental');
   if(fit)anchor(actions,'Compare component and M3DGR fit →','#/compare/'+selectionId(base)+'/'+selectionId(fit));
  }
- readerNotes(intro,r,'context');
- if(coefficient_study)node(intro,'small','Independent axes at 100 Hz. Clipping is disabled. The configured phone ranges are unknown.');
+ if(i.kind!=='hardware')readerNotes(intro,r,'context');
  const model=section(box);model.id='model';
  const row=node(model,'div','','row');
- node(row,'h2','Error characteristics');
+ node(row,'h2','Model coverage');
  const controls=node(row,'div','','controls');
  node(controls,'small','Configured rate · '+rate(r)+(r.parameters.output_rate.evidence==='proxy'?' (proxy)':''));
  profileSelect(controls,r,p=>{location.hash=plotView==='Gyro X'?deviceUrl(p)+'?model':withView(deviceUrl(p)+'?model')});
- readerNotes(model,r,'plot_intro');
+ if(i.kind!=='hardware')readerNotes(model,r,'plot_intro');
  plotPanel(model,[r],controls);
  if(i.name==='xsens_mti_630')xsensFigures(model);
  if(coefficient_study){
@@ -1452,6 +1451,7 @@ function devicePage(box,r){
  }
  const related=node(model,'div','','links');
  guideLink(related,'Reading Allan deviation','allan');
+ guideLink(related,'How errors accumulate','propagation');
  guideLink(related,'Bias and random walk','signals');
  guideLink(related,'Clipping and rounding','electronics');
  guideLink(related,isProxy(r)?'Proxy assumptions':'Profile evidence','evidence');
@@ -1459,7 +1459,7 @@ function devicePage(box,r){
  node(detail,'h3','About this profile');
  node(detail,'button','Export profile JSON').onclick=()=>download(r.document,i.name+'-'+r.offering.profile+'.json');
  if(r.offering.white_noise_only&&r.published)node(model,'small','Published gyro stability · '+[...new Set(r.published.gyro_stability_deg_h)].join(' / ')+' °/h. This scalar alone cannot identify a correlation time or a flicker spectrum.');
- if(r.offering.white_noise_only)node(model,'p','This profile isolates white noise. Bias, startup and calibration errors are omitted.');
+
  readerNotes(model,r,'model');
  methodGuide(model,r);
  coefficientSources(model,r);
@@ -1523,8 +1523,7 @@ function familyComparison(box,rows){
   const tr=node(table,'tr','');
   const name=node(tr,'td','');
   anchor(name,displayName(r),deviceUrl(r));
-  if(isProxy(r))badge(name,'proxy');
-  else if(r.offering.profile==='m3dgr_experimental')node(name,'small','M3DGR fit');
+  if(new Set(rows.map(x=>noiseBasis(x))).size>1)node(name,'small',noiseBasis(r),isProxy(r)?'proxy':'');
   for(const k of ['accel_range','gyro_range']){
    const p=r.parameters[k],cell=node(tr,'td',quantity(k,p));
    cell.sortKey=p.default;
@@ -1552,7 +1551,8 @@ function familyComparison(box,rows){
  }
  const note=node(box,'small',rows.some(r=>r.offering.profile==='m3dgr_experimental')?'Selected profiles · X axis · ':'Baseline X axis · ');
  guideLink(note,'Angular and velocity random walk','allan');
- note.append(' are configured values. Source values appear where they differ. Bars use separate linear scales from zero to each column maximum.');
+ if(new Set(rows.map(x=>noiseBasis(x))).size===1)node(note,'span',' · '+noiseBasis(rows[0])+'. ');
+ note.append(' These are configured values. Source values appear where they differ. Bars use separate linear scales from zero to each column maximum.');
 
 }
 function relatedHoneywellStudies(box,r){
@@ -1662,7 +1662,6 @@ function collection(box,rows,isFamily){
    node(intro,'small','X axis · '+(hasFit?'Assembly fits and component proxy':'Baseline models')+'. Shared predictions use identical analytical contributions. '+(rows.some(isProxy)?'Includes proxy values.':''));
    if(new Set(modeled.map(coverageLabel)).size>1)node(intro,'small','Model coverage varies. A lower curve can reflect omitted bias dynamics.');
    else node(intro,'small',coverageLabel(modeled[0]));
-   if(first.identity.manufacturer==='Honeywell')node(intro,'small','No verified run duration. Falling curves depend on omitted bias or assumed drift correlation.');
    previewChart(node(intro,'figure',''),modeled);
   }
 
@@ -1805,12 +1804,7 @@ function comparison(box,ids){
  check.disabled=rows.length===1;
  check.onchange=()=>{update(rows,true);fill()};
  fill();
- const response=section(box,'Model response');
- const {owner}=plotIdentity(rows,plotView);
- for(const group of groups(rows,coverageLabel)){
-  const names=group.length===rows.length?'':group.map(owner).join(', ');
-  node(response,'small',joinLabel(names,coverageLabel(group[0])));
- }
+ const response=section(box,'Model coverage');
  plotPanel(response,rows);
 }
 function methodology(box,target){

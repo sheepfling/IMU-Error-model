@@ -1,10 +1,12 @@
 """Optional offline acceptance check. Run after generating the full catalog with plots."""
 
 import argparse
+import csv
 import json
 from importlib import import_module
 from io import StringIO
 from pathlib import Path
+from typing import Any
 from zlib import crc32
 
 import numpy as np
@@ -13,6 +15,80 @@ from imu_error_model import ImuConfig, catalog, load_profile_document_stream
 from examples.catalog_explorer import figure_review, figure_studies
 from examples.catalog_data import simulate
 from examples.catalog_experiments import stochastic_reference
+
+
+def check_projections(page: Any, path: Path) -> None:
+    """Check the same controls and underlying arrays with or without optional run reports."""
+    root = path.resolve().as_uri() + "#/device/"
+    coverage = page.locator(".modelCoverage")
+    elapsed = page.locator(".accumulation")
+    estimate = elapsed.locator(".sigma")
+    page.goto(root + "intel_realsense_l515?model")
+    page.wait_for_selector(".principal svg")
+    assert "Component proxy · Bosch BMI085" in coverage.inner_text()
+    assert "No assembly curve" in coverage.inner_text()
+    assert "No duration validated" in coverage.inner_text()
+    assert coverage.locator(".timeRuler").count() == 0
+    assert coverage.get_by_text("Not modeled", exact=True).count() == 2
+    assert estimate.inner_text() == "0.84°"
+    assert not elapsed.locator(".relative").count()
+    elapsed.get_by_label("Test hypothetical component drift").check()
+    comparison = elapsed.locator(".relative")
+    assert "6.264°" in comparison.inner_text() and "7.46×" in comparison.inner_text()
+    assert "No measured limit or upper bound" in comparison.inner_text()
+    elapsed.get_by_role("button", name="10 s", exact=True).press("Enter")
+    assert estimate.inner_text() == "0.04427°"
+    elapsed.get_by_role("button", name="24 h", exact=True).click()
+    assert estimate.inner_text() == "4.115°"
+    elapsed.get_by_text("All values and downloads").click()
+    with page.expect_download() as exported:
+        elapsed.get_by_text("Download projections JSON").click()
+    ####
+    projection = json.loads(exported.value.path().read_bytes())
+    assert projection["profiles"][0]["evidence"]["source_device"] == "bmi085"
+    assert not projection["profiles"][0]["allan"]
+    assert len(projection["readings"]) == 20
+    main, sensitivity = [r for r in projection["readings"] if r["elapsed_s"] == 3600]
+    assert main["physical_run_limit_s"] is main["source_record_lengths_s"] is None
+    assert main["role"] == "Selected profile" and main["unit_si"] == "rad"
+    assert main["sigma"] == np.rad2deg(main["sigma_si"])
+    assert "Sensitivity only" in sensitivity["role"]
+    np.testing.assert_allclose(sensitivity["sigma"], 6.263917445107685, rtol=1e-13)
+    with page.expect_download() as exported:
+        elapsed.get_by_text("Download projections CSV").click()
+    ####
+    csv_rows = list(csv.DictReader(StringIO(exported.value.path().read_text())))
+    assert len(csv_rows) == 20
+    for row, raw in zip(csv_rows, projection["readings"], strict=True):
+        assert float(row["sigma_si"]) == raw["sigma_si"]
+        assert row["source_record_lengths_s"] == row["physical_run_limit_s"] == ""
+        assert row["role"] == raw["role"] and row["profile"] == raw["profile"]
+    ####
+    page.get_by_label("Sensor", exact=True).select_option("Accelerometer")
+    assert estimate.inner_text().endswith(" m/s") and "24 h" in elapsed.locator(".projectedValue").inner_text()
+    assert comparison.is_visible()
+    page.get_by_label("Axis", exact=True).select_option("Z")
+    assert "Accelerometer Z" in elapsed.inner_text()
+    elapsed.get_by_role("button", name="1 h", exact=True).click()
+    page.goto(root + "bmi085?model")
+    assert "Unreported" in coverage.inner_text() and "3 h" not in coverage.inner_text()
+    page.get_by_label("Sensor", exact=True).select_option("Accelerometer")
+    assert "3 h · separate study" in coverage.inner_text()
+    assert "100 Hz" in coverage.inner_text() and "200 Hz" in coverage.inner_text()
+    assert coverage.locator(".timeRuler").count() == 3
+    page.locator(".principal").get_by_text("◆ Separate study", exact=True).wait_for()
+    page.goto(root + "hg1700ag58?model")
+    assert "ordering suffix" in coverage.inner_text()
+    assert "No matched curve" in coverage.inner_text()
+    assert elapsed.get_by_role("checkbox").count() == 1
+    page.get_by_label("Sensor", exact=True).select_option("Accelerometer")
+    assert elapsed.get_by_role("checkbox").count() == 2
+    page.goto(root + "ideal?model")
+    assert estimate.inner_text() == "0°"
+    assert "Not applicable" in coverage.inner_text()
+    page.locator(".principal").get_by_text("Zero has no position", exact=False).wait_for()
+    assert not elapsed.get_by_role("checkbox").count()
+####
 
 
 def check(path: Path, channel: str | None) -> None:
@@ -170,7 +246,17 @@ def check(path: Path, channel: str | None) -> None:
         host = chart.locator(".chartHost")
         assert page.locator('#model select').last.input_value() == "X"
         host.wait_for()
-        assert "source rises 33% while the selected profile falls 37%" in chart.inner_text()
+        summary = page.locator("#model .modelCoverage")
+        assert "axis unspecified" in summary.inner_text()
+        assert "5 h · separate study" in summary.inner_text()
+        assert "No duration validated" in summary.inner_text()
+        assert "Gauss–Markov drift" in summary.inner_text()
+        assert "Finite-band flicker" in summary.inner_text()
+        fit = page.locator(".accumulation").get_by_label("Compare an experimental fit")
+        fit.check()
+        assert "failed the independent recording check" in page.locator(".accumulation .relative").inner_text()
+        fit.uncheck()
+        assert all("simulation" not in line["name"].lower() for line in host.evaluate(read)["series"])
         endpoint = figure_review(catalog["ADIS16470"].offerings[0])["gyro"]["traces"]["unspecified"]["tau_s"][-1]
         assert 3590 < endpoint < 3610
         assert max(line["data"][-1][0] for line in host.evaluate(read)["series"]) == endpoint
@@ -181,29 +267,31 @@ def check(path: Path, channel: str | None) -> None:
         page.get_by_label("Show projections beyond source figures").uncheck()
         page.get_by_text("Chart options", exact=True).click()
         page.wait_for_selector(".principal svg")
-        if chart.get_by_text("Download experimental long-duration profile").count():
+        report_panel = page.locator("#model .horizon")
+        if report_panel.get_by_text("Download experimental long-duration profile").count():
             traces = host.evaluate(read)["series"]
             assert not any("Long-duration fit" in line["name"] or "Fit simulation · 512" in line["name"] for line in traces)
-            assert "Long-duration fit hidden" in chart.inner_text()
-            chart.locator(".horizon summary").first.click()
-            times = chart.locator(".horizon table").first.locator("tbody td:nth-child(2)")
+            assert "no interval passing both" in chart.text_content()
+            report_panel.locator("summary").first.click()
+            assert "source rises 33% while the selected profile falls 37%" in report_panel.inner_text()
+            times = report_panel.locator("table").first.locator("tbody td:nth-child(2)")
             assert times.all_text_contents() == ["2 h", "4 h", "8 h", "12 h", "24 h"]
-            chart.get_by_text("Sensitivity to an omitted bias walk").click()
-            assert "Illustrative stress test" in chart.inner_text()
+            report_panel.get_by_text("Sensitivity to an omitted bias walk").click()
+            assert "Illustrative stress test" in report_panel.inner_text()
             with page.expect_download() as projection:
-                chart.get_by_text("Download horizon results", exact=False).click()
+                report_panel.get_by_text("Download horizon results", exact=False).click()
             ####
             report = json.loads(projection.value.path().read_text())
             assert report["native"]["duration_s"] == 7200
             assert report["windows"]["gyro"][-1]["record_s"] == 16 * 86400
             assert report["long_fit"]["scores"]["gyro"]["windows"][-1]["requested_s"] == 86400
             with page.expect_download() as alternative:
-                chart.get_by_text("Download experimental long-duration profile").click()
+                report_panel.get_by_text("Download experimental long-duration profile").click()
             ####
             profile = load_profile_document_stream(StringIO(alternative.value.path().read_text()))
             assert not profile.metadata.active
             assert np.all(np.asarray(profile.config.gyroscope.bias_random_walk_density) > 0)
-            chart.locator(".horizon summary").first.click()
+            report_panel.locator("summary").first.click()
         ####
         page.get_by_text("Chart options", exact=True).click()
         page.locator('#model select').last.select_option("All axes")
@@ -214,7 +302,9 @@ def check(path: Path, channel: str | None) -> None:
         chart.scroll_into_view_if_needed()
         assert initial != host.evaluate(read)["series"][0]["data"]
         chart.get_by_role("button", name="━ Y", exact=True).click()
-        assert len(host.evaluate(read)["series"]) == 6
+        visible = host.evaluate(read)["series"]
+        assert any("X/Z · Analytical prediction" in v["name"] for v in visible)
+        assert len([v for v in visible if "Digitized" in v["name"]]) == 1
         chart.get_by_role("button", name="━ Y", exact=True).click()
         assert "0.008" in page.locator("#model tbody:visible").inner_text()
         source_panel = page.get_by_text("Source values for this profile", exact=True)
@@ -264,6 +354,7 @@ def check(path: Path, channel: str | None) -> None:
         np.testing.assert_array_equal(axes["lines"][0]["x"], result.tau)
         np.testing.assert_array_equal(axes["lines"][0]["y"], np.asarray(result.deviation)[:, 3] * np.rad2deg(1.0))
         rate = page.locator('[data-title="Rate error"]')
+        page.locator(".additionalPlots>summary").click()
         rate.scroll_into_view_if_needed()
         rate.locator(".menu summary").click()
         points = np.array(rate.locator(".chartHost").evaluate(read)["series"][0]["data"])
@@ -277,7 +368,7 @@ def check(path: Path, channel: str | None) -> None:
         assert points[:, 1].min() == min(values) and points[:, 1].max() == max(values)
         page.goto(path.resolve().as_uri() + "#/device/ADIS16475-1?model")
         chart.scroll_into_view_if_needed()
-        chart.get_by_text("Error contributions and reference data").click()
+        chart.get_by_text("Error contributions, fits and simulations").click()
         chart.get_by_text("Toggle experimental fit").click()
         comparison = host.evaluate(read)["series"]
         assert any("Digitized figure" in line["name"] for line in comparison)
@@ -316,7 +407,8 @@ def check(path: Path, channel: str | None) -> None:
         page.locator(".compareTable .links button").last.click()
         page.wait_for_function("document.querySelectorAll('.choose').length === 2")
         page.goto(path.resolve().as_uri() + "#/compare/ADIS16470~nominal/ADIS16475-1~nominal")
-        page.get_by_text("Baseline · Gyroscope X", exact=False).first.wait_for()
+        page.wait_for_selector(".modelCoverage table")
+        assert page.locator(".accumulation .sigma").count() == 2
         chart.scroll_into_view_if_needed()
         assert host.evaluate(read)["yAxis"][0]["name"] == "Angular rate (°/s)"
         assert chart.locator(".legend").first.locator("button").all_text_contents() == [
@@ -324,6 +416,7 @@ def check(path: Path, channel: str | None) -> None:
         ]
         page.get_by_label("Sensor", exact=True).select_option("Accelerometer")
         density = page.locator('[data-title="Amplitude spectral density"]')
+        page.locator(".additionalPlots>summary").click()
         density.scroll_into_view_if_needed()
         spectral = density.locator(".chartHost").evaluate(read)
         assert spectral["yAxis"][0]["name"] == "Acceleration (µg/√Hz)"
@@ -347,10 +440,11 @@ def check(path: Path, channel: str | None) -> None:
         page.goto(path.resolve().as_uri() + "#/catalog/TDK%20InvenSense/icm42688p")
         page.wait_for_url("**/device/ICM-42688-P")
         assert "65 / 65 / 70" in page.locator("#model").inner_text()
-        assert "300 s bias" in page.locator("#model").inner_text()
+        assert "Gauss–Markov drift (5 min)" in summary.inner_text()
         page.locator("#model select").first.select_option("Band density")
         page.wait_for_url("**/band_density?model")
-        assert "300 s bias" not in page.locator("#model").inner_text()
+        assert "White noise only" in summary.inner_text()
+        assert "Gauss–Markov drift" not in summary.inner_text()
         # The record length, published averaging times and physical run
         # qualification are separate, including when another study extends one axis.
         def review_at(name: str, label: str, *, use_accel: bool = False, run: bool = False) -> str:
@@ -427,6 +521,9 @@ def check(path: Path, channel: str | None) -> None:
         page.get_by_label("Sensor", exact=True).select_option("Gyroscope")
         pulse_review = review_at("sbg_pulse_80", "2 h")
         assert "experimental fit passes" in pulse_review and "2-pixel shift" in pulse_review
+        fit.check()
+        assert "Allan averaging times of 14.42 s" in page.locator(".accumulation .relative").inner_text()
+        fit.uncheck()
         assert "selected white noise alone exceeds" in day
         selector = page.get_by_label("Axis", exact=True)
         if not selector.is_visible():
@@ -438,6 +535,11 @@ def check(path: Path, channel: str | None) -> None:
         selector.select_option("X")
         assert "plotted change is too steep" not in page.locator("#model .averagingReview").inner_text()
         chart.scroll_into_view_if_needed()
+        assert not any("Long-duration fit" in s["name"] for s in host.evaluate(read)["series"])
+        chart.get_by_text("Error contributions, fits and simulations").click()
+        for button in ("Long-duration fit", "Fit simulation · 512"):
+            chart.get_by_role("button").filter(has_text=button).first.click()
+        ####
         pulse = host.evaluate(read)["series"]
         for label in ("Long-duration fit","Fit simulation · 512"):
             fitted = next((line for line in pulse if label in line["name"]), None)
@@ -483,9 +585,7 @@ def check(path: Path, channel: str | None) -> None:
         assert "Feb 2022" in (prior.get_attribute("title") or "")
         assert page.locator('.refs a[href*="20261225214045"]').count() == 1
         axis = page.get_by_label("Axis", exact=True)
-        assert not axis.is_visible()
         assert "same parameters" in page.locator(".axisNote").inner_text()
-        page.get_by_text("Chart options", exact=True).click()
         assert axis.is_visible()
         page.goto(path.resolve().as_uri() + "#/device/ADIS16505-1")
         page.wait_for_selector("#model .axisNote")
@@ -494,13 +594,13 @@ def check(path: Path, channel: str | None) -> None:
         reproduction = page.get_by_text("Longer runs · Figure reproduction", exact=True)
         reproduction.click()
         reproduction.locator("..").get_by_role("checkbox").check()
-        page.locator("#model .principal").get_by_text("The purple fit uses later readings", exact=False).wait_for()
+        page.locator("#model .principal").get_by_text("retrospective fit failed forward prediction", exact=False).wait_for()
         assert "Experimental fit screen" not in page.locator("#model .principal").inner_text()
         page.goto(path.resolve().as_uri() + "#/device/ADIS16477-2?model")
         bounded = page.get_by_text("Longer runs · Bounded figure fit", exact=True)
         bounded.click()
         bounded.locator("..").get_by_role("checkbox").check()
-        chart.get_by_text("The 25 °C fit covers", exact=False).wait_for()
+        chart.get_by_text("uses the 25 °C figure", exact=False).wait_for()
         chart.scroll_into_view_if_needed()
         fitted = next(line for line in host.evaluate(read)["series"] if "Bounded figure fit" in line["name"])
         times = [point[0] for point in fitted["data"] if point]
@@ -519,7 +619,7 @@ def check(path: Path, channel: str | None) -> None:
         study = load_profile_document_stream(StringIO(exported.value.path().read_text()), fmt="json")
         assert "stress_only" in study.metadata.tags and not study.metadata.active
         drawer.get_by_label("Overlay stress test and simulation").check()
-        chart.get_by_text("Stress fit · shown between", exact=False).wait_for()
+        chart.get_by_text("stress test is hypothetical", exact=False).wait_for()
         chart.scroll_into_view_if_needed()
         rows = host.evaluate(read)["series"]
         stress = next(line for line in rows if "Figure trend stress test" in line["name"])
@@ -544,6 +644,10 @@ def check(path: Path, channel: str | None) -> None:
         assert page.locator(".variants .bar").count() == 14
         assert page.locator(".previewLegend button").count() == 3
         family_host = page.locator(".previewChart")
+        assert len(family_host.evaluate(read)["series"]) == 3
+        page.locator(".previewActions summary").click()
+        page.get_by_label("Show simulated checks").check()
+        page.locator(".previewActions summary").click()
         series = family_host.evaluate(read)["series"]
         assert len(series) == 3 + 2 * 7
         assert {"10⁻²", "10⁻¹", "1", "10¹", "10²", "10³", "10⁴"}.issubset(
@@ -603,6 +707,10 @@ def check(path: Path, channel: str | None) -> None:
         page.get_by_text("Chart options", exact=True).wait_for()
         chart.scroll_into_view_if_needed()
         page.get_by_text("Analytical prediction", exact=False).first.wait_for()
+        assert len(host.evaluate(read)["series"]) == 1
+        chart.get_by_text("Error contributions, fits and simulations").click()
+        chart.get_by_role("button").filter(has_text="Simulation at configured rate").click()
+        chart.get_by_role("button").filter(has_text="Simulation median ·").first.click()
         curves = host.evaluate(read)["series"]
         assert curves[1]["data"][-1][0] == 86400
         assert curves[0]["data"][-1][0] < 1
@@ -611,14 +719,16 @@ def check(path: Path, channel: str | None) -> None:
         page.get_by_text("Chart options", exact=True).click()
         page.get_by_label("Allan variance", exact=True).check()
         page.wait_for_selector('.principal[data-title="Allan variance"] svg')
-        np.testing.assert_allclose(host.evaluate(read)["series"][1]["data"][-1][1],curves[1]["data"][-1][1]**2)
-        chart.get_by_text("Error contributions and reference data").click()
+        np.testing.assert_allclose(host.evaluate(read)["series"][0]["data"][-1][1],curves[1]["data"][-1][1]**2)
+        chart.get_by_text("Error contributions, fits and simulations").click()
+        chart.get_by_role("button").filter(has_text="Simulation at configured rate").click()
+        chart.get_by_role("button").filter(has_text="Simulation median ·").first.click()
         chart.get_by_text("Simulation P10–P90",exact=False).first.click()
         assert len(host.evaluate(read)["series"]) == 4
         assert host.evaluate(read)["series"][-1]["type"] == "custom"
         chart.get_by_text("Toggle all contributions").click()
         assert len(host.evaluate(read)["series"]) > 4
-        page.get_by_label("Native-rate simulation only").check()
+        page.get_by_label("Only samples simulated at the configured rate").check()
         page.wait_for_selector('.principal svg')
         assert all(c["data"][-1][0]<1 for c in host.evaluate(read)["series"])
         page.get_by_text("Compare variants →").click()
@@ -651,12 +761,14 @@ def check(path: Path, channel: str | None) -> None:
         ####
         page.locator("#analysis summary").click()
         with page.expect_download() as synthetic:
-            page.get_by_text("Download synthetic IMU config", exact=True).click()
+            page.locator("#analysis").get_by_text("Download synthetic IMU config", exact=True).click()
         ####
         assert ImuConfig.model_validate_json(synthetic.value.path().read_bytes()).gyroscope == stochastic_reference()
         page.locator("#analysis select").first.select_option("512 s")
         page.locator("#analysis select").last.select_option("ASD")
         assert "128 s" in page.locator("#analysis figcaption").inner_text()
+        windows = page.locator("#analysis .recordWindows span")
+        assert windows.all_text_contents() == ["τ = 128 s"] * 4
         assert "Amplitude spectral density" in page.locator("#analysis").inner_text()
         page.locator("#analysis .axes button").first.click()
         assert page.locator("#analysis .axes button").first.get_attribute("aria-pressed") == "false"
@@ -664,6 +776,14 @@ def check(path: Path, channel: str | None) -> None:
             item.scroll_into_view_if_needed()
             item.locator("svg").first.wait_for()
         ####
+        total = page.locator("#accumulation .chartHost")
+        total.scroll_into_view_if_needed()
+        components = {v["name"]: v["data"] for v in total.evaluate(read)["series"]}
+        assert set(components) == {"Combined", "Turn-on bias", "White", "Gauss–Markov", "Flicker", "Walk"}
+        assert components["Combined"][-1][0] == 86400
+        assert components["Turn-on bias"][-1][1] == 864
+        page.locator("#accumulation").get_by_text("Turn-on bias", exact=False).first.click()
+        assert total.evaluate(read)["legend"][0]["selected"]["Turn-on bias"] is False
         page.locator("#triad").scroll_into_view_if_needed()
         page.locator("#triad select").first.select_option("Run gain")
         caption = page.locator("#triad figcaption")
@@ -685,6 +805,7 @@ def check(path: Path, channel: str | None) -> None:
         ####
         page.set_viewport_size({"width": 390, "height": 844})
         assert page.evaluate("document.documentElement.scrollWidth") == 390
+        check_projections(page, path)
         page.goto(path.resolve().as_uri() + "#/perception")
         page.get_by_role("heading", name="Integrated perception sensors").wait_for()
         page.locator(".previewChart svg").first.wait_for()
@@ -697,13 +818,13 @@ def check(path: Path, channel: str | None) -> None:
         for device in ("livox_avia", "livox_mid_360"):
             page.goto(path.resolve().as_uri() + "#/device/" + device)
             page.locator("#model .principal").scroll_into_view_if_needed()
-            page.locator("#model .horizonScope").filter(has_text="M3DGR assembly fit").wait_for()
+            summary.filter(has_text="M3DGR assembly fit").wait_for()
             selector = page.locator("#model select").first
             assert "M3DGR" in selector.input_value()
             selector.select_option("Component proxy")
             page.wait_for_url("**/" + device + "/nominal?model")
             page.locator("#model .principal").scroll_into_view_if_needed()
-            page.locator("#model .horizonScope").filter(has_text="Proxy noise").wait_for()
+            summary.filter(has_text="Component proxy").wait_for()
             assert selector.input_value() == "Component proxy"
         ####
         page.goto(path.resolve().as_uri() + "#/device/xsens_mti_630")
@@ -729,7 +850,7 @@ def check(path: Path, channel: str | None) -> None:
         assert "Allan coefficients" in page.locator("#model").inner_text()
         page.locator("#model select").first.select_option(label="Experimental bias walk (N + K)")
         page.wait_for_url("**/iphone_xr/bias_walk?model")
-        assert "independent bias diffusion" in page.locator("#model").inner_text()
+        assert "Bias random walk" in summary.inner_text()
         assert page.evaluate("document.documentElement.scrollWidth") == 390
         for family_id, chart_count, note in (
             ("hg1700", 4, "quadratic temperature trend"),
@@ -850,6 +971,10 @@ def check(path: Path, channel: str | None) -> None:
             });
             if(!document.querySelector('#model') || document.documentElement.scrollWidth>390 ||
                /NaN|Infinity|undefined/.test(document.querySelector('main').innerHTML))throw Error(path);
+            const coverage=document.querySelector('.modelCoverage');
+            if(!coverage?.textContent.includes('Physical run validation') ||
+               !document.querySelector('.accumulation .sigma') ||
+               document.querySelector('.accumulation .relative'))throw Error('Missing or ambiguous scope '+path);
             const inputs=document.querySelector('#model .inputCitation')?.closest('details');
             if(inputs){
               inputs.open=true;
@@ -860,7 +985,7 @@ def check(path: Path, channel: str | None) -> None:
               const ppm={a:1000,b:800,c:600}[path.split('/')[2][6]];
               if(!document.querySelector('main').textContent.includes('gyro '+ppm+' ppm'))throw Error(path);
             }
-            if(path.startsWith('/device/cat_')&&!document.querySelector('.warn')?.textContent.includes('proxy'))
+            if(path.startsWith('/device/cat_')&&!document.querySelector('.modelCoverage')?.textContent.includes('proxy'))
               throw Error('Missing proxy warning '+path);
             if(document.querySelector('thead th:not(:has(button))') ||
                document.querySelector('table:not(:has(thead))'))throw Error('Missing sortable headers '+path);

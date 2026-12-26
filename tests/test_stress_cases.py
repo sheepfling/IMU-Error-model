@@ -212,9 +212,40 @@ def test_cross_build_roundoff_only_applies_to_the_simulated_estimate() -> None:
 ####
 
 
+def test_native_integral_roundoff_is_limited_to_active_stationary_modes() -> None:
+    from research.allan.validation.replay import DERIVED_RTOL, compare_scenarios, integral_rtol
+
+    case = stress_case("ADIS16475-1")
+    assert case
+    dt = case.document.sample_period_s
+    axis = case.document.accelerometer
+    seconds = case.examples[-1].seconds
+    assert integral_rtol(axis, dt, 1.) == DERIVED_RTOL
+    assert integral_rtol(catalog[case.device].resolve().config.accelerometer, dt, seconds) == DERIVED_RTOL
+    # The slowest active stationary pole is 10,000 s, even at 24 h.
+    assert integral_rtol(axis, dt, seconds) == np.finfo(float).eps * 10_000 / dt
+    saved = case.model_dump(mode="json")
+    current = case.model_dump(mode="json")
+    row = current["examples"][-1]
+    row["scenario_accel_m_s"][0] *= 1 + 1.e-9
+    compare_scenarios({"run": current}, {"run": saved}, "sensitivity")
+    for key in ("accel_m_s", "scenario_accel_m_s"):
+        different = case.model_dump(mode="json")
+        different["examples"][-1][key][0] *= 1 + (1.e-9 if key == "accel_m_s" else 1.e-8)
+        with pytest.raises(ValueError, match=key):
+            compare_scenarios({"run": different}, {"run": saved}, "sensitivity")
+        ####
+    ####
+    current["document"]["accelerometer"]["flicker_bias_std"][0] *= 1 + 1.e-9
+    with pytest.raises(ValueError, match="flicker_bias_std"):
+        compare_scenarios({"run": current}, {"run": saved}, "sensitivity")
+    ####
+####
+
+
 def test_native_ensemble_replays_new_profiles_and_saved_estimates() -> None:
     from research import benchmarks
-    from research.allan.validation.replay import ENSEMBLE_RTOL, compare
+    from research.allan.validation.replay import ENSEMBLE_RTOL, compare, integral_rtol
 
     _, saved = stress_cases.build()
     compare(benchmarks.sensitivity_samples(saved), benchmarks.reviewed().sensitivity)
@@ -231,10 +262,11 @@ def test_native_ensemble_replays_new_profiles_and_saved_estimates() -> None:
                 expected = np.sqrt(sum(components(cfg, np.array([seconds])).values()))[:, 0]
                 np.testing.assert_allclose(step["continuous_si"], expected, rtol=1e-11)
                 np.testing.assert_allclose(step["allan_si"], expected, rtol=1e-5)
-                # Over 16 windows the 12 h integral differed by up to 29 ULP
-                # across x86 Linux and arm64 macOS. No absolute SI tolerance.
                 reference = eg.scenario_gyro_rad if sensor == "gyro" else eg.scenario_accel_m_s
-                np.testing.assert_array_max_ulp(step["integral_si"], reference, maxulp=64)
+                np.testing.assert_allclose(
+                    step["integral_si"], reference, rtol=integral_rtol(cfg, record["period_s"], seconds),
+                    atol=0., err_msg=f"{ident} {sensor} {seconds:g} s",
+                )
                 total = np.sum(list(step["variance"].values()), axis=0)
                 np.testing.assert_allclose(total, np.square([step["allan_si"], step["integral_si"]]), rtol=1.e-12)
                 # Retain the existing six-sigma bound on variance of an average of Gaussian quadratic forms.

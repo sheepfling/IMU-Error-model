@@ -38,7 +38,7 @@ from research import benchmarks
 from research.records import manifest
 from research.allan.models.growth import MODELS, assess, components
 from .long_profiles import FIELDS, screen
-from research.allan.validation.replay import compare
+from research.allan.validation.replay import compare, compare_scenarios
 
 ROOT = HERE.parents[1]
 RESOURCES = cells.FILE.parent
@@ -536,10 +536,10 @@ def replay_diagnostics() -> dict[str, dict]:
 
     saved = benchmarks.reviewed()
     cases, fits = run_scenarios.build()
-    compare(cases, read(run_scenarios.TARGET), "run scenarios")
+    compare_scenarios(cases, read(run_scenarios.TARGET), "run scenarios")
     compare(native(fits["axis_screen"]), read(run_scenarios.AXIS_FITS), "axis fits")
     cases, checks = stress_cases.build()
-    compare(cases, read(stress_cases.DATA), "stress cases")
+    compare_scenarios(cases, read(stress_cases.DATA), "stress cases")
     compare(native(benchmarks.sensitivity_samples(checks)), saved.sensitivity, "stress checks")
     ends, grades, guides = endpoint.build(), hg1700.build(), xsens_curves.build()
     compare(native(benchmarks.diagnostics(ends, grades, guides)), saved.diagnostics, "additional screens")

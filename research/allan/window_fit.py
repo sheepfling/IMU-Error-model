@@ -7,9 +7,10 @@ import numpy as np
 
 from imu_error_model.qualification import AxisTrace, figure_comparison, short_noise_case
 from imu_error_model.qualification.comparison import LOG_TOLERANCE
-from .figure_paths import Axis, FigurePath, HERE, verify_paths
+from .figure_paths import Axis, FigurePath, HERE, grid_seconds, verify_paths
 from .fit import UNITS
 from .growth import solve
+from .replay import compare_csv
 
 READINGS = HERE / "adis_window.csv"
 LIMIT = 7200
@@ -24,7 +25,7 @@ def screen_axis(panel: FigurePath, axis: Axis, trace: AxisTrace, white_variance:
     # against the vector path directly, never a line between the tabulated readings.
     primary = dict(zip(trace.tau_s, trace.printed_values, strict=True))
     training = np.array([t for t in primary if 1 < t < LIMIT and t not in trace.supplemental_s])
-    grid = 10. ** np.arange(-1, np.log10(LIMIT), .125)
+    grid = grid_seconds(np.arange(-1, np.log10(LIMIT), .125))
     centers = 10. ** x[(x >= -1) & (x <= np.log10(LIMIT))]
     times = np.unique(np.r_[centers, grid, training, float(LIMIT)])
     mask = np.isin(times, training)
@@ -110,6 +111,11 @@ def review_windows(reviews: dict) -> str:
             review["window_passes"] = all(not r["failures"] for r in rows)
             review["window_sensitive"] = any(r["sensitive"] for r in rows)
     return stream.getvalue()
+
+
+def verify_windows(reviews: dict) -> None:
+    """Replay the path interpolation without relaxing any fit or check assignments."""
+    compare_csv(review_windows(reviews), READINGS.read_text(encoding="utf-8"), READINGS.name, derived={"deviation"})
 
 
 if __name__ == "__main__":

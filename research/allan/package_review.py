@@ -330,6 +330,7 @@ def files():
         "stress_cases.py",
         "trend_stress.py",
         "closeout.py",
+        "replay.py",
         "axis_transfer.py",
         "export_scenarios.py",
         "supplement.py",

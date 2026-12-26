@@ -375,10 +375,10 @@ def test_bounded_fit_keeps_both_prior_rejections_and_respects_the_figure_domain(
     from imu_error_model import ImuConfig
     from research.allan.growth import components
     from research.allan.run_scenarios import DIAGNOSTICS
-    from research.allan.window_fit import READINGS, review_windows
+    from research.allan.window_fit import verify_windows
 
     screens = json.loads(DIAGNOSTICS.read_bytes())["axis_screen"]
-    assert review_windows(screens) == READINGS.read_text(encoding="utf-8")
+    verify_windows(screens)
     assert {d for d, r in screens.items() if r.get("window_passes")} == {"ADIS16477-2", "ADIS16477-3"}
     for d, row in screens.items():
         if "window_passes" not in row:

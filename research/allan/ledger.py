@@ -31,6 +31,7 @@ from . import cells, qualification, simulation_sources
 from .fit import HERE, Figure, Fit, PulseFigure
 from .growth import MODELS, assess, components
 from .long_profiles import FIELDS, screen
+from .replay import compare
 
 ROOT = HERE.parents[1]
 RESOURCES = cells.FILE.parent
@@ -477,25 +478,6 @@ def proposal(ledger, directory=PROPOSAL):
     directory.mkdir(exist_ok=True, parents=True)
     for path, data in ((LEDGER, serialize(ledger)), (TABLE, table(ledger)), (SOURCES, sources(ledger))):
         (directory / path.name).write_text(data, encoding="utf-8", newline="\n")
-
-
-def compare(expected, saved, path="ledger"):
-    """Require exact keys and reviewed text, allowing only numerical round-off in derived samples."""
-    if isinstance(expected, dict) and isinstance(saved, dict):
-        if expected.keys() != saved.keys():
-            raise ValueError(f"{path} changed fields: {sorted(expected.keys() ^ saved.keys())}")
-        for key in expected:
-            compare(expected[key], saved[key], f"{path}/{key}")
-    elif isinstance(expected, list) and isinstance(saved, list):
-        if len(expected) != len(saved):
-            raise ValueError(f"{path} expected {len(expected)} items, found {len(saved)}")
-        for j, (left, right) in enumerate(zip(expected, saved, strict=True)):
-            compare(left, right, f"{path}/{j}")
-    elif isinstance(expected, float) and isinstance(saved, float):
-        if abs(expected - saved) > 2e-12 * abs(expected):
-            raise ValueError(f"{path} changed from {saved} to {expected}")
-    elif type(expected) is not type(saved) or expected != saved:
-        raise ValueError(f"{path} changed from {saved} to {expected}")
 
 
 def verify(expected, saved):

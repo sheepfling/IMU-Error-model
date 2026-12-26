@@ -21,6 +21,43 @@ from imu_error_model.qualification import (
     load_ledger,
 )
 from research.allan import clip, ledger
+from research.allan.replay import compare, compare_csv
+
+
+def test_replay_tolerates_log_error_roundoff_without_changing_evidence() -> None:
+    stored = {"late_log_rms": {"X": 0.0026328646584728634}, "enabled": False, "white_si": [1.e-9]}
+    compare({**stored, "late_log_rms": {"X": 0.0026328646583459177}}, stored)
+    for key in ("change_log10", "inner_change", "late_slope", "calibration_rms"):
+        compare({key: 0.00014007804526297227}, {key: 0.00014007804526326167})
+        with pytest.raises(ValueError, match=key):
+            compare({key: 0.00014}, {key: 0.00015})
+        ####
+    ####
+    for change in (
+        {"late_log_rms": {"X": 0.0026328647}}, {"white_si": [1.e-9 + 1.e-14]},
+        {"white_si": [float("nan")]}, {"enabled": 0}, {"enabled": True},
+    ):
+        with pytest.raises(ValueError, match="changed"):
+            compare({**stored, **change}, stored)
+        ####
+    ####
+####
+
+
+def test_csv_replay_preserves_time_keys_roles_and_blank_readings() -> None:
+    table = "tau_s,deviation,role\n0.1,39.24810324623625,white fit\n1.0,,path check\n"
+    rounded = table.replace("39.24810324623625", "39.24810324623624")
+    compare_csv(rounded, table, "samples", derived={"deviation"})
+    for edited in (
+        table.replace("0.1,", "0.10000000000000002,"), table.replace("white fit", "path check"),
+        table.replace("39.24", "39.25"), table.replace(",,", ",0,"),
+        table.replace("role", "label"), table.split("1.0,")[0],
+    ):
+        with pytest.raises(ValueError):
+            compare_csv(edited, table, "samples", derived={"deviation"})
+        ####
+    ####
+####
 
 
 def test_frozen_review_matches_current_inputs_and_candidates() -> None:

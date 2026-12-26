@@ -62,7 +62,13 @@ def test_digitized_paths_and_fit_exports() -> None:
             if study["document"]:
                 loaded = load_profile_document_stream(StringIO(json.dumps(study["document"])), fmt="json")
                 assert not loaded.metadata.active and "white_noise_only" not in loaded.metadata.tags
-                assert getattr(loaded.config, attr) == axis
+                stored = getattr(loaded.config, attr)
+                fitted = {"bias_std", "bias_correlation_time", "flicker_bias_std"}
+                assert stored.model_dump(exclude=fitted) == axis.model_dump(exclude=fitted)
+                # The fit grid uses geomspace, whose last bits depend on the math library.
+                assert stored.model_dump(include=fitted, exclude_none=True) == pytest.approx(
+                    axis.model_dump(include=fitted, exclude_none=True), rel=1e-14, abs=0.,
+                )
             ####
         ####
     ####

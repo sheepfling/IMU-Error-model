@@ -11,6 +11,7 @@ from examples.horizon import support
 from imu_error_model import catalog
 from imu_error_model.qualification import HorizonWarning, WalkCrossing, horizon_evidence, profile_scope, resolve_for_horizon
 from research.allan.qualification import build
+from research.allan.replay import compare
 
 
 @pytest.mark.parametrize("device,profile", [("iphone_13_pro", "bias_walk"), ("iphone_xr", "bias_walk"),
@@ -59,7 +60,7 @@ def test_walk_crossings_against_native_innovation_weights(device: str, profile: 
 
 
 def test_packaged_evidence_matches_review() -> None:
-    assert build() == json.loads(files("imu_error_model.qualification").joinpath("figures.json").read_bytes())
+    compare(build(), json.loads(files("imu_error_model.qualification").joinpath("figures.json").read_bytes()), "figure index")
 ####
 
 

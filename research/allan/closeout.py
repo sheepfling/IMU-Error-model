@@ -21,6 +21,7 @@ from imu_error_model.qualification import (
 from imu_error_model.qualification.comparison import LOG_TOLERANCE, close_in_time
 from .growth import components
 from .ledger import csv_text
+from .replay import compare_csv
 from .pulse_visibility import readings as pulse_readings
 
 HERE = Path(__file__).resolve().parents[1] / "evidence"
@@ -274,7 +275,12 @@ def snapshot() -> dict[Path, str]:
 
 def check() -> None:
     for path, expected in snapshot().items():
-        if path.read_text(encoding="utf-8") != expected:
+        saved = path.read_text(encoding="utf-8")
+        if path == SHORT:
+            compare_csv(expected, saved, path.name, derived={
+                "minimum_white_peak_decades", "min_observed_over_model", "max_observed_over_model", "selected_peak_decades",
+            })
+        elif saved != expected:
             raise ValueError(f"Review stale coverage register {path.name}")
 
 

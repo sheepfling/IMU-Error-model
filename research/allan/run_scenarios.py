@@ -20,7 +20,7 @@ from imu_error_model.processes import flicker_component_parameters, gauss_markov
 from .axis_transfer import review as axis_review
 from .component_transfer import screen
 from .growth import bank, solve
-from .window_fit import LIMIT, READINGS, review_windows
+from .window_fit import LIMIT, verify_windows
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "src/imu_error_model/qualification/run_scenarios.json"
@@ -226,8 +226,7 @@ def build() -> tuple[dict, dict]:
     fits["components"] = {d: {channel: screen(d, channel) for _, channel in CHANNELS}
                           for d in ("icm_20948", "bmi088")}
     fits["axis_screen"] = axis_review()
-    if review_windows(fits["axis_screen"]) != READINGS.read_text(encoding="utf-8"):
-        raise ValueError("Recheck ADIS curve transcription before generating window fits")
+    verify_windows(fits["axis_screen"])
     coeff = {p["channel"]: p for p in related_coefficients() if p["family"] == "hg4930"}
     cases = {}
     for row in load_ledger().reviews:

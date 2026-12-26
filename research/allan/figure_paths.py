@@ -14,6 +14,15 @@ Axis = Literal["X", "Y", "Z", "unspecified"]
 Segment = tuple[Literal["l"], Point, Point] | tuple[Literal["qu", "c"], Point, Point, Point, Point]
 
 
+def grid_seconds(exponents: np.ndarray) -> np.ndarray:
+    """Use the scalar power operation for the archived log-grid keys.
+
+    SIMD power kernels can differ by an ulp. A shared tick must match the
+    original time exactly, including when the denser holdout grid is built.
+    """
+    return np.fromiter((10.0 ** float(x) for x in exponents), dtype=float, count=len(exponents))
+
+
 class FigurePath(BaseModel):
     """One plot. Axis keys map to ordered strokes, each containing absolute PDF coordinates."""
 
@@ -75,7 +84,7 @@ class FigurePath(BaseModel):
         edges = dict(sha256=self.sha256, page=self.page, figure=self.figure, frame_pt=list(self.frame_pt),
                      log10_bounds=list(self.log10_bounds), axis_endpoints_pt={k: v[2] for k, v in traces.items()})
         points = self.model_dump(mode="json", exclude={"strokes"})
-        points.update(frame_pt=[round(t, 3) for t in self.frame_pt], tau_s=list(10**grid),
+        points.update(frame_pt=[round(t, 3) for t in self.frame_pt], tau_s=grid_seconds(grid).tolist(),
                       values={ax: list(np.round(10 ** np.interp(grid, x, y), 5)) for ax, (x, y, _) in traces.items()})
         return points, edges
 

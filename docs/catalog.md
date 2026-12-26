@@ -109,6 +109,15 @@ value, a digitized figure and a proposed change relate to one another.
 The installed package includes these records. Reading a candidate leaves
 the device configuration unchanged.
 
+In the checkout, `python -m research hg1930ca50 --profile standard --flow`
+shows the printed roll and pitch/yaw coefficients, their SI conversions,
+the selected model and the separate family-based comparison. On a device
+page, choose an axis in **Model coverage**, open **Source and conversion**
+and compare the printed readings with the SI inputs. **Compare assumptions**
+leads to the optional cases when available. A comparison never switches the
+active profile. The [ingestion guide](../research/README.md#from-a-family-to-an-offline-page)
+describes the review required to publish a built-in model.
+
 ```python
 from imu_error_model.qualification import load_evidence, load_ledger
 
@@ -121,7 +130,7 @@ if evidence.fit:
 
 Use `evidence.scope.source_inputs` for the selected source cells and
 `evidence.figure` for the original readings paired with analytical
-predictions. Each can be absent independently. The [retrieval register](../research/evidence/results/sources.csv)
+predictions. Each can be absent independently. The [retrieval register](../research/README.md#source-and-decision-tables)
 distinguishes matching archived bytes, equivalence by page rendering
 and leads that still need verification.
 
@@ -229,7 +238,7 @@ Open `artifacts/catalog-scales/model-coverage.csv` for the nominal profile of
 each device and `run-index.csv` for every configuration. The companion
 `run-scenarios.zip` includes both tables, inactive configurations and their reviews.
 See the [two-level coverage](../research/allan/docs/horizon.md#two-level-coverage)
-and [group register](../research/evidence/results/family_coverage.csv) before
+and [group register](../research/README.md#source-and-decision-tables) before
 using a longer-run alternative.
 
 For a [whole-trace check](../research/allan/docs/stress.md#can-changing-the-bias-fit-fix-the-curve),
@@ -359,7 +368,7 @@ model. See the [methods and residuals](../research/allan/docs/stress.md).
 ### Inspect the evidence
 
 Open **Time horizon evidence** beneath the directory filters to compare
-all profiles or download the filtered JSON. The [sensor register](../research/allan/results/horizons.jsonl)
+all profiles or download the filtered JSON. The [sensor register](../research/README.md#curve-and-fit-reports)
 also gives per-axis comparisons with the reviewed figures. A source record
 duration is not a validated run length. Empty intervals mean no screened
 support. Use strict resolution when a prediction requires support.
@@ -386,7 +395,7 @@ For the phone and Livox study profiles with white noise and a bias walk,
 first modeled crossing on each axis. Read `allan_s` as averaging time
 and `integral_s` as time since initialization. An empty tuple means the
 two-term comparison does not apply. A missing time means no crossing
-through one day. The [walk register](../research/evidence/results/walk_times.csv)
+through one day. The [walk register](../research/README.md#source-and-decision-tables)
 includes the sources and nearby readings where available.
 
 Use the [time-scale review](../examples/imu_profiles/scale-review.md) for the

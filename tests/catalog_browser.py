@@ -7,6 +7,7 @@ from importlib import import_module
 from io import StringIO
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 from zlib import crc32
 
 import numpy as np
@@ -14,6 +15,7 @@ import numpy as np
 from imu_error_model import ImuConfig, catalog, load_profile_document_stream
 from examples.catalog_explorer import figure_review, figure_studies
 from examples.catalog.data import simulate
+from research.ingestion import review
 from examples.catalog.experiments import stochastic_reference
 
 
@@ -25,6 +27,19 @@ def check_projections(page: Any, path: Path) -> None:
     estimate = elapsed.locator(".sigma")
     page.goto(root + "intel_realsense_l515?model")
     page.wait_for_selector(".principal svg")
+    steps = coverage.get_by_role("list", name="From evidence to model")
+    assert steps.locator("li").count() == 3
+    assert "0.014" in steps.inner_text() and "rad/s/√Hz" in steps.inner_text()
+    steps.get_by_text("Source and conversion", exact=False).click()
+    origin = page.locator("#profileSource")
+    assert origin.locator("summary").evaluate("e => e === document.activeElement")
+    assert "Component proxy" in origin.inner_text() and "Converted value" in origin.inner_text()
+    with page.expect_download() as downloaded:
+        origin.get_by_text("Download source values").click()
+    ####
+    inputs = json.loads(downloaded.value.path().read_text())
+    assert inputs["source_device"] == "bmi085"
+    assert inputs["normalization"]["gyro"][0]["source_si"][0] == np.deg2rad(0.014)
     assert "Component proxy · Bosch BMI085" in coverage.inner_text()
     assert "No assembly curve" in coverage.inner_text()
     assert "No duration validated" in coverage.inner_text()
@@ -66,6 +81,7 @@ def check_projections(page: Any, path: Path) -> None:
     ####
     page.get_by_label("Sensor", exact=True).select_option("Accelerometer")
     assert estimate.inner_text().endswith(" m/s") and "24 h" in elapsed.locator(".projectedValue").inner_text()
+    assert "m/s²/√Hz" in steps.inner_text() and "rad/s" not in steps.inner_text()
     assert comparison.is_visible()
     page.get_by_label("Axis", exact=True).select_option("Z")
     assert "Accelerometer Z" in elapsed.inner_text()
@@ -83,7 +99,19 @@ def check_projections(page: Any, path: Path) -> None:
     assert elapsed.get_by_role("checkbox").count() == 1
     page.get_by_label("Sensor", exact=True).select_option("Accelerometer")
     assert elapsed.get_by_role("checkbox").count() == 2
+    page.goto(root + "sbg_pulse_80?model")
+    steps.get_by_text("Source and conversion", exact=False).click()
+    assert "Table 4, row 7" in origin.inner_text()
+    steps.get_by_text("Compare assumptions").click()
+    assert page.locator("#model .assumptions").evaluate("e => e.contains(document.activeElement)")
+    page.get_by_text("Model revision and research notes", exact=True).click()
+    with page.expect_download() as exported_flow:
+        page.get_by_text("Download model evidence", exact=True).click()
+    ####
+    flow = json.loads(exported_flow.value.path().read_text())
+    assert flow == json.loads(json.dumps(review().describe("sbg_pulse_80")))
     page.goto(root + "ideal?model")
+    assert "No physical source" in steps.inner_text()
     assert estimate.inner_text() == "0°"
     assert "Not applicable" in coverage.inner_text()
     assert not page.locator("#model .intervalReview").count()
@@ -682,7 +710,8 @@ def check(path: Path, channel: str | None) -> None:
         page.locator("#finder").fill("68905700-AA01")
         page.locator("#finder").press("Enter")
         photo = page.get_by_role("link", name="© Honeywell · Family photo, p. 1 ↗")
-        assert (photo.get_attribute("href") or "").endswith(".pdf#page=1")
+        brochure = urlsplit(photo.get_attribute("href") or "")
+        assert brochure.path.lower().endswith(".pdf") and brochure.fragment == "page=1"
         if page.locator(".photo").count():
             page.wait_for_function("document.querySelector('.photo img')?.naturalWidth === 726")
         ####

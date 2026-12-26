@@ -96,6 +96,74 @@ function timeCoverage(box,r,info){
   }
  }
 }
+// Display the reviewed readings and conversions. Never infer a source value
+// by dividing a simulation parameter or transplant a component curve.
+function axisValues(values,indices=[0,1,2]){
+ const selected=indices.map(i=>values[i]);
+ if(selected.every(v=>v===selected[0]))return numberLabel(selected[0]);
+ return indices.map(i=>'XYZ'[i]+' '+numberLabel(values[i])).join(' · ');
+}
+function longerRunLabel(h){
+ const kind=h.scenario?.kind;
+ switch(h.ingestion.comparison.long_option){
+  case 'reference':return h.usage.noise_input==='zero'?'Ideal control':'Illustrative only';
+  case 'isolation':return 'White noise in isolation';
+  case 'configured':return ['study_fit','assembly_fit'].includes(h.usage.noise_input)?'Reported fit':'Configured bias dynamics';
+  case 'stress_only':return 'Hypothetical drift only';
+  case 'bounded_and_stress':return 'Bounded fit and separate stress test';
+  case 'bounded_only':return 'Bounded fit only';
+  case 'comparison':return ({
+   grade:'Grade-based estimate',family:'Family-based estimate',class:'Class-based estimate',
+   component:'Component trend',persistence:'Persistent bias assumption',
+   experimental:'Experimental curve fit',axis_fit:'Axis-specific fit',
+   reported:'Study fit',replay:'Figure reproduction',stress:'Hypothetical drift'
+  })[kind]||'Separate sensitivity case';
+  default:return 'No reviewed extension';
+ }
+}
+function sourcePath(box,r,view){
+ const h=r.horizon,trace=h.ingestion;
+ if(!trace)return;
+ const {sensor,ids,axes}=selectedChannel(view),source=h.usage.source_inputs;
+ const values=trace.normalization[sensor].find(c=>c.quantity==='White input');
+ const path=node(box,'ol','','sourcePath');
+ path.setAttribute('aria-label','From evidence to model');
+ function step(title,value){
+  const item=node(path,'li','');
+  node(item,'small',title);
+  node(item,'strong',value);
+  return item;
+ }
+ function jump(item,label,selector){
+  const button=node(item,'button',label);
+  button.onclick=()=>{
+   const panel=el('model').querySelector(selector);
+   if(panel.tagName==='DETAILS')panel.open=true;
+   const focus=panel.querySelector('summary,h3');
+   focus.tabIndex=-1;focus.focus({preventScroll:true});
+   panel.scrollIntoView({block:'start'});
+  };
+ }
+ if(source){
+  const cells=source.cells.filter(c=>c.field===values.field&&(c.axes==='Shared'||[...axes].some(a=>c.axes.includes(a))));
+  const text=cells.map(c=>(cells.length>1?c.axes+' ':'')+(/e/i.test(c.printed)?numberLabel(Number(c.printed)):c.printed)).join(' · ');
+  const label=values.field==='arw'?'Angular random walk':values.field==='vrw'?'Velocity random walk':'Noise coefficient';
+  const item=step(label+(source.component_proxy?' · component':''),text+' '+cells[0].unit);
+  const ref=cells[0],at=ref.page?' · p. '+ref.page:ref.line?' · line '+ref.line:values.web?' · Web':'';
+  jump(item,'Source and conversion'+at,'#profileSource');
+ }else{
+  const ideal=h.usage.noise_input==='zero';
+  const basis=trace.model.requires_seed?(trace.model.draw_basis==='assumed'?'Assumed parameter draw':'Seeded parameter draw'):ideal?'Ideal control':noiseBasis(r,sensor);
+  const item=step('Parameter origin',basis);
+  node(item,'small',trace.model.requires_seed?'Model seed '+trace.model.draw_seed:ideal?'No physical source':'No matched noise reading');
+ }
+ const input=step('White noise input · SI',axisValues(values.selected_si,ids)+' '+values.unit);
+ node(input,'small',values.multiplier==null?'Configured directly':values.multiplier===1?'Source units retained':'Multiply by '+numberLabel(values.multiplier));
+ const optional=h.scenario||h.stress_case;
+ const last=step(optional?'Optional comparison':'Longer runs',longerRunLabel(h));
+ if(optional)jump(last,'Compare assumptions','.assumptions');
+ else node(last,'small',h.basis==='reference'?'No hardware claim':trace.comparison.long_option==='isolation'?'No drift prediction':'Model projection only');
+}
 function modelCoverage(box,rows,view){
  const {sensor,axes}=selectedChannel(view);
  box.replaceChildren();
@@ -113,6 +181,7 @@ function modelCoverage(box,rows,view){
  }
  const r=rows[0],h=r.horizon,u=h.usage,terms=activeTerms(r,view),model=u[sensor];
  const reference=h.basis==='reference',ideal=u.noise_input==='zero';
+ sourcePath(box,r,view);
  const blocks=node(box,'div','','coverageGrid');
  const list=node(blocks,'dl','','processList');
  const explanation=ideal?'Zero-error control':terms.join()==='white'?'White noise only':

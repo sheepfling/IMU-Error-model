@@ -147,6 +147,8 @@ function coefficientSources(model,r){
  const source=r.horizon.usage.source_inputs;
  if(!source)return;
  const panel=fold(model,'Source values for this profile');
+ panel.id='profileSource';
+ const trace=r.horizon.ingestion;
  const ref=node(panel,'p','','inputCitation');
  const pages=[...new Set(source.cells.map(c=>c.page).filter(Boolean))].sort((a,b)=>a-b);
  const lines=source.cells.map(c=>c.line).filter(Boolean);
@@ -180,7 +182,7 @@ function coefficientSources(model,r){
  const fields=new Set(source.cells.map(c=>c.field));
  const crossing=r.horizon.white_below_minimum_s.gyro;
  if(crossing)node(panel,'p','The gyro model includes only white noise. Beyond '+[...new Set(crossing.map(numberLabel))].join(' / ')+' s its prediction falls below the reported typical Allan minimum. Agreement at shorter times remains unverified.');
- const body=tableHead(panel,['Parameter','Source value'],'sourceValues');
+ const body=tableHead(panel,['Parameter','Source value','Converted value · SI'],'sourceValues');
  for(const field of fields){
   const cells=source.cells.filter(c=>c.field===field),first=cells[0];
   const tr=node(body,'tr','');
@@ -201,10 +203,21 @@ function coefficientSources(model,r){
    entry.title=c.printed+' '+c.unit;
   }
   v.sortKey=Number(first.printed);
+  const conversion=Object.values(trace?.normalization||{}).flat().find(c=>c.field===field);
+  if(conversion?.web){
+   const {location,offset,unit}=conversion.web;
+   const where=node(title,'small',location.split(' · ')[0]);
+   where.title=location+' · '+unit+' · HTML byte '+offset;
+  }
+  const result=node(tr,'td',conversion?axisValues(conversion.source_si)+' '+conversion.unit:'—');
+  if(conversion){
+   result.sortKey=conversion.source_si;
+   node(result,'small',conversion.multiplier===1?'Original units':'Multiply by '+numberLabel(conversion.multiplier));
+  }
  }
  if(fields.has('gyro_stability')||fields.has('accel_stability'))
   node(panel,'small','Stability is listed separately. Its value alone does not establish drift dynamics or a usable run duration.');
- node(panel,'button','Download source values').onclick=()=>download({device:r.identity.name,profile:r.offering.profile,...source},r.identity.name+'-'+r.offering.profile+'-sources.json');
+ node(panel,'button','Download source values').onclick=()=>download({device:r.identity.name,profile:r.offering.profile,...source,normalization:trace?.normalization},r.identity.name+'-'+r.offering.profile+'-sources.json');
 }
 function methodGuide(body,r){
  const d=record(r),base=baseline(d);
@@ -1320,7 +1333,9 @@ function devicePage(box,r){
   if(d.profiles.length===1)node(about,'p',r.offering.description);
   for(const note of r.offering.caveats)node(about,'small',note);
  }
- if(a)node(about,'p',a.application===displayName(r)?'Grade-control IMU · '+a.interface+' interface':a.application);
+ const description=r.horizon.ingestion?.identity.purpose;
+ if(description)node(about,'p',description);
+ else if(a)node(about,'p',a.application===displayName(r)?'Grade-control IMU · '+a.interface+' interface':a.application);
  else if(hardware.includes(base)){
   const tags=base.document.metadata.tags;
   const type=base.document.metadata.tags.includes('integrated_perception')?'LiDAR with integrated IMU':
@@ -1328,7 +1343,7 @@ function devicePage(box,r){
    tags.includes('gyro_technology_rlg')?'IMU with ring laser gyroscopes':tags.includes('accel_technology_mems')?'MEMS inertial measurement unit':'Inertial measurement unit';
   node(about,'p',type+' · '+countLabel(d.profiles.length,'error profile'));
  }
- if(a||!hardware.includes(base))node(about,'small',countLabel(d.profiles.length,'error profile'));
+ if(description||a||!hardware.includes(base))node(about,'small',countLabel(d.profiles.length,'error profile'));
  const ids=node(about,'div','','links');
  for(const p of i.part_numbers){
   if(displayName(r).endsWith(' '+p.number)||displayName(r)===p.number)continue;
@@ -1481,6 +1496,10 @@ function devicePage(box,r){
  calibrationEvidence(more,r);
  readerNotes(more,r,'specification');
  const audit=fold(more,'Model revision and research notes');
+ if(r.horizon.ingestion){
+  node(audit,'p',r.horizon.ingestion.comparison.reason);
+  node(audit,'button','Download model evidence').onclick=()=>download(r.horizon.ingestion,i.name+'-'+r.offering.profile+'-evidence.json');
+ }
  node(audit,'small',r.document.metadata.revision+' · '+r.offering.profile);
  node(audit,'p',r.offering.description);
  if(a)node(audit,'p',a.note);
@@ -1619,6 +1638,8 @@ function collection(box,rows,isFamily){
  node(intro,'h1',isFamily?familyName(first):maker(first));
  node(intro,'p',countLabel(rows.length,'device')+' · '+countLabel(countProfiles(rows),'error profile')+' · '+(hasFit?'M3DGR assembly fits for Avia and MID-360. Horizon uses a component proxy.':isFamily?'Hardware variants and baseline configurations':'Cataloged hardware and baseline configurations'),'lead');
  if(isFamily){
+  const purpose=first.horizon.ingestion?.identity.purpose;
+  if(purpose&&rows.every(r=>r.horizon.ingestion?.identity.purpose===purpose))node(intro,'p',purpose);
   const ranges=['gyro_range','accel_range'].map(k=>[...new Set(rows.map(r=>r.parameters[k].default).filter(v=>v!=null).sort((a,b)=>a-b).map(rangeLabel))]);
   const differences=[];
   if(ranges[0].length>1)differences.push('gyro ranges of '+ranges[0].map(v=>'±'+v+' °/s').join(', '));

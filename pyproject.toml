@@ -35,6 +35,7 @@ dev = [
     "pyright>=1.1.390",
     "pytest>=8",
     "ruff>=0.6",
+    "scipy>=1.11",
     "setuptools>=68",
     "setuptools-scm>=8",
     "types-PyYAML",

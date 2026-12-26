@@ -7,29 +7,61 @@ from imu_error_model.config import ProfileDocument
 from imu_error_model.qualification import RunScenario
 
 from .catalog_experiments import Example, plot, stochastic_reference
-from .horizon import _moments, processes
+from .horizon import TIMES, _moments, processes, timing_study
 
 # Requested display times, never a hardware validity interval.
 ELAPSED_S = (1, 10, 60, 600, 3600, 7200, 14400, 28800, 43200, 86400)
 
 
-def integral_variance(axis: AxisConfig, dt: float, count: int) -> dict[str, list[float]]:
-    """Variance of each independent first integral in XYZ order, in rad² or (m/s)².
+def native_window(axis: AxisConfig, dt: float, count: int) -> dict:
+    """Analytical rows 0 (Allan) and 1 (first integral) of horizon.window, in SI.
 
-    Reuse the native-grid moments from horizon.window without generating
-    Monte Carlo paths. A run-level offset persists for the entire interval.
+    A run-level offset cancels in adjacent averages but persists through
+    the integral. Omit all simulation fields when no reports are present.
     """
+    tau = dt * count
     startup = np.broadcast_to(axis.turn_on_bias_std, 3)
-    components = {"startup": (dt * count) ** 2 * startup**2}
+    components = {"startup": np.outer([0.0, tau**2], startup**2)}
     for key, time, spatial in processes(axis):
         _, _, moments = _moments(dt, count, time)
-        components.setdefault(key, np.zeros(3))[:] += moments[1] * np.diag(spatial)
+        components.setdefault(key, np.zeros((2, 3)))[:] += np.outer(moments[:2], np.diag(spatial))
     ####
-    return {key: value.tolist() for key, value in components.items()}
+    return dict(
+        tau_s=tau,
+        native_samples=count,
+        variance={key: value.tolist() for key, value in components.items()},
+        sigma=np.sqrt(sum(components.values())).tolist(),
+    )
 ####
 
 
-def projections(document: ProfileDocument, alternatives: dict[str, RunScenario]) -> list[dict]:
+def review_windows(axis: AxisConfig, dt: float, *, hardware: bool) -> list[dict]:
+    """Calculate sensitivity at the same times as the optional ensemble checks."""
+    windows = []
+    for requested in TIMES:
+        if requested < dt:
+            continue
+        ####
+        block = native_window(axis, dt, round(requested / dt))
+        block["requested_s"] = requested
+        if hardware and (trials := timing_study(axis, dt, block)):
+            block["stationary_timing"] = trials
+        ####
+        windows.append(block)
+    ####
+    return windows
+####
+
+
+def integral_variance(block: dict) -> dict[str, list[float]]:
+    """Map each independent process to its XYZ first-integral variances in rad² or (m/s)²."""
+    return {key: value[1] for key, value in block["variance"].items()}
+####
+
+
+def projections(
+    document: ProfileDocument, alternatives: dict[str, RunScenario], windows: dict[str, list[dict]]
+) -> list[dict]:
     """One row per sampled duration. Alternatives are keyed by the matching evidence record.
 
     Each channel stores component variances and total standard deviations in
@@ -46,8 +78,10 @@ def projections(document: ProfileDocument, alternatives: dict[str, RunScenario])
         elapsed = count * dt
         row: dict = dict(requested_s=requested, elapsed_s=elapsed, samples=count)
         for key, name in (("gyro", "gyroscope"), ("accel", "accelerometer")):
-            terms = integral_variance(getattr(document, name), dt, count)
-            sigma = np.sqrt(np.sum(list(terms.values()), axis=0))
+            block = next((w for w in windows[key] if w["native_samples"] == count), None)
+            if block is None:
+                block = native_window(getattr(document, name), dt, count)
+            ####
             other = {}
             for role, case in alternatives.items():
                 if case.document.sample_period_s != dt:
@@ -61,11 +95,10 @@ def projections(document: ProfileDocument, alternatives: dict[str, RunScenario])
                     other[role] = sample.scenario_gyro_rad if key == "gyro" else sample.scenario_accel_m_s
                 else:
                     # The precomputed comparison grids omit 10 seconds.
-                    variances = integral_variance(getattr(case.document, name), dt, count)
-                    other[role] = np.sqrt(np.sum(list(variances.values()), axis=0)).tolist()
+                    other[role] = native_window(getattr(case.document, name), dt, count)["sigma"][1]
                 ####
             ####
-            row[key] = dict(sigma_si=sigma.tolist(), variance_si=terms, alternatives_si=other)
+            row[key] = dict(sigma_si=block["sigma"][1], variance_si=integral_variance(block), alternatives_si=other)
         ####
         rows.append(row)
     ####
@@ -77,7 +110,7 @@ def accumulation_example() -> Example:
     """First-integral counterpart to the paper companion's illustrative gyro."""
     cfg, dt = stochastic_reference(), 1 / 16
     counts = np.unique(np.geomspace(1, 86400 / dt, 117).round().astype(int))
-    results = [integral_variance(cfg, dt, int(n)) for n in counts]
+    results = [integral_variance(native_window(cfg, dt, int(n))) for n in counts]
     labels = {
         "white": "White",
         "startup": "Turn-on bias",

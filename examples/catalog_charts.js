@@ -978,10 +978,12 @@ function averagingReview(parent,rows,view){
   const t=averagingSeconds;
   const panels=rows.map(r=>studyPanels(r,key,axes));
   const first=sources[0];
-  const comparable=rows.length===1&&panels[0].some(p=>p.cases[t].available);
+  const comparable=rows.length===1?panels[0].filter(p=>p.cases[t].available):[];
   const singleAxis=first&&axes.length===1?selectedTraces(first,axes)[0]:null;
   let status=rows.length===1&&singleAxis?readingText(first,singleAxis,t).split(' · ')[0]:'';
-  if(comparable&&(!first||status===readingLabels.outside))status=first?'Separate study only':'Unassigned study traces';
+  if(comparable.length&&(!first||status===readingLabels.outside)){
+   status=first||comparable.some(p=>p.axis!=='unspecified')?'Separate study only':'Unassigned study traces';
+  }
   summary.textContent=joinLabel('Allan evidence at '+timeLabel(t),status,first?.provisional&&rows.length===1?'Provisional':'');
   panel.hidden=!sources.some(Boolean)&&!panels.some(p=>p.length);
   if(!panel.open||panel.hidden)return;
@@ -1131,10 +1133,11 @@ function timingTable(target,c,axes,gyro,model){
  node(area,'small','Multipliers are relative to the configured profile. Allan deviation compares adjacent averages. SD measures the spread of accumulated error since startup. Both use the configured sampling grid before clipping and quantization.');
 }
 function intervalReview(parent,rows,view){
- if(!rows.some(r=>r.horizon.interval_review))return ()=>{};
- const panel=fold(parent,'Run duration and bias sensitivity · 1 s to 24 h');
- panel.className='intervalReview';
+ if(rows.every(r=>r.horizon.usage.noise_input==='zero'))return ()=>{};
  const times=[...new Set(rows.flatMap(r=>Object.keys(r.horizon.interval_review?.gyro.cases||{}).map(Number)))].sort((a,b)=>a-b);
+ if(!times.length)return ()=>{};
+ const panel=fold(parent,'Run duration and bias sensitivity · '+timeLabel(times[0])+(times.length>1?' to '+timeLabel(times.at(-1)):''));
+ panel.className='intervalReview';
  if(!times.includes(runSeconds))runSeconds=times[0];
  const buttons=timeButtons(panel,'Time between corrections',times,()=>runSeconds,t=>{runSeconds=t;draw()});
  const target=node(panel,'div','');
@@ -1144,7 +1147,8 @@ function intervalReview(parent,rows,view){
   target.replaceChildren();
   const [channel,axes]=view().split(' '),gyro=channel==='Gyro',key=gyro?'gyro':'accel';
   const drift=rows.some(r=>r.horizon.interval_review?.[key].drift_correlation_s);
-  node(target,'p',channelName(view())+' · Interval without correction. No physical run duration is verified.');
+  node(target,'p',channelName(view())+' · Analytical sensitivity without corrections. '+
+   (rows.every(r=>r.horizon.basis==='reference')?'Illustrative reference only.':'No physical run duration is verified.'));
   node(target,'small','Equivalent offset is the constant bias that accumulates as much '+(gyro?'angle':'velocity')+' error as one standard deviation of white noise alone. Smaller values make residual bias more important. These are sensitivity checks, not hardware limits.');
   if(drift)node(target,'small','The drift multiplier compares a bias that persists throughout the interval with drift that loses correlation as configured. It excludes startup and other errors.');
   const offset='Equivalent offset ('+(gyro?'°/h':'µg')+')';
@@ -1154,13 +1158,14 @@ function intervalReview(parent,rows,view){
    const tr=body?node(body,'tr',''):null;
    if(tr)anchor(node(tr,'td',''),displayName(r)+' · '+labelFor(r),deviceUrl(r));
    const tc=m?.drift_correlation_s;
-   let priority='No matching simulation';
+   let priority='No projection at this time';
    if(c){
-    if(!m.terms.length)priority='Zero-error reference';
-    else if(m.terms.includes('walk'))priority='Check bias walk persistence · no restoring term';
-    else if(m.terms.length===1&&m.terms.includes('white'))priority=runSeconds<=60?'Check residual startup bias · noise only':'Startup and time-varying bias omitted';
-    else if(tc)priority=(runSeconds>=tc?'Check drift persistence':'Check startup calibration')+' · '+numberLabel(tc)+' s correlation';
-    else priority=runSeconds<=60?'Check initial bias and sampling':'Check slow errors against recordings';
+    const terms=activeTerms(r,view());
+    if(!terms.length)priority=r.horizon.usage.noise_input==='zero'?'Zero-error reference':'No additive noise on this axis';
+    else if(terms.includes('walk'))priority='Check bias walk persistence · no restoring term';
+    else if(terms.join()==='white')priority='Startup and time-varying bias omitted';
+    else if(tc&&terms.includes('drift'))priority=(runSeconds>=tc?'Check drift persistence':'Check startup calibration')+' · '+numberLabel(tc)+' s correlation';
+    else priority='Check slow errors against recordings';
     if(isProxy(r))priority='Proxy · '+priority;
    }
    if(tr)node(tr,'td',priority);

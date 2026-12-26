@@ -4,7 +4,7 @@ import numpy as np
 
 from examples.catalog_experiments import analysis_examples, stochastic_reference
 from examples.catalog_explorer import entries
-from examples.catalog_projection import ELAPSED_S, accumulation_example, integral_variance
+from examples.catalog_projection import ELAPSED_S, accumulation_example, integral_variance, native_window
 from examples.horizon import window
 from imu_error_model import AxisConfig, catalog
 
@@ -21,7 +21,11 @@ def test_native_first_integrals_and_paper_example() -> None:
     for i in (0, len(plot.x) // 2, -1):
         samples = round(plot.x[i] / dt)
         saved = window(reference, dt, samples, np.random.default_rng(472))
+        calculated = native_window(reference, dt, samples)
+        assert "rms" not in calculated and "record_s" not in calculated
+        np.testing.assert_array_equal(calculated["sigma"], saved["sigma"][:2])
         for key, label in terms.items():
+            np.testing.assert_array_equal(calculated["variance"][key], saved["variance"][key][:2])
             np.testing.assert_allclose(np.square(plot.lines[label][i]), saved["variance"][key][1][0], rtol=1e-12)
         ####
         np.testing.assert_allclose(plot.lines["Combined"][i], saved["sigma"][1][0], rtol=1e-12)
@@ -37,7 +41,7 @@ def test_native_first_integrals_and_paper_example() -> None:
 def test_white_and_startup_spread_follow_distinct_time_laws() -> None:
     cfg = AxisConfig(white_noise_density=0.002, turn_on_bias_std=(0.0, 0.1, 0.3))
     for seconds in (1, 10, 3600, 86400):
-        by_term = integral_variance(cfg, 1 / 2000, seconds * 2000)
+        by_term = integral_variance(native_window(cfg, 1 / 2000, seconds * 2000))
         assert set(by_term) == {"white", "startup"}
         np.testing.assert_allclose(by_term["white"], seconds * 0.002**2, rtol=1e-12)
         np.testing.assert_allclose(by_term["startup"], np.square(np.array([0.0, 0.1, 0.3]) * seconds))
@@ -65,7 +69,8 @@ def test_projection_uses_profile_grid_and_respects_study_limits(monkeypatch, tmp
     assert set(data) == names
     for device, h in data.items():
         assert h["physical_run_limit_s"] is None
-        assert h["numerical_tau_s"] == []
+        assert h["native_s"] is None and h["numerical_tau_s"] == []
+        assert h["interval_review"]["gyro"]["cases"]["3600"]["elapsed_s"] == 3600
         projections = h["accumulation"]
         assert tuple(row["requested_s"] for row in projections) == ELAPSED_S
         for w in projections:
@@ -96,6 +101,8 @@ def test_projection_uses_profile_grid_and_respects_study_limits(monkeypatch, tmp
         ####
     ####
     assembly = data["intel_realsense_l515"]
+    assert "timing" not in assembly["interval_review"]["gyro"]["cases"]["3600"]
+    assert len(data["ADIS16470"]["interval_review"]["gyro"]["cases"]["3600"]["timing"]) == 3
     assert assembly["source_record_s"] is None and not assembly["comparison"]
     assert not assembly["repeats"] and assembly["coverage"]["source_device"] == "bmi085"
     hour = next(row["gyro"] for row in assembly["accumulation"] if row["requested_s"] == 3600)

@@ -365,6 +365,8 @@ points. A close magnitude can still miss that change. See the
 for the exact limits and held-out tests.
 
 **Run duration and bias sensitivity** asks how much uncorrected bias could matter.
+These analytical checks are available even in a clean checkout. Only a
+matching saved run contributes numerical simulation results to this review.
 If stationary bias is present, the device page also shows what changes
 when the same stationary variance acts over 1 h or 12 h. Those are
 assumed correlation times. The table reports Allan deviation and

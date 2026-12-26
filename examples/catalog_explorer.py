@@ -36,9 +36,10 @@ from examples.bias_study import bias_studies
 from examples.thermal_study import studies as thermal_studies
 from examples.calibration import qualification as calibration_checks
 from examples.catalog_experiments import experiments
-from examples.catalog_projection import accumulation_example, projections
+from examples.catalog_projection import accumulation_example, projections, review_windows
 from examples.catalog_family_studies import family_data, grade_calibration, related_coefficients
-from examples.horizon_native import TIMES as NATIVE_TIMES, fingerprint
+from examples.horizon import TIMES as REVIEW_TIMES
+from examples.horizon_native import fingerprint
 from examples.catalog_terms import terms
 from examples.catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
 from examples.cat_specs import ASSEMBLIES, GS520Sheet
@@ -295,9 +296,6 @@ def interval_review(axis: AxisConfig, windows: list[dict]) -> dict:
 ####
 
 
-REVIEW_TIMES = (*NATIVE_TIMES, 14400, 28800, 43200, 86400)
-
-
 def panel_review(row:ProfileOffering, index: Catalog=catalog) -> list[dict]:
     """Do not collapse different recordings to a single synthetic XYZ curve."""
     panels=[]
@@ -540,10 +538,18 @@ def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0
         alternatives = {role: case for role, case in (
             ("scenario", scenario), ("stress_case", stress_case(row.device, row.profile, index=index))
         ) if case is not None}
-        evidence["accumulation"] = projections(document, alternatives)
+        channels = {"gyro": config.gyroscope, "accel": config.accelerometer}
+        windows = report["windows"] if report else {
+            key: review_windows(axis, document.sample_period_s, hardware=device.identity.kind == DeviceKind.HARDWARE)
+            for key, axis in channels.items()
+        }
+        evidence["accumulation"] = projections(document, alternatives, windows)
+        if windows["gyro"]:
+            evidence["interval_review"] = {key: interval_review(axis, windows[key]) for key, axis in channels.items()}
+        ####
         evidence["process_evidence"] = {
             key: terms(axis, key, parameters, row.noise_evidence.value)
-            for key, axis in (("gyro", config.gyroscope), ("accel", config.accelerometer))
+            for key, axis in channels.items()
         }
         evidence["white_below_minimum_s"] = {
             "gyro": usage.gyro.white_below_minimum_s(),
@@ -561,10 +567,6 @@ def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0
         evidence["native_s"] = report["native"]["duration_s"] if report else None
         evidence["numerical_tau_s"] = [w["tau_s"] for w in report["windows"]["gyro"]] if report else []
         if report:
-            evidence["interval_review"] = {
-                "gyro": interval_review(config.gyroscope, report["windows"]["gyro"]),
-                "accel": interval_review(config.accelerometer, report["windows"]["accel"]),
-            }
             dataset = dataset.model_copy(update={"horizon_report": report})
         ####
         blob = compress(dataset.model_dump_json().encode())

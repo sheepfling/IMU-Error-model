@@ -449,8 +449,9 @@ function sourceCell(cell,row,key,seconds){
  const panels=studyPanels(row,key);
  if(!source){
   if(panels.length){
-   const matched=panels.some(p=>p.cases[seconds].available);
-   const study=fold(cell,matched?'Single-axis study':'Outside study readings');
+   const matched=panels.filter(p=>p.cases[seconds].available);
+   const label=matched.some(p=>p.axis!=='unspecified')?'Separate study':'Unassigned study traces';
+   const study=fold(cell,matched.length?label:'Outside study readings');
    showPanels(study,panels,seconds);
   }else node(cell,'span','No trace');
   return;

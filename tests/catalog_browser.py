@@ -86,6 +86,7 @@ def check_projections(page: Any, path: Path) -> None:
     page.goto(root + "ideal?model")
     assert estimate.inner_text() == "0°"
     assert "Not applicable" in coverage.inner_text()
+    assert not page.locator("#model .intervalReview").count()
     page.locator(".principal").get_by_text("Zero has no position", exact=False).wait_for()
     assert not elapsed.get_by_role("checkbox").count()
 ####
@@ -484,6 +485,7 @@ def check(path: Path, channel: str | None) -> None:
         assert "Unassigned study traces" in review_at("ICM-42688-P", "30 min")
         page.get_by_label("Sensor", exact=True).select_option("Accelerometer")
         assert not page.locator("#model .averagingReview").is_visible()
+        assert "Separate study only" in review_at("bmi085", "1 s", use_accel=True)
         secondary = review_at("bmi088", "12 h", use_accel=True)
         assert "Separate study only" in secondary and "Independent comparisons" in secondary
         page.get_by_label("Sensor", exact=True).select_option("Gyroscope")
@@ -537,14 +539,21 @@ def check(path: Path, channel: str | None) -> None:
         chart.scroll_into_view_if_needed()
         assert not any("Long-duration fit" in s["name"] for s in host.evaluate(read)["series"])
         chart.get_by_text("Error contributions, fits and simulations").click()
-        for button in ("Long-duration fit", "Fit simulation · 512"):
-            chart.get_by_role("button").filter(has_text=button).first.click()
-        ####
-        pulse = host.evaluate(read)["series"]
-        for label in ("Long-duration fit","Fit simulation · 512"):
-            fitted = next((line for line in pulse if label in line["name"]), None)
-            assert fitted, f"Missing {label}. Rebuild the horizon and research.allan.long_profiles reports before the site."
-            assert max(point[0] for point in fitted["data"] if point) >= 7200
+        overlays = ("Long-duration fit", "Fit simulation · 512")
+        if report_panel.get_by_text("Download experimental long-duration profile").count():
+            for button in overlays:
+                chart.get_by_role("button").filter(has_text=button).first.click()
+            ####
+            pulse = host.evaluate(read)["series"]
+            for label in overlays:
+                fitted = next(line for line in pulse if label in line["name"])
+                assert max(point[0] for point in fitted["data"] if point) >= 7200
+            ####
+        else:
+            # Clean builds have the published points but no optional long-run ensemble.
+            assert any(line["symbol"] == "diamond" for line in host.evaluate(read)["series"])
+            assert all(not chart.get_by_role("button").filter(has_text=label).count() for label in overlays)
+            assert "No physical run duration" in review_at("sbg_pulse_80", "2 h", run=True)
         ####
         page.goto(path.resolve().as_uri() + "#/device/hg5700aa01")
         calibration = page.locator(".gradeCalibration")

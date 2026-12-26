@@ -72,6 +72,7 @@ COMPANIONS = (
     "src/imu_error_model/data/example_profiles/presentation.json",
     "src/imu_error_model/interfaces.py",
     "src/imu_error_model/measurement_v1.json",
+    "tests/test_ingestion.py",
     "tests/test_numerical_qualification.py",
     "tests/test_time_support.py",
 )
@@ -335,6 +336,7 @@ def files():
         "models/fit.py",
         "long_profiles.py",
         "models/growth.py",
+        "capture/__main__.py",
         "capture/clip.py",
         "capture/digitize.py",
         "capture/figure_paths.py",

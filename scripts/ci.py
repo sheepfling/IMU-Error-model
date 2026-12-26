@@ -26,6 +26,8 @@ RESEARCH_CHECKS = (
     "research/recovery.py",
     "research/tables.py",
     "research/allan/audit.py",
+    "research/allan/capture/__main__.py",
+    "research/allan/capture/digitize.py",
     "research/allan/capture/figure_paths.py",
     "research/allan/models/fit.py",
     "research/allan/capture/pulse.py",

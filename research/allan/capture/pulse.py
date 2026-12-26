@@ -1,6 +1,5 @@
 """Recover Pulse mean traces from pinned, original SBG figures (requires Pillow)."""
 
-from hashlib import sha256
 from pathlib import Path
 from collections.abc import Sequence
 from typing import NamedTuple
@@ -9,6 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from research import captures
+from research.recovery import verified_path
 from research.allan.capture.pulse_records import Clip, JointReading, Pixel
 
 HERE = Path(__file__).parents[1]
@@ -105,23 +105,18 @@ def independent_samples(rgb: np.ndarray, clip: Clip, joint: list[JointReading]) 
 ####
 
 
-def extract_independent() -> None:
-    """Leave the original fit inputs unchanged. Source coordinates in pixels from the upper left."""
+def independent(cache: Path, output: Path | None = None) -> dict[str, dict[str, list[Pixel]]]:
+    """Map each image hash to single-axis observations in pixels from the upper left."""
     manifest = captures.read(HERE / "data/clips.json")
     original = captures.read(HERE / "data/pulse_points.json")
     checks = captures.read(HERE / "data/pulse_checks.json")
     result = {}
-    output = Path("artifacts/pulse-review")
-    output.mkdir(parents=True, exist_ok=True)
     for clip in manifest["clips"]:
         if "log_ticks" not in clip:
             continue
         ####
         key = clip["source"]
-        path = Path("artifacts/source-images") / (key + ".png")
-        if sha256(path.read_bytes()).hexdigest() != key:
-            raise ValueError("Pulse source changed")
-        ####
+        path = verified_path(cache / f"{key}.png", key)
         im = Image.open(path).convert("RGB")
         figure = next(f for f in original if f["sha256"] == key)
         if clip["log_ticks"] != figure["log_ticks"]:
@@ -132,43 +127,43 @@ def extract_independent() -> None:
         points = independent_samples(np.asarray(im), Clip.model_validate(clip), joint)
         if points:
             result[key] = points
-            draw = ImageDraw.Draw(im)
-            for data in points.values():
-                for x, y in data:
-                    draw.ellipse((x - 6, y - 6, x + 6, y + 6), outline="black", width=2)
+            if output is not None:
+                draw = ImageDraw.Draw(im)
+                for data in points.values():
+                    for x, y in data:
+                        draw.ellipse((x - 6, y - 6, x + 6, y + 6), outline="black", width=2)
+                    ####
                 ####
+                im.save(output / ("axes_" + clip["file"]))
             ####
-            im.save(output / ("axes_" + clip["file"]))
         ####
     ####
-    captures.propose(HERE / "data/pulse_axes.json", result)
+    return result
 ####
 
 
-def run() -> None:
+def joint_samples(cache: Path, output: Path | None = None) -> list[dict[str, object]]:
+    """Read jointly visible XYZ values and retain their original source coordinates."""
     manifest = captures.read(HERE / "data/clips.json")
-    output = Path("artifacts/pulse-review")
-    output.mkdir(parents=True, exist_ok=True)
     figures = []
     for c in manifest["clips"]:
         if "log_ticks" not in c:
             continue
         ####
         key = c["source"]
-        path = Path("artifacts/source-images") / (key + ".png")
-        if sha256(path.read_bytes()).hexdigest() != key:
-            raise ValueError(f"Unexpected source for {c['file']}")
-        ####
+        path = verified_path(cache / f"{key}.png", key)
         im = Image.open(path).convert("RGB")
         points = sample(np.asarray(im), c["frame_px"])
-        draw = ImageDraw.Draw(im)
-        for x, *ys in points:
-            for y, color in zip(ys, COLORS, strict=True):
-                draw.ellipse((x - 7, y - 7, x + 7, y + 7), outline="white", width=4)
-                draw.ellipse((x - 6, y - 6, x + 6, y + 6), outline=color, width=2)
+        if output is not None:
+            draw = ImageDraw.Draw(im)
+            for x, *ys in points:
+                for y, color in zip(ys, COLORS, strict=True):
+                    draw.ellipse((x - 7, y - 7, x + 7, y + 7), outline="white", width=4)
+                    draw.ellipse((x - 6, y - 6, x + 6, y + 6), outline=color, width=2)
+                ####
             ####
+            im.save(output / c["file"])
         ####
-        im.save(output / c["file"])
         ticks = c["log_ticks"]
         source = manifest["sources"][key]
         figures.append(
@@ -189,7 +184,7 @@ def run() -> None:
             )
         )
     ####
-    captures.propose(HERE / "data/pulse_points.json", figures)
+    return figures
 ####
 
 
@@ -198,9 +193,12 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--independent", action="store_true", help="Read visible axes in gaps of the joint study")
+    root = Path("artifacts/source-images")
+    output = Path("artifacts/pulse-review")
+    output.mkdir(parents=True, exist_ok=True)
     if parser.parse_args().independent:
-        extract_independent()
+        captures.propose(HERE / "data/pulse_axes.json", independent(root, output))
     else:
-        run()
+        captures.propose(HERE / "data/pulse_points.json", joint_samples(root, output))
     ####
 ####

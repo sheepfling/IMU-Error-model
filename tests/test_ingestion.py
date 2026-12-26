@@ -265,6 +265,41 @@ def test_recovery_distinguishes_complete_and_partial_sources(reviewed: ingestion
 ####
 
 
+def test_recover_local_edition_for_digest_and_named_extractors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    data = b"%PDF-1.5 pinned example"
+    digest = sha256(data).hexdigest()
+    downloads = tmp_path / "downloads"
+    downloads.mkdir()
+    (downloads / "paper (3).pdf").write_bytes(data)
+    (downloads / "unrelated.pdf").write_bytes(b"%PDF-1.5 unpinned")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(recovery, "routes", lambda *_: {digest: ("https://example.org/paper",)})
+    args = ["--local", str(downloads)]
+    root = tmp_path / "artifacts"
+    expected = root / "source-pdfs" / f"{digest}.pdf"
+    assert recovery.main(args) == 0
+    assert not root.exists()
+    assert recovery.main([*args, "--cache-local"]) == 0
+    assert list(expected.parent.iterdir()) == [expected]
+    assert recovery.verified_path(root / "hou.pdf", digest) == expected
+    assert recovery.verified_path(expected.parent / "hou.pdf", digest) == expected
+    assert recovery.main([*args, "--fetch"]) == 0
+    named = root / "hou.pdf"
+    named.write_bytes(b"wrong edition")
+    with pytest.raises(ValueError, match="Unexpected edition"):
+        recovery.verified_path(named, digest)
+    ####
+    named.write_bytes(data)
+    assert recovery.verified_path(named, digest) == named
+    expected.write_bytes(b"corrupt")
+    assert recovery.main([*args, "--cache-local"]) == 1
+    assert expected.read_bytes() == b"corrupt"
+    with pytest.raises(ValueError, match="Source bytes"):
+        recovery.cache_copy(root, digest, b"changed after indexing")
+    ####
+####
+
+
 def test_follow_only_registered_attachment_and_require_matching_bytes() -> None:
     pdf = b"original PDF"
     url = "https://example.org/paper?edition=3&file=2"

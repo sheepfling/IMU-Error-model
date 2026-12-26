@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 from research import captures
+from research.recovery import verified_path
 from research.allan.capture.additional_figures import additional
 from research.allan.capture.component_studies import COORDS, coordinates, source_drawings
 from research.allan.models.growth import components
@@ -107,8 +108,7 @@ def array_study(directory):
     """Sparse readings from the eight individual traces, omitting the fusion results."""
     import pymupdf
 
-    path = directory / "mic.pdf"
-    source_drawings(path, ICM)
+    path = verified_path(directory / "mic.pdf", ICM["sha256"])
     with pymupdf.open(path) as doc:
         page = doc[ICM["page"] - 1]
         (img,) = page.get_images()
@@ -234,11 +234,16 @@ def compile_repeats(studies, profiles):
     return summaries
 
 
+def extract(root: Path) -> dict:
+    """Read separate studies from their original documents, keyed by the identified product."""
+    return {"ADIS16470": repetitions(root), "ICM-42688-P": array_study(root)}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path, required=True)
     args = parser.parse_args()
-    data = {"ADIS16470": repetitions(args.sources), "ICM-42688-P": array_study(args.sources)}
+    data = extract(args.sources)
     captures.propose(SOURCE, data)
     for key, study in read_studies().items():
         for group, panel in study.items():

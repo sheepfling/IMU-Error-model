@@ -6,13 +6,13 @@ No observations from this module are inputs to profile fitting or time eligibili
 
 import argparse
 from collections.abc import Iterator
-from hashlib import sha256
 from math import radians
 from pathlib import Path
 
 import numpy as np
 
 from research import captures
+from research.recovery import verified_path
 from examples.catalog.family_studies import DATA, HOU, YI, calibration_readings, family_data, related_coefficients
 from research.allan.horizons import OUT, write
 from research.allan.capture.tabulated import cell_rows
@@ -57,10 +57,7 @@ def read_series(pixels, rgb, frame, bounds, legend):
 def coordinates(name, directory, digest):
     import pymupdf
 
-    path = directory / name
-    if sha256(path.read_bytes()).hexdigest() != digest:
-        raise ValueError(f"Unexpected edition of {name}")
-    return pymupdf.open(path)
+    return pymupdf.open(verified_path(directory / name, digest))
 
 
 def extract(directory):
@@ -163,7 +160,7 @@ def archive_rows(studies: list[dict]) -> Iterator[dict]:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sources", type=Path, help="Directory containing hou.pdf and osu.pdf")
+    parser.add_argument("--sources", type=Path, help="Recovered cache root or directory containing hou.pdf and osu.pdf")
     parser.add_argument("--write", action="store_true", help="Update cropped coordinate register")
     args = parser.parse_args()
     if args.write and not args.sources:

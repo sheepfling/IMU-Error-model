@@ -1,16 +1,17 @@
 """Read printed traces directly from reviewed bytes. No model inputs or curve fitting.
 
-Run with --sources pointing to the directory containing the named files.
+Run with --sources artifacts after recovery or point to the directory containing the named files.
 This optional provenance step requires PyMuPDF and Pillow. The regular catalog
 build uses the checked-in coordinates, without downloading or storing the sources.
 """
 
-from research import captures
 import argparse
-from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
+
+from research import captures
+from research.recovery import verified_path
 
 HERE = Path(__file__).parents[1]
 INPUTS = {
@@ -68,7 +69,7 @@ def niu(folder):
 
     filename = "education-05-00026.pdf"
     result = {}
-    with pymupdf.open(folder / filename) as doc:
+    with pymupdf.open(verified_path(folder / filename, INPUTS[filename][0])) as doc:
         paths = doc[5].get_drawings()
     # Keep path vertices closest to quarter decades. The blue, green and
     # red traces are split across two PDF paths each, separate from the key.
@@ -120,7 +121,7 @@ def capuano(folder):
         ("accel", 4, 1, [44, 45], "m/s²", [140, 59.5, 1290.5, 979.5], [-2, 4, 4, -6]),
         ("gyro", 5, 2, [48, 49], "rad/s", [136.5, 49.5, 1248.5, 938.5], [-2, 4, 4, -8]),
     ]:
-        with pymupdf.open(folder / filename) as doc:
+        with pymupdf.open(verified_path(folder / filename, INPUTS[filename][0])) as doc:
             tiles = [np.asarray(Image.open(BytesIO(doc.extract_image(i)["image"]))) for i in images]
             rects = [list(doc[page - 1].get_image_rects(i)[0]) for i in images]
         r, g, b = np.vstack(tiles).astype(float).transpose(2, 0, 1)
@@ -157,7 +158,7 @@ def legacy(folder):
         ("gyro", "AV_gyr.png", "°/h", [217, 59, 912, 469], [-2, 2, 4, 0], 191, 862),
         ("accel", "AV_acc.png", "µg", [180, 50, 920, 468], [-2, 3, 4, 1], 155, 866),
     ]:
-        a = np.asarray(Image.open(folder / filename).convert("RGB"))
+        a = np.asarray(Image.open(verified_path(folder / filename, INPUTS[filename][0])).convert("RGB"))
         y, x = np.where(a.max(axis=2) < 35)
         points = []
         for px in range(left, right, 19):
@@ -190,7 +191,7 @@ def zimmermann(folder):
     from PIL import Image
 
     filename = "karlsruhe.pdf"
-    with pymupdf.open(folder / filename) as doc:
+    with pymupdf.open(verified_path(folder / filename, INPUTS[filename][0])) as doc:
         image = Image.open(BytesIO(doc.extract_image(347)["image"]))
         rect = list(doc[0].get_image_rects(347)[0])
     if image.size != (560, 420):
@@ -219,9 +220,6 @@ def zimmermann(folder):
 
 
 def extract(folder):
-    for filename, (digest, _) in INPUTS.items():
-        if sha256((folder / filename).read_bytes()).hexdigest() != digest:
-            raise ValueError(f"Review changed source {filename}")
     return {
         "bmi088": zimmermann(folder),
         "iphone_4": niu(folder),

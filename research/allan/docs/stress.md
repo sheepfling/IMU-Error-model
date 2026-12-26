@@ -649,20 +649,16 @@ additive deviation and native prediction differed by at most 0.00065%.
 These 1,458 checks concern numerical behavior only. The extrapolation
 can still differ substantially from another experiment.
 
-Use the [source register](../../README.md#source-and-decision-tables) to retrieve documents.
-Place the BMI085 PDFs in an ignored directory as `<sha256>.pdf` and
-use `<sha256>.png` for all six Pulse figures and the two IILABS plots.
-For the printed tables place the Hou, Yi and Lethander documents in
-`$source_dir` as `hou.pdf`, `osu.pdf` and `leth.pdf`. Set `YU_PDF`
-to the Yu conference paper. Use `arl.pdf` and `flare.pdf` in the same
-directory for the external simulations. The extraction commands require
-PyMuPDF and Pillow. Use the exact
-editions in the register. The Oxford file can be the recorded prefix
-or a longer file with an identical prefix. Only the prefix is read.
+Use the [cache and replay commands](../../README.md#replay-the-source-readings)
+to check the complete collection. For individual readers, the recovered
+files are named by SHA-256. Set `YU_PDF` to the Yu conference paper,
+`KOS_PDF` to Kos and `BUCHANAN_PDF` to the Oxford thesis. The Oxford
+file can be the recorded prefix or a longer file with an identical
+prefix. Only the prefix is read.
 
 ```sh
-python -m research.allan.capture.tabulated --sources "$source_dir"
-python -m research.allan.capture.simulation_sources --sources "$source_dir"
+python -m research.allan.capture.tabulated --sources artifacts
+python -m research.allan.capture.simulation_sources --sources artifacts
 python -m research.evidence.ipnt --pdf "$YU_PDF"
 python -m research.allan.capture.bmi085 artifacts/source-pdfs
 python -m research.allan.capture.additional_figures --phone "$KOS_PDF" --oxford "$BUCHANAN_PDF"

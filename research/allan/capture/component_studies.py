@@ -1,16 +1,17 @@
 """Recover independent ICM-20948 and BMI088 experiments. Use PDF vectors, never the fitted lines.
 
-Run with --sources DIR containing cmu.pdf, uci.pdf and huang.pdf. A normal evidence build
-needs only the resulting coordinates. Nothing here changes a device model.
+Run with --sources artifacts after recovery or supply a directory containing
+cmu.pdf, uci.pdf and huang.pdf. A normal build uses the saved coordinates.
 """
 
-from research import captures
 import argparse
 import csv
-from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
+
+from research import captures
+from research.recovery import verified_path
 
 HERE = Path(__file__).parents[1]
 COORDS = HERE / "data/icm20948.json"
@@ -54,9 +55,7 @@ UCI = {
 def source_drawings(path, source):
     import pymupdf
 
-    if sha256(path.read_bytes()).hexdigest() != source["sha256"]:
-        raise ValueError(f"Unexpected document {path}")
-    with pymupdf.open(path) as pdf:
+    with pymupdf.open(verified_path(path, source["sha256"])) as pdf:
         return pdf[source["page"] - 1].get_drawings()
 
 
@@ -280,17 +279,23 @@ def secondary_rows():
                 )
 
 
+def extract(root: Path) -> tuple[dict, dict]:
+    """Return separate prototype panels for the ICM-20948 and BMI088 studies."""
+    raw = dict(
+        cmu=jain(source_drawings(root / "cmu.pdf", CMU)),
+        uci=jao(source_drawings(root / "uci.pdf", UCI)),
+    )
+    board = huang(source_drawings(root / "huang.pdf", HUANG))
+    return raw, board
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path)
     parser.add_argument("--output", type=Path, default=Path("artifacts/catalog-scales/prototype.csv"))
     args = parser.parse_args()
     if args.sources:
-        raw = dict(
-            cmu=jain(source_drawings(args.sources / "cmu.pdf", CMU)),
-            uci=jao(source_drawings(args.sources / "uci.pdf", UCI)),
-        )
-        board = huang(source_drawings(args.sources / "huang.pdf", HUANG))
+        raw, board = extract(args.sources)
         captures.propose(HUANG_PATH, board)
         captures.propose(COORDS, raw)
     rows = list(secondary_rows())

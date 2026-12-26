@@ -588,13 +588,15 @@ Keep the numerical evidence, source identities and reproduction code in Git.
 Keep downloads, cropped images and review bundles outside Git. The static
 catalog and Python readers work without the binaries.
 
-Check the ignored cache and any directories of existing downloads by
-digest. Add `--fetch` to recover missing complete files. Use the catalog
+Check the ignored cache and existing downloads by digest. Use the catalog
 ID from `--list` to restrict retrieval to a device's source register.
+Without flags, the first command is read-only. Use `--cache-local` to
+copy only matching files from any supplied downloads, even if they were
+renamed. Use `--fetch` to fill gaps from the network after local matches.
 
 ```sh
-python -m research.recovery --device ADIS16470
-python -m research.recovery --local /path/to/your/downloads
+python -m research.recovery
+python -m research.recovery --device ADIS16470 --local /path/to/downloads --cache-local
 python -m research.recovery --device hg5700aa01 --fetch
 ```
 
@@ -606,6 +608,32 @@ It saves verified files in `artifacts/source-pdfs`, `source-images`,
 untouched. A missing complete file gives a nonzero exit. The partial Oxford
 capture is excluded. A local match alone does not demonstrate that a
 separate backup is available.
+
+### Replay the source readings
+
+When reviewing the whole register, use the optional source tools with
+PyMuPDF and Pillow. The second command runs offline, with no changes to
+the accepted records, pending proposals or website.
+
+```sh
+python -m research.recovery --local /path/to/downloads --fetch
+python -m research.allan.capture
+```
+
+The [replay](allan/capture/__main__.py) checks condition anchors, table
+cells, HTML literals, author values, thermal markers and reproducible
+figure extractions against the reviewed readings. It takes calibration,
+units and product assignments from the review. A matching stroke cannot
+verify the interpretation of its label. Check hand readings and source
+conditions separately. To include the Oxford accelerometer traces and
+guides, pass `--oxford FILE`. Only the recorded prefix is checked.
+
+For a single source, use the reader listed in the [manifest](manifest.json).
+For instance, `python -m research.allan.capture.tabulated --sources artifacts`
+checks the printed study tables. Readers that accept the recovered cache
+also accept their original filenames and reject a different edition.
+
+### Check an individual source
 
 1. Use the live URL or an `exact_archives` link in [sources.csv](#source-and-decision-tables).
    Check `e.figure_source.matches(path)` or the corresponding input source.

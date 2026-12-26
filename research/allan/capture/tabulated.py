@@ -7,11 +7,11 @@ from __future__ import annotations
 
 import argparse
 from collections.abc import Iterator
-from hashlib import sha256
 from pathlib import Path
 import re
 
 from research import captures
+from research.recovery import verified_path
 from examples.catalog.family_studies import HOU, YI
 from research.allan.capture.replication import ADIS
 
@@ -69,11 +69,8 @@ def extract(directory: Path) -> dict:
     sources = {}
     books = {}
     for key, (filename, digest, url, family) in SOURCES.items():
-        data = (directory/filename).read_bytes()
-        if sha256(data).hexdigest() != digest:
-            raise ValueError(f"Retrieve exact {key} source")
         sources[key] = dict(sha256=digest, url=url, family=family)
-        books[key] = pymupdf.open(stream=data, filetype="pdf")
+        books[key] = pymupdf.open(verified_path(directory / filename, digest))
     hou, yi, adis = books["Hou"], books["Yi"], books["Lethander"]
     tables = {}
     def read(src, key, *args, **kwargs):

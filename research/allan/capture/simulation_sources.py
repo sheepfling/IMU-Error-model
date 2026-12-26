@@ -1,16 +1,16 @@
 """Trace external modeling assumptions separately from instrument characterizations.
 
-Use --sources with arl.pdf and flare.pdf to re-read the printed tables. No
-PDF is needed for the catalog, the case generator or the comparisons.
+Use --sources artifacts after recovery or supply a directory containing arl.pdf and flare.pdf.
+No PDF is needed for the catalog, the case generator or the comparisons.
 """
 from __future__ import annotations
 
 import argparse
 from collections.abc import Iterator
-from hashlib import sha256
 from pathlib import Path
 
 from research import captures
+from research.recovery import verified_path
 from imu_error_model import AxisConfig, catalog
 
 PATH = (Path(__file__).parents[1] / "data/simulation_inputs.json")
@@ -63,10 +63,7 @@ def extract(directory: Path) -> dict:
                           role=origin, box_pt=[round(v, 4) for v in word[:4]], crop_pt=crop))
 
     for study, entry in DOCUMENTS.items():
-        source = (directory / entry["file"]).read_bytes()
-        if sha256(source).hexdigest() != entry["sha256"]:
-            raise ValueError(f"Check the edition of {study}")
-        with pymupdf.open(stream=source, filetype="pdf") as doc:
+        with pymupdf.open(verified_path(directory / entry["file"], entry["sha256"])) as doc:
             if study == BRODY:
                 crop = [110, 530, 530, 665]
                 words = doc[16].get_text("words", clip=crop)

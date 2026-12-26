@@ -6,12 +6,66 @@ from hashlib import file_digest, sha256
 from html import unescape
 from http.client import HTTPException
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import BinaryIO
 from urllib.parse import urlsplit
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
 from imu_error_model.qualification import load_ledger
 from . import captures
+
+CACHE = {"pdf": "source-pdfs", "png": "source-images", "html": "source-pages", "txt": "source-files"}
+
+
+def verified_path(filename: Path, digest: str) -> Path:
+    """Resolve an original filename, a digest-named file or a recovered cache entry offline."""
+    kind = filename.suffix.lower().lstrip(".")
+    canonical = filename.with_name(f"{digest}.{kind}")
+    for path in (filename, canonical, filename.parent / CACHE[kind] / canonical.name):
+        if path.is_file():
+            with path.open("rb") as stream:
+                if file_digest(stream, "sha256").hexdigest() != digest:
+                    raise ValueError(f"Unexpected edition of {path}. Expected SHA-256 {digest}")
+                ####
+            ####
+            return path
+        ####
+    ####
+    raise FileNotFoundError(f"Missing {filename} ({digest}). See python -m research.recovery --help.")
+####
+
+
+def cache_copy(root: Path, digest: str, data: bytes) -> Path:
+    """Publish a complete, verified download under its content hash without replacing any other edition."""
+    if sha256(data).hexdigest() != digest:
+        raise ValueError(f"Source bytes do not match SHA-256 {digest}")
+    ####
+    if b"%PDF-" in data[:1024]:
+        kind = "pdf"
+    elif data.startswith(b"\x89PNG"):
+        kind = "png"
+    elif b"<html" in data[:16384].lower():
+        kind = "html"
+    else:
+        kind = "txt"
+    ####
+    path = root / CACHE[kind] / f"{digest}.{kind}"
+    path.parent.mkdir(exist_ok=True, parents=True)
+    if not path.exists():
+        with NamedTemporaryFile(dir=path.parent) as tmp:
+            tmp.write(data)
+            tmp.flush()
+            try:
+                path.hardlink_to(tmp.name)
+            except FileExistsError:
+                pass
+            else:
+                return path
+            ####
+        ####
+    ####
+    return verified_path(path, digest)
+####
 
 
 def retrieve(
@@ -119,7 +173,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--device", help="limit to an exact device ID in the source register")
     parser.add_argument("--local", type=Path, nargs="+", default=[], help="additional directories to check by digest")
     parser.add_argument(
-        "--fetch", action="store_true", help="retrieve absent complete sources into the ignored local cache"
+        "--cache-local",
+        action="store_true",
+        help="copy verified local matches to the cache without requiring network access",
+    )
+    parser.add_argument(
+        "--fetch",
+        action="store_true",
+        help="fill the cache from local matches first, then retrieve missing complete sources",
     )
     args = parser.parse_args(argv)
     documents = source_rows(load_ledger())
@@ -128,42 +189,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("No pinned complete sources for this ID. See python -m research --csv sources.")
     ####
     root = Path("artifacts")
-    folders = {
-        "pdf": root / "source-pdfs",
-        "png": root / "source-images",
-        "html": root / "source-pages",
-        "txt": root / "source-files",
-    }
+    folders = {kind: root / name for kind, name in CACHE.items()}
     found = local_files([*folders.values(), *args.local], set(targets))
     for digest, urls in targets.items():
-        if digest not in found and args.fetch:
+        source = found.get(digest)
+        if (source is not None and args.cache_local) or args.fetch:
             try:
-                data = retrieve(digest, urls, digest)
+                data = source.read_bytes() if source is not None else retrieve(digest, urls, digest)
+                found[digest] = cache_copy(root, digest, data)
             except ValueError as exc:
+                found.pop(digest, None)
                 print(exc)
                 continue
             ####
-            kind = (
-                "pdf"
-                if data.startswith(b"%PDF")
-                else "png"
-                if data.startswith(b"\x89PNG")
-                else "html"
-                if b"<html" in data[:4096].lower()
-                else "txt"
-            )
-            path = folders[kind] / f"{digest}.{kind}"
-            path.parent.mkdir(exist_ok=True, parents=True)
-            # Never overwrite an unexpected file at a digest-named path.
-            try:
-                with path.open("xb") as output:
-                    output.write(data)
-                ####
-            except FileExistsError:
-                print(f"Different file already at {path}. Check the cached edition before retrying.")
-                continue
-            ####
-            found[digest] = path
         ####
         print(digest, found.get(digest, "Missing"), urls[0])
     ####

@@ -1,0 +1,22 @@
+{
+  "publisher": "Norwegian Defence Research Establishment (FFI)",
+  "title": "Rate table tests of low-cost inertial measurement units",
+  "date": "2014-11-13",
+  "publication": "https://www.ffi.no/en/publications-archive/rate-table-tests-of-low-cost-inertial-measurement-units",
+  "report": "2014/01970",
+  "tables": "3.27 and 3.28",
+  "printed_pages": [121,122],
+  "pdf_pages": [123,124],
+  "sha256": "010b9ed039595733f15427d76fdb3c329cef03c31613b26a5c1be0bdd7553ddb",
+  "tested_suffix": null,
+  "cited_document": "HG1930AA90, 2010, reference 7",
+  "condition": "Same orientation between power-ons. No temperature sweep. The first record followed extended storage.",
+  "columns": ["run","norm_mean_accel_m_s2","within_run_std_accel_xyz_m_s2","norm_mean_gyro_deg_s","within_run_std_gyro_xyz_deg_s"],
+  "records": [
+    ["Langtidstest",9.9681,[0.072,0.0489,0.0502],0.0158,[0.1086,0.1266,0.1067]],
+    ["Langtidstest_2",10.3664,[0.0025,0.0117,0.0145],0.0065,[0.0191,0.0043,0.0043]],
+    ["Repeterbarhet",10.3675,[0.0024,0.0067,0.0047],0.0065,[0.0152,0.0043,0.0043]],
+    ["Repeterbarhet_2",10.3675,[0.0024,0.0041,0.0042],0.0065,[0.0057,0.0043,0.0043]],
+    ["Repeterbarhet_3",10.3676,[0.0024,0.0039,0.004],0.0065,[0.0058,0.0043,0.0043]]
+  ]
+}

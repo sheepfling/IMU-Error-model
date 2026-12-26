@@ -1,0 +1,34 @@
+# Notional experimental phone model. Niu et al. (2015), Figure 2 and Table 3. Eight hours at 25 °C, Sensor Data app at 100 Hz.
+# Treat Table 3 numbers as hourly rates at one second per Figure 2. Literal square-root-hour units give 60 times more noise.
+# Independent axes, diagonal SI density covariance. API limits and filtering unknown.
+schema_version: 1
+model_name: iPhone 4
+sample_period_s: 0.01
+metadata:
+  family: iphone
+  vendor: Apple
+  grade: consumer
+  revision: niu-2015-4
+  source_date: "2026-12-25"
+  sources:
+    - url: "https://www.mdpi.com/2227-7102/5/1/26"
+      date: "2026-12-25"
+      archive_urls:
+        - "https://web.archive.org/web/20261225210252/https://www.mdpi.com/2227-7102/5/1/26"
+        - "https://web.archive.org/web/*/https://www.mdpi.com/2227-7102/5/1/26"
+  tags: [ experimental, benchmark, white_noise_only, smartphone ]
+  active: false
+
+accelerometer:
+  apply_clipping: false
+  noise_covariance:
+    - [2.5069444444444445e-06, 0, 0]
+    - [0, 2.8711419753086417e-06, 0]
+    - [0, 0, 4.5748456790123464e-06]
+
+gyroscope:
+  apply_clipping: false
+  noise_covariance:
+    - [2.0856985500896055e-07, 0, 0]
+    - [0, 2.6559277871833900e-07, 0]
+    - [0, 0, 3.5617697366157909e-07]

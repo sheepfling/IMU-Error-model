@@ -5,6 +5,19 @@ from .config import AxisConfig, AxisValue
 from .thermal import ThermalState
 
 
+def response_gain(signal: ndarray, cfg: AxisConfig) -> ndarray | float:
+    """Gain relative to the undistorted signal, before fixed and thermal scaling."""
+    if cfg.nonlinear_factor:
+        return float(1.0 + cfg.nonlinear_factor * norm(signal / cfg.measurement_range) ** 2)
+    ####
+    if cfg.calibration and cfg.calibration.has_curve:
+        x = signal / cfg.measurement_range
+        return 1.0 + x * (asarray(cfg.calibration.quadratic_factor) + x * asarray(cfg.calibration.cubic_factor))
+    ####
+    return 1.0
+####
+
+
 def apply_distortions(
         signal: ndarray,
         cfg: AxisConfig,
@@ -17,9 +30,8 @@ def apply_distortions(
     out = signal * (
             1.0 + scale_factor + asarray(thermal.scale_factor_offset)
     )
-    if cfg.nonlinear_factor:
-        relative_magnitude = norm(signal / cfg.measurement_range)
-        out = out * (1.0 + cfg.nonlinear_factor * relative_magnitude ** 2)
+    if cfg.nonlinear_factor or (cfg.calibration and cfg.calibration.has_curve):
+        out = out * response_gain(signal, cfg)
     ####
     return out + thermal.bias_offset
 ####

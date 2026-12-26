@@ -1,0 +1,67 @@
+"""Factories for structural measurement models without a standard configuration."""
+
+from numpy import eye, isfinite, ndarray, zeros
+from numpy.random import Generator
+
+from ..interfaces import ImuModelProtocol
+from ..signals import ImuOutput
+from ._discovery import names, resolve
+
+__all__ = ["installed_model_plugins", "load_model_plugin", "validate_model_plugin"]
+
+GROUP = "imu_error_model.models.v1"
+
+
+def installed_model_plugins() -> tuple[str, ...]:
+    """List installed measurement factories without executing their code."""
+    return names(GROUP)
+####
+
+
+def load_model_plugin(name: str, *, rng: Generator | None = None) -> ImuModelProtocol:
+    """Construct a fresh measurement model. Forward a requested RNG without silently dropping it."""
+    factory = resolve(GROUP, name)
+    model = factory() if rng is None else factory(rng=rng)
+    if (
+        isinstance(model, type)
+        or not isinstance(model, ImuModelProtocol)
+        or not callable(model.measure)
+        or not callable(model.reset)
+    ):
+        raise TypeError(f"Model plugin {name!r} must return an ImuModelProtocol instance")
+    ####
+    return model
+####
+
+
+def validate_model_plugin(name: str) -> None:
+    """Probe initialization, an interval and reset on a disposable instance, allowing noisy outputs."""
+    model = load_model_plugin(name)
+    def check(start: float, end: float) -> None:
+        result = model.measure(
+            timestamp=end,
+            velocity_without_gravity=zeros(3),
+            orientation_world_from_body=eye(3),
+            temperature_celsius=None,
+        )
+        if not isinstance(result, ImuOutput):
+            raise TypeError(f"{name}: measure must return ImuOutput")
+        ####
+        if (result.start_time, result.end_time) != (start, end):
+            raise ValueError(f"{name}: incorrect interval after initialization, measurement or reset")
+        ####
+        for increment in (result.delta_v, result.delta_theta):
+            if not isinstance(increment, ndarray) or increment.shape != (3,) or not isfinite(increment).all():
+                raise ValueError(f"{name}: expected finite three-component increments")
+            ####
+            if start == end and increment.any():
+                raise ValueError(f"{name}: the initial measurement must have zero increments")
+            ####
+        ####
+    ####
+
+    check(0.0, 0.0)
+    check(0.0, 1.0)
+    model.reset()
+    check(0.5, 0.5)
+####

@@ -1,0 +1,31 @@
+# Notional simulation. Component white noise at an assumed 200 Hz simulation rate.
+# DS-000330 Rev1.2. Standalone -D component only. Selectable ranges are left unset.
+schema_version: 1
+model_name: TDK ICM-40609-D
+sample_period_s: 0.005
+metadata:
+  family: tdk_mems
+  vendor: TDK InvenSense
+  grade: unspecified
+  revision: icm_40609_d-white-v1
+  source_date: '2026-12-25'
+  sources:
+  - url: https://product.tdk.com.cn/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf
+    role: datasheet
+    date: '2026-12-25'
+    archive_urls:
+    - https://web.archive.org/web/20251114020845id_/https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf
+    - https://web.archive.org/web/*/https://product.tdk.com.cn/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf
+  tags:
+  - lidar_research
+  - white_noise_only
+  - gyro_technology_mems_vibratory
+  - accel_technology_mems
+  - imu_component
+  active: false
+accelerometer:
+  apply_clipping: false
+  white_noise_density: 0.0009806650000000001
+gyroscope:
+  apply_clipping: false
+  white_noise_density: 7.853981633974481e-05

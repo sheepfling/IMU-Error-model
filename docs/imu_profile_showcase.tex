@@ -124,7 +124,7 @@ python3 scripts/ci.py showcase
         HG5700CA01 & HG5700 & navigation & 0.001667 & Representative navigation curve. \\
         HG9900 & HG9900 & navigation & 0.003333 & Navigation curve and reconstruction case. \\
         HumanVestibular & human vestibular & biological & 0.0100 & Human benchmark. \\
-        iPhoneLike & phone-like & consumer & 0.0100 & Consumer curve and reconstruction case. \\
+        iPhone XR & iPhone & consumer & 0.0100 & Per-axis white noise from experimental data. \\
         SBG\_PULSE\_40 & PULSE-40 & tactical & 0.0005 & Thermal trend example and tactical comparison. \\
     \end{longtable}
 
@@ -153,7 +153,7 @@ python3 scripts/ci.py showcase
         \centering
         \includegraphics[width=0.98\textwidth]{hero-allan-ladder.png}
         \caption{Representative accelerometer and gyroscope Allan-deviation curves
-        across consumer, tactical, navigation, and phone-like example profiles.}
+        across consumer (iPhone XR), tactical, and navigation profiles.}
         \label{fig:allan-ladder}
     \end{figure}
 
@@ -256,7 +256,7 @@ python3 scripts/ci.py showcase
 
     The reconstruction experiment integrates the returned body-frame increments
     without aiding, external observations, or a Kalman filter. It compares HG9900,
-    HG1700AG58, and iPhoneLike examples against the same constant-acceleration,
+    HG1700AG58, and iPhone XR examples against the same constant-acceleration,
     constant-rate truth trajectory. Position error is reported in meters and
     attitude error in degrees.
 
@@ -312,8 +312,9 @@ python3 scripts/ci.py showcase
     \normalsize
 
     The canonical asset descriptions are also written to
-    \path{artifacts/showcase/manifest.csv}. The numerical profile definitions live
-    bundled under \path{imu_error_model/data/example_profiles/hardware_estimates/}; their structured source
+    \path{artifacts/showcase/manifest.csv}. The numerical profiles live under
+    \path{imu_error_model/data/example_profiles/} in \path{hardware_estimates/}
+    and \path{research/}. Their structured source
     URLs, archive links, review dates, and metadata should be consulted before
     using any value outside an illustrative simulation.
 

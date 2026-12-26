@@ -1,0 +1,34 @@
+# Notional white-noise study. Independent axes, no drift or hardware filters.
+# N61-1524-000-005 (2019-10), p. 2, room_temperature. Bias specifications are comparison data only.
+schema_version: 1
+model_name: HG1120BA50
+sample_period_s: 0.01
+metadata:
+  family: hg1120
+  vendor: Honeywell
+  grade: industrial
+  revision: "N61-1524-000-005 (2019-10)-walk-v1"
+  source_date: "2026-12-24"
+  active: false
+  tags: [candidate, white_noise_only, gyro_technology_mems_vibratory, accel_technology_mems]
+  sources:
+    - url: "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20240529213139/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf"
+        - "https://web.archive.org/web/*/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf"
+    - url: "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20240217054943id_/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf"
+        - "https://web.archive.org/web/*/https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf"
+accelerometer:
+  measurement_range: 156.9064
+  apply_clipping: false
+  white_noise_density: 0.001
+gyroscope:
+  measurement_range: 8.726646259971648
+  apply_clipping: false
+  white_noise_density: 0.00011635528346628864

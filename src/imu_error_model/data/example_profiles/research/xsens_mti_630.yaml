@@ -1,0 +1,33 @@
+# Notional simulation. MTi-630 typical white densities at the 2 kHz maximum output setting.
+# Standalone AHRS reference. The 400 Hz SDI limit concerns increments. In-run stability alone cannot specify a drift process.
+schema_version: 1
+model_name: Xsens MTi-630
+sample_period_s: 0.0005
+metadata:
+  family: mti_600
+  vendor: Xsens
+  grade: unspecified
+  revision: xsens_mti_630-white-v1
+  source_date: '2026-12-25'
+  sources:
+  - url: https://www.xsens.com/hubfs/MTi%20product%20leaflet_07022025_MTi-630.pdf
+    role: datasheet
+    date: '2026-12-25'
+    archive_urls:
+    - https://web.archive.org/web/20261225211403id_/https://www.xsens.com/hubfs/MTi%20product%20leaflet_07022025_MTi-630.pdf
+    - https://web.archive.org/web/*/https://www.xsens.com/hubfs/MTi%20product%20leaflet_07022025_MTi-630.pdf
+  tags:
+  - lidar_research
+  - white_noise_only
+  - gyro_technology_mems_vibratory
+  - accel_technology_mems
+  - independent_reference
+  active: false
+accelerometer:
+  apply_clipping: false
+  measurement_range: 98.06649999999999
+  white_noise_density: 0.000588399
+gyroscope:
+  apply_clipping: false
+  measurement_range: 34.90658503988659
+  white_noise_density: 0.00012217304763960306

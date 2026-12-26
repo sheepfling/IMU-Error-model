@@ -28,6 +28,7 @@ def _config() -> ImuConfig:
         flicker_components=3,
         misalignment_std=1e-3,
         thermal_bias_coefficient=0.001,
+        thermal_bias_quadratic_coefficient=(1e-6, -2e-6, 0.0),
     )
     return ImuConfig(accelerometer=axis, gyroscope=axis)
 ####

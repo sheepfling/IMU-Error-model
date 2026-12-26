@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from numpy import asarray, diag, eye, full, isfinite, ndarray, zeros
 
+from .distortions import apply_distortions, response_gain
 from .config import AxisConfig, AxisValue, ImuConfig
 from .processes import (
     flicker_component_parameters,
@@ -22,7 +23,9 @@ class PersistentProcessEstimate:
     ``transition`` and ``process_covariance`` describe one future interval of
     length ``dt``. ``start_mean``/``start_covariance`` and
     ``end_mean``/``end_covariance`` describe the state before and after that
-    interval without sampling or mutating a model.
+    interval without sampling or mutating a model. The bias properties
+    project all persistent states into rate units, including any gain
+    uncertainty at the requested nominal input.
     """
 
     state_block_labels: tuple[str, ...]
@@ -197,6 +200,7 @@ def _persistent_estimate(
         config: AxisConfig,
         dt: float,
         process_age_at_interval_start_s: float,
+        gain_response: ndarray,
 ) -> PersistentProcessEstimate:
     block_labels: list[str] = []
     state_block_slices: list[slice] = []
@@ -250,6 +254,11 @@ def _persistent_estimate(
         ####
         add_block("in_run_bias", bias_transition, bias_process, bias_initial, bias_start, bias_end)
     ####
+    if asarray(config.bias_random_walk_density).any():
+        diffusion = diag(_as_vector3(config.bias_random_walk_density) ** 2)
+        prior = diffusion * process_age_at_interval_start_s
+        add_block("bias_random_walk", eye(3), diffusion * dt, zeros((3, 3)), prior, prior + diffusion * dt)
+    ####
 
     flicker_phi, flicker_variances = flicker_transition_parameters(taus, flicker_stds, dt)
     elapsed_flicker_phi, elapsed_flicker_variances = flicker_transition_parameters(
@@ -267,6 +276,11 @@ def _persistent_estimate(
         add_block(f"flicker_{index}", transition, process, initial, start, end)
     ####
 
+    if config.calibration and config.calibration.draws_gain:
+        gain_covariance = diag(_as_vector3(config.calibration.scale_factor_std) ** 2)
+        add_block("scale_factor", eye(3), zeros((3, 3)), gain_covariance, gain_covariance, gain_covariance)
+    ####
+
     initial_mean = zeros(3 * len(block_labels))
     start_mean = zeros(initial_mean.shape)
     end_mean = zeros(initial_mean.shape)
@@ -274,8 +288,8 @@ def _persistent_estimate(
     start_covariance = _block_diagonal(start_blocks)
     end_covariance = _block_diagonal(end_blocks)
     measurement_matrix = zeros((3, initial_mean.size))
-    for state_slice in state_block_slices:
-        measurement_matrix[:, state_slice] = eye(3)
+    for label, state_slice in zip(block_labels, state_block_slices, strict=True):
+        measurement_matrix[:, state_slice] = gain_response if label == "scale_factor" else eye(3)
     ####
 
     return PersistentProcessEstimate(
@@ -301,6 +315,7 @@ def _channel_estimate(
         process_age_at_interval_start_s: float,
         temperature_celsius: float | None,
         include_quantization_approximation: bool,
+        nominal_rate: Sequence[float] | ndarray | None,
 ) -> ImuChannelErrorProcessEstimate:
     thermal = _thermal_state(config, temperature_celsius)
     multiplier = _as_vector3(thermal.noise_multiplier)
@@ -319,8 +334,16 @@ def _channel_estimate(
             dt ** 2 * scale_matrix @ interval_rate_covariance @ scale_matrix.T
     )
 
+    rate = zeros(3) if nominal_rate is None else asarray(nominal_rate, dtype=float)
+    if rate.shape != (3,) or not isfinite(rate).all():
+        raise ValueError("Nominal input must be a finite three-axis rate")
+    ####
+    projection = config.calibration.projection() if config.calibration else eye(3)
+    offset = projection @ apply_distortions(rate, config, thermal) - rate
+    gain_response = projection @ diag(rate * response_gain(rate, config))
     metadata: list[str] = [
-        "Scale factor, radial nonlinearity, and misalignment covariance are omitted because no nominal input rate is supplied.",
+        "Calibration evaluated at zero input." if nominal_rate is None else "Calibration evaluated at supplied nominal rate.",
+        "Misalignment covariance is omitted. Calibration uses identity rigid rotation.",
         "Clipping is omitted because it is signal-dependent and nonlinear.",
         "Persistent state statistics are priors; realized turn-on and current bias values are not available.",
         "Thermal characterization uses the built-in LinearThermalModel; custom ThermalModel instances supplied to ImuModel are outside this config-only API.",
@@ -336,7 +359,10 @@ def _channel_estimate(
         metadata.append("Exact quantization is omitted from covariance characterization by request.")
     ####
 
-    persistent = _persistent_estimate(config, dt, process_age_at_interval_start_s)
+    if config.calibration and config.calibration.draws_gain:
+        metadata.append("The scale_factor block is a fixed fractional gain draw. Its measurement matrix depends on input rate.")
+    ####
+    persistent = _persistent_estimate(config, dt, process_age_at_interval_start_s, gain_response)
     state_to_increment = dt * scale_matrix @ persistent.measurement_matrix
     increment_state_process_cross_covariance = state_to_increment @ persistent.process_covariance
     conditional_increment_covariance = conditional_increment_covariance + (
@@ -357,8 +383,8 @@ def _channel_estimate(
         conditional_increment_covariance=conditional_increment_covariance,
         marginal_increment_covariance=marginal_increment_covariance,
         increment_state_process_cross_covariance=increment_state_process_cross_covariance,
-        deterministic_rate_offset=_as_vector3(thermal.bias_offset),
-        deterministic_increment_mean=dt * scale_matrix @ _as_vector3(thermal.bias_offset),
+        deterministic_rate_offset=offset,
+        deterministic_increment_mean=dt * scale_matrix @ offset,
         output_scale=output_scale,
         persistent=persistent,
         metadata=tuple(metadata),
@@ -373,13 +399,18 @@ def characterize_imu_error_process(
         process_age_at_interval_start_s: float = 0.0,
         temperature_celsius: float | None = None,
         include_quantization_approximation: bool = False,
+        nominal_acceleration: Sequence[float] | ndarray | None = None,
+        nominal_angular_rate: Sequence[float] | ndarray | None = None,
 ) -> ImuErrorProcessEstimate:
     """Return deterministic estimator-facing process statistics.
 
     This function performs no random-number generation and does not inspect or
     mutate an :class:`ImuModel`. It reports configuration priors, not a realized
     current bias estimate. Accelerometer and gyroscope cross-covariance is zero
-    because the configuration has no cross-channel noise term.
+    because the configuration has no cross-channel noise term. Optional
+    interval-average body rates (m/s², rad/s) default to zero. Offsets are
+    relative to the ideal rate, before clipping and quantization. Gain draws
+    persist across intervals, so their measurement columns vary with input.
     """
     _validate_inputs(dt, process_age_at_interval_start_s, temperature_celsius)
     accelerometer = _channel_estimate(
@@ -389,6 +420,7 @@ def characterize_imu_error_process(
         process_age_at_interval_start_s,
         temperature_celsius,
         include_quantization_approximation,
+        nominal_acceleration,
     )
     gyroscope = _channel_estimate(
         config.gyroscope,
@@ -397,6 +429,7 @@ def characterize_imu_error_process(
         process_age_at_interval_start_s,
         temperature_celsius,
         include_quantization_approximation,
+        nominal_angular_rate,
     )
     conditional = zeros((6, 6))
     direct = zeros((6, 6))

@@ -223,7 +223,8 @@
         $\skewmat{\vect x}$ & $\mathfrak{so}(3)$ & Skew-symmetric matrix satisfying $\skewmat{\vect x}\vect y=\vect x\times\vect y$. \\
         $\Exp,\Log$ & maps & Exponential and logarithm maps between $\mathfrak{so}(3)$ and $\mathrm{SO}(3)$. \\
         $\vect b_{\mathrm{on},s}$ & channel rate units & Turn-on bias sampled at reset and fixed for one run. \\
-        $\vect b_{s,k}$ & channel rate units & In-run Gauss--Markov or random-walk bias state. \\
+        $\vect b_{s,k}$ & channel rate units & Original in-run bias state (stationary or legacy walk). \\
+        $\vect b_{\mathrm{rw},s,k}$ & channel rate units & Optional independent random-walk bias state. \\
         $\vect f_{s,k}$ & channel rate units & Finite-band flicker-like bias approximation. \\
         $\vect n_{s,k}$ & channel rate units & White rate-noise sample. \\
         $\mat C_s$ & rate$^2\!\cdot$\si{\second} & Continuous-time three-axis white-noise covariance. \\
@@ -316,7 +317,7 @@ Protocol-based alternate model implementations & Magnetometer, GNSS, camera, or 
   \node[block,right=of kin,fill=ImuPaleTeal] (det) {\textbf{Deterministic channel}\\[2pt]
   thermal bias\\scale and nonlinearity\\run misalignment};
   \node[block,right=of det,fill=ImuPaleGold] (stoch) {\textbf{Stochastic state}\\[2pt]
-  turn-on bias\\GM / random walk\\flicker + white noise};
+  turn-on bias\\GM + random walk\\flicker + white noise};
   \node[block,right=of stoch,fill=ImuPale] (out) {\textbf{Output electronics}\\[2pt]
   clip\\quantize\\scale and integrate};
   \draw[arrow] (truth) -- (kin);
@@ -553,7 +554,7 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
     \end{equation}
     and the three configured thermal responses
     \begin{align}
-        \vect\beta_{T,s,k}&=\vect c_{b,s}\,\Delta T_{s,k},
+        \vect\beta_{T,s,k}&=\vect c_{b,s}\,\Delta T_{s,k}+\vect q_{b,s}\,(\Delta T_{s,k})^2,
         &&\text{thermal bias offset},\label{eq:thermal-bias}\\
         \vect\lambda_{T,s,k}&=\vect 1+\vect c_{n,s}\,\Delta T_{s,k},
         &&\text{white-noise multiplier},\label{eq:thermal-noise}\\
@@ -562,9 +563,13 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
     \end{align}
     A scalar coefficient is broadcast to all axes; a three-vector acts elementwise.
     The coefficient units are channel-rate units per \si{\degreeCelsius} for
-    \(\vect c_b\), and \si{\per\degreeCelsius} for \(\vect c_n\) and
+    \(\vect c_b\), channel-rate units per \si{\degreeCelsius\squared} for \(\vect q_b\), and \si{\per\degreeCelsius} for \(\vect c_n\) and
     \(\vect c_{\mathrm{sf}}\). The default reference temperature is
     \SI{25}{\degreeCelsius}.
+
+    The optional quadratic bias coefficient \(\vect q_b\) defaults to zero.
+    It multiplies the squared temperature offset directly. The response
+    has no memory of sweep direction, thermal lag or previous cycles.
 
     If temperature is unavailable, the thermal model returns the identity state
     \begin{equation}
@@ -581,7 +586,7 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
 
 
     \section{Scale factor and radial nonlinearity}
-    With identity sensitivity, zero sensitivity drift and zero fixed bias, the deterministic channel map is
+    With the optional per-axis calibration disabled, the deterministic channel map is
     \begin{equation}
         \vect d_s(\vect u_{s,k},T_k)=
         \vect u_{s,k}\Had
@@ -623,6 +628,31 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
     why a large input can amplify even a modest nonlinear coefficient.
 
 
+    \subsection{Optional gain draws and per-axis response}
+    The optional \software{AxisCalibration} block extends each triad
+    independently. The field \field{scale\_factor\_std} supplies a
+    dimensionless nonnegative standard deviation for each axis. At reset draw
+    \(\vect g\sim\Normal(\vect0,\diag(\vect\sigma_g^2))\) once and replace
+    \(\vect s_s\) by \(\vect s_s+\vect g\) throughout the run. Here the
+    square is componentwise. A scalar standard deviation specifies three
+    independent draws. Zero spread consumes no random numbers. A manufacturer's
+    repeatability figure alone does not establish this distribution.
+
+    The signed fields \field{quadratic\_factor} and \field{cubic\_factor}
+    select a separate axis response instead of the radial law. For one axis
+    let \(z_i=u_i/L_s\), with finite positive range \(L_s\). Then
+    \begin{equation}
+        h_i=1+q_i z_i+c_i z_i^2,\qquad
+        d_i=(1+s_i+g_i+\kappa_{T,i})u_i h_i+\beta_{T,i}.
+        \label{eq:axis-response}
+    \end{equation}
+    The input Jacobian is diagonal with entries
+    \((1+s_i+g_i+\kappa_{T,i})(1+2q_i z_i+3c_i z_i^2)\).
+    The quadratic residual retains its sign on reversal of the input.
+    The cubic residual reverses. Neither coefficient follows from a single
+    unsigned deviation from a best-fit line. Nonzero per-axis coefficients
+    exclude a nonzero radial coefficient. Clipping remains independent.
+
     \section{Run-level misalignment}
     At reset, the channel samples a small rotation vector
     \begin{equation}
@@ -653,12 +683,26 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
     others; this is physically different from independent scale-factor error.
 
 
+    \subsection{Fixed non-orthogonality}
+    The optional \field{nonorthogonality\_rad} triplet lists signed
+    departures from a right angle in XY, XZ, YZ order. A positive departure
+    means an obtuse angle. With unit diagonal and symmetric off-diagonal
+    entries \(G_{ij}=-\sin\delta_{ij}\), the Gram matrix must be positive
+    definite. Its lower triangular Cholesky factor \(\mat P_s\) has unit
+    rows, fixes X and places Y in the XY plane. This defines an orientation
+    convention independently of the random rigid rotation \(\mat M_s\).
+    The combined linear map satisfies
+    \( (\mat P_s\mat M_s)(\mat P_s\mat M_s)^\transpose=\mat G_s \).
+    Apply it to the distorted rate including thermal bias, before additive
+    noise. The identity projection recovers the original model.
+    A bound on angular error does not specify the three signed departures.
+
     \section{Additive stochastic rate error}
     After deterministic distortion and run-level misalignment, the model adds
     \begin{equation}
         \vect e_{s,k}
         =\vect b_{\mathrm{on},s}
-        +\vect b_{s,k}
+        +\vect b_{s,k}+\vect b_{\mathrm{rw},s,k}
         +\vect f_{s,k}
         +\vect n_{s,k},
         \label{eq:additive-error}
@@ -666,7 +710,7 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
     which gives the pre-output rate
     \begin{equation}
         \vect r_{s,k}
-        =\mat M_s\vect d_s(\vect u_{s,k},T_k)+\vect e_{s,k}.
+        =\mat P_s\mat M_s\vect d_s(\vect u_{s,k},T_k)+\vect e_{s,k}.
         \label{eq:pre-output-rate}
     \end{equation}
     The stochastic terms are defined in \cref{chap:stochastic}. They are sampled in
@@ -725,7 +769,7 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
             \mathcal{Q}_{\vect\delta_s}\!\left(
                                              \mathcal{C}_{L_s}\!\left[
                                                                     \mat M_s\vect d_s(\vect u_{s,k},T_k)
-                    +\vect b_{\mathrm{on},s}+\vect b_{s,k}+\vect f_{s,k}+\vect n_{s,k}
+                    +\vect b_{\mathrm{on},s}+\vect b_{s,k}+\vect b_{\mathrm{rw},s,k}+\vect f_{s,k}+\vect n_{s,k}
                 \right]\right)
         }
         \label{eq:unified-model}
@@ -743,12 +787,12 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
 
 
     \section{Thermal sensitivity}
-    For the linear thermal model and fixed \(\vect u\), the deterministic rate
+    For the built-in thermal model and fixed \(\vect u\), the deterministic rate
     sensitivity is
     \begin{equation}
         \frac{\partial\vect d_s}{\partial T}
         =h_s(\vect u)\diag(\vect u)\vect c_{\mathrm{sf},s}
-        +\vect c_{b,s}.
+        +\vect c_{b,s}+2\vect q_{b,s}\,\Delta T_{s,k}.
         \label{eq:thermal-jacobian}
     \end{equation}
     Temperature also changes the white-noise covariance through
@@ -777,7 +821,7 @@ Temperature & \si{\degreeCelsius} & Optional per-sample environmental input. \\
 Turn-on bias $\vect b_{\mathrm{on}}$ & Sampled once per reset & Run-to-run repeatability error; constant within a run. \\
 White noise $\vect n_k$ & Independent each interval & Short-time rate scatter specified by density or continuous covariance. \\
 Gauss--Markov bias $\vect b_k$ & Persistent, stationary & Correlated in-run drift with finite variance and correlation time. \\
-Random-walk bias $\vect b_k$ & Persistent, nonstationary & Integrated driving noise whose variance grows with elapsed time. \\
+Independent walk $\vect b_{\mathrm{rw},k}$ & Persistent, nonstationary & Integrated driving noise whose variance grows with elapsed time. \\
 Flicker-like bias $\vect f_k$ & Persistent, stationary sum & Finite-band approximation to a bias-instability plateau. \\
 \bottomrule
         \end{tabularx}
@@ -933,7 +977,12 @@ Flicker-like bias $\vect f_k$ & Persistent, stationary sum & Finite-band approxi
 
 
     \section{Random-walk bias}
-    When no correlation time is configured, the same scalar-or-three-axis bias
+    The optional \field{bias\_random\_walk\_density} drives an independent
+    three-axis state $\vect b_{\mathrm{rw},s}$ starting at zero, in parallel with the
+    stationary $\vect b_s$ and flicker bank. Its components are in channel
+    rate units per square root second. The walk follows the transition below
+    with $\vect b_{\mathrm{rw},s}$ in place of $\vect b_s$ and independent innovations.
+    For legacy configurations without a correlation time, the original bias
     parameter is interpreted as a random-walk driving standard deviation:
     \begin{align}
         \dd\vect b_s(t)&=\sigma_{\mathrm{rw},s}\dd\vect W(t),\\
@@ -950,7 +999,11 @@ Flicker-like bias $\vect f_k$ & Persistent, stationary sum & Finite-band approxi
     \end{equation}
     Therefore each component of \field{bias\_std} has different dimensional meaning
     depending on whether a correlation time is present. A profile and its
-    documentation must state which interpretation applies.
+    documentation must state which interpretation applies. Configuring both
+    a nonzero legacy walk and an explicit walk is rejected. When the explicit
+    walk is disabled its state is omitted from checkpoints and consumes no
+    random draws. Otherwise each enabled channel saves the walk vector
+    separately from the stationary state.
 
 
     \section{Finite-band flicker-like bias}
@@ -968,10 +1021,12 @@ Flicker-like bias $\vect f_k$ & Persistent, stationary sum & Finite-band approxi
         \vect x_{i,k+1}&=\phi_{i,k}\vect x_{i,k}+\vect\eta_{i,k},\\
         \phi_{i,k}&=e^{-\Delta t_k/T_i},\\
         \vect\eta_{i,k}&\sim\Normal\!\left(
-                                         \vect0,s_i^2(1-\phi_{i,k}^2)\mat I\right).
+                                         \vect0,(1-\phi_{i,k}^2)\operatorname{diag}(s_{i,x}^2,s_{i,y}^2,s_{i,z}^2)\right).
         \label{eq:flicker-components}
     \end{align}
-    The two-sided angular-frequency power spectral density of one component is
+    The axes share the same time constants and have independent innovations.
+    In the scalar equations below, take \(s_i=s_{i,j}\) for the chosen axis
+    \(j\in\{x,y,z\}\). The two-sided angular-frequency power spectral density of one component is
     \begin{equation}
         S_{x_i}(\omega)=\frac{2s_i^2T_i}{1+\omega^2T_i^2}.
         \label{eq:ou-psd}
@@ -1004,8 +1059,10 @@ Flicker-like bias $\vect f_k$ & Persistent, stationary sum & Finite-band approxi
         \sigma_f=\field{flicker\_bias\_std}.
         \label{eq:flicker-normalization}
     \end{equation}
-    Consequently, \field{flicker\_bias\_std} is the target Allan deviation of the
-    \emph{sum} at \(\tau_c\), not the stationary standard deviation of one component.
+    The field accepts a non-negative scalar shared by all axes or three
+    non-negative targets in X, Y, Z order. Apply the normalization separately
+    to each axis. A zero target disables that axis. Each target specifies the
+    Allan deviation of the component sum at \(\tau_c\).
     Increasing \field{flicker\_components} smooths the approximation but does not
     widen its configured time-constant band.
 
@@ -1034,7 +1091,7 @@ Flicker-like bias $\vect f_k$ & Persistent, stationary sum & Finite-band approxi
     fixed seed should reproduce the full reset state and subsequent sample sequence
     for an identical call history. Reproducibility requires more than reseeding
     white noise: turn-on bias, misalignment, Gauss--Markov initialization, and every
-    flicker component must draw from the same defined lifecycle.
+    flicker component must draw from the same defined lifecycle. Optional gain draws follow both rigid rotations, accelerometer first and then gyroscope.
 
     Changing the sample schedule changes both the number of random draws and the
     exact transition covariance. Therefore two runs with the same seed but different
@@ -1052,7 +1109,7 @@ Flicker-like bias $\vect f_k$ & Persistent, stationary sum & Finite-band approxi
     \begin{itemize}
         \item the previous timestamp, velocity, and orientation;
         \item reset-level turn-on bias and misalignment for each channel;
-        \item the current Gauss--Markov or random-walk state;
+        \item the original in-run bias state and any independent walk state;
         \item all finite-band flicker component states; and
         \item pseudo-random generator state.
     \end{itemize}
@@ -1446,7 +1503,8 @@ Scale factor & \multicolumn{2}{l}{Dimensionless, scalar or per axis} \\
 Radial nonlinearity & \multicolumn{2}{l}{Dimensionless gain error at full scale} \\
 Misalignment & \si{\radian} or radians squared covariance & \si{\radian} or radians squared covariance \\
 Range and quantization & \si{\meter\per\second\squared} & \si{\radian\per\second}; quantization may be three-axis \\
-Thermal bias coefficient & \si{\meter\per\second\squared\per\degreeCelsius} & \si{\radian\per\second\per\degreeCelsius} \\
+Quadratic thermal bias & \si{\meter\per\second\squared\per\degreeCelsius\squared} & \si{\radian\per\second\per\degreeCelsius\squared} \\
+Linear thermal bias & \si{\meter\per\second\squared\per\degreeCelsius} & \si{\radian\per\second\per\degreeCelsius} \\
 \bottomrule
         \end{tabularx}
     \end{table}
@@ -1709,7 +1767,7 @@ estimator.propagate(
     A checkpoint taken between completed \software{measure} calls contains the
     canonical configuration, NumPy bit-generator class and state, turn-on bias,
     current Gauss--Markov/random-walk bias, every finite-band flicker component,
-    sampled misalignment, and the previous timestamp, velocity, and orientation.
+    sampled misalignment, optional per-channel gain draws, and the previous timestamp, velocity, and orientation.
     Restoring all of these values is necessary: restoring only a seed would not
     reproduce a run after the random stream had advanced, and restoring only the
     latent biases would lose the interval baseline.
@@ -1865,15 +1923,24 @@ Known and omitted terms & metadata & Makes temperature context and signal-depend
         \boldsymbol\xi_s=
         \begin{bmatrix}
             \vect b_{\mathrm{on},s}^{\mathsf T} &
-            \vect b_s^{\mathsf T} &
+            \vect b_s^{\mathsf T} & \vect b_{\mathrm{rw},s}^{\mathsf T} &
             \vect x_{1,s}^{\mathsf T} &\cdots&
-            \vect x_{K,s}^{\mathsf T}
+            \vect x_{K,s}^{\mathsf T} & \vect g_s^{\mathsf T}
         \end{bmatrix}^{\mathsf T}.
         \label{eq:characterization-state}
     \end{equation}
     Disabled blocks are omitted. The blocks that remain are respectively the
-    turn-on bias, the in-run Gauss--Markov or random-walk bias, and the finite-band
-    OU components used to approximate flicker bias. The returned
+    turn-on bias, the original in-run bias, the independent walk, the finite-band
+    OU components used to approximate flicker bias, and the optional gain draw.
+    The gain block has identity transition, zero process covariance and
+    initial covariance \(\diag(\vect\sigma_g^2)\). At the nominal body rate,
+    let \(h_i\) denote the selected radial or per-axis gain. Its columns in
+    the measurement matrix are \(\mat P_s\diag(\vect u\Had\vect h)\)
+    at identity rigid rotation. Thus changing the input changes the
+    measurement matrix without resampling the state. The cross-time rate
+    covariance contribution is
+    \(\mat H_{g,i}\diag(\vect\sigma_g^2)\mat H_{g,j}^{\mathsf T}\).
+    The returned
     \software{state\_block\_labels}, \software{state\_block\_slices}, and
     \software{measurement\_matrix} make the state layout explicit:
     \begin{equation}
@@ -1896,7 +1963,8 @@ Known and omitted terms & metadata & Makes temperature context and signal-depend
         \mat Q_b(\Delta t)&=(1-\phi_b^2)\mat \Sigma_b.
         \label{eq:characterization-gm}
     \end{align}
-    For a random-walk block, \software{bias\_std} is the driving standard
+    For a random-walk block, \software{bias\_random\_walk\_density}
+    (legacy \software{bias\_std} without a correlation time) is the driving standard
     deviation in sensor units per square root second, and
     \begin{equation}
         \mat\Phi_b(\Delta t)=\mat I,
@@ -1905,11 +1973,12 @@ Known and omitted terms & metadata & Makes temperature context and signal-depend
         \qquad \mat \Sigma_{\mathrm{rw}}=\diag(\vect\sigma_{\mathrm{rw}}\Had\vect\sigma_{\mathrm{rw}}).
         \label{eq:characterization-rw}
     \end{equation}
-    The returned \software{persistent.transition} and
-    \software{persistent.process\_covariance} are block-diagonal matrices for the
-    full state in \cref{eq:characterization-state}. The convenience properties
-    \software{bias\_transition} and \software{bias\_process\_covariance} select the
-    three-axis in-run bias block for an estimator that carries only that bias.
+    Use the full block-diagonal transition and process covariance matrices
+    for simultaneous drift and diffusion (\cref{eq:characterization-state}).
+    The separate \software{bias\_random\_walk} block has an identity
+    measurement block and independent process noise. The two convenience
+    properties \software{bias\_transition} and
+    \software{bias\_process\_covariance} select only the original in-run bias.
 
     The random-walk density and an initial bias standard deviation have different
     units and are not interchangeable. In the current schema the random-walk state
@@ -2108,11 +2177,12 @@ estimator.propagate_imu(
 
     \section{Deliberate exclusions and filter ownership}
     The function characterizes effects that can be determined from configuration,
-    time, and the explicitly supplied temperature. It identifies the following
+    time, temperature and optional \field{nominal\_acceleration} and
+    \field{nominal\_angular\_rate} in body axes. Both inputs default to
+    zero. The deterministic rate offset is \(\mat P_s\vect d_s-\vect u\)
+    at zero gain draw and identity rigid rotation. It identifies the following
     effects in metadata rather than inventing a covariance:
     \begin{itemize}
-        \item scale factor and radial nonlinearity, which depend on nominal input
-        rate;
         \item misalignment covariance, which depends on the current deterministic
         signal;
         \item clipping, which is nonlinear and signal-dependent;
@@ -2384,7 +2454,7 @@ Realized current bias & It depends on reset draws, process history, and filter o
         is configured within a channel;
         \item run-level misalignment is a proper rotation and remains fixed;
         \item deterministic nonlinearity is radial and quadratic;
-        \item the default thermal response is instantaneous and linear in temperature;
+        \item the thermal response is instantaneous, with optional quadratic bias and no hysteresis;
         \item white-noise parameters represent continuous-time density or covariance;
         \item Gauss--Markov states use exact first-order transitions;
         \item flicker behavior is finite-band and approximated by a finite component
@@ -2686,7 +2756,7 @@ Realized current bias & It depends on reset draws, process history, and filter o
             \mat M_s&=\Exp(\skewmat{\vect\epsilon_s}),\\
             \vect r_{s,k}
             &=\mat M_s\vect d_s+\vect b_{\mathrm{on},s}
-            +\vect b_{s,k}+\vect f_{s,k}+\vect n_{s,k},\\
+            +\vect b_{s,k}+\vect b_{\mathrm{rw},s,k}+\vect f_{s,k}+\vect n_{s,k},\\
             \Delta\vect y^{\mathrm{meas}}_{s,k}
             &=\Delta t_k\,o_sO_s\,
             \mathcal Q_{\vect\delta_s}(\mathcal C_{L_s}(\vect r_{s,k})).

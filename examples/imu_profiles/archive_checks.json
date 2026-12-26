@@ -1,0 +1,333 @@
+{
+  "https://web.archive.org/web/20251211003154id_/https://realsenseai.com/wp-content/uploads/2025/06/Intel_RealSense_LiDAR_L515_Datasheet_Rev003.pdf": {
+    "edition": "l515 · Rev003",
+    "inspected_on": "2026-12-25",
+    "sha256": "95a06aad98ca2182b106a8e65955af817e25a3e07892b06b06b5172f5c5a1677",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20240429041230id_/https://data.ouster.io/downloads/datasheets/datasheet-revc-v2p2-os1.pdf": {
+    "edition": "os1revc · 840-102xxx-C FW2.2.x 2021-12-18",
+    "inspected_on": "2026-12-25",
+    "sha256": "12b2ab01f4b91686e4205bd80d79828fdc74c905cba509c7532390912aeef550",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20240416155514id_/https://data.ouster.io/downloads/datasheets/datasheet-revd-v2p2-os1.pdf": {
+    "edition": "os1revd · 840-102xxx-D FW2.2.x 2021-12-18",
+    "inspected_on": "2026-12-25",
+    "sha256": "f98fca460b54c8ad5fe44f8e285b08887332fe43e8059a943900d4671ee33957",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260824212642id_/https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os0.pdf": {
+    "edition": "os0rev71 · Rev7.1 FW3.0.x/3.1.x",
+    "inspected_on": "2026-12-25",
+    "sha256": "cb7c0df12c5a29e9355760ac925f3b6c78215956d16d6eb88f59c47089f486d7",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261213234305id_/https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os1.pdf": {
+    "edition": "os1rev71 · Rev7.1 FW3.0.x/3.1.x",
+    "inspected_on": "2026-12-25",
+    "sha256": "6be6428376f836c7aa78d823b70392b5ef98c7e0be5f93c4119aaa114303915c",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20250920112434id_/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi085-ds001.pdf": {
+    "edition": "bmi085 · BST-BMI085-DS000-16 rev1.6, 2021-11",
+    "inspected_on": "2026-12-25",
+    "sha256": "415b081d17c116ddaf33e58a775a46f1ab9136b3baca338d8806a3e2def99f3a",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261012192810id_/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf": {
+    "edition": "bmi088 · BST-BMI088-DS000-19 rev1.9, 2024-01",
+    "inspected_on": "2026-12-25",
+    "sha256": "53ab734dba49ac202fa6182fc2b545df6c6d7459c9fec6e851a1209e6bac417e",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261010152253id_/https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf": {
+    "edition": "icm20948_r16 · DS-000189 Rev1.6",
+    "inspected_on": "2026-12-25",
+    "sha256": "0588625f4f1d6d27382a4322f48073dc0ce569e537c63786b13aab3eeb76b718",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20220204161653/https://www.sbg-systems.com/wp-content/uploads/Pulse-40_IMU-Leaflet.pdf": {
+    "edition": "Pulse-40 v1.0 Feb 2022",
+    "inspected_on": "2026-12-24",
+    "sha256": "6e35b307b944bfe1e3329589a1e902a726dc798e6b1e998f23fc2235a7f1fa38",
+    "warning": "Legacy V1. Live link redirects to V2. Use the V1 performance page."
+  },
+  "https://web.archive.org/web/20240409024922/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf": {
+    "edition": "ADIS16507 Rev A",
+    "inspected_on": "2026-12-24",
+    "sha256": "52500b70664ba64eba57783c3f3dc4c93d9506b94e1ae0238d8ad4c8c8be40fc",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20240416050624/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf": {
+    "edition": "ADIS16477 Rev E",
+    "inspected_on": "2026-12-24",
+    "sha256": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20240529213139/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf": {
+    "edition": "N61-1524-000-005 Oct 2019",
+    "inspected_on": "2026-12-24",
+    "sha256": "64cf6906255cc6d2d8f3aeae5f662b73a78c0c70080d8128884ce6ecf48ff012",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20240720122026/https://www.sitechnorcal.com/sites/default/files/2022-08/SpecSheet-GS520_Sensor.pdf": {
+    "edition": "GS520 2017",
+    "inspected_on": "2026-12-24",
+    "sha256": "b54c8887a4670bd919b414be4325c16376a85d48f4bbfd21426e91b9940ce14b",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20240911211342/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf": {
+    "edition": "ADIS16505 Rev C",
+    "inspected_on": "2026-12-24",
+    "sha256": "08ec4726d0b99939a168380d4c6e1387e66012908a3105665acd0fbd5a23c477",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20250316063854/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf": {
+    "edition": "MK012EN preliminary Feb 2022",
+    "inspected_on": "2026-12-24",
+    "sha256": "ef1a2d6f9cd2c900375becfb1d9216ec774bb97488fabe237b5119ce17bdfb5b",
+    "warning": "V1 hardware. The live URL now serves V2."
+  },
+  "https://web.archive.org/web/20250322004700/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf": {
+    "edition": "ADIS16575/76/77 Rev 0",
+    "inspected_on": "2026-12-24",
+    "sha256": "c934ac2e06737a7a6537dcf85338e0460a0fc87c08b3878b32ec4c0fd3a8e5cc",
+    "warning": "Earlier than Rev A."
+  },
+  "https://web.archive.org/web/20250425082837/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf": {
+    "edition": "MK062EN preliminary v1.2 Mar 2025",
+    "inspected_on": "2026-12-24",
+    "sha256": "c3516f048a042c42f914769eed77d632601e81f52396bd489a1c026a728875b2",
+    "warning": "Earlier than v2.1 Oct 2026."
+  },
+  "https://web.archive.org/web/20250809230818/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16501.pdf": {
+    "edition": "ADIS16501 Rev B",
+    "inspected_on": "2026-12-24",
+    "sha256": "ca279538663f8d237cea64467465f7e6b40f9ee53e972d028b0a03fe661e9fee",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20250819035030/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16500.pdf": {
+    "edition": "ADIS16500 Rev A",
+    "inspected_on": "2026-12-24",
+    "sha256": "e928fd4d3cb466daeca98e675b670ae8b124ffc10f3fd57b143c3c42128c6a2d",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20250909134043/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf": {
+    "edition": "N61-1637-001-002 Dec 2018",
+    "inspected_on": "2026-12-24",
+    "sha256": "418085cdabc6701f9b7595a32a6a19399fba43f4e369387aa0ebfac0b2a834e8",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20250917104040/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf": {
+    "edition": "ADIS16470 Rev C",
+    "inspected_on": "2026-12-24",
+    "sha256": "9dfd66104949ab8a8ec69612d2adde25ee9a8d1293e3331db0bffafa22d93523",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20251007122640/https://www.sitech-japan.com/stj/file/solutions/Spec_Sheet-EC520.pdf": {
+    "edition": "EC520 2017",
+    "inspected_on": "2026-12-24",
+    "sha256": "c1bb71db09b4f940291e30996501e574316489d6d74ed1e0b3605a3c55b75458",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260123092034/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit/documents/hon-aero-n61-1638-000-000-hg9900-inertial-measurement-unit-brochure-en.pdf?download=false": {
+    "edition": "N61-1638-001-002 Dec 2018",
+    "inspected_on": "2026-12-24",
+    "sha256": "e8e9522904f3c23efd44efbbbb9c337e33ee76b40afbb65e238d3b7b5fabf925",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260310055546/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false": {
+    "edition": "N61-2067-000-012 Oct 2019",
+    "inspected_on": "2026-12-24",
+    "sha256": "8d796404f40ef3b0aa8bda6b8988d51f5c24f595aac17c49e3fd0ab077664bb3",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260310204958/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false": {
+    "edition": "N61-2474-000-001 Jun 2021",
+    "inspected_on": "2026-12-24",
+    "sha256": "a3b0ca56b2d7ddef148dcb793a933f8f6609b9ea1e12b42e01425b663b0fcf84",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260312111232/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false": {
+    "edition": "N61-2427-000-001 Mar 2021",
+    "inspected_on": "2026-12-24",
+    "sha256": "e3ad31c49e071415ae1f1da67bf426995d7c31d7706ebbfc5b11df3475e466a4",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260313193946/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf?download=false": {
+    "edition": "N61-1619-000-002 Feb 2022",
+    "inspected_on": "2026-12-24",
+    "sha256": "47a2bad4ca08d86788fa3aa9afcd1f85def8397f74a10162e1a8b5f7ee2120e9",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260318060517/https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf": {
+    "edition": "DS-000347 Rev 1.8",
+    "inspected_on": "2026-12-24",
+    "sha256": "7f904aec7d6b0b4a68b5038da1c29ee2919d895c07a1fd2c697346159e5d3fc9",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20260626201500/https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1700-SPAN58/HG1700-SPAN58.pdf": {
+    "edition": "NovAtel UIMU-HG1700-AG58 D10152 v15 May 2023",
+    "inspected_on": "2026-12-25",
+    "sha256": "b2385b85abb616021ed51e7aed43b1e241b39590a86d58858849ca86555a526e",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261005040859/https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf": {
+    "edition": "N61-3380-000-000 Dec 2025",
+    "inspected_on": "2026-12-24",
+    "sha256": "dd24621f24f22b3c3bdc1d8d551e30f8400c907595ad15618d64f80135400298",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261027101820/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf": {
+    "edition": "ADIS16475 Rev D",
+    "inspected_on": "2026-12-24",
+    "sha256": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20250906034929id_/https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf": {
+    "edition": "iam20680ht · DS-000481 Rev 1.0, 2021-10-21",
+    "inspected_on": "2026-12-25",
+    "sha256": "99cc7a4856091326ad2f39d0db87a1bf4f95f98d71cea335f2edda64563712a5",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261225211329id_/https://www.sachtleben-technology.com/assets/downloads/livox-avia-user-manual.pdf": {
+    "edition": "avia · v1.0, 2020-10",
+    "inspected_on": "2026-12-25",
+    "sha256": "dde03f541c815d8afc1d159073422cf31b66b84080770642d5df27c8912f9100",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261225211425id_/https://www.livoxtech.com/3296f540ecf5458a8829e01cf429798e/assets/horizon/Livox%20Horizon%20user%20manual%20v1.0.pdf": {
+    "edition": "horizon · v1.0, 2019-10",
+    "inspected_on": "2026-12-25",
+    "sha256": "3e7594bd4531c44f2a8f2f3b5e5d1077c8378dfa48a08582765be3b295f08680",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261225211318id_/https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/02/Livox_Mid-360_User_Manual_EN.pdf": {
+    "edition": "mid360 · v1.2, 2024-04",
+    "inspected_on": "2026-12-25",
+    "sha256": "3f202c845330023d50eee086cc522918ec8b1279446c4286ea3d38722400cab2",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261225213829id_/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-20-MK072EN.pdf": {
+    "edition": "Pulse-20 MK072EN v1.1 Feb 2026",
+    "inspected_on": "2026-12-25",
+    "sha256": "5dfa460e19842a92cdad090242719bb81b519844c30f082fde468f365ffd61ab",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261225211403id_/https://www.xsens.com/hubfs/MTi%20product%20leaflet_07022025_MTi-630.pdf": {
+    "edition": "xsens630 · February 2025",
+    "inspected_on": "2026-12-25",
+    "sha256": "fb4643a6304241da887b6d27118c1532dc38c8a0eeff20d8649a42f36a4ad29c",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20251114020845id_/https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf": {
+    "edition": "ICM-40609-D · DS-000330 Rev 1.2, 2022-06-07",
+    "inspected_on": "2026-12-25",
+    "sha256": "5e6eaca4dcd0443b40eb681dfa16345ce3d81134d7a8fe7030a9a0ea214dacb2",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261225214107id_/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf": {
+    "edition": "Pulse-80 MK062EN v2.1 Oct 2026",
+    "inspected_on": "2026-12-25",
+    "sha256": "6d817e9a1827b20a04a5708259f569caff6ec7aa07a3270c57a5726b72a7498a",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20240217054943id_/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf": {
+    "edition": "HG1120 N61-1524-000-004 Mar 2018",
+    "inspected_on": "2026-12-25",
+    "sha256": "73ae50906fdb825e6db5b5dab23ac49fb070191fff194e399d031bd836a00786",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20211127090557id_/https://parts.cat.com/es/catcorp/333-8538": {
+    "edition": "333-8538: Conjunto de sensor | Cat® Parts Store",
+    "inspected_on": "2026-12-25",
+    "sha256": "bbd15199ccfa7d6e16ed6df4357808f3fd9c46835a6f8061e5bb09cf49050a25",
+    "warning": "Historical CAT listing for the same part. Spanish language.",
+    "format": "html"
+  },
+  "https://web.archive.org/web/20220525131702id_/https://parts.cat.com/en/catcorp/433-6936": {
+    "edition": "433-6936: Sensor | Cat® Parts Store",
+    "inspected_on": "2026-12-25",
+    "sha256": "7880e67af325e3496b19681d88381f0f55301a186720c3aa7fc72fecda48f7d7",
+    "warning": "Historical CAT listing for the same part.",
+    "format": "html"
+  },
+  "https://web.archive.org/web/20261225215848id_/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/GCS%20Parts%204-12-25.pdf#page=4": {
+    "edition": "GCS Part Numbers",
+    "inspected_on": "2026-12-25",
+    "sha256": "08cd3d6e73222dd75e4a6d4368fafa7c3d4cfa368e3b6f2fd3975e66d5939ca8",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20220527190223id_/https://parts.cat.com/en/catcorp/563-0598": {
+    "edition": "563-0598: SENSOR AS-IM | Cat® Parts Store",
+    "inspected_on": "2026-12-25",
+    "sha256": "664aab76e26ff41f0971e766073f472d2fec63ed229a7b73d0d7df28e8844d55",
+    "warning": "Historical CAT listing for the same part.",
+    "format": "html"
+  },
+  "https://web.archive.org/web/20261225215851id_/https://www.industry.gov.au/sites/default/files/nmi/certificates-approval/2026-01/6-20a-15_r1.pdf": {
+    "edition": "NMI 6/20A/15 Rev 1, 23 Dec 2025",
+    "inspected_on": "2026-12-25",
+    "sha256": "c2144d00aaf74a503b7064704cbac949530e29d9ce9be4d107fe29ddf7062770",
+    "warning": "Page 3 identifies IMU options. Only the archived PDF was hashed."
+  },
+  "https://web.archive.org/web/20261225215935id_/https://s7d2.scene7.com/is/content/Caterpillar/CM20210611-94f33-bd548": {
+    "edition": "Cat 554-8938 declaration May 2021",
+    "inspected_on": "2026-12-25",
+    "sha256": "5288f18a6514f1694cc9de268f88debf3838c66721b1af10425f255606e83d9b",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20220702091053id_/https://parts.cat.com/en/catcorp/552-6116": {
+    "edition": "552-6116: SENSOR AS | Cat® Parts Store",
+    "inspected_on": "2026-12-25",
+    "sha256": "6ad6d421a82d1e49f3479c8d031939df78c57af5029fcbbdff3beea7d2878a2c",
+    "warning": "Historical CAT listing for the same part.",
+    "format": "html"
+  },
+  "https://web.archive.org/web/20261225215917id_/https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20+.pdf#page=14": {
+    "edition": "Trimble Part Numbers +",
+    "inspected_on": "2026-12-25",
+    "sha256": "f6e1090f87bed24f8f5b65c4f7d51045c849c70b11ee9ec2c7b04ad7adf15cfc",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20220517180307id_/https://parts.cat.com/en/catcorp/470-4959": {
+    "edition": "470-4959: Sensor Assembly-IMU | Cat® Parts Store",
+    "inspected_on": "2026-12-25",
+    "sha256": "abd2854d0bc1ff616e460504b548d3c29ecac6de2a94022a5f1a34baa79a7adc",
+    "warning": "Historical CAT listing for the same part.",
+    "format": "html"
+  },
+  "https://web.archive.org/web/20261225215938id_/https://shop.sitech.de/products/gyro-sensor-gs520": {
+    "edition": "Gyro-Sensor GS520 für Trimble Earthworks – SITECH Deutschland GmbH",
+    "inspected_on": "2026-12-25",
+    "sha256": "9d84fbfd8c7420b303d9444881cae00b5c1a542cca97661d0f0259969c016378",
+    "warning": "Vendor listing for 95520-10. The reported 100 Hz is the output rate.",
+    "format": "html"
+  },
+  "https://web.archive.org/web/20261225215908id_/https://raw.githubusercontent.com/sjtuyinjie/M3DGR/5fc892c84defef42feb2418f7d38897bef40f490/calibration.md": {
+    "edition": "M3DGR calibration · commit 5fc892c84def",
+    "inspected_on": "2026-12-25",
+    "sha256": "39720b5c71a65b4c879769bd793d9c2f299deb61dbe4c0d182807773d601c7a0",
+    "warning": "",
+    "format": "markdown"
+  },
+  "https://web.archive.org/web/20211019192538id_/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf": {
+    "edition": "HG1700 N61-1619-000-001 Jun 2018",
+    "sha256": "6fa08ef29ecabc5ee5641866a508b90752a2acfc2faa3bd075ad00b173db321e",
+    "inspected_on": "2026-12-25",
+    "warning": "Same text and rendered pages at 144 dpi as the 2026 capture. PDF bytes differ."
+  },
+  "https://web.archive.org/web/20261225221153id_/https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf": {
+    "edition": "HG1700 N61-1619-000-001 Jun 2018",
+    "sha256": "2c9dc7f5b6575e8a30626d6b566eb84fa02e193b0b6655a08403e81d0ca9d104",
+    "inspected_on": "2026-12-25",
+    "warning": ""
+  },
+  "https://web.archive.org/web/20261225214045id_/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf": {
+    "edition": "Pulse-40 V2 MK012EN v2.1 Aug 2026",
+    "inspected_on": "2026-12-26",
+    "sha256": "08dbf85b693e8c7e995dd87b61c59f8c6bbdeef5424e9a3c8e4adf7b4bc1f7d4",
+    "warning": ""
+  }
+}

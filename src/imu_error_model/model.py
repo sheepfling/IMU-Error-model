@@ -11,7 +11,7 @@ from numpy.linalg import norm
 
 from .checkpoint import ImuModelCheckpoint, JsonValue, Matrix3, RngBitGeneratorName, Vector3
 from .checkpoint_codecs import CheckpointCodecProtocol, PydanticJsonCheckpointCodec
-from .config import ImuConfig
+from .config import AxisConfig, ImuConfig
 from .distortions import apply_distortions, clip, quantize
 from .kinematics import rotation_vector_from_matrix, validate_orientation
 from .processes import FlickerBiasProcess, gauss_markov, white_noise
@@ -203,6 +203,21 @@ class ImuModel:
         self.reset()
     ####
 
+    def _gain_draw(self, axis: AxisConfig) -> Vector3 | None:
+        cal = axis.calibration
+        if cal is None or not cal.draws_gain:
+            return None
+        ####
+        return _vector3_tuple(self.rng.normal(0., cal.scale_factor_std, 3))
+    ####
+
+    def _set_gains(self, accel: Vector3 | None, gyro: Vector3 | None) -> None:
+        self._accel_gain_draw, self._gyro_gain_draw = accel, gyro
+        a, g = self._accel_runtime.scale_factor, self._gyro_runtime.scale_factor
+        self._accel_gain = a if accel is None else a + asarray(accel)
+        self._gyro_gain = g if gyro is None else g + asarray(gyro)
+    ####
+
     def reset(self) -> None:
         """Reset run-level errors, stochastic states, and the truth baseline."""
         # A turn-on bias is fixed for one run. The separate bias states below
@@ -219,6 +234,8 @@ class ImuModel:
             if self.config.gyroscope.bias_correlation_time is not None
             else zeros(3)
         )
+        self._accel_walk = zeros(3)
+        self._gyro_walk = zeros(3)
         self._accel_flicker.reset(self.rng)
         self._gyro_flicker.reset(self.rng)
         self._accel_misalignment = self._sample_misalignment(
@@ -231,6 +248,7 @@ class ImuModel:
             covariance=self._gyro_runtime.misalignment_covariance,
             rng=self.rng,
         )
+        self._set_gains(self._gain_draw(self.config.accelerometer), self._gain_draw(self.config.gyroscope))
         self._previous_timestamp = None
         self._previous_velocity = None
         self._previous_orientation = None
@@ -268,10 +286,14 @@ class ImuModel:
             rng_state=deepcopy(rng_state),
             accelerometer_turn_on_bias=_vector3_tuple(self._accel_turn_on_bias),
             gyroscope_turn_on_bias=_vector3_tuple(self._gyro_turn_on_bias),
+            accelerometer_walk=_vector3_tuple(self._accel_walk) if self._accel_runtime.walk is not None else None,
+            gyroscope_walk=_vector3_tuple(self._gyro_walk) if self._gyro_runtime.walk is not None else None,
             accelerometer_bias=_vector3_tuple(self._accel_bias),
             gyroscope_bias=_vector3_tuple(self._gyro_bias),
             accelerometer_flicker_states=_flicker_state_tuple(self._accel_flicker.snapshot()),
             gyroscope_flicker_states=_flicker_state_tuple(self._gyro_flicker.snapshot()),
+            accelerometer_gain_draw=self._accel_gain_draw,
+            gyroscope_gain_draw=self._gyro_gain_draw,
             accelerometer_misalignment=_matrix3_tuple(self._accel_misalignment),
             gyroscope_misalignment=_matrix3_tuple(self._gyro_misalignment),
             previous_timestamp=self._previous_timestamp,
@@ -303,6 +325,10 @@ class ImuModel:
         ):
             raise TypeError("checkpointing requires the built-in LinearThermalModel")
         ####
+        checkpoint.check_walks()
+        checkpoint.check_gain_draws()
+        accel_walk = _array_vector3(checkpoint.accelerometer_walk) if checkpoint.accelerometer_walk else zeros(3)
+        gyro_walk = _array_vector3(checkpoint.gyroscope_walk) if checkpoint.gyroscope_walk else zeros(3)
         restored_rng = _checkpoint_rng(checkpoint)
         accel_turn_on_bias = _array_vector3(checkpoint.accelerometer_turn_on_bias)
         gyro_turn_on_bias = _array_vector3(checkpoint.gyroscope_turn_on_bias)
@@ -324,9 +350,11 @@ class ImuModel:
         previous_orientation = (
             None if checkpoint.previous_orientation is None else _array_matrix3(checkpoint.previous_orientation)
         )
+        self._set_gains(checkpoint.accelerometer_gain_draw, checkpoint.gyroscope_gain_draw)
         self.rng = restored_rng
         self._accel_turn_on_bias = accel_turn_on_bias
         self._gyro_turn_on_bias = gyro_turn_on_bias
+        self._accel_walk, self._gyro_walk = accel_walk, gyro_walk
         self._accel_bias = accel_bias
         self._gyro_bias = gyro_bias
         self._accel_flicker.restore(accel_flicker_states)
@@ -409,14 +437,28 @@ class ImuModel:
             g_thermal = self._gyro_thermal_model.evaluate(temperature_celsius)
         ####
         accel = self._accel_misalignment @ apply_distortions(true_delta_v / dt, a_cfg, a_thermal,
-                                                             a_runtime.scale_factor)
+                                                             self._accel_gain)
         gyro = self._gyro_misalignment @ apply_distortions(true_delta_theta / dt, g_cfg, g_thermal,
-                                                           g_runtime.scale_factor)
+                                                           self._gyro_gain)
+        if a_runtime.projection is not None:
+            accel = a_runtime.projection @ accel
+        ####
+        if g_runtime.projection is not None:
+            gyro = g_runtime.projection @ gyro
+        ####
         accel_covariance = self._scale_covariance(a_runtime.noise_covariance, a_thermal.noise_multiplier)
         gyro_covariance = self._scale_covariance(g_runtime.noise_covariance, g_thermal.noise_multiplier)
         accel_noise = white_noise(a_cfg.white_noise_density * a_thermal.noise_multiplier, dt, self.rng,
                                   accel_covariance)
         gyro_noise = white_noise(g_cfg.white_noise_density * g_thermal.noise_multiplier, dt, self.rng, gyro_covariance)
+        if a_runtime.walk is not None:
+            self._accel_walk = gauss_markov(self._accel_walk, a_runtime.walk, None, dt, self.rng)
+            accel = accel + self._accel_walk
+        ####
+        if g_runtime.walk is not None:
+            self._gyro_walk = gauss_markov(self._gyro_walk, g_runtime.walk, None, dt, self.rng)
+            gyro = gyro + self._gyro_walk
+        ####
         accel = accel + self._accel_turn_on_bias + self._accel_bias + accel_flicker + accel_noise
         gyro = gyro + self._gyro_turn_on_bias + self._gyro_bias + gyro_flicker + gyro_noise
         accel = clip(accel, a_cfg.measurement_range) if a_cfg.apply_clipping else accel

@@ -63,16 +63,14 @@ def run_case(profile_path: Path | LoadedProfile, duration: float = 10.0, seed: i
 
     # Profiles may describe raw output counts. Decode those counts before
     # using the increments for physical-state reconstruction.
-    accel_scale = profile.config.accelerometer.output_scale
-    gyro_scale = profile.config.gyroscope.output_scale
     for time, velocity, orientation in zip(times, truth_velocity, truth_orientation):
-        output = model.measure(float(time), velocity, orientation)
+        output = model.measure(float(time), velocity, orientation).to_si(model.config)
         if output.dt == 0:
             continue
         ####
         step_dt = time - previous_time
-        delta_v_body = output.delta_v / accel_scale
-        delta_theta_body = output.delta_theta / gyro_scale
+        delta_v_body = output.delta_v
+        delta_theta_body = output.delta_theta
         estimated_position += (
                 0.5 * (estimated_velocity + estimated_velocity + estimated_orientation @ delta_v_body) * step_dt
         )

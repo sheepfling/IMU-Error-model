@@ -1,0 +1,428 @@
+"""Collect the offline scale review. No source binaries or unrelated prior runs are copied."""
+
+import csv
+from hashlib import sha256
+import json
+from pathlib import Path
+import posixpath
+import re
+from tempfile import TemporaryDirectory
+from urllib.parse import unquote, urlsplit
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+from examples.catalog_explorer import horizon_report
+from examples.horizon import TIMES
+from imu_error_model import catalog
+from imu_error_model.qualification import load_ledger
+from research.allan import bmi085_guides, ledger, paired
+from research.index import model_file
+from research.records import MANIFEST, manifest
+from research.tables import csv_export
+from research.allan.cells import FILE, checks, minimum_checks
+from research.allan.horizons import OUT, timing_rows, write
+from research.allan.related import archive_rows, calibration_readings, cell_rows, family_data, pulse_readings, related_coefficients, simulation_rows
+
+GUIDE = Path("examples/imu_profiles/scale-review.md")
+# Additional local references in the supplied reading guides, plus the
+# bibliography, TeX style and configuration files needed by those examples.
+# A new Markdown link must never silently pull an arbitrary file into a bundle.
+COMPANIONS = (
+    "docs/imu_error_model.tex",
+    "docs/imu_error_model_references.bib",
+    "docs/imu_style.tex",
+    "docs/measurement-v1.md",
+    "examples/catalog_explorer.py",
+    "examples/catalog_cases.py",
+    "examples/catalog_allan.py",
+    "examples/catalog_experiments.py",
+    "examples/catalog_plugin/pyproject.toml",
+    "examples/catalog_plugin/lab_imu/__init__.py",
+    "examples/catalog_plugin/lab_imu/noiseless.py",
+    "examples/catalog_plugin/lab_imu/catalog.yaml",
+    "examples/catalog_plugin/lab_imu/diffusion.yaml",
+    "examples/catalog_plugin/lab_imu/white.yaml",
+    "examples/imu_profiles/analog-devices.md",
+    "examples/imu_profiles/caterpillar.md",
+    "examples/imu_profiles/public_checks.json",
+    "examples/imu_profiles/pulse.md",
+    "examples/imu_profiles/research_links.json",
+    "examples/imu_profiles/trimble.md",
+    "examples/noiseless_model.py",
+    "examples/qualify_catalog.py",
+    "examples/calibration.py",
+    "examples/thermal_study.py",
+    "examples/bias_study.py",
+    "research/__init__.py",
+    "research/__main__.py",
+    "research/index.py",
+    "research/records.py",
+    "research/tables.py",
+    "research/allan/package_review.py",
+    "research/allan/paired.py",
+    "research/evidence/docs/bias.md",
+    "research/evidence/docs/thermal.md",
+    "src/imu_error_model/data/example_profiles/catalog.json",
+    "src/imu_error_model/data/example_profiles/presentation.json",
+    "src/imu_error_model/interfaces.py",
+    "src/imu_error_model/measurement_v1.json",
+    "tests/test_numerical_qualification.py",
+    "tests/test_time_support.py",
+)
+CSV_FILES = (
+    "quicklook",
+    "profiles",
+    "conditions",
+    "scales",
+    "agreement",
+    "readings",
+    "summary",
+    "independent_checks",
+    "independent_readings",
+    "source_checks",
+    "gyro_minima",
+    "family_readings",
+    "family_coefficients",
+    "printed_cells",
+    "thermal_markers",
+    "pulse_short",
+    "bias_timing",
+    "bmi085_intercepts",
+    "bmi085_replay",
+    "case_checks",
+    "case_traces",
+    "case_sources",
+    "simulation_inputs",
+    "forecast",
+    "forecast_both",
+    "forecast_shared",
+    "forecast_shared_both",
+    "sensitivity/simulation",
+    "sensitivity/window_and_band",
+    "transfer",
+    "transfer_summary",
+    "adis16470_published",
+    "adis16470_finite",
+)
+README = """# Catalog evidence and time scales
+
+Open [mechanism coverage](artifacts/catalog-scales/coverage.csv),
+[calibration](artifacts/catalog-scales/calibration.csv) or the
+[time register](artifacts/catalog-scales/profiles.csv) in a spreadsheet.
+The [research manifest](research/manifest.json) identifies the source files and readers.
+
+Start with [families](research/evidence/results/family_coverage.csv) to count hardware once.
+Use [profile coverage](research/evidence/results/scale_coverage.csv) to choose a short-term
+input and a separate long-run test. The [decision ledger](research/evidence/results/ledger.csv)
+and [review guide](research/README.md) explain what each choice can support.
+The [source links](research/evidence/results/sources.csv)
+distinguish pinned captures from unverified leads and archive calendars.
+The [machine-readable ledger](src/imu_error_model/qualification/ledger.json)
+records candidate changes alongside the original fit grids.
+
+1. Open [quicklook.csv](artifacts/catalog-scales/quicklook.csv) in a spreadsheet.
+   Each row describes one offering. Read the intended use and limitation before
+   comparing the time columns. [Input checks](artifacts/catalog-scales/source_checks.csv)
+   separate selected model inputs, donor values and reported stability.
+   The [gyro minimum check](artifacts/catalog-scales/gyro_minima.csv) applies
+   only to a source that explicitly defines the Allan statistic.
+2. See [the review](examples/imu_profiles/scale-review.md) for what the columns mean,
+   how the readings were screened, source links, family guidance and limitations.
+3. Inspect [the scale summary](artifacts/catalog-scales/summary.csv), then
+   [local comparisons](artifacts/catalog-scales/agreement.csv) and
+   [individual readings](artifacts/catalog-scales/readings.csv). The
+   [separate studies](artifacts/catalog-scales/independent_readings.csv) describe
+   repeated traces and different test configurations. Shared sources do not
+   establish an independent measurement per catalog suffix. Unassigned Honeywell
+   [readings](artifacts/catalog-scales/family_readings.csv) and
+   [coefficients](artifacts/catalog-scales/family_coefficients.csv) inform a
+   separate sensitivity test. The [printed tables](research/allan/data/coefficients.json)
+   preserve 146 numeric cells with units and coordinates. Both HG1700
+   studies leave the instrument grade unidentified. Use [printed cells](artifacts/catalog-scales/printed_cells.csv)
+   for quoted units and blank entries. The [thermal marker list](artifacts/catalog-scales/thermal_markers.csv)
+   separates HG5700AA01 from a different HG1700 grade and preserves excluded positions.
+   See [external models](artifacts/catalog-scales/simulation_inputs.csv) for the separate
+   assumptions used in two published simulations.
+   [Short-time comparisons](research/evidence/results/short_windows.csv) keep the observed
+   span and gaps of each trace. See [extra Pulse checks](artifacts/catalog-scales/pulse_short.csv)
+   for the individual coordinates. These points share the original figures.
+   The [Oxford BMI085 guide markers](artifacts/catalog-scales/bmi085_intercepts.csv)
+   give a separate [100 Hz response check](artifacts/catalog-scales/bmi085_replay.csv).
+   Use [the study notes](research/allan/docs/stress.md#reading-the-oxford-guides) for scope.
+4. The [short runs](artifacts/qualification/results.csv) and [time projections](artifacts/horizon/summary.csv)
+   test the configured model. The numerical records include the seeds, settings
+   and native checks. For SI data, rate is rad/s, acceleration is m/s², angle is
+   rad and velocity is m/s. Squared readings retain the printed units in the
+   original-value columns. Time is in seconds unless explicitly labeled.
+   The [correlation-time tests](artifacts/catalog-scales/bias_timing.csv)
+   hold stationary variance fixed. Each ratio compares a test to the same
+   model named in the basis column. The 1 h and 12 h assumptions are illustrative.
+   Compare the [same measurements](artifacts/catalog-scales/case_checks.csv) under each
+   option. [Trace details](artifacts/catalog-scales/case_traces.csv) retain observed
+   changes and both model directions. [Source reuse](artifacts/catalog-scales/case_sources.csv)
+   groups comparable cases by the two source files. Read [the limits](research/allan/docs/stress.md#checking-the-same-readings)
+   before interpreting a match. Check the forecasts that withheld both
+   neighbors with [shared](artifacts/catalog-scales/forecast_shared_both.csv) and
+   [axis-specific](artifacts/catalog-scales/forecast_both.csv) coefficients.
+   See [walk transitions](research/evidence/results/walk_times.csv) for the four phone and
+   LiDAR study profiles with no stationary process to retime.
+
+Averaging time is the width of one Allan window. An elapsed run has a separate
+error budget. None of the hardware entries has a verified elapsed run duration.
+A match at a pair of plotted times does not qualify a duration or a new profile.
+
+The [Analog Devices paths](research/allan/data/adis_paths.json) preserve curve coordinates.
+Run `python research/allan/figure_paths.py` with Python 3.11+, NumPy and Pydantic 2
+to verify the original and endpoint tables offline. The [window readings](research/allan/data/adis_window.csv)
+identify each fit and check point. Join document hashes to the [source links](research/evidence/results/sources.csv).
+
+This is an evidence snapshot. Rebuilding the catalog requires the IMU Error Model repository.
+Original publications remain external. To verify file integrity after extraction,
+run `shasum -a 256 -c SHA256SUMS` from this directory or use `sha256sum -c SHA256SUMS`.
+"""
+
+
+def read_csv(path):
+    with path.open(encoding="utf-8", newline="") as stream:
+        yield from csv.DictReader(stream)
+
+
+def check_rows(path, expected, *columns):
+    """Check identity and multiplicity, including replacement of one row by a duplicate."""
+    pending = set(expected)
+    for row in read_csv(path):
+        key = tuple(row[k] for k in columns)
+        if key not in pending:
+            raise ValueError(f"{path} has unexpected or repeated row {key}")
+        pending.remove(key)
+    if pending:
+        raise ValueError(f"{path} is missing {len(pending)} rows including {min(pending)}")
+
+
+def reviewed_models() -> set[Path]:
+    """Allow only the YAML inputs for actual reviewed offerings in the archive."""
+    return {model_file(r).relative_to(ledger.ROOT) for r in load_ledger().reviews}
+
+
+def files():
+    registry = manifest()
+    reviewed = ledger.check()
+    offerings = catalog.offerings()
+    pairs = [(r.device, r.profile) for r in offerings]
+    channels = [(*pair, c) for pair in pairs for c in ("gyro", "accel")]
+    check_rows(OUT / "quicklook.csv", pairs, "Device", "Profile")
+    check_rows(Path("artifacts/qualification/results.csv"), pairs, "Device", "Profile")
+    check_rows(OUT / "profiles.csv", channels, "device", "profile", "sensor")
+    with TemporaryDirectory() as work:
+        for name, rows in [
+            ("source_checks", checks(json.loads(FILE.read_bytes()))),
+            ("gyro_minima", minimum_checks()),
+            ("family_readings", archive_rows(family_data())),
+            ("family_coefficients", related_coefficients()),
+            ("printed_cells", cell_rows()),
+            ("thermal_markers", calibration_readings()),
+            ("simulation_inputs", simulation_rows()),
+            ("pulse_short", pulse_readings()),
+            ("bias_timing", timing_rows()),
+            ("bmi085_intercepts", bmi085_guides.coefficients()),
+            ("bmi085_replay", bmi085_guides.comparison()),
+            *paired.tables().items(),
+        ]:
+            path = Path(work) / (name + ".csv")
+            write(list(rows), path)
+            if path.read_bytes() != (OUT / path.name).read_bytes():
+                raise ValueError(f"Regenerate the source review for {name}")
+    check_rows(OUT / "summary.csv", [(str(t),) for t in TIMES], "averaging_s")
+    check_rows(OUT / "agreement.csv", ((*k, str(t)) for k in pairs for t in TIMES), "device", "profile", "averaging_s")
+    check_rows(
+        OUT / "scales.csv",
+        ((*k, axis, str(t)) for k in channels for axis in "XYZ" for t in TIMES),
+        "device",
+        "profile",
+        "sensor",
+        "axis",
+        "requested_s",
+    )
+    if (OUT / "profiles.csv").read_bytes() != csv_export("horizons"):
+        raise ValueError("Regenerate the per-profile register")
+
+    for r in offerings:
+        p = catalog[r.device].resolve(r.profile, seed=117 if r.requires_seed else None)
+        file = f"{r.device}-{r.profile}.json"
+        short = Path("artifacts/qualification") / file
+        run = json.loads(short.read_bytes())
+        if (
+            (run["device"], run["profile"]) != (r.device, r.profile)
+            or run["config"] != p.config.model_dump(mode="json")
+            or run["period_s"] != p.sample_period_s
+        ):
+            raise ValueError(f"Stale numerical qualification for {file}")
+        report = horizon_report(r, p)
+        if not report:
+            raise ValueError(f"Stale horizon simulation for {file}")
+        # The figure model is continuous. Native block statistics have a separate field.
+        row = reviewed.review(r.device, r.profile)
+        if row.decision == "experimental" and not report.get("long_fit"):
+            raise ValueError(f"Rebuild research.allan.long_profiles before packaging {file}")
+        for sensor in ("gyro", "accel"):
+            curve = getattr(row, sensor).projection
+            windows = report["windows"][sensor]
+            ledger.compare(list(curve.tau_s), [w["tau_s"] for w in windows], file)
+            for j, axis in enumerate("XYZ"):
+                ledger.compare(list(curve.deviation(axis)), [w["continuous_deviation"][j] for w in windows], file)
+        yield short
+        yield Path("artifacts/horizon") / file
+
+    for name in CSV_FILES:
+        yield OUT / f"{name}.csv"
+    forecast_key = ("device", "profile", "averaging_s", "model")
+    forecast_pairs = list(read_csv(OUT / "forecast_both.csv"))
+    check_rows(OUT / "forecast_shared_both.csv", [
+        tuple(r[k] for k in forecast_key) for r in forecast_pairs if float(r["averaging_s"]) >= 7200
+    ], *forecast_key)
+    for row in forecast_pairs:
+        if row["model"] == "FR" and row["central_close"] == "True" and row["averaging_s"] in ("7200", "14400"):
+            yield OUT / "sensitivity" / "{device}-{profile}-{averaging_s}.native.json".format(**row)
+    yield Path("artifacts/qualification/results.csv")
+    yield Path("artifacts/horizon/summary.csv")
+    yield GUIDE
+    yield from map(Path, COMPANIONS)
+    yield from sorted(reviewed_models())
+    yield Path("examples/imu_profiles/honeywell.md")
+    yield Path("examples/imu_profiles/qualification.md")
+    yield Path("examples/catalog_family_studies.py")
+    yield Path("examples/horizon.py")
+    yield Path("examples/horizon_native.py")
+    yield ledger.LEDGER.relative_to(ledger.ROOT)
+    yield MANIFEST.relative_to(ledger.ROOT)
+    for dataset in registry.datasets.values():
+        yield dataset.file.relative_to(ledger.ROOT)
+    for name in reviewed.inputs:
+        if not name.startswith("research/"):
+            yield Path(name) if "/" in name else Path("src/imu_error_model/qualification") / name
+    yield Path("src/imu_error_model/qualification/ledger.py")
+    yield Path("src/imu_error_model/qualification/scenarios.py")
+    yield Path("src/imu_error_model/qualification/coverage.py")
+    yield Path("research/allan/run_scenarios.py")
+    yield Path("research/README.md")
+    yield Path("research/evidence/README.md")
+    yield Path("src/imu_error_model/qualification/usage.py")
+    yield Path("research/evidence/ipnt.py")
+    yield Path("research/evidence/trace.py")
+    yield Path("research/evidence/bias_trace.py")
+    yield Path("research/evidence/ingest.py")
+    yield Path("research/evidence/source_coverage.py")
+    yield Path("research/lidar/verify.py")
+    yield Path("research/lidar/xsens.py")
+    yield Path("research/lidar/xsens_curves.py")
+    yield Path("docs/catalog.md")
+    yield Path("research/lidar/README.md")
+    yield Path("LICENSE")
+    for name in (
+        "docs/horizon.md",
+        "docs/stress.md",
+        "README.md",
+        "audit.py",
+        "axis_sensitivity.py",
+        "review.py",
+        "ledger.py",
+        "fit.py",
+        "long_profiles.py",
+        "growth.py",
+        "clip.py",
+        "digitize.py",
+        "figure_paths.py",
+        "window_fit.py",
+        "pulse.py",
+        "pulse_records.py",
+        "pulse_visibility.py",
+        "endpoint.py",
+        "tabulated.py",
+        "hg1700.py",
+        "simulation_sources.py",
+        "docs/review.md",
+        "related.py",
+        "cells.py",
+        "inputs.py",
+        "qualification.py",
+        "component_studies.py",
+        "additional_figures.py",
+        "bmi085.py",
+        "bmi085_guides.py",
+        "component_transfer.py",
+        "stress_cases.py",
+        "trend_stress.py",
+        "closeout.py",
+        "replay.py",
+        "axis_transfer.py",
+        "export_scenarios.py",
+        "supplement.py",
+        "replication.py",
+        "check_conditions.py",
+        "horizons.py",
+        "forecast.py",
+        "forecast_checks.py",
+        "transfer.py",
+        "adis16470_transfer.py",
+    ):
+        yield Path("research/allan") / name
+
+
+def check_references(z: ZipFile) -> None:
+    """Check local Markdown file links against the snapshot itself, never the checkout."""
+    names = set(z.namelist())
+    for name in sorted(names):
+        if not name.endswith(".md"):
+            continue
+        for raw in re.findall(r"\[[^]]*]\(([^)]+)\)", z.read(name).decode()):
+            url = urlsplit(raw.strip().strip("<>").split(" ", 1)[0])
+            if url.scheme or url.netloc or not url.path:
+                continue
+            target = posixpath.normpath(posixpath.join(posixpath.dirname(name), unquote(url.path)))
+            if target not in names:
+                raise ValueError(f"Missing review link from {name} to {target}")
+
+
+def archive(path, paths, *, readme=README):
+    """Stable ordering, timestamps and content hashes. Never emit partial output."""
+
+    models = reviewed_models() if readme == README else set()
+
+    def store(name, data):
+        if name in stored:
+            raise ValueError(f"Repeated review file {name}")
+        stored.add(name)
+        z.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+        checks.append(f"{sha256(data).hexdigest()}  {name}\n")
+
+    checks = []
+    stored = set()
+    tmp = path.with_suffix(".tmp")
+    try:
+        with ZipFile(tmp, "w") as z:
+            store("README.md", readme.encode())
+            if readme == README:
+                for name in ("coverage", "calibration"):
+                    store(f"artifacts/catalog-scales/{name}.csv", csv_export(name))
+            for item in sorted(paths):
+                if (
+                    item.is_absolute()
+                    or ".." in item.parts
+                    or item.is_symlink()
+                    or not item.resolve().is_relative_to(Path.cwd().resolve())
+                    or (item.suffix not in (".json", ".jsonl", ".md", ".csv", ".py")
+                        and item.as_posix() not in COMPANIONS and item not in models and item.name != "LICENSE")
+                ):
+                    raise ValueError(f"Unexpected report input {item}")
+                store(item.as_posix(), item.read_bytes())
+            store("SHA256SUMS", "".join(checks).encode())
+        with ZipFile(tmp) as snapshot:
+            check_references(snapshot)
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    target = OUT / "review.zip"
+    archive(target, files())
+    print(target, target.stat().st_size, "bytes")

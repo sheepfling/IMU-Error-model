@@ -1,6 +1,8 @@
+import pytest
 from numpy import eye, ndarray, ones, testing, zeros
 
 from imu_error_model import ImuModelProtocol, ImuOutput
+from imu_error_model.testing import verify_imu_model
 
 
 class CustomModel:
@@ -25,4 +27,11 @@ def test_custom_model_can_implement_public_contract() -> None:
     typed_model: ImuModelProtocol = model
     output = typed_model.measure(.01, ones(3), eye(3))
     testing.assert_array_equal(output.delta_v, zeros(3))
+####
+
+
+def test_structural_match_can_fail_behavioral_checks() -> None:
+    with pytest.raises(AssertionError, match="start_time"):
+        verify_imu_model(CustomModel)
+    ####
 ####

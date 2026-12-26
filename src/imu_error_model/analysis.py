@@ -1,0 +1,148 @@
+"""Offline analysis of uniformly sampled rate records. No plotting dependencies."""
+
+from dataclasses import dataclass
+from numbers import Integral
+
+import numpy as np
+from numpy.typing import ArrayLike
+
+__all__ = ["RateAnalysis", "allan_variance", "allan_deviation", "analyze_rates"]
+
+
+@dataclass(frozen=True, slots=True)
+class RateAnalysis:
+    """Per-channel statistics. Curves have time or frequency along axis zero."""
+
+    sample_period: float
+    sample_count: int
+    mean: np.ndarray
+    std: np.ndarray
+    rms: np.ndarray
+    tau_s: np.ndarray
+    allan_variance: np.ndarray
+    pair_count: np.ndarray
+    overlapping: bool
+    frequency_hz: np.ndarray
+    psd: np.ndarray
+
+    @property
+    def allan_deviation(self) -> np.ndarray:
+        return np.sqrt(self.allan_variance)
+    ####
+
+    @property
+    def amplitude_spectral_density(self) -> np.ndarray:
+        """One-sided Welch ASD in input units per square root Hz."""
+        return np.sqrt(self.psd)
+    ####
+
+    @property
+    def white_noise_density(self) -> np.ndarray:
+        """Equivalent density at each tau assuming white noise, in rate units times sqrt(s)."""
+        tau = self.tau_s[:, None] if self.allan_variance.ndim == 2 else self.tau_s
+        return self.allan_deviation * np.sqrt(tau)
+    ####
+
+    @property
+    def random_walk_per_sqrt_hour(self) -> np.ndarray:
+        """White-noise equivalent ARW or VRW by tau. Input rad/s gives rad/√h, m/s² gives (m/s)/√h."""
+        return 60 * self.white_noise_density
+    ####
+####
+
+
+def _rates(samples: ArrayLike, sample_period: float) -> np.ndarray:
+    values = np.asarray(samples)
+    if values.ndim not in (1, 2) or len(values) < 4 or not values.size or values.dtype.kind not in "iuf":
+        raise ValueError("expected at least four real samples shaped (N,) or (N, channels)")
+    ####
+    if not np.isfinite(sample_period) or sample_period <= 0:
+        raise ValueError("sample_period must be finite and positive")
+    ####
+    if not np.isfinite(values).all():
+        raise ValueError("samples must be finite")
+    ####
+    return values.astype(float, copy=False)
+####
+
+
+def _allan(values: np.ndarray, dt: float, clusters: ArrayLike | None, overlapping: bool
+           ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    n = len(values)
+    sizes = np.unique(np.geomspace(1, n // 4, 24).astype(int)) if clusters is None else np.asarray(clusters)
+    if (sizes.ndim != 1 or not sizes.size or sizes.dtype.kind not in "iu"
+            or np.any(sizes < 1) or np.any(sizes > n // 2)):
+        raise ValueError("cluster_sizes must contain integers from 1 through sample_count // 2")
+    ####
+    # Center first so a large constant offset does not accumulate in the running sum.
+    prefix = np.zeros((n + 1, *values.shape[1:]))
+    np.cumsum(values - values.mean(axis=0), axis=0, out=prefix[1:])
+    variances = []
+    pairs = []
+    for size in sizes.tolist():
+        stride = 1 if overlapping else size
+        delta = (prefix[2 * size::stride] - 2 * prefix[size:-size:stride] + prefix[:-2 * size:stride]) / size
+        pairs.append(len(delta))
+        variances.append(0.5 * np.mean(delta ** 2, axis=0))
+    ####
+    return sizes * dt, np.asarray(variances), np.asarray(pairs)
+####
+
+
+def allan_variance(samples: ArrayLike, sample_period: float, cluster_sizes: ArrayLike | None = None,
+                   *, overlapping: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    """Return (tau in seconds, variance) for rates, with cluster sizes in samples.
+
+    Adjacent averages are separated by one cluster. Overlapping mode advances the
+    pair by one sample. The default advances by one cluster and drops a partial tail.
+    """
+    tau, variance, _ = _allan(_rates(samples, sample_period), sample_period, cluster_sizes, overlapping)
+    return tau, variance
+####
+
+
+def allan_deviation(samples: ArrayLike, sample_period: float, cluster_sizes: ArrayLike | None = None,
+                    *, overlapping: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    """Return (tau in seconds, square root of Allan variance) in the input rate units."""
+    tau, variance = allan_variance(samples, sample_period, cluster_sizes, overlapping=overlapping)
+    return tau, np.sqrt(variance)
+####
+
+
+def _welch(values: np.ndarray, dt: float, length: int) -> tuple[np.ndarray, np.ndarray]:
+    """Mean of one-sided, mean-removed periodograms with a periodic Hann window."""
+    window = np.hanning(length + 1)[:-1]
+    scale = dt / np.dot(window, window)
+    if values.ndim == 2:
+        window = window[:, None]
+    ####
+    power = np.zeros((length // 2 + 1, *values.shape[1:]))
+    starts = range(0, len(values) - length + 1, length - length // 2)
+    for start in starts:
+        segment = values[start:start + length]
+        spectrum = np.fft.rfft((segment - segment.mean(axis=0)) * window, axis=0)
+        power += np.abs(spectrum) ** 2
+    ####
+    power[1:(length + 1) // 2] *= 2
+    return np.fft.rfftfreq(length, dt), power * (scale / len(starts))
+####
+
+
+def analyze_rates(samples: ArrayLike, sample_period: float, cluster_sizes: ArrayLike | None = None,
+                  *, overlapping: bool = False, segment_length: int | None = None) -> RateAnalysis:
+    """Summarize an (N,) or (N, channels) stationary record at a fixed period in seconds.
+
+    Reports population standard deviation, uncentered RMS, Allan statistics and
+    one-sided Welch PSD in squared input units per Hz. Segment overlap is floor(L/2).
+    """
+    values = _rates(samples, sample_period)
+    length = min(len(values), 1024) if segment_length is None else segment_length
+    if not isinstance(length, Integral) or not 4 <= length <= len(values):
+        raise ValueError("segment_length must be an integer from 4 through sample_count")
+    ####
+    tau, variance, pairs = _allan(values, sample_period, cluster_sizes, overlapping)
+    frequency, psd = _welch(values, sample_period, int(length))
+    return RateAnalysis(sample_period, len(values), np.asarray(values.mean(axis=0)), np.asarray(values.std(axis=0)),
+                        np.asarray(np.sqrt(np.mean(values ** 2, axis=0))), tau, variance, pairs, overlapping,
+                        frequency, psd)
+####

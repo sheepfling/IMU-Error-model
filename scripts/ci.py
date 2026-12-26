@@ -15,6 +15,18 @@ from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+RESEARCH_CHECKS = (
+    "research/__main__.py",
+    "research/index.py",
+    "research/records.py",
+    "research/tables.py",
+    "research/allan/audit.py",
+    "research/allan/figure_paths.py",
+    "research/allan/fit.py",
+    "research/allan/pulse.py",
+    "research/allan/pulse_records.py",
+    "research/allan/pulse_visibility.py",
+)
 
 def run(*args: str) -> None:
     command = [sys.executable, *args]
@@ -100,8 +112,8 @@ def coverage() -> None:
 ####
 
 def lint() -> None:
-    run("-m", "ruff", "check", "src", "tests", "scripts", "examples")
-    run("scripts/check_scope_markers.py", "src", "scripts", "tests", "examples")
+    run("-m", "ruff", "check", "src", "tests", "scripts", "examples", *RESEARCH_CHECKS)
+    run("scripts/check_scope_markers.py", "src", "scripts", "tests", "examples", *RESEARCH_CHECKS)
 ####
 
 def format_sources() -> None:
@@ -113,7 +125,7 @@ def markdown() -> None:
 ####
 
 def typecheck() -> None:
-    run("-m", "pyright", "src", "examples")
+    run("-m", "pyright", "src", "examples", *RESEARCH_CHECKS)
     run("-m", "pyright", "-p", "pyright-testsconfig.json")
 ####
 
@@ -181,6 +193,11 @@ def package_smoke() -> None:
 ####
 
 
+def catalog(mode: str = "--plots", *options: str) -> None:
+    run("examples/catalog_explorer.py", mode, *options)
+####
+
+
 def docs(build_pdf: bool) -> None:
     sources = [
         ROOT / "docs" / "imu_error_model.tex",
@@ -225,8 +242,20 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="task", required=True)
     for name in ("test", "verify", "coverage", "lint", "format", "markdown", "typecheck", "build", "package", "allan", "showcase",
-                 "analysis", "all"):
+                 "analysis", "catalog", "all"):
         subparsers.add_parser(name)
+    ####
+    builder = subparsers.choices["catalog"]
+    builder.add_argument("--include", action="append", default=[], type=Path, help="Add a data package or manifest")
+    builder.add_argument("--plugin", action="append", default=[], help="Load a trusted installed provider by name")
+    builder.add_argument("--validate", action="store_true", help="Validate without writing the website")
+    modes = builder.add_mutually_exclusive_group()
+    for mode, help_text in (
+        ("--light", "analytical plots only"),
+        ("--plots", "include 2,048 simulated samples per profile (default)"),
+        ("--full", "include 16,384 simulated samples per profile"),
+    ):
+        modes.add_argument(mode, dest="mode", action="store_const", const=mode, help=help_text)
     ####
     allan_parser = subparsers.choices["allan"]
     allan_parser.add_argument("--duration", type=float, default=120.0, help="all-profile record duration in seconds")
@@ -289,6 +318,15 @@ def main() -> int:
         build()
     elif args.task == "package":
         package_smoke()
+    elif args.task == "catalog":
+        options = ["--validate"] if args.validate else []
+        for path in args.include:
+            options.extend(("--include", str(path.resolve())))
+        ####
+        for name in args.plugin:
+            options.extend(("--plugin", name))
+        ####
+        catalog(args.mode or "--plots", *options)
     elif args.task == "docs":
         docs(args.build)
     else:
@@ -297,6 +335,7 @@ def main() -> int:
         typecheck()
         verify()
         coverage()
+        catalog()
         build()
         package_smoke()
     ####

@@ -221,7 +221,7 @@ def test_white_noise_variance_matches_density() -> None:
 def test_yaml_profile_preserves_provenance(hg9900_profile: LoadedProfile) -> None:
     profile = hg9900_profile
     assert profile.model_name == "HG9900"
-    assert isclose(profile.sample_period_s, 0.0033333333)
+    assert isclose(profile.sample_period_s, 1 / 300)
     assert profile.metadata.vendor == "Honeywell"
     assert profile.metadata.sources
     output_scale = profile.config.accelerometer.output_scale
@@ -244,7 +244,7 @@ def test_all_reference_profiles_load(
         hardware_profile_paths: tuple[str, ...],
         hardware_profiles: dict[str, LoadedProfile],
 ) -> None:
-    assert len(hardware_profile_paths) == 14
+    assert len(hardware_profile_paths) == 13
     profiles = list(hardware_profiles.values())
     assert {profile.model_name for profile in profiles} >= {"HG9900", "HG5700CA01", "HG1700AG61"}
 ####

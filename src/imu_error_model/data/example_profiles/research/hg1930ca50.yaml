@@ -1,0 +1,31 @@
+# Notional white-noise study. Independent axes, no drift or hardware filters.
+# N61-1637-001-002 (2018-12), p. 2, full_temperature. Bias specifications are comparison data only.
+schema_version: 1
+model_name: HG1930CA50
+sample_period_s: 0.01
+metadata:
+  family: hg1930
+  vendor: Honeywell
+  grade: tactical
+  revision: "N61-1637-001-002 (2018-12)-walk-v1"
+  source_date: "2026-12-24"
+  active: false
+  tags: [candidate, white_noise_only, gyro_technology_mems_vibratory, accel_technology_mems]
+  sources:
+    - url: "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/*/https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf"
+    - url: "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20250909134043/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf"
+        - "https://web.archive.org/web/*/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf"
+accelerometer:
+  apply_clipping: false
+  white_noise_density: 0.0005080000000000001
+gyroscope:
+  apply_clipping: false
+  white_noise_density: 1.7453292519943293e-05

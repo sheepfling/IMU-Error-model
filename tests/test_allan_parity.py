@@ -1,7 +1,7 @@
 from numpy import absolute, argmin, array, asarray, diff, eye, isclose, log, mean, ndarray, sqrt, zeros
 from numpy.random import default_rng
 
-from examples.allan_variance import allan_deviation
+from imu_error_model.analysis import allan_deviation
 from imu_error_model import ImuConfig, ImuModel
 
 

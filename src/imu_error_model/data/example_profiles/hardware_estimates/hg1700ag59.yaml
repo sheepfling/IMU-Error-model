@@ -5,6 +5,8 @@
 # NOTIONAL EXAMPLE ONLY: all values below are approximate modeling estimates,
 # not official manufacturer settings, specifications, certification data, or
 # performance guarantees. The references provide provenance, not authority.
+# N61-1619-000-002 p. 2 combines bias stability and repeatability.
+# Assume independent equal variances: each sigma is the listed budget / sqrt(2).
 schema_version: 1
 model_name: HG1700AG59
 sample_period_s: 0.0016666667
@@ -13,19 +15,40 @@ metadata:
   family: hg1700
   vendor: "Honeywell"
   grade: tactical
-  revision: AG59
-  source_date: "2026-02-23"
+  revision: AG59-budget-v2
+  source_date: "2026-12-24"
   sources:
     - url: "https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20260520045815/https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit"
         - "https://web.archive.org/web/*/https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit"
         - "https://archive.is/?run=1&url=https%3A%2F%2Faerospace.honeywell.com%2Fus%2Fen%2Fproducts-and-services%2Fproducts%2Fnavigation-and-sensors%2Finertial-measurement-units%2Fhg1700-inertial-measurement-unit"
     - url: "https://aerospace.honeywell.com/content/dam/aero/en-us/documents/landing-pages/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf?download=true"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20211019192538id_/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf"
+        - "https://web.archive.org/web/20261225221153id_/https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf"
         - "https://web.archive.org/web/*/https://aerospace.honeywell.com/content/dam/aero/en-us/documents/landing-pages/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf?download=true"
         - "https://archive.is/?run=1&url=https%3A%2F%2Faerospace.honeywell.com%2Fcontent%2Fdam%2Faero%2Fen-us%2Fdocuments%2Flanding-pages%2Fbrochures%2FN61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf%3Fdownload%3Dtrue"
+    - url: "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20211019192538id_/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf"
+        - "https://web.archive.org/web/20261225221153id_/https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf"
+        - "https://web.archive.org/web/*/https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf"
+    - url: "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf?download=false"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20260313193946/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf?download=false"
+        - "https://web.archive.org/web/*/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf?download=false"
+    - url: "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/*/https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf"
   tags: [ candidate, gyro_technology_rlg, accel_technology_quartz_rba ]
   active: false
 
@@ -34,8 +57,8 @@ accelerometer:
   scale_factor: 0.0
   nonlinear_factor: 0.0
   white_noise_density: 3.302e-4
-  turn_on_bias_std: 0.00980665
-  bias_std: 0.00980665
+  turn_on_bias_std: 0.006934348715723056
+  bias_std: 0.006934348715723056
   bias_correlation_time: 250.0
   apply_clipping: false
   misalignment_std: 0.0
@@ -49,8 +72,8 @@ gyroscope:
   scale_factor: 0.0
   nonlinear_factor: 0.0
   white_noise_density: 5.81776417331443e-5
-  turn_on_bias_std: 9.69627362219072e-6
-  bias_std: 9.69627362219072e-6
+  turn_on_bias_std: 6.856300830491305e-06
+  bias_std: 6.856300830491305e-06
   bias_correlation_time: 300.0
   apply_clipping: false
   misalignment_std: 0.0

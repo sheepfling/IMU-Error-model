@@ -4,6 +4,8 @@
 # NOTIONAL EXAMPLE ONLY: all values below are approximate modeling estimates,
 # not official manufacturer settings, specifications, certification data, or
 # performance guarantees. The references provide provenance, not authority.
+# Rev 1.8 lists 65, 65 and 70 ug/sqrt(Hz) at 10 Hz. Use those amplitudes with independent axes.
+# Initial tolerances are used as startup sigmas by assumption.
 schema_version: 1
 model_name: ICM-42688-P
 sample_period_s: 0.001
@@ -12,19 +14,27 @@ metadata:
   family: icm42688p
   vendor: "TDK InvenSense"
   grade: consumer
-  revision: v1.7
-  source_date: "2026-02-23"
+  revision: DS-000347-Rev1.8-xyz
+  source_date: "2026-12-24"
   sources:
     - url: "https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20260213082552/https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/"
         - "https://web.archive.org/web/*/https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/"
         - "https://archive.is/?run=1&url=https%3A%2F%2Finvensense.tdk.com%2Fproducts%2Fmotion-tracking%2F6-axis%2Ficm-42688-p%2F"
     - url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8309765/"
       date: "2026-02-23"
       archive_urls:
+        - "https://web.archive.org/web/20250316052023/https://pmc.ncbi.nlm.nih.gov/articles/PMC8309765/"
         - "https://web.archive.org/web/*/https://pmc.ncbi.nlm.nih.gov/articles/PMC8309765/"
         - "https://archive.is/?run=1&url=https%3A%2F%2Fpmc.ncbi.nlm.nih.gov%2Farticles%2FPMC8309765%2F"
+    - url: "https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20260318060517/https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf"
+        - "https://web.archive.org/web/*/https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf"
   tags: [ candidate, gyro_technology_mems_vibratory, accel_technology_mems ]
   active: false
 
@@ -35,8 +45,13 @@ accelerometer:
   scale_factor: 5000e-6
   # Nonlinearity ±0.1% (datasheet table) -> 1000 ppm
   nonlinear_factor: 1000e-6
-  # PSD @ 10 Hz: up to 70 ug/sqrt(Hz) (use worst axis)
-  white_noise_density: 6.864655e-4    # m/s^2/sqrt(Hz)
+  # DS-000347 Rev 1.8, Table 2, 25 C. Diagonal = (ug/sqrt(Hz) * 9.80665e-6)^2.
+  # The covariance replaces the scalar white-noise amplitude.
+  white_noise_density: 0.0
+  noise_covariance:
+    - [4.0631987334006257e-07, 0.0, 0.0]
+    - [0.0, 4.0631987334006257e-07, 0.0]
+    - [0.0, 0.0, 4.7123488269025e-07]
   # Initial zero-g tolerance ±20 mg
   turn_on_bias_std: 1.96133e-1           # m/s^2
   # Datasheet does not give "bias instability"; pick a conservative in-run placeholder (1 mg)

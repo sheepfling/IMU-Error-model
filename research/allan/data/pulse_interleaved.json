@@ -1,0 +1,229 @@
+{
+  "sha256": "2ab93177beee08e52948476a371f084db8da4f2f722bb6de6c5660c42e9785ec",
+  "url": "https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_gyr.png?version=1&modificationDate=1797437552542&api=v2",
+  "devices": [
+    "sbg_pulse_80",
+    "sbg_pulse_80_oem"
+  ],
+  "unit": "°/h",
+  "log_ticks": {
+    "x_px_seconds": [
+      [
+        499,
+        1
+      ],
+      [
+        1519,
+        1000
+      ]
+    ],
+    "y_px_value": [
+      [
+        427,
+        10
+      ],
+      [
+        1325,
+        0.1
+      ]
+    ],
+    "reading_tolerance_px": 2
+  },
+  "frame": "Original image, upper left in pixels. Each row is [x, mean y or null, continuous columns].",
+  "method": "Existing color and continuity test. Require all 25 columns. Omit dotted spread and overlapped lines.",
+  "assumption": "Same published figure as the fit, different pixels. These are not independent hardware runs.",
+  "axes": {
+    "X": {
+      "rgb": [
+        198,
+        12,
+        48
+      ],
+      "samples": [
+        [
+          174,
+          null,
+          17
+        ],
+        [
+          232,
+          null,
+          16
+        ],
+        [
+          297,
+          null,
+          16
+        ],
+        [
+          362,
+          null,
+          0
+        ],
+        [
+          427,
+          null,
+          0
+        ],
+        [
+          492,
+          null,
+          16
+        ],
+        [
+          557,
+          null,
+          18
+        ],
+        [
+          622,
+          null,
+          15
+        ],
+        [
+          687,
+          null,
+          16
+        ],
+        [
+          752,
+          null,
+          16
+        ],
+        [
+          817,
+          null,
+          16
+        ]
+      ]
+    },
+    "Y": {
+      "rgb": [
+        22,
+        133,
+        123
+      ],
+      "samples": [
+        [
+          174,
+          309.5,
+          25
+        ],
+        [
+          232,
+          385.5,
+          25
+        ],
+        [
+          297,
+          469.5,
+          25
+        ],
+        [
+          362,
+          553.5,
+          25
+        ],
+        [
+          427,
+          639.0,
+          25
+        ],
+        [
+          492,
+          721.5,
+          25
+        ],
+        [
+          557,
+          802.5,
+          25
+        ],
+        [
+          622,
+          885.0,
+          25
+        ],
+        [
+          687,
+          962.5,
+          25
+        ],
+        [
+          752,
+          1038.0,
+          25
+        ],
+        [
+          817,
+          1107.0,
+          25
+        ]
+      ]
+    },
+    "Z": {
+      "rgb": [
+        30,
+        115,
+        190
+      ],
+      "samples": [
+        [
+          174,
+          295.5,
+          25
+        ],
+        [
+          232,
+          371.5,
+          25
+        ],
+        [
+          297,
+          455.5,
+          25
+        ],
+        [
+          362,
+          540.0,
+          25
+        ],
+        [
+          427,
+          624.5,
+          25
+        ],
+        [
+          492,
+          707.0,
+          25
+        ],
+        [
+          557,
+          788.5,
+          25
+        ],
+        [
+          622,
+          871.5,
+          25
+        ],
+        [
+          687,
+          950.0,
+          25
+        ],
+        [
+          752,
+          1026.5,
+          25
+        ],
+        [
+          817,
+          1097.5,
+          25
+        ]
+      ]
+    }
+  }
+}

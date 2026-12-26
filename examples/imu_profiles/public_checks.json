@@ -1,0 +1,230 @@
+{
+  "https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/02/Livox_Mid-360_User_Manual_EN.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://www.sachtleben-technology.com/assets/downloads/livox-avia-user-manual.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://www.livoxtech.com/3296f540ecf5458a8829e01cf429798e/assets/horizon/Livox%20Horizon%20user%20manual%20v1.0.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://realsenseai.com/wp-content/uploads/2025/06/Intel_RealSense_LiDAR_L515_Datasheet_Rev003.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://data.ouster.io/downloads/datasheets/datasheet-revc-v2p2-os1.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://data.ouster.io/downloads/datasheets/datasheet-revd-v2p2-os1.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os0.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://data.ouster.io/downloads/datasheets/datasheet-rev7p1-os1.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://www.xsens.com/hubfs/MTi%20product%20leaflet_07022025_MTi-630.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi085-ds001.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://product.tdk.com.cn/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Indexed tables only. Original bytes unavailable."
+  },
+  "https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Supplied PDF matched SHA-256 in research manifest."
+  },
+  "https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf": {
+    "checked_on": "2026-12-25",
+    "result": "Indexed tables only. Original bytes unavailable."
+  },
+  "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "HTTP 404"
+  },
+  "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "HTTP 404"
+  },
+  "https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1700-SPAN58/HG1700-SPAN58.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "D10152 Version 15, 04 May 2023, p. 2. SHA-256 b2385b85abb616021ed51e7aed43b1e241b39590a86d58858849ca86555a526e"
+  },
+  "https://invensense.tdk.com/wp-content/uploads/2020/04/ds-000347_icm-42688-p-datasheet.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "HTTP 503"
+  },
+  "https://parts.cat.com/en/catcorp/product/333-8538": {
+    "checked_on": "2026-12-24",
+    "result": "Cat listing reviewed via web"
+  },
+  "https://parts.cat.com/en/catcorp/product/433-6936": {
+    "checked_on": "2026-12-24",
+    "result": "Cat listing reviewed via web"
+  },
+  "https://parts.cat.com/en/catcorp/product/552-6116": {
+    "checked_on": "2026-12-24",
+    "result": "Cat listing reviewed via web"
+  },
+  "https://parts.cat.com/en/catcorp/product/563-0598": {
+    "checked_on": "2026-12-24",
+    "result": "Cat listing reviewed via web"
+  },
+  "https://parts.cat.com/en/catcorp/product/596-7347": {
+    "checked_on": "2026-12-24",
+    "result": "Cat listing reviewed via web"
+  },
+  "https://parts.cat.com/en/catcorp/product/670-0535": {
+    "checked_on": "2026-12-24",
+    "result": "Cat listing reviewed via web"
+  },
+  "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false": {
+    "checked_on": "2026-12-24",
+    "result": "HTTP 404"
+  },
+  "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf?download=false": {
+    "checked_on": "2026-12-24",
+    "result": "HTTP 404"
+  },
+  "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false": {
+    "checked_on": "2026-12-24",
+    "result": "HTTP 404"
+  },
+  "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf?download=false": {
+    "checked_on": "2026-12-24",
+    "result": "HTTP 404"
+  },
+  "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit/documents/hon-aero-n61-1638-000-000-hg9900-inertial-measurement-unit-brochure-en.pdf?download=false": {
+    "checked_on": "2026-12-24",
+    "result": "HTTP 404"
+  },
+  "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF"
+  },
+  "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit/documents/hon-aero-n61-1619-000-001-hg1700-inertial-measurement-unit-brochure-en.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF"
+  },
+  "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF"
+  },
+  "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-v1-en.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF"
+  },
+  "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit/documents/hon-aero-n61-2474-000-000-hg5700-brochure-en.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF"
+  },
+  "https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications": {
+    "checked_on": "2026-12-24",
+    "result": "Web page"
+  },
+  "https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual/performance-specifications": {
+    "checked_on": "2026-12-24",
+    "result": "Web page"
+  },
+  "https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications": {
+    "checked_on": "2026-12-24",
+    "result": "Web page"
+  },
+  "https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications": {
+    "checked_on": "2026-12-24",
+    "result": "Web page"
+  },
+  "https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual/performance-specifications": {
+    "checked_on": "2026-12-24",
+    "result": "Web page"
+  },
+  "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "No response"
+  },
+  "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "No response"
+  },
+  "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "No response"
+  },
+  "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "No response"
+  },
+  "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16500.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "No response"
+  },
+  "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16501.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "No response"
+  },
+  "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "No response"
+  },
+  "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "No response"
+  },
+  "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF (Mar 2018, earlier than Oct 2019)"
+  },
+  "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1619-000-001-HG1700InertialMeasurementUnit-bro.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF (Jun 2018)"
+  },
+  "https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF"
+  },
+  "https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit": {
+    "checked_on": "2026-12-24",
+    "result": "HG9900 specifications, Performance. Separate in-run stability and repeatability rows."
+  },
+  "https://www.sbg-systems.com/wp-content/uploads/Pulse-40_IMU-Leaflet.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "HTML instead of PDF"
+  },
+  "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-20-MK072EN.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF"
+  },
+  "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF"
+  },
+  "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF"
+  },
+  "https://www.sitech-japan.com/stj/file/solutions/Spec_Sheet-EC520.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF"
+  },
+  "https://www.sitechnorcal.com/sites/default/files/2022-08/SpecSheet-GS520_Sensor.pdf": {
+    "checked_on": "2026-12-24",
+    "result": "PDF"
+  }
+}

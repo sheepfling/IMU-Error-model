@@ -7,11 +7,12 @@ import os
 from pathlib import Path
 
 import matplotlib
-from numpy import arange, array, asarray, column_stack, cos, cumsum, diff, eye, geomspace, linspace, maximum, mean, \
-    ndarray, pi, rad2deg, sin, sqrt, unique, zeros
+from numpy import arange, array, asarray, column_stack, cos, cumsum, eye, geomspace, linspace, maximum, \
+    ndarray, pi, rad2deg, sin, unique, zeros
 from numpy.linalg import norm
 from numpy.random import default_rng
 
+from imu_error_model.analysis import allan_deviation
 from imu_error_model import (
     AxisConfig,
     ImuConfig,
@@ -32,7 +33,7 @@ PROFILE_COLORS = {
     "HG9900": "#1864ab",
     "HG5700CA01": "#2b8a3e",
     "HG1700AG58": "#e67700",
-    "iPhoneLike": "#c2255c",
+    "iPhone XR": "#c2255c",
 }
 
 plt.rcParams.update(
@@ -55,26 +56,6 @@ def save_figure(figure, output_dir: Path, stem: str) -> None:
     plt.close(figure)
 ####
 
-def allan_deviation(samples: ndarray, sample_period: float, cluster_sizes: ndarray) -> tuple[
-    ndarray, ndarray]:
-    values = asarray(samples, dtype=float)
-    taus: list[float] = []
-    deviations: list[float] = []
-    for cluster_size in cluster_sizes:
-        if cluster_size < 1 or 2 * cluster_size > values.size:
-            continue
-        ####
-        count = values.size // cluster_size
-        means = values[: count * cluster_size].reshape(count, cluster_size).mean(axis=1)
-        if means.size < 2:
-            continue
-        ####
-        taus.append(cluster_size * sample_period)
-        deviations.append(float(sqrt(0.5 * mean(diff(means) ** 2))))
-    ####
-    return asarray(taus), asarray(deviations)
-####
-
 def calc_cluster_sizes(sample_period: float, duration: float, points: int = 28) -> ndarray:
     minimum = sample_period
     maximum_duration = duration / 4.0
@@ -88,10 +69,10 @@ def collect_profile_rates(profile: LoadedProfile, duration: float, seed: int) ->
     accelerometer: list[float] = []
     gyroscope: list[float] = []
     for index in range(count + 1):
-        output = model.measure(index * dt, zeros(3), eye(3))
+        output = model.measure(index * dt, zeros(3), eye(3)).to_si(model.config)
         if output.dt:
-            accelerometer.append(float(output.acceleration[0] / profile.config.accelerometer.output_scale))
-            gyroscope.append(float(output.angular_rate[0] / profile.config.gyroscope.output_scale))
+            accelerometer.append(float(output.acceleration[0]))
+            gyroscope.append(float(output.angular_rate[0]))
         ####
     ####
     return profile.model_name, dt, asarray(accelerometer), asarray(gyroscope)
@@ -101,7 +82,7 @@ def collect_config_rate(config: ImuConfig, dt: float, duration: float, seed: int
     model = ImuModel(config, rng=default_rng(seed))
     samples: list[float] = []
     for index in range(int(duration / dt) + 1):
-        output = model.measure(index * dt, zeros(3), eye(3))
+        output = model.measure(index * dt, zeros(3), eye(3)).to_si(model.config)
         if output.dt:
             samples.append(float(output.acceleration[0]))
         ####
@@ -131,7 +112,7 @@ def truth_trajectory(duration: float, dt: float) -> tuple[ndarray, ndarray, ndar
 ####
 
 def plot_profile_ladder(output_dir: Path, duration: float) -> str:
-    selected = ["hg9900.yaml", "hg5700ca01.yaml", "hg1700ag58.yaml", "iphone_like.yaml"]
+    selected = ["hg9900.yaml", "hg5700ca01.yaml", "hg1700ag58.yaml", "iphone_xr.yaml"]
     records = []
     for index, filename in enumerate(selected):
         name, dt, accel, gyro = collect_profile_rates(load_example_profile(filename), duration, 100 + index)
@@ -209,11 +190,11 @@ def reconstruction_series(profile: LoadedProfile, duration: float, seed: int) ->
     for time, velocity, orientation, true_position, true_orientation in zip(
             times, truth_velocity, truth_orientation, truth_position, truth_orientation
     ):
-        output = model.measure(float(time), velocity, orientation)
+        output = model.measure(float(time), velocity, orientation).to_si(model.config)
         if output.dt:
             step_dt = time - previous_time
-            delta_v_body = output.delta_v / profile.config.accelerometer.output_scale
-            delta_theta_body = output.delta_theta / profile.config.gyroscope.output_scale
+            delta_v_body = output.delta_v
+            delta_theta_body = output.delta_theta
             delta_v_world = estimated_orientation @ delta_v_body
             estimated_position += estimated_velocity * step_dt + 0.5 * delta_v_world * step_dt
             estimated_velocity += delta_v_world
@@ -228,7 +209,7 @@ def reconstruction_series(profile: LoadedProfile, duration: float, seed: int) ->
 ####
 
 def plot_reconstruction(output_dir: Path, duration: float) -> str:
-    selected = ["hg9900.yaml", "hg1700ag58.yaml", "iphone_like.yaml"]
+    selected = ["hg9900.yaml", "hg1700ag58.yaml", "iphone_xr.yaml"]
     figure, axes = plt.subplots(2, 1, figsize=(11, 7), sharex=True, constrained_layout=True)
     for index, filename in enumerate(selected):
         profile = load_example_profile(filename)
@@ -268,10 +249,10 @@ def plot_measurement_time_series(output_dir: Path, duration: float = 8.0) -> str
     measured_acceleration: list[float] = []
     measured_gyro: list[float] = []
     for time, velocity, angle in zip(times, truth_velocity, truth_angle):
-        output = model.measure(float(time), velocity, rotation_matrix(array([0.0, 0.0, angle])))
+        output = model.measure(float(time), velocity, rotation_matrix(array([0.0, 0.0, angle]))).to_si(model.config)
         if output.dt:
-            measured_acceleration.append(float(output.acceleration[0] / profile.config.accelerometer.output_scale))
-            measured_gyro.append(float(output.angular_rate[2] / profile.config.gyroscope.output_scale))
+            measured_acceleration.append(float(output.acceleration[0]))
+            measured_gyro.append(float(output.angular_rate[2]))
         ####
     ####
     measured_accel = asarray(measured_acceleration)
@@ -346,7 +327,7 @@ def plot_temperature(output_dir: Path, points: int) -> str:
             [sin(angular_rate * time) / angular_rate, (1.0 - cos(angular_rate * time)) / angular_rate, 0.0]
         )
         orientation = rotation_matrix(array([0.0, 0.0, angular_rate * time]))
-        output = model.measure(time, velocity, orientation, temperature_celsius=temperature)
+        output = model.measure(time, velocity, orientation, temperature_celsius=temperature).to_si(model.config)
         accel_error.append(float((output.acceleration[0] - 1.0) * 1000.0 / 9.80665))
         gyro_error.append(float(rad2deg(output.angular_rate[2] - 0.1) * 3600.0))
     ####

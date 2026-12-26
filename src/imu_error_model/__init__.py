@@ -1,5 +1,8 @@
 """Composable stochastic and parametric error models for IMU increments."""
 
+# Load the compatibility module before binding the public catalog instance.
+from .catalog import CalibrationPerformance, PerformanceCondition, PerformanceTable, ReportedPerformance
+from .catalog import PackageSpecification, SpecificationSource, PublishedPerformance, CatalogManifest, FamilyEnvelope, ScenarioParameter, profile_families, profile_scenario, scenario_parameters
 from .characterization import (
     ImuChannelErrorProcessEstimate,
     ImuErrorProcessEstimate,
@@ -8,7 +11,26 @@ from .characterization import (
 )
 from .checkpoint import ImuModelCheckpoint
 from .checkpoint_codecs import CheckpointCodecProtocol, PydanticJsonCheckpointCodec
-from .config import DEFAULT_REFERENCE_TEMPERATURE_C, AxisConfig, ImuConfig, ProfileMetadata, ProfileSource
+from .config import DEFAULT_REFERENCE_TEMPERATURE_C, AxisCalibration, AxisConfig, ImuConfig, ProfileMetadata, ProfileSource, SourceRole
+from .catalogs.discovery import (
+    Company, CompanyLink, CompanyRole, DeviceKind, DeviceRelationship, PartNumber, Product, RelationshipKind,
+    SensorTechnology,
+)
+from .catalogs.devices import (
+    Manufacturer,
+    DeviceIdentity, HardwareSpecification, OperatingMode, Capabilities, ImuFamily, ProfileOffering,
+    Catalog,
+    Device,
+    Estimate,
+    Parameter,
+    catalog,
+    CompanyProviderProtocol,
+    ImuProfileProviderProtocol,
+    ImuModelDescriptorProtocol,
+    ImuParameterDescriptorProtocol,
+    ImuModelFactoryProtocol,
+    ImuPopulationProtocol,
+)
 from .example_profiles import (
     list_example_profile_categories,
     list_example_profiles,
@@ -20,6 +42,49 @@ from .interfaces import (
     CheckpointableImuModelProtocol,
     ImuModelProtocol,
     SerializableCheckpointableImuModelProtocol,
+)
+from .quantities import (
+    Acceleration,
+    AccelerationUnit,
+    AccelerationEstimate,
+    AccelerationNoise,
+    AccelerationNoiseUnit,
+    AccelerationNoiseEstimate,
+    AngularRate,
+    AngularRateUnit,
+    AngularRateEstimate,
+    AngularRateNoise,
+    AngularRateNoiseUnit,
+    AngularRateNoiseEstimate,
+    Angle,
+    AngleUnit,
+    AngleEstimate,
+    Duration,
+    DurationUnit,
+    DurationEstimate,
+    Fraction,
+    FractionUnit,
+    FractionEstimate,
+    Evidence,
+    EvidenceKind,
+    Fixed,
+    Uniform,
+    Triangular,
+    Gaussian,
+    Unknown,
+    Distribution,
+    Bounds,
+    ParameterEstimate,
+    Quantity,
+)
+from .characterizations import (
+    AccelerometerOverrides,
+    GyroscopeOverrides,
+    ImuOverrides,
+    AccelerometerCharacterization,
+    GyroscopeCharacterization,
+    Characterization,
+    ThermalParameters,
 )
 from .model import ImuModel
 from .profiles import (
@@ -36,6 +101,69 @@ from .thermal import LinearThermalModel, ThermalModel, ThermalState
 
 
 __all__ = [
+    "Manufacturer", "Company", "CompanyLink", "CompanyRole", "DeviceKind", "DeviceRelationship",
+    "PartNumber", "Product", "RelationshipKind", "SensorTechnology",
+    "Acceleration",
+    "AccelerationUnit",
+    "AccelerationEstimate",
+    "AccelerationNoise",
+    "AccelerationNoiseUnit",
+    "AccelerationNoiseEstimate",
+    "AngularRate",
+    "AngularRateUnit",
+    "AngularRateEstimate",
+    "AngularRateNoise",
+    "AngularRateNoiseUnit",
+    "AngularRateNoiseEstimate",
+    "Angle",
+    "AngleUnit",
+    "AngleEstimate",
+    "Duration",
+    "DurationUnit",
+    "DurationEstimate",
+    "Fraction",
+    "FractionUnit",
+    "FractionEstimate",
+    "Evidence",
+    "EvidenceKind",
+    "Fixed",
+    "Uniform",
+    "Triangular",
+    "Gaussian",
+    "Unknown",
+    "Distribution",
+    "Bounds",
+    "ParameterEstimate",
+    "Quantity",
+    "AccelerometerOverrides",
+    "GyroscopeOverrides",
+    "ImuOverrides",
+    "AccelerometerCharacterization",
+    "GyroscopeCharacterization",
+    "Characterization",
+    "ThermalParameters",
+    "DeviceIdentity",
+    "HardwareSpecification",
+    "OperatingMode",
+    "Capabilities", "ProfileOffering",
+    "ImuFamily",
+    "CalibrationPerformance", "PerformanceCondition", "PerformanceTable", "ReportedPerformance",
+    "PackageSpecification", "SpecificationSource", "PublishedPerformance", "CatalogManifest",
+    "FamilyEnvelope",
+
+    "Catalog",
+    "Device",
+    "Estimate",
+    "Parameter",
+    "catalog",
+    "CompanyProviderProtocol",
+    "ImuProfileProviderProtocol",
+    "ImuModelDescriptorProtocol",
+    "ImuParameterDescriptorProtocol",
+    "ImuModelFactoryProtocol",
+    "ImuPopulationProtocol",
+    "ScenarioParameter", "profile_families", "profile_scenario", "scenario_parameters",
+    "AxisCalibration",
     "AxisConfig", "ImuConfig", "ImuModel", "ImuOutput", "DEFAULT_REFERENCE_TEMPERATURE_C",
     "ImuModelProtocol", "CheckpointableImuModelProtocol", "ImuModelCheckpoint",
     "SerializableCheckpointableImuModelProtocol",
@@ -47,5 +175,5 @@ __all__ = [
     "LoadedProfile", "load_profile_document", "load_profile_document_stream",
     "list_example_profiles", "load_example_profile", "load_noiseless_profile", "read_example_profile",
     "list_example_profile_categories",
-    "ProfileMetadata", "ProfileSource",
+    "ProfileMetadata", "ProfileSource", "SourceRole",
 ]

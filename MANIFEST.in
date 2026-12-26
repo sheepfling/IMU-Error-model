@@ -1,8 +1,28 @@
 include README.md
 include LICENSE
+recursive-include tests *.py
 include tests/profiles/*.json
+include tests/profiles/legacy/iphone_like.yaml
 recursive-include tests/profiles/test *.json
 include docs/*.tex
 include docs/*.bib
 recursive-include examples *.py *.md
+recursive-include examples/catalog_plugin *.toml *.yaml
 recursive-include src/imu_error_model/data/example_profiles *.json *.yaml
+include docs/measurement-v1.md
+include docs/catalog.md
+include examples/imu_profiles/*.json
+include examples/catalog_explorer.html
+include examples/catalog_paper.html
+include examples/catalog_charts.js
+include examples/catalog_coverage.js
+include examples/catalog_inspector.js
+include examples/catalog_guide.js
+include examples/hg5700.jpg
+recursive-include examples/vendor echarts.min.js LICENSE NOTICE
+include research/README.md
+include research/manifest.json
+include research/*.py
+recursive-include research/allan *.py *.md *.json *.jsonl *.csv
+recursive-include research/evidence *.py *.md *.json *.jsonl *.csv
+recursive-include research/lidar *.py *.md *.json *.jsonl *.csv

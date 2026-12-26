@@ -1,8 +1,9 @@
 """Versioned checkpoints for resumable IMU model simulations."""
 
 from math import isfinite
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
+from pydantic import SerializerFunctionWrapHandler, model_serializer, model_validator
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 
 from .config import ImuConfig
@@ -46,6 +47,10 @@ class ImuModelCheckpoint(BaseModel):
     ]
     accelerometer_misalignment: Annotated[Matrix3, Field(description="Sampled accelerometer misalignment matrix.")]
     gyroscope_misalignment: Annotated[Matrix3, Field(description="Sampled gyroscope misalignment matrix.")]
+    accelerometer_walk: Vector3 | None = None
+    gyroscope_walk: Vector3 | None = None
+    accelerometer_gain_draw: Vector3 | None = None
+    gyroscope_gain_draw: Vector3 | None = None
     previous_timestamp: Annotated[float | None, Field(description="Timestamp of the previous truth sample.")]
     previous_velocity: Annotated[Vector3 | None, Field(description="Previous gravity-excluded truth velocity.")]
     previous_orientation: Annotated[Matrix3 | None, Field(description="Previous world-from-body orientation matrix.")]
@@ -53,6 +58,56 @@ class ImuModelCheckpoint(BaseModel):
         Literal["linear"],
         Field(description="Serializable thermal-model implementation identifier."),
     ] = "linear"
+
+    @model_validator(mode="after")
+    def validate_gain_draws(self) -> Self:
+        self.check_walks()
+        self.check_gain_draws()
+        return self
+    ####
+
+    def check_walks(self) -> None:
+        for axis, walk in ((self.config.accelerometer, self.accelerometer_walk),
+                           (self.config.gyroscope, self.gyroscope_walk)):
+            density = axis.bias_random_walk_density
+            scales = density if isinstance(density, tuple) else (density,) * 3
+            if any(scales) != (walk is not None):
+                raise ValueError("Checkpoint walk state must match configured bias_random_walk_density")
+            ####
+            if walk is not None and any(not isfinite(x) or (s == 0 and x != 0) for x, s in zip(walk, scales, strict=True)):
+                raise ValueError("Invalid checkpoint walk state")
+            ####
+        ####
+    ####
+
+    def check_gain_draws(self) -> None:
+        for axis, draw in ((self.config.accelerometer, self.accelerometer_gain_draw),
+                           (self.config.gyroscope, self.gyroscope_gain_draw)):
+            enabled = axis.calibration is not None and axis.calibration.draws_gain
+            if enabled != (draw is not None):
+                raise ValueError("Checkpoint gain draw must match configured scale_factor_std")
+            ####
+            if draw is not None and axis.calibration is not None:
+                sigma = axis.calibration.scale_factor_std
+                for x, s in zip(draw, sigma if isinstance(sigma, tuple) else (sigma,) * 3, strict=True):
+                    if not isfinite(x) or (s == 0 and x != 0):
+                        raise ValueError("Invalid checkpoint gain draw")
+                    ####
+                ####
+            ####
+        ####
+    ####
+
+    @model_serializer(mode="wrap")
+    def serialize_checkpoint(self, handler: SerializerFunctionWrapHandler):
+        data = handler(self)
+        for key in ("accelerometer_gain_draw", "gyroscope_gain_draw", "accelerometer_walk", "gyroscope_walk"):
+            if data.get(key) is None:
+                data.pop(key, None)
+            ####
+        ####
+        return data
+    ####
 
     @field_validator("previous_timestamp")
     @classmethod
@@ -68,6 +123,8 @@ class ImuModelCheckpoint(BaseModel):
         "gyroscope_turn_on_bias",
         "accelerometer_bias",
         "gyroscope_bias",
+        "accelerometer_walk",
+        "gyroscope_walk",
         "previous_velocity",
     )
     @classmethod

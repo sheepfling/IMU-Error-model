@@ -1,0 +1,34 @@
+# Notional white-noise study only. No drift, filtering or deterministic errors.
+# Independent axes. N = random walk / 60 in SI. Covariance entries are N squared.
+schema_version: 1
+model_name: ADIS16505-3
+sample_period_s: 0.0005
+metadata:
+  family: adis165xx
+  vendor: Analog Devices
+  grade: industrial
+  revision: "RevC-walk-v1"
+  source_date: "2026-12-24"
+  active: false
+  tags: [candidate, white_noise_only, gyro_technology_mems_vibratory, accel_technology_mems]
+  sources:
+    - url: "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20240911211342/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf"
+        - "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf"
+accelerometer:
+  measurement_range: 78.4
+  apply_clipping: false
+  noise_covariance:
+    - [2.2499999999999996e-08, 0, 0]
+    - [0, 2.2499999999999996e-08, 0]
+    - [0, 0, 4e-08]
+gyroscope:
+  measurement_range: 34.90658503988659
+  apply_clipping: false
+  noise_covariance:
+    - [7.116201390017275e-09, 0, 0]
+    - [0, 7.116201390017275e-09, 0]
+    - [0, 0, 8.664673273933046e-09]

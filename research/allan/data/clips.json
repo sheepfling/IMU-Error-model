@@ -1,0 +1,1899 @@
+{
+  "reviewed": "2026-12-26",
+  "coordinates": "Top-left origin, x right, y down. [left, top, right, bottom]. PDF points at 72/in or native pixels with exclusive right and bottom. Frames in source coordinates.",
+  "sources": {
+    "5d1cafad56b186305185e3bc20eb468bed030721ae56dd9a9d55efaa3b683e94": {
+      "url": "https://support.sbg-systems.com/download/attachments/160303331/pulse_20_av_acc.png?version=1&modificationDate=1797437389425&api=v2",
+      "edition": "Pulse-20 performance specifications",
+      "format": "png",
+      "guides": [
+        "https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual/performance-specifications"
+      ],
+      "archive": "https://web.archive.org/web/20261225213916id_/https://support.sbg-systems.com/download/attachments/160303331/pulse_20_av_acc.png?version=1&modificationDate=1797437389425&api=v2"
+    },
+    "ba99529bfc5eaa13af62727bf9f5868432ca1201c56422c904316e6854e2f9ea": {
+      "url": "https://support.sbg-systems.com/download/attachments/160303331/pulse_20_av_gyr.png?version=1&modificationDate=1797437410846&api=v2",
+      "edition": "Pulse-20 performance specifications",
+      "format": "png",
+      "guides": [
+        "https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual/performance-specifications"
+      ],
+      "archive": "https://web.archive.org/web/20261225213916id_/https://support.sbg-systems.com/download/attachments/160303331/pulse_20_av_gyr.png?version=1&modificationDate=1797437410846&api=v2"
+    },
+    "5166e8187b30e005f7cf89e030465c4e942dbda44fc1b22c9944646fcc3bf902": {
+      "url": "https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_acc.png?version=1&modificationDate=1797436862075&api=v2",
+      "edition": "Pulse-40 performance specifications",
+      "format": "png",
+      "guides": [
+        "https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications"
+      ],
+      "archive": "https://web.archive.org/web/20261225213953id_/https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_acc.png?version=1&modificationDate=1797436862075&api=v2"
+    },
+    "34a01a0c2f8d6abb93323ceb4ac667f8665e87e5938f85282f51203e6ff45197": {
+      "url": "https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_gyr.png?version=2&modificationDate=1797437043532&api=v2",
+      "edition": "Pulse-40 performance specifications",
+      "format": "png",
+      "guides": [
+        "https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications"
+      ],
+      "archive": "https://web.archive.org/web/20261225213953id_/https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_gyr.png?version=2&modificationDate=1797437043532&api=v2"
+    },
+    "19648cec6614a5be0cdcf0b0e009e4c0b61df805f12fab3d5280fdd384547a12": {
+      "url": "https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_acc.png?version=1&modificationDate=1797437527048&api=v2",
+      "edition": "Pulse-80 performance specifications",
+      "format": "png",
+      "guides": [
+        "https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications",
+        "https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual/performance-specifications"
+      ],
+      "archive": "https://web.archive.org/web/20261225214024id_/https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_acc.png?version=1&modificationDate=1797437527048&api=v2"
+    },
+    "2ab93177beee08e52948476a371f084db8da4f2f722bb6de6c5660c42e9785ec": {
+      "url": "https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_gyr.png?version=1&modificationDate=1797437552542&api=v2",
+      "edition": "Pulse-80 performance specifications",
+      "format": "png",
+      "guides": [
+        "https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications",
+        "https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual/performance-specifications"
+      ],
+      "archive": "https://web.archive.org/web/20261225214024id_/https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_gyr.png?version=1&modificationDate=1797437552542&api=v2"
+    },
+    "6e35b307b944bfe1e3329589a1e902a726dc798e6b1e998f23fc2235a7f1fa38": {
+      "edition": "Pulse-40 v1.0 Feb 2022",
+      "url": "https://www.sbg-systems.com/wp-content/uploads/Pulse-40_IMU-Leaflet.pdf",
+      "archive": "https://web.archive.org/web/20220204161653/https://www.sbg-systems.com/wp-content/uploads/Pulse-40_IMU-Leaflet.pdf",
+      "format": "pdf"
+    },
+    "ef1a2d6f9cd2c900375becfb1d9216ec774bb97488fabe237b5119ce17bdfb5b": {
+      "edition": "MK012EN preliminary Feb 2022",
+      "url": "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf",
+      "archive": "https://web.archive.org/web/20250316063854/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf",
+      "format": "pdf"
+    },
+    "bd64757b8f310fe417083a5b163fce2565e5f85f97ea2a31a18c4273fb0dcad3": {
+      "url": "https://media.digikey.com/pdf/data%20sheets/honeywell%20pdfs/hg4930_perfandenvriomanual_jul2017.pdf",
+      "edition": "HG4930 N61-1775-000-000 June 2017",
+      "format": "pdf",
+      "archive": "https://web.archive.org/web/20240415131731/https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf"
+    },
+    "64cf6906255cc6d2d8f3aeae5f662b73a78c0c70080d8128884ce6ecf48ff012": {
+      "edition": "N61-1524-000-005 Oct 2019",
+      "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+      "archive": "https://web.archive.org/web/20240529213139/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1524-000-004-HG1120-MEMS-Inertial-Measurement-Unit-bro.pdf",
+      "format": "pdf"
+    },
+    "e3ad31c49e071415ae1f1da67bf426995d7c31d7706ebbfc5b11df3475e466a4": {
+      "edition": "N61-2427-000-001 Mar 2021",
+      "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+      "archive": "https://web.archive.org/web/20260312111232/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg1125-and-hg1126-mems-micro-inertial-measurement-units/documents/hon-aero-n61-2427-000-001-hg1125-hg1126-brochure-en.pdf?download=false",
+      "format": "pdf"
+    },
+    "418085cdabc6701f9b7595a32a6a19399fba43f4e369387aa0ebfac0b2a834e8": {
+      "edition": "N61-1637-001-002 Dec 2018",
+      "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf",
+      "archive": "https://web.archive.org/web/20250909134043/https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf",
+      "format": "pdf"
+    },
+    "8d796404f40ef3b0aa8bda6b8988d51f5c24f595aac17c49e3fd0ab077664bb3": {
+      "edition": "N61-2067-000-012 Oct 2019",
+      "url": "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+      "archive": "https://web.archive.org/web/20260310055546/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-s-class-mems-inertial-measurement-unit/documents/hon-aero-n61-2067-000-001-hg4930-s-class-imu-brochure-en.pdf?download=false",
+      "format": "pdf"
+    },
+    "dd24621f24f22b3c3bdc1d8d551e30f8400c907595ad15618d64f80135400298": {
+      "edition": "N61-3380-000-000 Dec 2025",
+      "url": "https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf",
+      "archive": "https://web.archive.org/web/20261005040859/https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf",
+      "format": "pdf"
+    },
+    "c3516f048a042c42f914769eed77d632601e81f52396bd489a1c026a728875b2": {
+      "edition": "MK062EN preliminary v1.2 Mar 2025",
+      "url": "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf",
+      "archive": "https://web.archive.org/web/20250425082837/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf",
+      "format": "pdf"
+    },
+    "5dfa460e19842a92cdad090242719bb81b519844c30f082fde468f365ffd61ab": {
+      "url": "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-20-MK072EN.pdf",
+      "edition": "20-MK072EN v1.1 Feb 2026",
+      "format": "pdf"
+    },
+    "08dbf85b693e8c7e995dd87b61c59f8c6bbdeef5424e9a3c8e4adf7b4bc1f7d4": {
+      "url": "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf",
+      "edition": "40-MK012EN v2.1 Aug 2026",
+      "format": "pdf"
+    },
+    "6d817e9a1827b20a04a5708259f569caff6ec7aa07a3270c57a5726b72a7498a": {
+      "url": "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf",
+      "edition": "80-MK062EN v2.1 Oct 2026",
+      "format": "pdf"
+    },
+    "9dfd66104949ab8a8ec69612d2adde25ee9a8d1293e3331db0bffafa22d93523": {
+      "edition": "ADIS16470 Rev C",
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf",
+      "archive": "https://web.archive.org/web/20250917104040/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf",
+      "format": "pdf"
+    },
+    "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825": {
+      "edition": "ADIS16475 Rev D",
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+      "archive": "https://web.archive.org/web/20261027101820/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+      "format": "pdf"
+    },
+    "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9": {
+      "edition": "ADIS16477 Rev E",
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
+      "archive": "https://web.archive.org/web/20240416050624/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
+      "format": "pdf"
+    },
+    "08ec4726d0b99939a168380d4c6e1387e66012908a3105665acd0fbd5a23c477": {
+      "edition": "ADIS16505 Rev C",
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf",
+      "archive": "https://web.archive.org/web/20240911211342/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf",
+      "format": "pdf"
+    },
+    "52500b70664ba64eba57783c3f3dc4c93d9506b94e1ae0238d8ad4c8c8be40fc": {
+      "edition": "ADIS16507 Rev A",
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf",
+      "archive": "https://web.archive.org/web/20240409024922/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf",
+      "format": "pdf"
+    },
+    "e928fd4d3cb466daeca98e675b670ae8b124ffc10f3fd57b143c3c42128c6a2d": {
+      "edition": "ADIS16500 Rev A",
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16500.pdf",
+      "archive": "https://web.archive.org/web/20250819035030/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16500.pdf",
+      "format": "pdf"
+    },
+    "ca279538663f8d237cea64467465f7e6b40f9ee53e972d028b0a03fe661e9fee": {
+      "edition": "ADIS16501 Rev B",
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16501.pdf",
+      "archive": "https://web.archive.org/web/20250809230818/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16501.pdf",
+      "format": "pdf"
+    },
+    "c934ac2e06737a7a6537dcf85338e0460a0fc87c08b3878b32ec4c0fd3a8e5cc": {
+      "edition": "ADIS16575/76/77 Rev 0",
+      "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
+      "archive": "https://web.archive.org/web/20250322004700/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
+      "format": "pdf"
+    },
+    "f3b9053bc8a10e108d87e17d571392e8d9d6042e7071165fe42c301b4e9826ec": {
+      "url": "https://ir-api.ua.edu/api/core/bitstreams/c4f3c18f-6263-4b0d-a102-6ecc0599aabf/content",
+      "archive": "https://web.archive.org/web/20261018023940id_/https://ir-api.ua.edu/api/core/bitstreams/c4f3c18f-6263-4b0d-a102-6ecc0599aabf/content",
+      "edition": "Luong (2025), HG4930, unspecified grade",
+      "format": "pdf"
+    },
+    "27f483571786d449592104437790f63bc6ee8f201fb419e6c20503126127b4d3": {
+      "url": "https://www.xsens.com/hubfs/Downloads/Leaflets/MTi%20600-series%20Datasheet.pdf",
+      "archive": "https://web.archive.org/web/20261205210014id_/https://www.xsens.com/hubfs/Downloads/Leaflets/MTi%20600-series%20Datasheet.pdf",
+      "edition": "Xsens MTi 600-series Datasheet, MT1603P Rev. 2020.B",
+      "format": "pdf"
+    }
+  },
+  "clips": [
+    {
+      "file": "pulse_20_av_acc.png",
+      "kind": "allan_deviation",
+      "source": "5d1cafad56b186305185e3bc20eb468bed030721ae56dd9a9d55efaa3b683e94",
+      "devices": [
+        "sbg_pulse_20"
+      ],
+      "crop_px": [
+        0,
+        0,
+        2400,
+        1600
+      ],
+      "frame_px": [
+        190,
+        198,
+        1942,
+        1442
+      ],
+      "sensor": "accel",
+      "unit": "µg",
+      "note": "XYZ, mean and ±1σ. Original guide attachment.",
+      "log_ticks": {
+        "x_px_seconds": [
+          [
+            280,
+            0.01
+          ],
+          [
+            1751,
+            1000
+          ]
+        ],
+        "y_px_value": [
+          [
+            221,
+            1000
+          ],
+          [
+            1213,
+            10
+          ]
+        ],
+        "reading_tolerance_px": 2
+      }
+    },
+    {
+      "file": "pulse_20_av_gyr.png",
+      "kind": "allan_deviation",
+      "source": "ba99529bfc5eaa13af62727bf9f5868432ca1201c56422c904316e6854e2f9ea",
+      "devices": [
+        "sbg_pulse_20"
+      ],
+      "crop_px": [
+        0,
+        0,
+        2400,
+        1600
+      ],
+      "frame_px": [
+        170,
+        198,
+        1940,
+        1442
+      ],
+      "sensor": "gyro",
+      "unit": "°/h",
+      "note": "XYZ, mean and ±1σ. Original guide attachment.",
+      "log_ticks": {
+        "x_px_seconds": [
+          [
+            261,
+            0.01
+          ],
+          [
+            1747,
+            1000
+          ]
+        ],
+        "y_px_value": [
+          [
+            498,
+            100
+          ],
+          [
+            1238,
+            10
+          ]
+        ],
+        "reading_tolerance_px": 2
+      }
+    },
+    {
+      "file": "pulse_40_av_acc.png",
+      "kind": "allan_deviation",
+      "source": "5166e8187b30e005f7cf89e030465c4e942dbda44fc1b22c9944646fcc3bf902",
+      "devices": [
+        "sbg_pulse_40_v2"
+      ],
+      "crop_px": [
+        0,
+        0,
+        2400,
+        1600
+      ],
+      "frame_px": [
+        180,
+        198,
+        1940,
+        1442
+      ],
+      "sensor": "accel",
+      "unit": "µg",
+      "note": "XYZ, mean and ±1σ. Original guide attachment.",
+      "log_ticks": {
+        "x_px_seconds": [
+          [
+            267,
+            0.01
+          ],
+          [
+            1687,
+            1000
+          ]
+        ],
+        "y_px_value": [
+          [
+            246,
+            1000
+          ],
+          [
+            1041,
+            10
+          ]
+        ],
+        "reading_tolerance_px": 2
+      }
+    },
+    {
+      "file": "pulse_40_av_gyr.png",
+      "kind": "allan_deviation",
+      "source": "34a01a0c2f8d6abb93323ceb4ac667f8665e87e5938f85282f51203e6ff45197",
+      "devices": [
+        "sbg_pulse_40_v2"
+      ],
+      "crop_px": [
+        0,
+        0,
+        2400,
+        1600
+      ],
+      "frame_px": [
+        158,
+        198,
+        1940,
+        1442
+      ],
+      "sensor": "gyro",
+      "unit": "°/h",
+      "note": "XYZ, mean and ±1σ. Original guide attachment.",
+      "log_ticks": {
+        "x_px_seconds": [
+          [
+            246,
+            0.01
+          ],
+          [
+            1683,
+            1000
+          ]
+        ],
+        "y_px_value": [
+          [
+            536,
+            10
+          ],
+          [
+            1317,
+            0.1
+          ]
+        ],
+        "reading_tolerance_px": 2
+      }
+    },
+    {
+      "file": "pulse_80_av_acc.png",
+      "kind": "allan_deviation",
+      "source": "19648cec6614a5be0cdcf0b0e009e4c0b61df805f12fab3d5280fdd384547a12",
+      "devices": [
+        "sbg_pulse_80",
+        "sbg_pulse_80_oem"
+      ],
+      "crop_px": [
+        0,
+        0,
+        2400,
+        1600
+      ],
+      "frame_px": [
+        170,
+        198,
+        1940,
+        1442
+      ],
+      "sensor": "accel",
+      "unit": "µg",
+      "note": "XYZ, mean and ±1σ. Original guide attachment.",
+      "log_ticks": {
+        "x_px_seconds": [
+          [
+            509,
+            1
+          ],
+          [
+            1522,
+            1000
+          ]
+        ],
+        "y_px_value": [
+          [
+            359,
+            100
+          ],
+          [
+            1093,
+            10
+          ]
+        ],
+        "reading_tolerance_px": 2
+      }
+    },
+    {
+      "file": "pulse_80_av_gyr.png",
+      "kind": "allan_deviation",
+      "source": "2ab93177beee08e52948476a371f084db8da4f2f722bb6de6c5660c42e9785ec",
+      "devices": [
+        "sbg_pulse_80",
+        "sbg_pulse_80_oem"
+      ],
+      "crop_px": [
+        0,
+        0,
+        2400,
+        1600
+      ],
+      "frame_px": [
+        158,
+        198,
+        1940,
+        1442
+      ],
+      "sensor": "gyro",
+      "unit": "°/h",
+      "note": "XYZ, mean and ±1σ. Original guide attachment.",
+      "log_ticks": {
+        "x_px_seconds": [
+          [
+            499,
+            1
+          ],
+          [
+            1519,
+            1000
+          ]
+        ],
+        "y_px_value": [
+          [
+            427,
+            10
+          ],
+          [
+            1325,
+            0.1
+          ]
+        ],
+        "reading_tolerance_px": 2
+      }
+    },
+    {
+      "file": "pulse40-v1-6e35b-gyro.png",
+      "kind": "legacy_allan",
+      "source": "6e35b307b944bfe1e3329589a1e902a726dc798e6b1e998f23fc2235a7f1fa38",
+      "devices": [
+        "sbg_pulse_40"
+      ],
+      "page": 3,
+      "page_size_pt": [
+        595.2760009765625,
+        841.8900146484375
+      ],
+      "crop_pt": [
+        33,
+        624,
+        210,
+        765
+      ],
+      "sensor": "gyro",
+      "frame_pt": [
+        45.5,
+        630,
+        204.6,
+        740
+      ],
+      "note": "Legacy only. Approximate frame. Allan variance heading with unsquared units. Verify convention before use."
+    },
+    {
+      "file": "pulse40-v1-6e35b-accel.png",
+      "kind": "legacy_allan",
+      "source": "6e35b307b944bfe1e3329589a1e902a726dc798e6b1e998f23fc2235a7f1fa38",
+      "devices": [
+        "sbg_pulse_40"
+      ],
+      "page": 3,
+      "page_size_pt": [
+        595.2760009765625,
+        841.8900146484375
+      ],
+      "crop_pt": [
+        211,
+        624,
+        389,
+        765
+      ],
+      "sensor": "accel",
+      "frame_pt": [
+        222.4,
+        630.6,
+        381.6,
+        740.5
+      ],
+      "note": "Legacy only. Approximate frame. Allan variance heading with unsquared units. Verify convention before use."
+    },
+    {
+      "file": "pulse40-v1-ef1a2-gyro.png",
+      "kind": "legacy_allan",
+      "source": "ef1a2d6f9cd2c900375becfb1d9216ec774bb97488fabe237b5119ce17bdfb5b",
+      "devices": [
+        "sbg_pulse_40"
+      ],
+      "page": 3,
+      "page_size_pt": [
+        595.2760009765625,
+        841.8900146484375
+      ],
+      "crop_pt": [
+        33,
+        624,
+        210,
+        765
+      ],
+      "sensor": "gyro",
+      "frame_pt": [
+        45.5,
+        630,
+        204.6,
+        740
+      ],
+      "note": "Legacy only. Approximate frame. Allan variance heading with unsquared units. Verify convention before use."
+    },
+    {
+      "file": "pulse40-v1-ef1a2-accel.png",
+      "kind": "legacy_allan",
+      "source": "ef1a2d6f9cd2c900375becfb1d9216ec774bb97488fabe237b5119ce17bdfb5b",
+      "devices": [
+        "sbg_pulse_40"
+      ],
+      "page": 3,
+      "page_size_pt": [
+        595.2760009765625,
+        841.8900146484375
+      ],
+      "crop_pt": [
+        211,
+        624,
+        389,
+        765
+      ],
+      "sensor": "accel",
+      "frame_pt": [
+        222.4,
+        630.6,
+        381.6,
+        740.5
+      ],
+      "note": "Legacy only. Approximate frame. Allan variance heading with unsquared units. Verify convention before use."
+    },
+    {
+      "file": "hg4930-fig2.png",
+      "kind": "frequency_response",
+      "source": "bd64757b8f310fe417083a5b163fce2565e5f85f97ea2a31a18c4273fb0dcad3",
+      "devices": [],
+      "page": 10,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        148,
+        161,
+        570,
+        464
+      ],
+      "figure": 2,
+      "sensor": "accel",
+      "note": "HG4930 family only. Room temperature. X axis."
+    },
+    {
+      "file": "hg4930-fig3.png",
+      "kind": "frequency_response",
+      "source": "bd64757b8f310fe417083a5b163fce2565e5f85f97ea2a31a18c4273fb0dcad3",
+      "devices": [],
+      "page": 10,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        148,
+        465,
+        570,
+        770
+      ],
+      "figure": 3,
+      "sensor": "accel",
+      "note": "HG4930 family only. Room temperature. Y/Z caption, Y trace label."
+    },
+    {
+      "file": "hg4930-fig4.png",
+      "kind": "frequency_response",
+      "source": "bd64757b8f310fe417083a5b163fce2565e5f85f97ea2a31a18c4273fb0dcad3",
+      "devices": [],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        148,
+        161,
+        570,
+        464
+      ],
+      "figure": 4,
+      "sensor": "gyro",
+      "note": "HG4930 family only. Room temperature. X axis."
+    },
+    {
+      "file": "hg4930-fig5.png",
+      "kind": "frequency_response",
+      "source": "bd64757b8f310fe417083a5b163fce2565e5f85f97ea2a31a18c4273fb0dcad3",
+      "devices": [],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        148,
+        465,
+        570,
+        770
+      ],
+      "figure": 5,
+      "sensor": "gyro",
+      "note": "HG4930 family only. Room temperature. Y/Z caption, Y trace label."
+    },
+    {
+      "file": "hg1120.png",
+      "kind": "specification_table",
+      "source": "64cf6906255cc6d2d8f3aeae5f662b73a78c0c70080d8128884ce6ecf48ff012",
+      "devices": [
+        "hg1120aa50",
+        "hg1120ba50",
+        "hg1120ca50"
+      ],
+      "page": 2,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        31,
+        475,
+        392,
+        697
+      ],
+      "note": "Related catalog entries. Check grade and test conditions before mapping values."
+    },
+    {
+      "file": "hg1125.png",
+      "kind": "specification_table",
+      "source": "e3ad31c49e071415ae1f1da67bf426995d7c31d7706ebbfc5b11df3475e466a4",
+      "devices": [
+        "hg1125aa01",
+        "hg1125ba01",
+        "hg1125ca01"
+      ],
+      "page": 1,
+      "page_size_pt": [
+        595.2760009765625,
+        841.8900146484375
+      ],
+      "crop_pt": [
+        31,
+        550,
+        386,
+        685
+      ],
+      "note": "Related catalog entries. Check grade and test conditions before mapping values."
+    },
+    {
+      "file": "hg1930.png",
+      "kind": "specification_table",
+      "source": "418085cdabc6701f9b7595a32a6a19399fba43f4e369387aa0ebfac0b2a834e8",
+      "devices": [
+        "hg1930aa50",
+        "hg1930ba50",
+        "hg1930ca50"
+      ],
+      "page": 2,
+      "page_size_pt": [
+        595.2760009765625,
+        841.8900146484375
+      ],
+      "crop_pt": [
+        245,
+        246,
+        557,
+        590
+      ],
+      "note": "Related catalog entries. Check grade and test conditions before mapping values."
+    },
+    {
+      "file": "hg4930-s.png",
+      "kind": "specification_table",
+      "source": "8d796404f40ef3b0aa8bda6b8988d51f5c24f595aac17c49e3fd0ab077664bb3",
+      "devices": [
+        "hg4930as36",
+        "hg4930bs36",
+        "hg4930cs36"
+      ],
+      "page": 2,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        30,
+        456,
+        393,
+        585
+      ],
+      "note": "Related catalog entries. Check grade and test conditions before mapping values."
+    },
+    {
+      "file": "hg4930-gyro.png",
+      "kind": "specification_table",
+      "source": "dd24621f24f22b3c3bdc1d8d551e30f8400c907595ad15618d64f80135400298",
+      "devices": [
+        "hg4930aa51",
+        "hg4930ab50",
+        "hg4930an01",
+        "hg4930an04",
+        "hg4930ba51",
+        "hg4930ca51",
+        "hg4930cb50",
+        "hg4930cn01",
+        "hg4930cn04"
+      ],
+      "page": 2,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        30,
+        275,
+        582,
+        513
+      ],
+      "note": "Related catalog entries. Check grade and test conditions before mapping values."
+    },
+    {
+      "file": "hg4930-accel.png",
+      "kind": "specification_table",
+      "source": "dd24621f24f22b3c3bdc1d8d551e30f8400c907595ad15618d64f80135400298",
+      "devices": [
+        "hg4930aa51",
+        "hg4930ab50",
+        "hg4930an01",
+        "hg4930an04",
+        "hg4930ba51",
+        "hg4930ca51",
+        "hg4930cb50",
+        "hg4930cn01",
+        "hg4930cn04"
+      ],
+      "page": 2,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        30,
+        522,
+        582,
+        721
+      ],
+      "note": "Related catalog entries. Check grade and test conditions before mapping values."
+    },
+    {
+      "file": "pulse80-archive.png",
+      "kind": "specification_table",
+      "source": "c3516f048a042c42f914769eed77d632601e81f52396bd489a1c026a728875b2",
+      "devices": [
+        "sbg_pulse_80"
+      ],
+      "page": 2,
+      "page_size_pt": [
+        595.2760009765625,
+        841.8900146484375
+      ],
+      "crop_pt": [
+        31,
+        87,
+        372,
+        259
+      ]
+    },
+    {
+      "file": "20-MK072.png",
+      "kind": "specification_table",
+      "source": "5dfa460e19842a92cdad090242719bb81b519844c30f082fde468f365ffd61ab",
+      "devices": [
+        "sbg_pulse_20"
+      ],
+      "page": 2,
+      "page_size_pt": [
+        595.2760009765625,
+        841.8900146484375
+      ],
+      "crop_pt": [
+        31,
+        85,
+        360,
+        294
+      ]
+    },
+    {
+      "file": "40-MK012.png",
+      "kind": "specification_table",
+      "source": "08dbf85b693e8c7e995dd87b61c59f8c6bbdeef5424e9a3c8e4adf7b4bc1f7d4",
+      "devices": [
+        "sbg_pulse_40_v2"
+      ],
+      "page": 2,
+      "page_size_pt": [
+        595.2760009765625,
+        841.8900146484375
+      ],
+      "crop_pt": [
+        31,
+        85,
+        380,
+        305
+      ]
+    },
+    {
+      "file": "80-MK062.png",
+      "kind": "specification_table",
+      "source": "6d817e9a1827b20a04a5708259f569caff6ec7aa07a3270c57a5726b72a7498a",
+      "devices": [
+        "sbg_pulse_80"
+      ],
+      "page": 2,
+      "page_size_pt": [
+        595.2760009765625,
+        841.8900146484375
+      ],
+      "crop_pt": [
+        31,
+        85,
+        372,
+        297
+      ]
+    },
+    {
+      "file": "adis-9dfd66-8.png",
+      "kind": "allan_label_ambiguous",
+      "source": "9dfd66104949ab8a8ec69612d2adde25ee9a8d1293e3331db0bffafa22d93523",
+      "devices": [
+        "ADIS16470"
+      ],
+      "page": 10,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        34.56,
+        99.598,
+        269.68,
+        287.818
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C",
+      "unit": "°/h",
+      "figure": 8,
+      "frame_pt": [
+        73.56,
+        105.598,
+        253.68,
+        248.818
+      ],
+      "log10_bounds": [
+        -2,
+        4,
+        0,
+        3
+      ],
+      "note": "Caption says Allan variance. Plotted units are unsquared. See the digitization study for interpretation."
+    },
+    {
+      "file": "adis-9dfd66-11.png",
+      "kind": "allan_label_ambiguous",
+      "source": "9dfd66104949ab8a8ec69612d2adde25ee9a8d1293e3331db0bffafa22d93523",
+      "devices": [
+        "ADIS16470"
+      ],
+      "page": 10,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        313.38,
+        99.6,
+        548.44,
+        288.36
+      ],
+      "sensor": "accel",
+      "condition": "TC 25 °C",
+      "unit": "µg",
+      "figure": 11,
+      "frame_pt": [
+        352.38,
+        105.6,
+        532.44,
+        249.36
+      ],
+      "log10_bounds": [
+        -2,
+        4,
+        0,
+        3
+      ],
+      "note": "Caption says Allan variance. Plotted units are unsquared. See the digitization study for interpretation."
+    },
+    {
+      "file": "adis-784f80-8.png",
+      "kind": "allan_deviation",
+      "source": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+      "devices": [
+        "ADIS16475-1"
+      ],
+      "page": 10,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        32.235,
+        98.379,
+        267.31,
+        287.282
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C",
+      "unit": "°/h",
+      "figure": 8,
+      "frame_pt": [
+        71.235,
+        104.379,
+        251.31,
+        248.282
+      ],
+      "log10_bounds": [
+        -3,
+        5,
+        -1,
+        3
+      ]
+    },
+    {
+      "file": "adis-784f80-9.png",
+      "kind": "allan_deviation",
+      "source": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+      "devices": [
+        "ADIS16475-2"
+      ],
+      "page": 10,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        32.087,
+        286.735,
+        267.177,
+        475.676
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C",
+      "unit": "°/h",
+      "figure": 9,
+      "frame_pt": [
+        71.087,
+        292.735,
+        251.177,
+        436.676
+      ],
+      "log10_bounds": [
+        -3,
+        5,
+        -1,
+        3
+      ]
+    },
+    {
+      "file": "adis-784f80-10.png",
+      "kind": "allan_deviation",
+      "source": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+      "devices": [
+        "ADIS16475-3"
+      ],
+      "page": 10,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        31.986,
+        476.735,
+        267.071,
+        665.639
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C",
+      "unit": "°/h",
+      "figure": 10,
+      "frame_pt": [
+        70.986,
+        482.735,
+        251.071,
+        626.639
+      ],
+      "log10_bounds": [
+        -3,
+        5,
+        -1,
+        3
+      ]
+    },
+    {
+      "file": "adis-784f80-11.png",
+      "kind": "allan_deviation",
+      "source": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+      "devices": [
+        "ADIS16475-1",
+        "ADIS16475-2",
+        "ADIS16475-3"
+      ],
+      "page": 10,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        311.248,
+        98.64,
+        546.323,
+        287.581
+      ],
+      "sensor": "accel",
+      "condition": "TC 25 °C",
+      "unit": "µg",
+      "figure": 11,
+      "frame_pt": [
+        350.248,
+        104.64,
+        530.323,
+        248.581
+      ],
+      "log10_bounds": [
+        -3,
+        5,
+        -1,
+        3
+      ]
+    },
+    {
+      "file": "adis-3e81c8-8.png",
+      "kind": "allan_deviation",
+      "source": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+      "devices": [
+        "ADIS16477-1"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        53.608,
+        76.113,
+        285.647,
+        262.744
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C",
+      "unit": "°/h",
+      "figure": 8,
+      "frame_pt": [
+        92.608,
+        82.113,
+        269.647,
+        223.744
+      ],
+      "log10_bounds": [
+        -3,
+        5,
+        -1,
+        3
+      ]
+    },
+    {
+      "file": "adis-3e81c8-9.png",
+      "kind": "allan_deviation",
+      "source": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+      "devices": [
+        "ADIS16477-2"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        51.813,
+        268.083,
+        285.112,
+        455.722
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C",
+      "unit": "°/h",
+      "figure": 9,
+      "frame_pt": [
+        90.813,
+        274.083,
+        269.112,
+        416.722
+      ],
+      "log10_bounds": [
+        -3,
+        5,
+        -1,
+        3
+      ]
+    },
+    {
+      "file": "adis-3e81c8-10.png",
+      "kind": "allan_deviation",
+      "source": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+      "devices": [
+        "ADIS16477-3"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        52.689,
+        461.183,
+        285.183,
+        648.179
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C",
+      "unit": "°/h",
+      "figure": 10,
+      "frame_pt": [
+        91.689,
+        467.183,
+        269.183,
+        609.179
+      ],
+      "log10_bounds": [
+        -3,
+        5,
+        -1,
+        3
+      ]
+    },
+    {
+      "file": "adis-3e81c8-11.png",
+      "kind": "allan_deviation",
+      "source": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+      "devices": [
+        "ADIS16477-1",
+        "ADIS16477-2",
+        "ADIS16477-3"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        328.934,
+        76.117,
+        561.491,
+        263.163
+      ],
+      "sensor": "accel",
+      "condition": "TC 25 °C",
+      "unit": "µg",
+      "figure": 11,
+      "frame_pt": [
+        367.934,
+        82.117,
+        545.491,
+        224.163
+      ],
+      "log10_bounds": [
+        -3,
+        5,
+        -1,
+        3
+      ]
+    },
+    {
+      "file": "adis-08ec47-7.png",
+      "kind": "allan_deviation",
+      "source": "08ec4726d0b99939a168380d4c6e1387e66012908a3105665acd0fbd5a23c477",
+      "devices": [
+        "ADIS16505-1"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        48.48,
+        114.42,
+        284.14,
+        306.96
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C, 10 h settling",
+      "unit": "°/h",
+      "figure": 7,
+      "frame_pt": [
+        87.48,
+        120.42,
+        268.14,
+        264.96
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        0,
+        2
+      ]
+    },
+    {
+      "file": "adis-08ec47-8.png",
+      "kind": "allan_deviation",
+      "source": "08ec4726d0b99939a168380d4c6e1387e66012908a3105665acd0fbd5a23c477",
+      "devices": [
+        "ADIS16505-2"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        48.24,
+        310.8,
+        283.9,
+        503.28
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C, 10 h settling",
+      "unit": "°/h",
+      "figure": 8,
+      "frame_pt": [
+        87.24,
+        316.8,
+        267.9,
+        461.28
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        -1,
+        2
+      ]
+    },
+    {
+      "file": "adis-08ec47-9.png",
+      "kind": "allan_deviation",
+      "source": "08ec4726d0b99939a168380d4c6e1387e66012908a3105665acd0fbd5a23c477",
+      "devices": [
+        "ADIS16505-3"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        48.48,
+        507.12,
+        284.14,
+        699.66
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C, 10 h settling",
+      "unit": "°/h",
+      "figure": 9,
+      "frame_pt": [
+        87.48,
+        513.12,
+        268.14,
+        657.66
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        0,
+        2
+      ]
+    },
+    {
+      "file": "adis-08ec47-23.png",
+      "kind": "allan_deviation",
+      "source": "08ec4726d0b99939a168380d4c6e1387e66012908a3105665acd0fbd5a23c477",
+      "devices": [
+        "ADIS16505-1",
+        "ADIS16505-2",
+        "ADIS16505-3"
+      ],
+      "page": 14,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        30.48,
+        91.02,
+        266.14,
+        275.56
+      ],
+      "sensor": "accel",
+      "condition": "TC 25 °C",
+      "unit": "µm/s²",
+      "figure": 23,
+      "frame_pt": [
+        69.48,
+        97.02,
+        250.14,
+        241.56
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        1,
+        3
+      ]
+    },
+    {
+      "file": "adis-52500b-7.png",
+      "kind": "allan_deviation",
+      "source": "52500b70664ba64eba57783c3f3dc4c93d9506b94e1ae0238d8ad4c8c8be40fc",
+      "devices": [
+        "ADIS16507-1"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        48.18,
+        114.42,
+        283.78,
+        306.96
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C, 10 h settling",
+      "unit": "°/h",
+      "figure": 7,
+      "frame_pt": [
+        87.18,
+        120.42,
+        267.78,
+        264.96
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        0,
+        2
+      ]
+    },
+    {
+      "file": "adis-52500b-8.png",
+      "kind": "allan_deviation",
+      "source": "52500b70664ba64eba57783c3f3dc4c93d9506b94e1ae0238d8ad4c8c8be40fc",
+      "devices": [
+        "ADIS16507-2"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        47.94,
+        310.8,
+        283.54,
+        503.28
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C, 10 h settling",
+      "unit": "°/h",
+      "figure": 8,
+      "frame_pt": [
+        86.94,
+        316.8,
+        267.54,
+        461.28
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        -1,
+        2
+      ]
+    },
+    {
+      "file": "adis-52500b-9.png",
+      "kind": "allan_deviation",
+      "source": "52500b70664ba64eba57783c3f3dc4c93d9506b94e1ae0238d8ad4c8c8be40fc",
+      "devices": [
+        "ADIS16507-3"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        48.18,
+        507.12,
+        283.78,
+        699.66
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C, 10 h settling",
+      "unit": "°/h",
+      "figure": 9,
+      "frame_pt": [
+        87.18,
+        513.12,
+        267.78,
+        657.66
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        0,
+        2
+      ]
+    },
+    {
+      "file": "adis-52500b-23.png",
+      "kind": "allan_deviation",
+      "source": "52500b70664ba64eba57783c3f3dc4c93d9506b94e1ae0238d8ad4c8c8be40fc",
+      "devices": [
+        "ADIS16507-1",
+        "ADIS16507-2",
+        "ADIS16507-3"
+      ],
+      "page": 14,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        30.48,
+        92.58,
+        266.14,
+        277.06
+      ],
+      "sensor": "accel",
+      "condition": "TC 25 °C",
+      "unit": "µm/s²",
+      "figure": 23,
+      "frame_pt": [
+        69.48,
+        98.58,
+        250.14,
+        243.06
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        1,
+        3
+      ]
+    },
+    {
+      "file": "adis-e928fd-7.png",
+      "kind": "allan_deviation",
+      "source": "e928fd4d3cb466daeca98e675b670ae8b124ffc10f3fd57b143c3c42128c6a2d",
+      "devices": [
+        "ADIS16500"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        48.18,
+        114.42,
+        283.78,
+        306.96
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C, 10 h settling",
+      "unit": "°/h",
+      "figure": 7,
+      "frame_pt": [
+        87.18,
+        120.42,
+        267.78,
+        264.96
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        0,
+        2
+      ]
+    },
+    {
+      "file": "adis-e928fd-15.png",
+      "kind": "allan_deviation",
+      "source": "e928fd4d3cb466daeca98e675b670ae8b124ffc10f3fd57b143c3c42128c6a2d",
+      "devices": [
+        "ADIS16500"
+      ],
+      "page": 13,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        48.48,
+        92.58,
+        284.14,
+        277.06
+      ],
+      "sensor": "accel",
+      "condition": "TC 25 °C",
+      "unit": "µm/s²",
+      "figure": 15,
+      "frame_pt": [
+        87.48,
+        98.58,
+        268.14,
+        243.06
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        1,
+        3
+      ]
+    },
+    {
+      "file": "adis-ca2795-7.png",
+      "kind": "allan_deviation",
+      "source": "ca279538663f8d237cea64467465f7e6b40f9ee53e972d028b0a03fe661e9fee",
+      "devices": [
+        "ADIS16501"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        50.551,
+        96.172,
+        303,
+        298.29
+      ],
+      "sensor": "gyro",
+      "condition": "TA 25 °C, 10 h settling",
+      "unit": "°/h",
+      "figure": 7,
+      "frame_pt": [
+        89.551,
+        102.172,
+        269.698,
+        246.29
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        -1,
+        2
+      ]
+    },
+    {
+      "file": "adis-ca2795-15.png",
+      "kind": "allan_deviation",
+      "source": "ca279538663f8d237cea64467465f7e6b40f9ee53e972d028b0a03fe661e9fee",
+      "devices": [
+        "ADIS16501"
+      ],
+      "page": 13,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        51.88,
+        97.579,
+        285.475,
+        285.455
+      ],
+      "sensor": "accel",
+      "condition": "TA 25 °C",
+      "unit": "µm/s²",
+      "figure": 15,
+      "frame_pt": [
+        90.88,
+        103.579,
+        269.475,
+        246.455
+      ],
+      "log10_bounds": [
+        -1,
+        5,
+        1,
+        3
+      ]
+    },
+    {
+      "file": "adis-c934ac-7.png",
+      "kind": "allan_deviation",
+      "source": "c934ac2e06737a7a6537dcf85338e0460a0fc87c08b3878b32ec4c0fd3a8e5cc",
+      "devices": [
+        "ADIS16575-2",
+        "ADIS16576-2",
+        "ADIS16577-2"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        53.354,
+        77.083,
+        303,
+        275.499
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C",
+      "unit": "°/h",
+      "figure": 7,
+      "frame_pt": [
+        92.354,
+        83.083,
+        267.874,
+        223.499
+      ],
+      "log10_bounds": [
+        -1,
+        4,
+        -1,
+        2
+      ]
+    },
+    {
+      "file": "adis-c934ac-8.png",
+      "kind": "allan_deviation",
+      "source": "c934ac2e06737a7a6537dcf85338e0460a0fc87c08b3878b32ec4c0fd3a8e5cc",
+      "devices": [
+        "ADIS16576-3",
+        "ADIS16577-3"
+      ],
+      "page": 11,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        55.3,
+        281.617,
+        303,
+        482.426
+      ],
+      "sensor": "gyro",
+      "condition": "TC 25 °C",
+      "unit": "°/h",
+      "figure": 8,
+      "frame_pt": [
+        94.3,
+        287.617,
+        272.811,
+        430.426
+      ],
+      "log10_bounds": [
+        -2,
+        3.3,
+        0,
+        2
+      ]
+    },
+    {
+      "file": "adis-c934ac-21.png",
+      "kind": "allan_deviation",
+      "source": "c934ac2e06737a7a6537dcf85338e0460a0fc87c08b3878b32ec4c0fd3a8e5cc",
+      "devices": [
+        "ADIS16575-2"
+      ],
+      "page": 13,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        57.042,
+        472.383,
+        290.095,
+        663.826
+      ],
+      "sensor": "accel",
+      "condition": "TC 25 °C",
+      "unit": "µg",
+      "figure": 21,
+      "frame_pt": [
+        96.042,
+        478.383,
+        274.095,
+        620.826
+      ],
+      "log10_bounds": [
+        -1,
+        3.3,
+        0,
+        2
+      ]
+    },
+    {
+      "file": "adis-c934ac-22.png",
+      "kind": "allan_deviation",
+      "source": "c934ac2e06737a7a6537dcf85338e0460a0fc87c08b3878b32ec4c0fd3a8e5cc",
+      "devices": [
+        "ADIS16576-2",
+        "ADIS16576-3"
+      ],
+      "page": 13,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        333.313,
+        77.121,
+        566.366,
+        268.564
+      ],
+      "sensor": "accel",
+      "condition": "TC 25 °C",
+      "unit": "µg",
+      "figure": 22,
+      "frame_pt": [
+        372.313,
+        83.121,
+        550.366,
+        225.564
+      ],
+      "log10_bounds": [
+        -2,
+        3.7,
+        0,
+        3
+      ]
+    },
+    {
+      "file": "adis-c934ac-23.png",
+      "kind": "allan_deviation",
+      "source": "c934ac2e06737a7a6537dcf85338e0460a0fc87c08b3878b32ec4c0fd3a8e5cc",
+      "devices": [
+        "ADIS16577-2",
+        "ADIS16577-3"
+      ],
+      "page": 13,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        329.821,
+        273.265,
+        561.908,
+        463.934
+      ],
+      "sensor": "accel",
+      "condition": "TC 25 °C",
+      "unit": "µg",
+      "figure": 23,
+      "frame_pt": [
+        368.821,
+        279.265,
+        545.908,
+        420.934
+      ],
+      "log10_bounds": [
+        -1,
+        4,
+        0,
+        3
+      ]
+    },
+    {
+      "file": "hg4930-luong-figure_6_16a.png",
+      "kind": "family_study",
+      "source": "f3b9053bc8a10e108d87e17d571392e8d9d6042e7071165fe42c301b4e9826ec",
+      "devices": [
+        "HG4930 (grade unspecified)"
+      ],
+      "page": 187,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        72,
+        82,
+        494,
+        364
+      ],
+      "note": "Figure 6.16(a). The caption says Allan variance but the axes say deviation. The averaging time unit is unresolved. Excluded from fitting."
+    },
+    {
+      "file": "hg4930-luong-table_6_3.png",
+      "kind": "family_study",
+      "source": "f3b9053bc8a10e108d87e17d571392e8d9d6042e7071165fe42c301b4e9826ec",
+      "devices": [
+        "HG4930 (grade unspecified)"
+      ],
+      "page": 188,
+      "page_size_pt": [
+        612.0,
+        792.0
+      ],
+      "crop_pt": [
+        151,
+        65,
+        455,
+        202
+      ],
+      "note": "Table 6.3. Only the right-hand column refers to HG4930. These coefficients precede estimator tuning."
+    },
+    {
+      "file": "xsens-mti-600-tables-6-7.png",
+      "kind": "specification_table",
+      "source": "27f483571786d449592104437790f63bc6ee8f201fb419e6c20503126127b4d3",
+      "devices": [
+        "xsens_mti_630"
+      ],
+      "page": 13,
+      "page_size_pt": [
+        595.4400024414062,
+        841.6799926757812
+      ],
+      "crop_pt": [
+        68,
+        124,
+        505,
+        417
+      ],
+      "note": "Tables 6 and 7 agree with the February 2025 MTi-630 leaflet on noise density, in-run stability and bandwidth. Footnote 4 allows component changes. The IILABS Allan plots have separate sources."
+    }
+  ]
+}

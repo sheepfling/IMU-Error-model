@@ -1222,7 +1222,7 @@ function researchNotes(box,id,register=research){
  const records=register.devices[id];
  if(!records)return;
  const panel=fold(box,(register===research?'Supplementary research':id)+' · '+records.length+' records');
- node(panel,'p','Research of '+(register.date||register.as_of)+' · These source claims and conversions await individual review. They do not override the selected profile. Unknown means this study did not establish a value.');
+ node(panel,'p','Research of '+(register.date||register.as_of)+' · The original register lists source claims and conversions separately from the selected profile. Archive checks identify the edition recovered. Unknown means this study did not establish a value.');
  const sources=[...new Set(records.map(r=>r.source_id).filter(Boolean))];
  const body=tableHead(panel,['Parameter','Reported value','Conditions and notes','Evidence']);
  for(const r of records){
@@ -1247,7 +1247,17 @@ function researchNotes(box,id,register=research){
   link(p,s.url,(s.title||s.source_id)+' ↗');
   node(p,'span',' · '+[s.revision,s.locator].filter(Boolean).join(' · '));
   if(s.pdf_url)link(p,s.pdf_url,' Indexed PDF ↗');
-  if(s.archive_url)link(p,s.archive_url,s.archive_replay_verified?' Verified archive replay ↗':' Archive index match (replay unverified) ↗');
+  if(s.archive_url){
+   const capture=s.catalog_capture;
+   let label=s.archive_replay_verified?'Verified archive replay':'Archive index match (replay unverified)';
+   if(capture){
+    const same=s.sha256===capture.sha256;
+    label=!s.sha256?'Archived edition':same?'Verified archive · same PDF bytes':'Archive · different PDF';
+    label+=' · '+capture.edition;
+    if(!s.sha256&&capture.warning)label+=' · '+capture.warning;
+   }
+   link(p,s.archive_url,' '+label+' ↗');
+  }
  }
  node(panel,'button','Export research evidence').onclick=()=>download({
   device:id,as_of:register.date||register.as_of,parameters:records,sources:Object.fromEntries(sources.map(k=>[k,register.sources[k]]))

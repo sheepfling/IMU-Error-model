@@ -10,6 +10,7 @@ from typing import Annotated, Self
 from pydantic import Field, JsonValue, TypeAdapter, model_validator
 
 from imu_error_model import catalog
+from imu_error_model.qualification import ArchiveCapture, load_ledger
 from .records import Record, decode, manifest
 from .units import NormalizedParameters, Reading, normalize
 
@@ -38,6 +39,7 @@ class SourceRecord(Record):
     sha256: Digest | None = None
     archive_url: Archive | None = None
     archive_replay_verified: bool = False
+    catalog_capture: ArchiveCapture | None = None
     attributes: dict[str, JsonValue] = Field(default_factory=dict)
 
     @classmethod
@@ -58,6 +60,9 @@ class SourceRecord(Record):
     def verify_archive(self) -> Self:
         if self.archive_replay_verified and not self.archive_url:
             raise ValueError("Missing replay URL")
+        ####
+        if self.catalog_capture and self.catalog_capture.url != self.archive_url:
+            raise ValueError("Capture does not match the register replay URL")
         ####
         return self
     ####
@@ -215,12 +220,19 @@ def read_register(dataset: str) -> Register:
     else:
         labels.update(data[field])
     ####
+    # Keep the original replay flag and digest even when a later check found another edition.
+    captures = {c.url: c for c in load_ledger().captures}
+    sources = {}
+    for key, record in data["sources"].items():
+        capture = captures.get(record.get("archive_url"))
+        sources[key] = SourceRecord.read({**record, "catalog_capture": capture})
+    ####
     return Register(
         dataset=dataset,
         date=data["as_of"],
         matches=labels,
         assemblies=data.get("assemblies", []),
-        sources={k: SourceRecord.read(v) for k, v in data["sources"].items()},
+        sources=sources,
         devices={
             label: tuple(EvidenceObservation.read(row) for row in rows) for label, rows in data["devices"].items()
         },

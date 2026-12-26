@@ -722,6 +722,11 @@ def check(path: Path, channel: str | None) -> None:
             page.get_by_text("Export research evidence", exact=True).click()
         ####
         assert research_file.value.suggested_filename == "hg5700aa01-research.json"
+        citation = json.loads(research_file.value.path().read_bytes())["sources"]["h5700"]
+        assert citation["sha256"] is None and not citation["archive_replay_verified"]
+        edition = citation["catalog_capture"]["edition"]
+        archived = page.get_by_role("link", name=f"Archived edition · {edition} ↗", exact=True)
+        assert archived.get_attribute("href") == citation["archive_url"]
         page.locator(".siblings").get_by_text("HG5700BA01").click()
         page.wait_for_url("**/device/hg5700ba01")
         review = page.locator("#model .intervalReview")

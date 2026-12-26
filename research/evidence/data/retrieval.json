@@ -1,6 +1,19 @@
 {
   "checked_on": "2026-12-26",
   "files": {
+    "b54c8887a4670bd919b414be4325c16376a85d48f4bbfd21426e91b9940ce14b": {
+      "edition": "Trimble GS520 specification sheet, 2017, SITECH Japan copy",
+      "alternate_live": "https://www.sitech-japan.com/stj/file/solutions/SpecSheet-GS520.pdf",
+      "archive": "https://web.archive.org/web/20251007111654id_/https://www.sitech-japan.com/stj/file/solutions/SpecSheet-GS520.pdf",
+      "retrieval_note": "The Japanese live copy and archived replay both match all 502,934 bytes of the Northern California sheet, including the ambiguous acceleration unit on page 1."
+    },
+    "d8c66736da02b0d7f94eedaa55383f77d6c49efa62d0e985f1f696cc9bb2f7a0": {
+      "edition": "SITECH France 2024 catalog, Trimble Earthworks, PDF page 4",
+      "partial_archive": "https://web.archive.org/web/20260718144051id_/https://sitech-france.fr/wp-content/uploads/sites/2/2024/04/Catalogue-SITECH-France-2024.pdf",
+      "partial_sha256": "b3b336962761ceb1b9231345d35724161c54fa3cdfa9ca384bd5599abc5a66cf",
+      "partial_bytes": 5242880,
+      "exception": "The live PDF has 16,814,617 bytes. The archive returned the first 5,242,880 bytes only. Page 4 text is recoverable, but the capture cannot replace the PDF."
+    },
     "0a3d09849af99df483840ae5e88fd1e7d93b56d94dce2e549d0de037b17528bb": {
       "edition": "Prio-IMU, Jao et al. (2023)",
       "archive": "https://web.archive.org/web/20240423070514id_/https://bpb-us-e2.wpmucdn.com/faculty.sites.uci.edu/dist/e/700/files/2023/04/IEEE_Inertial_2023_Prioritizable_IMU_Array_v3.pdf"
@@ -43,7 +56,7 @@
       "archive": "https://web.archive.org/web/20250417005511id_/https://mdpi-res.com/d_attachment/sensors/sensors-23-07609/article_deploy/sensors-23-07609.pdf"
     },
     "f7731a929008215843093d4e9b7fd4f7085610c3065ab3a1d8d62c65a86c3a3a": {
-      "edition": "HG1120 performance and environmental specifications, July 2017",
+      "edition": "HG1120 N61-1777-000-000, June 2017",
       "archive": "https://web.archive.org/web/20220307195240id_/https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG1120_PerfandEnvrioManual_Jul2017.pdf"
     },
     "bd64757b8f310fe417083a5b163fce2565e5f85f97ea2a31a18c4273fb0dcad3": {

@@ -234,7 +234,13 @@ def test_operating_conditions_do_not_transfer_to_other_hardware_or_observables()
         ####
     ####
     assert not operating_conditions("cat_3338538")
-    assert {c.seconds for c in operating_conditions("trimble_gs520")} == {240, 600}
+    gs520 = operating_conditions("trimble_gs520")
+    assert {c.seconds for c in gs520 if c.kind == "warmup"} == {240, 600}
+    assert {c.sensor for c in gs520 if c.kind == "resolution"} == {"gyro", "accel"}
+    assert all(c.seconds is None for c in gs520 if c.kind != "warmup")
+    (output,) = [c for c in gs520 if c.kind == "output"]
+    assert output.page == 4 and "100 Hz" in output.text
+    assert output not in operating_conditions("trimble_gs510")
     limits = [c for c in operating_conditions("hg4930aa51") if c.kind == "range"]
     assert limits[0].full_performance_dps == (375, 325, 325)
     assert not any(c.kind == "bias_window" for c in operating_conditions("hg4930an01"))

@@ -109,6 +109,15 @@ hardware or establish long-time behavior for 300–1000 s correlation times.
 
 ## Resolution and experimental checks
 
+The [SITECH Japan copy](https://www.sitech-japan.com/stj/file/solutions/SpecSheet-GS520.pdf)
+and [dated archive](https://web.archive.org/web/20251007111654id_/https://www.sitech-japan.com/stj/file/solutions/SpecSheet-GS520.pdf)
+match the Northern California specification sheet byte for byte.
+[SITECH France, page 4](https://sitech-france.fr/wp-content/uploads/sites/2/2024/04/Catalogue-SITECH-France-2024.pdf#page=4)
+reports 100 Hz for all three rotation axes and three accelerometers.
+Its [partial archive](https://web.archive.org/web/20260718144051id_/https://sitech-france.fr/wp-content/uploads/sites/2/2024/04/Catalogue-SITECH-France-2024.pdf)
+ends at 5 MiB. This supports the GS520 configured output rate only.
+Internal sampling, filter response and latency remain unknown.
+
 The GS520 sheet prints `2922 micro-g/sec^2` and 0.23°/s. The first unit is
 ambiguous. If these mean steps of 2.922 mg and 0.23°/s, the rate steps would
 be 0.0286550 m/s² and 0.00401426 rad/s. Independent uniform rounding would

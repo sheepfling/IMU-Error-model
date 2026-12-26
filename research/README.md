@@ -598,8 +598,8 @@ Recreating the website alone cannot mark a decision complete.
 
 ## Archive coverage
 
-On 26 December 2026 all 91 [source records](#source-and-decision-tables) had a
-SHA-256 digest. The records refer to 86 distinct byte sequences. A URL can point
+On 26 December 2026 all 92 [source records](#source-and-decision-tables) had a
+SHA-256 digest. The records refer to 87 distinct byte sequences. A URL can point
 to several editions, and different URLs can recover the same bytes.
 The [recovery records](evidence/data/retrieval.json) supplement the existing
 [catalog checks](../examples/imu_profiles/archive_checks.json).
@@ -620,6 +620,12 @@ Filter the source register by `retrieval_exception` for the outstanding cases.
   meeting page. No matching archived PDF turned up in the index.
   The publisher serves ARL-TR-9798 directly. The archive lookup yielded
   no confirmed copy, and a DTIC copy could not be checked.
+
+- **One** SITECH France catalog has a complete live PDF and a partial
+  archive. The first 5 MiB match and include the GS520 report rate on
+  page 4. Only the live PDF can restore this edition. The separate
+  GS520 specification sheet has byte-matched archives from both
+  Northern California and Japan.
 
 - **One** Oxford thesis capture ends after 46,349,618 bytes. Its digest
   covers this prefix alone. On 26 December the embedded archive replay

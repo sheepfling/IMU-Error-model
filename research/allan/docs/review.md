@@ -61,7 +61,7 @@ for the 21 baselines below. Source IDs refer to the [register](../../evidence/da
 | HG1120 | 3 | h1120 distinguishes grade and temperature conditions. Obtain stationary traces with filter and rate settings. |
 | HG1125 | 3 | h1125 covers configurable hardware. Confirm the suffix, range and bandwidth of any test unit. |
 | HG1930 | 3 | h1930 separates typical and standard values. The [FFI runs](../../evidence/README.md#hg1930-power-cycles) lack an exact AA50, BA50 or CA50 match. |
-| HG4930 | 12 | h4930m, July 2017, pp. 7–8 describes a 1/f contribution. Its frequency limits are unresolved. Match age, output mode and ordering code before fitting. |
+| HG4930 | 12 | h4930m, June 2017, pp. 7–8 describes a 1/f contribution. Its frequency limits are unresolved. Match age, output mode and ordering code before fitting. |
 
 ## Calibration and digital output
 

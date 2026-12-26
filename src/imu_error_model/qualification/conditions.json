@@ -1,13 +1,16 @@
 [
   {
-    "title": "Honeywell HG1120 performance specifications, July 2017",
+    "title": "Honeywell HG1120 N61-1777-000-000, June 2017",
     "url": "https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG1120_PerfandEnvrioManual_Jul2017.pdf",
     "sha256": "f7731a929008215843093d4e9b7fd4f7085610c3065ab3a1d8d62c65a86c3a3a",
     "devices": ["hg1120aa50","hg1120ba50","hg1120ca50"],
     "notes": [
       {"sensor":"both","kind":"startup","seconds":0.2,"page":5,"text":"The 2017 guide targets full performance by 0.2 s under its environmental conditions.","location_pt":[[382.69,101.91,433.29,112.68]]},
       {"sensor":"accel","kind":"bias_window","seconds":3600,"page":5,"text":"Table 1 limits its accelerometer in-run stability specification to periods shorter than one hour. The catalog uses a separate brochure for the walk inputs.","location_pt":[[215.8,257.86,237.0,267.3]]},
-      {"sensor":"gyro","kind":"bias_window","seconds":3600,"page":6,"text":"Table 5 limits its gyro in-run stability entry to periods shorter than one hour. The printed unit includes a per-g factor. No drift coefficient is inferred.","location_pt":[[215.8,302.22,237.0,311.66]]}
+      {"sensor":"gyro","kind":"bias_window","seconds":3600,"page":6,"text":"Table 5 limits its gyro in-run stability entry to periods shorter than one hour. The printed unit includes a per-g factor. No drift coefficient is inferred.","location_pt":[[215.8,302.22,237.0,311.66]]},
+      {"sensor":"both","kind":"test_condition","seconds":null,"page":5,"text":"The 25 °C column is labeled CA51, while the grade column says CA50. The catalog uses the later CA50 brochure. No CA51 measurements are assigned to CA50.","location_pt":[[154.58,159.42,556.25,177.87],[154.58,317.41,556.25,335.86]]},
+      {"sensor":"gyro","kind":"output","seconds":null,"page":5,"text":"Table 4 lists typical −90° phase and −3 dB frequency pairs of 51/94 Hz, 92/211 Hz and 97/298 Hz for the 50 Hz, 90 Hz and unfiltered settings. The selected 100 Hz output rate does not identify the internal filter.","location_pt":[[154.58,509.42,392,527.87],[153.86,531.86,392,541.44],[153.86,547.3,392,556.88],[153.86,562.74,392,572.31]]},
+      {"sensor":"accel","kind":"output","seconds":null,"page":5,"text":"For the 50 Hz, 90 Hz and unfiltered settings, Table 4 gives typical −90° phase and −3 dB frequency pairs of 53/80 Hz, 91/176 Hz and 160/288 Hz. No filter response is applied.","location_pt":[[420,509.42,542,527.87],[420,531.86,542,541.44],[420,547.3,542,556.88],[420,562.74,542,572.31]]}
     ],
     "pages": 11
   },
@@ -24,13 +27,15 @@
     "pages": 2
   },
   {
-    "title": "Honeywell HG4930 performance specifications, July 2017",
+    "title": "Honeywell HG4930 N61-1775-000-000, June 2017",
     "url": "https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf",
     "sha256": "bd64757b8f310fe417083a5b163fce2565e5f85f97ea2a31a18c4273fb0dcad3",
     "devices": ["hg4930aa51","hg4930ba51","hg4930ca51"],
     "notes": [
       {"sensor":"both","kind":"startup","seconds":5,"page":5,"text":"The older guide targets full performance by 5 s. Use the separate 2025 conditions for the catalog grades.","location_pt":[[383.26,491.95,425.88,502.72],[382.28,108.73,424.9,119.5]]},
-      {"sensor":"gyro","kind":"bias_window","seconds":3600,"page":5,"text":"Table 4 qualifies its gyro bias stability entry for less than an hour. This historical condition applies only to the named grades and edition.","location_pt":[[215.8,667.49,237.0,676.93]]}
+      {"sensor":"gyro","kind":"bias_window","seconds":3600,"page":5,"text":"Table 4 qualifies its gyro bias stability entry for less than an hour. This historical condition applies only to the named grades and edition.","location_pt":[[215.8,667.49,237.0,676.93]]},
+      {"sensor":"gyro","kind":"test_condition","seconds":null,"page":6,"text":"Table 5 lists navigation ARW maxima of 0.175, 0.125 and 0.09 °/√h for AA51, BA51 and CA51. The separate CA51 column gives 0.05 °/√h at 25 °C. These values do not establish how drift changes with age.","location_pt":[[153.6,111.4,542.02,129.86],[152.88,164.72,560.85,174.65]]},
+      {"sensor":"accel","kind":"test_condition","seconds":null,"page":5,"text":"Table 2 lists navigation VRW maxima of 0.12, 0.09 and 0.09 m/s/√h for AA51, BA51 and CA51. The separate CA51 column gives 0.03 m/s/√h at 25 °C. The sub-hour gyro condition does not apply to this row.","location_pt":[[154.6,287.41,556.27,305.86],[153.88,355.73,565.96,365.66],[533.61,365.26,561.95,374.81]]}
     ],
     "pages": 12
   },
@@ -74,9 +79,21 @@
     "devices": ["trimble_gs520"],
     "notes": [
       {"sensor":"both","kind":"warmup","seconds":240,"page":1,"text":"Typical warm-up at 20 °C is four minutes. No heater or startup transient is simulated.","location_pt":[[219.12,334.59,253.46,343.44]]},
-      {"sensor":"both","kind":"warmup","seconds":600,"page":1,"text":"Maximum warm-up at −40 °C is ten minutes. This limit belongs to GS520 alone.","location_pt":[[219.12,345.87,257.86,354.72]]}
+      {"sensor":"both","kind":"warmup","seconds":600,"page":1,"text":"Maximum warm-up at −40 °C is ten minutes. This limit belongs to GS520 alone.","location_pt":[[219.12,345.87,257.86,354.72]]},
+      {"sensor":"accel","kind":"resolution","seconds":null,"page":1,"text":"The sheet prints “2922 micro-g/sec^2”. The extra time factor makes the acceleration unit ambiguous. The model uses the ±20 g range and leaves quantization disabled.","location_pt":[[219.12,300.75,236.67,309.6],[31.68,312.03,122.37,320.88],[219.12,312.03,287.99,320.88]]},
+      {"sensor":"gyro","kind":"resolution","seconds":null,"page":1,"text":"The ±250 °/s range sets clipping. The 0.23 °/s resolution alone does not establish a rounding rule or a white-noise density.","location_pt":[[219.12,357.15,248.2,366],[32.12,368.43,88.91,377.28],[219.12,368.43,243.87,377.28]]}
     ],
     "pages": 2
+  },
+  {
+    "title": "SITECH France 2024 · Trimble Earthworks",
+    "url": "https://sitech-france.fr/wp-content/uploads/sites/2/2024/04/Catalogue-SITECH-France-2024.pdf",
+    "sha256": "d8c66736da02b0d7f94eedaa55383f77d6c49efa62d0e985f1f696cc9bb2f7a0",
+    "devices": ["trimble_gs520"],
+    "notes": [
+      {"sensor":"both","kind":"output","seconds":null,"page":4,"text":"SITECH reports 100 Hz for three rotation axes and three accelerometers. The simulation uses that output rate. Internal sampling, filtering and latency remain unknown.","location_pt":[[729.13,626.06,956.44,640.51],[740.47,671.69,764.54,682.89],[768.64,671.69,894.14,682.89]]}
+    ],
+    "pages": 31
   },
   {
     "title": "TDK ICM-42688-P, DS-000347 Rev. 1.8",
@@ -229,8 +246,8 @@
         "kind": "test_condition",
         "seconds": null,
         "page": 1,
-        "text": "The full-temperature table separates repeatability and in-run stability. It gives no duration or drift correlation time.",
-        "location_pt": [[91.55,484.2,203.19,494.54],[102.6,511.27,155.79,520.31],[245.16,511.27,300.03,520.31],[404.0,343.73,433.9,353.3],[164.52,514.77,200.35,523.81],[307.52,514.77,343.36,523.81]]
+        "text": "The full-temperature table separates 1σ repeatability from 1σ stability. Neither supplies a drift correlation time. Footnote 2 applies only to CA01 angular random walk, a three-axis RMS.",
+        "location_pt": [[91.55,484.2,203.19,494.54],[102.6,511.27,155.79,520.31],[245.16,511.27,300.03,520.31],[404.0,343.73,433.9,353.3],[164.52,514.77,200.35,523.81],[307.52,514.77,343.36,523.81],[39.3,537.89,379.83,547.97],[39.3,551.93,379.83,562.01],[39.3,565.32,379.83,575.4],[35.57,604.66,264.28,614.23]]
       }
     ],
     "pages": 1
@@ -241,14 +258,14 @@
     "sha256": "e3ad31c49e071415ae1f1da67bf426995d7c31d7706ebbfc5b11df3475e466a4",
     "devices": ["hg1125aa01","hg1125ba01","hg1125ca01"],
     "notes": [
-      {"sensor":"both","kind":"output","seconds":null,"page":1,"text":"The catalog selects the 100 Hz guidance rate. The 145 Hz bandwidth is specified at −90° phase. It cannot serve as a −3 dB cutoff.","location_pt":[[211.42,488.14,236.38,498.07],[211.42,501.56,236.38,511.49],[211.42,514.95,265.38,524.88],[59.68,488.11,100.67,498.19],[62.08,501.53,103.07,511.61]]},
+      {"sensor":"both","kind":"output","seconds":null,"page":1,"text":"The model selects 100 Hz guidance output and the 4,000 °/s configurable maximum. The 145 Hz bandwidth is specified at −90° phase, so it cannot establish a −3 dB cutoff.","location_pt":[[211.42,488.14,236.38,498.07],[211.42,501.56,236.38,511.49],[211.42,514.95,265.38,524.88],[59.68,488.11,100.67,498.19],[62.08,501.53,103.07,511.61],[282.54,384.87,302.3,394.8],[215.39,398.27,231.18,408.19]]},
       {
         "sensor": "both",
         "kind": "test_condition",
         "seconds": null,
         "page": 1,
-        "text": "The full-temperature table gives separate 1σ repeatability and in-run stability. No stability interval or filter transfer function is given.",
-        "location_pt": [[115.77,557.12,227.41,567.45],[164.47,577.69,191.26,586.74],[305.77,577.69,332.57,586.74],[99.98,581.19,154.84,590.24],[243.41,581.19,298.28,590.24]]
+        "text": "The HG1125 rows give separate 1σ repeatability and in-run stability over the full temperature range. The noise-only profile omits both. The table gives no stability interval.",
+        "location_pt": [[115.77,557.12,227.41,567.45],[164.47,577.69,191.26,586.74],[305.77,577.69,332.57,586.74],[99.98,581.19,154.84,590.24],[243.41,581.19,298.28,590.24],[39.72,604.17,371.7,614.25],[39.72,617.57,371.7,627.65],[39.72,630.96,371.7,641.04]]
       }
     ],
     "pages": 1

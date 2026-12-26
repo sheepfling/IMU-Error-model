@@ -78,12 +78,12 @@ def test_frozen_review_matches_current_inputs_and_candidates() -> None:
     assert sum(1 for r in loaded.reviews if r.source_device) == 127
     rows = list(csv.DictReader(StringIO(ledger.sources(load_ledger()))))
     assert all(r["search_only"].startswith("https://web.archive.org/web/*/") for r in rows)
-    assert len(rows) == 91 and all(r["sha256"] for r in rows)
+    assert len(rows) == 92 and all(r["sha256"] for r in rows)
     assert sum(bool(r["exact_archives"]) for r in rows) == 85
     assert sum(bool(r["rendered_matches"]) for r in rows) == 1
     assert Counter(r["devices_or_editions"] for r in rows if r["retrieval_exception"]) == {
         "hg1930": 1, "icm_20948": 1, "bmi085": 1, "hg5700aa01": 1,
-        "bmi088 | hg1930 | hg9900": 1,
+        "bmi088 | hg1930 | hg9900": 1, "trimble_gs520": 1,
     }
     fits = [r for r in rows if "original fit" in r["uses"]]
     assert len(fits) == 14 and sum(".png" in r["url"] for r in fits) == 6

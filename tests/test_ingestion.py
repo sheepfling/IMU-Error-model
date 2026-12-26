@@ -277,7 +277,13 @@ def test_contextual_trace_keeps_gaps_and_unassigned_grades() -> None:
 def test_recovery_distinguishes_complete_and_partial_sources(reviewed: ingestion.Review) -> None:
     docs = reviewed.documents
     plan = recovery.routes(docs)
-    assert len(plan) == 85
+    assert len(plan) == 86
+    gs520 = recovery.routes(docs, "trimble_gs520")
+    sheet = gs520["b54c8887a4670bd919b414be4325c16376a85d48f4bbfd21426e91b9940ce14b"]
+    assert sum("sitech-japan.com" in url for url in sheet) == 2
+    assert sum("web.archive.org" in url for url in sheet) >= 2
+    (report,) = gs520["d8c66736da02b0d7f94eedaa55383f77d6c49efa62d0e985f1f696cc9bb2f7a0"]
+    assert report.startswith("https://sitech-france.fr/")
     partial = {
         r.sha256 for path in captures.DATA.glob("*.json") for r in captures.book(path).records if r.extent == "prefix"
     }

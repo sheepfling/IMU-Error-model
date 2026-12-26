@@ -23,7 +23,17 @@ contributor. It does not constitute independent qualification.
 Of 47 sources, 12 carry supplied PDF digests. Six matched local PDF bytes
 during review (h1930, h4930m, h1700, s80, trimcross and gs520).
 The 25 supplied archive entries are index matches. None arrived with verified
-replay. Existing catalog capture checks remain separate.
+replay. The catalog joins nine of these URLs to independent capture checks.
+The GS520 and HG4930 PDF digests match. Pulse-80 returns the earlier
+March 2025 preliminary edition. Six checks identify an archived edition
+without a supplied digest for comparison. The other 16 URLs have no
+matching replay check. The source register retains the supplied flags.
+
+The HG1120 and HG4930 PDF filenames and creation dates indicate July
+
+2017. Both printed footers read 06/17. Catalog citations use June 2017
+and the printed document numbers N61-1777-000-000 and N61-1775-000-000,
+respectively.
 
 ## Reconciliation
 
@@ -38,7 +48,7 @@ replay. Existing catalog capture checks remain separate.
   already implement 0.125, 0.09, 0.09 °/√h. Typical profiles remain separate.
 
 - HG4930 AA51, BA51 and CA51 retain separate factory-fresh and ten-year
-  profiles. The July 2017 document, page 6, table 5, corroborates the
+  profiles. The June 2017 document, page 6, table 5, corroborates the
   0.175, 0.125 and 0.09 °/√h navigation maxima. Its separate CA51 typical
   entry at 25 °C is 0.05 °/√h. Preserve these conditions.
 
@@ -91,8 +101,10 @@ gain check.
   The existing mapping to grades covers nine configurations. It does not
   extend to the three S-Class configurations.
 
-- HG1120 uses the July 2017 tables on pages 5–7. The retrieved PDF matches
-  the h1120m digest in the register. The acceleration linearity row prints
+- HG1120 uses the June 2017 tables on pages 5–7. The retrieved PDF matches
+  the h1120m digest in the register. The 25 °C column says CA51 in a table
+  covering AA50, BA50 and CA50. The profiles keep the later brochure
+  values. The acceleration linearity row prints
   percent of full scale alongside a conflicting units column. Preserve the
   stated test conditions and leave the radial coefficient disabled.
   HG1930 retains historical grade evidence with unresolved applicability.

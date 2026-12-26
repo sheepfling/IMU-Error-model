@@ -159,7 +159,7 @@ give the row selections and unit conversions.
 
 | Family | Current use | Check before extending the result |
 | --- | --- | --- |
-| HG1120 | Room and full-temperature noise inputs | The [July 2017 performance conditions](../../src/imu_error_model/qualification/conditions.json) limit both in-run stability entries to less than one hour. The simulation omits startup and drift even inside that period. |
+| HG1120 | Room and full-temperature noise inputs | The [June 2017 performance conditions](../../src/imu_error_model/qualification/conditions.json) limit both in-run stability entries to less than one hour. The simulation omits startup and drift even inside that period. |
 | HG1125 | Full-temperature walks at the chosen guidance rate | The −90° phase point cannot supply a −3 dB filter. No averaging interval accompanies the stability table. |
 | HG1930 | Separate typical full-temperature and standard rows | [Page 2 of the 2018 brochure](https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf#page=2) marks the walks as maxima in both tables. Preserve roll versus pitch/yaw in the standard grades. The 350 ms startup capability gives no settled-bias distribution. FFI 2014/01970 omits the tested suffix. |
 | HG4930 | Factory-fresh, full-life and S-Class coefficients | The [2017 performance conditions](../../src/imu_error_model/qualification/conditions.json) give a less-than-one-hour gyro condition for AA51, BA51 and CA51. The newer 15 s startup and separate one-month footnote cannot supply a 24 h drift law. The [S-Class](https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-2067-000-001_HG4930_S-Class_IMU-br.pdf#page=2) has different bandwidth, range and output conditions. |
@@ -322,7 +322,7 @@ coordinates, units and the reason a reading may be unreliable.
 
 See [the panel data](../../research/allan/data/replication.json), [BMI088 extraction](../../research/allan/data/bmi088.json)
 and [ICM-20948 extraction](../../research/allan/data/icm20948.json). The source checks include
-77 condition entries in 43 PDF editions for 79 physical devices. The remaining two use the Cat part
+85 condition entries in 44 PDF editions for 79 physical devices. The remaining two use the Cat part
 listings above. The PDF check verifies exact bytes, page and populated
 regions. Each interpretation requires reading the document.
 

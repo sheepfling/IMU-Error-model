@@ -88,9 +88,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             ####
             sys.stdout.buffer.write((json.dumps(record, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode())
         else:
+            hardware = [row for row in result.evidence.reviews if row.decision != "reference"]
+            names = {row.device for row in hardware}
+            docs = result.documents
             print(
-                f"Checked {len(result.documents)} source editions, {result.observations} observations and {len(result.profiles)} models. Physical run duration remains unverified."
+                f"Research · {len(names)} hardware identities · {len(result.profiles) - len(hardware)} reference profiles"
             )
+            print(
+                f"Sources · {len(docs)} editions · {sum(bool(d['exact_archives']) for d in docs)} with byte matches · "
+                f"{sum(bool(d['rendered_matches']) and not d['exact_archives'] for d in docs)} with matching renderings only · "
+                f"{sum(bool(d['retrieval_exception']) for d in docs)} documented gaps"
+            )
+            print(f"Observations · {result.observations} digitized records")
+            print(
+                f"SI inputs · {sum(row.source_device is not None for row in hardware)} hardware profiles tied to printed readings, including donors"
+            )
+            print(
+                f"Models · {len(result.profiles)} checked · {sum(row.draw_seed is not None for row in hardware)} seeded parameter draws"
+            )
+            print("No elapsed hardware duration is qualified by this review.")
         ####
     elif args.list:
         profiles: dict[str, list[str]] = {}

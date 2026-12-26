@@ -1,7 +1,7 @@
 {
   "version": 2,
   "datasets": {
-    "allan.adis_paths": {"path": "allan/data/adis_paths.json", "owner": "research.allan.capture.figure_paths", "ledger": true},
+    "allan.adis_paths": {"path": "allan/data/adis_paths.json", "owner": "research.allan.capture.figure_paths", "ledger": true, "panel_method": "path"},
     "allan.axis_fits": {"path": "allan/reviewed/axis_fits.json", "owner": "research.allan.models.run_scenarios", "ledger": true},
     "allan.bmi085": {"path": "allan/data/bmi085.json", "owner": "research.allan.capture.bmi085", "ledger": true, "context_for": ["bmi085"]},
     "allan.bmi085_guides": {"path": "allan/data/bmi085_guides.json", "owner": "research.allan.capture.bmi085_guides", "ledger": true, "context_for": ["bmi085"]},
@@ -17,8 +17,8 @@
     "allan.pulse_checks": {"path": "allan/data/pulse_checks.json", "owner": "research.allan.validation.qualification", "ledger": true},
     "allan.pulse_columns": {"path": "allan/data/pulse_columns.json", "owner": "research.allan.capture.pulse_visibility", "ledger": true},
     "allan.pulse_interleaved": {"path": "allan/data/pulse_interleaved.json", "owner": "research.allan.models.endpoint", "ledger": true},
-    "allan.pulse_points": {"path": "allan/data/pulse_points.json", "owner": "research.allan.capture.pulse", "ledger": true},
-    "allan.related": {"path": "allan/data/related.json", "owner": "research.allan.capture.related", "ledger": true},
+    "allan.pulse_points": {"path": "allan/data/pulse_points.json", "owner": "research.allan.capture.pulse", "ledger": true, "panel_method": "pixels"},
+    "allan.related": {"path": "allan/data/related.json", "owner": "research.allan.capture.related", "ledger": true, "panel_method": "trace"},
     "allan.replication": {"path": "allan/data/replication.json", "owner": "research.allan.capture.replication", "ledger": true},
     "allan.simulation_inputs": {"path": "allan/data/simulation_inputs.json", "owner": "research.allan.capture.simulation_sources", "ledger": true},
     "allan.supplement": {"path": "allan/data/supplement.json", "owner": "research.allan.capture.supplement", "ledger": true},

@@ -82,6 +82,7 @@ class Dataset(Record):
     path: str = Field(pattern=r"^[a-z_]+/(data|reviewed)/[a-z0-9_]+\.(jsonl?|csv)$")
     owner: str = Field(pattern=r"^(research|examples)(\.[A-Za-z_][a-z0-9_]*)+$")
     ledger: bool
+    panel_method: Literal["table", "trace", "path", "pixels"] | None = None
     context_for: tuple[str, ...] = ()
 
     @property
@@ -127,6 +128,18 @@ class Manifest(Record):
         files = [entry.path for entry in self.datasets.values()]
         if len(files) != len(set(files)):
             raise ValueError("Duplicate dataset path")
+        ####
+        for key, dataset in self.datasets.items():
+            if dataset.owner == "research.captures" and dataset.panel_method is None:
+                raise ValueError(f"Specify how the source was transcribed for {key}")
+            ####
+            if dataset.panel_method and (
+                not dataset.ledger
+                or dataset.path != f"allan/data/{key.removeprefix('allan.')}.json"
+                or not key.startswith("allan.")
+            ):
+                raise ValueError(f"Panel list requires a pinned Allan observation file for {key}")
+            ####
         ####
         if self.datasets.keys() & self.exports.keys() or len({x.path for x in self.exports.values()}) != len(
             self.exports

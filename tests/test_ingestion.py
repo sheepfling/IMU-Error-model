@@ -11,7 +11,7 @@ import pytest
 
 from examples.catalog_explorer import build_page
 from imu_error_model import Characterization, ImuConfig, catalog, load_profile_document_stream
-from research import captures, ingestion, recovery
+from research import captures, ingestion, records, recovery
 from research.allan import ledger
 from research.allan.capture.cells import web_locations
 from research.reports import csv_report
@@ -164,6 +164,82 @@ def test_html_locator_pins_original_literal(tmp_path: Path) -> None:
     doc["web"] = {}
     with pytest.raises(ValueError, match="Incomplete HTML"):
         web_locations(register)
+    ####
+####
+
+
+def test_new_panel_needs_no_device_specific_reader(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reviewed: ingestion.Review
+) -> None:
+    """Use one real ADIS table reading in an isolated manifest and preserve its scope."""
+    original = reviewed.describe("ADIS16470")
+    source = json.loads(json.dumps(original["evidence"]["source_inputs"]))
+    cell = next(s for s in source["cells"] if s["field"] == "arw")
+    panel = dict(
+        url=source["url"],
+        sha256=source["sha256"],
+        edition=source["title"],
+        devices=["ADIS16470"],
+        sensor="gyro",
+        locator="Specifications",
+        quantity="Angular random walk",
+        condition=source["condition"],
+        **cell,
+    )
+    data = records.manifest().model_dump()
+    data["datasets"]["allan.test_cell"] = dict(
+        path="allan/data/test_cell.json", owner="research.captures", ledger=True, panel_method="table"
+    )
+    layout = records.Manifest.model_validate(data)
+    monkeypatch.setattr(captures, "manifest", lambda: layout)
+    monkeypatch.setattr(records, "ROOT", tmp_path)
+    target = layout.datasets["allan.test_cell"].file
+    target.parent.mkdir(parents=True)
+    captures.write(target, [panel])
+    assert captures.read(target) == [panel]
+    assert list(captures.contextual_sources()) == [("ADIS16470", source["url"], source["sha256"])]
+    with pytest.raises(ValueError, match="printed"):
+        captures.capture("test_cell", [dict(panel, printed=float(cell["printed"]))])
+    ####
+    with pytest.raises(ValueError, match="locator"):
+        captures.capture("test_cell", [dict(panel, locator="")])
+    ####
+    data["datasets"]["allan.test_cell"]["ledger"] = False
+    with pytest.raises(ValueError, match="pinned"):
+        records.Manifest.model_validate(data)
+    ####
+####
+
+
+def test_contextual_trace_keeps_gaps_and_unassigned_grades() -> None:
+    reading = captures.Observation(
+        key=(0,),
+        method="trace",
+        sha256="a" * 64,
+        extent="document",
+        devices=(),
+        sensor="gyro",
+        unit="°/s",
+        page=1,
+        figure=5,
+        observation=dict(
+            family="unassigned test family",
+            url="https://example.org/test",
+            edition="test",
+            locator="Fig. 5",
+            quantity="Allan deviation",
+            condition="unspecified",
+            axes="unspecified",
+            tau_s=[1, 2, 3],
+            values=[1.0, None, 0.0],
+        ),
+    )
+    captures.check_reading(reading)
+    assert reading.observation["values"] == [1.0, None, 0.0] and not reading.devices
+    for invalid in ({"tau_s": [1, 1, 2]}, {"values": [1.0, 2.0]}, {"tau_s": [-1, 2, 3]}, {"values": [1, False, 0]}):
+        with pytest.raises(ValueError):
+            captures.check_reading(reading.model_copy(update={"observation": reading.observation | invalid}))
+        ####
     ####
 ####
 

@@ -387,6 +387,8 @@ def source_rows(ledger: EvidenceLedger) -> list[dict]:
     for r in ledger.reviews:
         for role, url, digest in profile_sources(r):
             add(role, r.device, url, digest)
+    for identity, url, digest in captures.contextual_sources():
+        add("contextual observation", identity, url, digest)
     for entry in simulation_sources.DOCUMENTS.values():
         for identity in entry["identities"]:
             add("external simulation", identity, entry["url"], entry["sha256"])

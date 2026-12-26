@@ -10,8 +10,9 @@ from functools import lru_cache
 import json
 from pathlib import Path
 from typing import Any, Literal, Self
+from urllib.parse import urlsplit
 
-from pydantic import Field, JsonValue, model_validator
+from pydantic import Field, JsonValue, NonNegativeFloat, PositiveFloat, TypeAdapter, model_validator
 
 from .records import ROOT, Record, decode, diagnostic_bytes, manifest, proposal
 
@@ -46,6 +47,60 @@ class Observation(Record):
     page: int | None = Field(gt=0)
     figure: int | str | None
     observation: dict[str, JsonValue] = Field(min_length=1)
+####
+
+
+def check_reading(reading: Observation) -> None:
+    """Check standalone transcriptions before a specialist has assigned a fit or a model."""
+    body = reading.observation
+    for field in ("url", "edition", "condition", "locator", "quantity", "axes"):
+        text = body.get(field)
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError(f"Missing {field} in reading {reading.key}")
+        ####
+    ####
+    link = urlsplit(str(body["url"]))
+    if link.scheme not in ("http", "https") or not link.hostname or link.username or link.password:
+        raise ValueError(f"Expected a public source link in reading {reading.key}")
+    ####
+    if not reading.devices and not str(body.get("family") or "").strip():
+        raise ValueError(f"Identify the device or unassigned family for reading {reading.key}")
+    ####
+    if not reading.sensor or not reading.unit:
+        raise ValueError(f"Missing channel or unit in reading {reading.key}")
+    ####
+    if reading.method == "table":
+        token = body.get("printed")
+        if not isinstance(token, str) or not token.strip():
+            raise ValueError("Keep the printed table value as text")
+        ####
+    elif reading.method == "trace":
+        times = TypeAdapter(list[PositiveFloat]).validate_python(body.get("tau_s"), strict=True)
+        values = TypeAdapter(list[NonNegativeFloat | None]).validate_python(body.get("values"), strict=True)
+        if (
+            len(times) != len(values)
+            or any(a >= b for a, b in zip(times, times[1:]))
+            or not any(v is not None for v in values)
+        ):
+            raise ValueError("Provide increasing Allan times, paired readings and nulls for gaps")
+        ####
+    elif not body.get("pixels" if reading.method == "pixels" else "strokes"):
+        raise ValueError(f"Missing original coordinates for reading {reading.key}")
+    ####
+####
+
+
+def contextual_sources() -> Iterator[tuple[str, str, str]]:
+    """Yield device or unassigned family, URL and digest for independently filed observations."""
+    for descriptor in manifest().datasets.values():
+        if descriptor.owner == "research.captures":
+            for row in book(descriptor.file).records:
+                for identity in row.devices or (f"Unassigned family ({row.observation['family']})",):
+                    yield identity, str(row.observation["url"]), row.sha256
+                ####
+            ####
+        ####
+    ####
 ####
 
 
@@ -112,7 +167,8 @@ def _images() -> dict[str, dict[str, Any]]:
 
 def _collect(name: str, raw: Any, header: dict[str, Any]) -> Iterator[Observation]:
     """Separate shared context from panels, table cells and repeat runs."""
-    devices = manifest().datasets[f"allan.{name}"].context_for
+    dataset = manifest().datasets[f"allan.{name}"]
+    devices = dataset.context_for
 
     def item(
         key: Key, method: Method, values: dict[str, Any], *, parent: dict[str, Any] | None = None, **overrides: Any
@@ -139,10 +195,16 @@ def _collect(name: str, raw: Any, header: dict[str, Any]) -> Iterator[Observatio
     ####
 
 
-    panels: dict[str, Method] = {"adis_paths": "path", "related": "trace", "pulse_points": "pixels"}
-    if name in panels:
+    if dataset.panel_method:
+        if not isinstance(raw, list):
+            raise ValueError(f"Expected a list of readings for {name}")
+        ####
         for i, panel in enumerate(raw):
-            yield item((i,), panels[name], panel)
+            reading = item((i,), dataset.panel_method, panel)
+            if dataset.owner == "research.captures":
+                check_reading(reading)
+            ####
+            yield reading
         ####
     elif name == "clips":
         for i, crop in enumerate(header.pop("clips")):

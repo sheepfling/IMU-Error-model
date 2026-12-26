@@ -192,6 +192,48 @@ for item in panels.records:
     print(item.devices, item.sensor, item.page, item.figure, item.unit)
 ```
 
+### Add a reading without a new reader
+
+Use one panel list for observations that share a method. The
+[manifest](manifest.json) entries for `adis_paths`, `pulse_points` and
+`related` declare their method and keep the original extraction tools.
+For a new collection of transcribed cells, add an entry under `datasets`.
+
+```json
+{
+  "allan.device_study": {
+    "path": "allan/data/device_study.json",
+    "owner": "research.captures",
+    "ledger": true,
+    "panel_method": "table"
+  }
+}
+```
+
+Prepare a list of readings. Each needs the live `url`, `edition`,
+`sha256`, `locator`, test `condition`, `quantity`, `sensor` (`gyro` or
+`accel`), `axes`, `unit` and an exact `devices` list. If only the family is
+known, supply `family` and leave `devices` empty. Include page, figure,
+coordinate frame and reading uncertainty wherever available.
+
+| Method | Preserve |
+| --- | --- |
+| `table` | `printed` as the original text, including significant zeros |
+| `trace` | Increasing `tau_s` and paired `values` in the printed units, with null for a gap |
+| `path` | Original PDF `strokes` and the axis calibration |
+| `pixels` | Original image `pixels` and the axis calibration |
+
+Run `captures.propose(captures.DATA / "device_study.json", readings)`
+after `from research import captures`. Review the proposed record and
+copy it to the declared path. Link its digest in the
+[recovery register](evidence/data/retrieval.json) with a checked backup
+or explicit exception. The reader indexes the record as contextual
+evidence. Only the separate SI and fit review can make it a model input.
+The [round-trip test](../tests/test_ingestion.py) exercises this path
+using a published ADIS16470 table cell.
+
+### Review the generated tables
+
 Three wide tables share a [JSON Lines reader](tables.py). Each line records one
 device. `shared` holds identical fields within that device, `channels` holds
 channel-specific fields, and `groups` names profiles with the same remaining

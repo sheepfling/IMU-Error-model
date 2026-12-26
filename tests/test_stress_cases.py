@@ -209,7 +209,10 @@ def test_native_ensemble_replays_new_profiles_and_saved_estimates() -> None:
                 expected = np.sqrt(sum(components(cfg, np.array([seconds])).values()))[:, 0]
                 np.testing.assert_allclose(step["continuous_si"], expected, rtol=1e-11)
                 np.testing.assert_allclose(step["allan_si"], expected, rtol=1e-5)
-                assert step["integral_si"] == list(eg.scenario_gyro_rad if sensor == "gyro" else eg.scenario_accel_m_s)
+                # The stored examples and the fresh replay can use different NumPy builds.
+                # Bound roundoff at the actual SI magnitude, including very small coefficients.
+                reference = eg.scenario_gyro_rad if sensor == "gyro" else eg.scenario_accel_m_s
+                np.testing.assert_array_max_ulp(step["integral_si"], reference, maxulp=8)
                 total = np.sum(list(step["variance"].values()), axis=0)
                 np.testing.assert_allclose(total, np.square([step["allan_si"], step["integral_si"]]), rtol=1.e-12)
                 # Retain the existing six-sigma bound on variance of an average of Gaussian quadratic forms.

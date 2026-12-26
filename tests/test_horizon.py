@@ -5,8 +5,8 @@ from math import sqrt
 import numpy as np
 import pytest
 
-from examples.horizon import support, timing_study, transition, walk_sensitivity, window
-from examples.horizon_native import Native, continuous
+from examples.qualification.horizon import support, timing_study, transition, walk_sensitivity, window
+from examples.qualification.horizon_native import Native, continuous
 from imu_error_model import AxisConfig, ImuConfig, ImuModel, catalog
 
 

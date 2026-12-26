@@ -2,7 +2,7 @@
 
 import json
 from pathlib import Path
-from examples.catalog_terms import terms
+from examples.catalog.terms import terms
 
 import numpy as np
 from pydantic import BaseModel, JsonValue

@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, TypeAdapter
 
-from examples.thermal_study import TARGETS
+from examples.studies.thermal_study import TARGETS
 from imu_error_model import catalog
 from imu_error_model.qualification import ProfileReview, load_ledger
 from .records import ROOT, Record, decode, manifest

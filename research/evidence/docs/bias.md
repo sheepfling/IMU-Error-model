@@ -44,7 +44,7 @@ under this test. The ADIS16500 gyroscope error increases from 0.0229 to
 ## Using the results
 
 Run `python -m research.evidence.bias_trace` with PyMuPDF and the source PDFs
-to recover the traces. Run `python -m examples.bias_study` from the repository
+to recover the traces. Run `python -m examples.studies.bias_study` from the repository
 root to build `artifacts/bias-study.zip` from the stored coordinates.
 Inspect `bias-study.json` for all 22 figures, including nine withheld linear fits.
 Thirteen figures support 17 experimental linear profiles across 12 devices because

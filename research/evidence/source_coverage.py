@@ -7,7 +7,7 @@ from pathlib import Path
 from urllib.parse import urldefrag
 
 from examples.catalog_explorer import citations, local_pdfs, registers, supplemental
-from examples.horizon import studies
+from examples.qualification.horizon import studies
 from imu_error_model import catalog
 
 ROOT = Path(__file__).resolve().parents[2]

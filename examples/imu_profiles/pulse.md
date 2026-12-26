@@ -99,7 +99,7 @@ claiming each row changed that day. Reviewed 2026-12-24.
 
 ## Check simulated white noise
 
-Run `python -m examples.pulse_study` from the checkout. Each row reports
+Run `python -m examples.studies.pulse_study` from the checkout. Each row reports
 the largest relative difference from the expected white-noise Allan
 deviation across six axes and cluster sizes 1, 4 and 16. The study uses
 8192 stationary intervals per configuration and the V1 isolated walk.

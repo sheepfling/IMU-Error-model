@@ -10,8 +10,8 @@ import json
 import numpy as np
 from pydantic import TypeAdapter
 
-from examples.horizon import TIMES
-from examples.source_review import registers
+from examples.qualification.horizon import TIMES
+from examples.qualification.source_review import registers
 from imu_error_model import catalog
 from imu_error_model.qualification import (
     AllanCurve,
@@ -27,12 +27,13 @@ from imu_error_model.qualification import (
     profile_scope,
     repeated_studies,
 )
-from . import cells, qualification, simulation_sources
-from .fit import HERE, Figure, Fit, PulseFigure
+from research.allan.capture import cells, simulation_sources
+from research.allan.validation import qualification
+from research.allan.models.fit import HERE, Figure, Fit, PulseFigure
 from research.records import manifest
-from .growth import MODELS, assess, components
+from research.allan.models.growth import MODELS, assess, components
 from .long_profiles import FIELDS, screen
-from .replay import compare
+from research.allan.validation.replay import compare
 
 ROOT = HERE.parents[1]
 RESOURCES = cells.FILE.parent
@@ -343,7 +344,7 @@ def table(ledger: EvidenceLedger):
 
 def sources(ledger: EvidenceLedger):
     """One row per source and digest. Conditions and unassigned family studies stay distinct."""
-    from examples.catalog_family_studies import calibration_record, family_data, related_coefficients
+    from examples.catalog.family_studies import calibration_record, family_data, related_coefficients
 
     uses = {}
     leads = {}
@@ -455,11 +456,12 @@ def check(*, refit=False):
         if path.read_text(encoding="utf-8") != regenerate(expected):
             raise ValueError(f"Stale {path.name}")
     compare(qualification.build(), read(RESOURCES / "figures.json"), "figure index")
-    from research.allan import bmi085_guides, closeout
+    from research.allan.capture import bmi085_guides
+    from research.allan.validation import closeout
     closeout.check()
     list(bmi085_guides.coefficients())
     if refit:
-        from research.allan import endpoint, hg1700, run_scenarios, stress_cases
+        from research.allan.models import endpoint, hg1700, run_scenarios, stress_cases
         from research.lidar import xsens_curves
 
         cases, fits = run_scenarios.build()

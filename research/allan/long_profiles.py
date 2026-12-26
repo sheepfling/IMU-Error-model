@@ -9,13 +9,13 @@ from zlib import crc32
 
 import numpy as np
 
-from examples import horizon
-from examples.horizon import RUNS, TIMES, WINDOWS, support, window
-from examples.horizon_native import continuous, fingerprint
+from examples.qualification import horizon
+from examples.qualification.horizon import RUNS, TIMES, WINDOWS, support, window
+from examples.qualification.horizon_native import continuous, fingerprint
 from imu_error_model import AxisConfig, ImuConfig, catalog
 from imu_error_model.config import ProfileDocument, ProfileSource
-from research.allan.fit import HERE, UNITS
-from research.allan.growth import components
+from research.allan.models.fit import HERE, UNITS
+from research.allan.models.growth import components
 
 OUT = Path("artifacts/long-profiles")
 FIELDS: dict[Literal["gyro", "accel"], str] = {"gyro": "gyroscope", "accel": "accelerometer"}

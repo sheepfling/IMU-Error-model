@@ -11,16 +11,18 @@ from urllib.parse import unquote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from examples.catalog_explorer import horizon_report
-from examples.horizon import TIMES
+from examples.qualification.horizon import TIMES
 from imu_error_model import catalog
 from imu_error_model.qualification import load_ledger
-from research.allan import bmi085_guides, ledger, paired
+from research.allan.capture import bmi085_guides
+from research.allan import ledger
+from research.allan.validation import paired
 from research.index import model_file
 from research.records import MANIFEST, manifest
 from research.tables import csv_export
-from research.allan.cells import FILE, checks, minimum_checks
+from research.allan.capture.cells import FILE, checks, minimum_checks
 from research.allan.horizons import OUT, timing_rows, write
-from research.allan.related import archive_rows, calibration_readings, cell_rows, family_data, pulse_readings, related_coefficients, simulation_rows
+from research.allan.capture.related import archive_rows, calibration_readings, cell_rows, family_data, pulse_readings, related_coefficients, simulation_rows
 
 GUIDE = Path("examples/imu_profiles/scale-review.md")
 # Additional local references in the supplied reading guides, plus the
@@ -32,9 +34,9 @@ COMPANIONS = (
     "docs/imu_style.tex",
     "docs/measurement-v1.md",
     "examples/catalog_explorer.py",
-    "examples/catalog_cases.py",
-    "examples/catalog_allan.py",
-    "examples/catalog_experiments.py",
+    "examples/catalog/cases.py",
+    "examples/catalog/allan.py",
+    "examples/catalog/experiments.py",
     "examples/catalog_plugin/pyproject.toml",
     "examples/catalog_plugin/lab_imu/__init__.py",
     "examples/catalog_plugin/lab_imu/noiseless.py",
@@ -48,17 +50,17 @@ COMPANIONS = (
     "examples/imu_profiles/research_links.json",
     "examples/imu_profiles/trimble.md",
     "examples/noiseless_model.py",
-    "examples/qualify_catalog.py",
-    "examples/calibration.py",
-    "examples/thermal_study.py",
-    "examples/bias_study.py",
+    "examples/qualification/qualify_catalog.py",
+    "examples/studies/calibration.py",
+    "examples/studies/thermal_study.py",
+    "examples/studies/bias_study.py",
     "research/__init__.py",
     "research/__main__.py",
     "research/index.py",
     "research/records.py",
     "research/tables.py",
     "research/allan/package_review.py",
-    "research/allan/paired.py",
+    "research/allan/validation/paired.py",
     "research/evidence/docs/bias.md",
     "research/evidence/docs/thermal.md",
     "src/imu_error_model/data/example_profiles/catalog.json",
@@ -171,7 +173,7 @@ error budget. None of the hardware entries has a verified elapsed run duration.
 A match at a pair of plotted times does not qualify a duration or a new profile.
 
 The [Analog Devices paths](research/allan/data/adis_paths.json) preserve curve coordinates.
-Run `python research/allan/figure_paths.py` with Python 3.11+, NumPy and Pydantic 2
+Run `python research/allan/capture/figure_paths.py` with Python 3.11+, NumPy and Pydantic 2
 to verify the original and endpoint tables offline. The [window readings](research/allan/data/adis_window.csv)
 identify each fit and check point. Join document hashes to the [source links](research/evidence/results/sources.csv).
 
@@ -289,9 +291,9 @@ def files():
     yield from sorted(reviewed_models())
     yield Path("examples/imu_profiles/honeywell.md")
     yield Path("examples/imu_profiles/qualification.md")
-    yield Path("examples/catalog_family_studies.py")
-    yield Path("examples/horizon.py")
-    yield Path("examples/horizon_native.py")
+    yield Path("examples/catalog/family_studies.py")
+    yield Path("examples/qualification/horizon.py")
+    yield Path("examples/qualification/horizon_native.py")
     yield ledger.LEDGER.relative_to(ledger.ROOT)
     yield MANIFEST.relative_to(ledger.ROOT)
     for dataset in registry.datasets.values():
@@ -302,7 +304,7 @@ def files():
     yield Path("src/imu_error_model/qualification/ledger.py")
     yield Path("src/imu_error_model/qualification/scenarios.py")
     yield Path("src/imu_error_model/qualification/coverage.py")
-    yield Path("research/allan/run_scenarios.py")
+    yield Path("research/allan/models/run_scenarios.py")
     yield Path("research/README.md")
     yield Path("research/evidence/README.md")
     yield Path("src/imu_error_model/qualification/usage.py")
@@ -322,47 +324,47 @@ def files():
         "docs/stress.md",
         "README.md",
         "audit.py",
-        "axis_sensitivity.py",
-        "review.py",
+        "models/axis_sensitivity.py",
+        "validation/review.py",
         "ledger.py",
-        "fit.py",
+        "models/fit.py",
         "long_profiles.py",
-        "growth.py",
-        "clip.py",
-        "digitize.py",
-        "figure_paths.py",
-        "window_fit.py",
-        "pulse.py",
-        "pulse_records.py",
-        "pulse_visibility.py",
-        "endpoint.py",
-        "tabulated.py",
-        "hg1700.py",
-        "simulation_sources.py",
+        "models/growth.py",
+        "capture/clip.py",
+        "capture/digitize.py",
+        "capture/figure_paths.py",
+        "models/window_fit.py",
+        "capture/pulse.py",
+        "capture/pulse_records.py",
+        "capture/pulse_visibility.py",
+        "models/endpoint.py",
+        "capture/tabulated.py",
+        "models/hg1700.py",
+        "capture/simulation_sources.py",
         "docs/review.md",
-        "related.py",
-        "cells.py",
-        "inputs.py",
-        "qualification.py",
-        "component_studies.py",
-        "additional_figures.py",
-        "bmi085.py",
-        "bmi085_guides.py",
-        "component_transfer.py",
-        "stress_cases.py",
-        "trend_stress.py",
-        "closeout.py",
-        "replay.py",
-        "axis_transfer.py",
-        "export_scenarios.py",
-        "supplement.py",
-        "replication.py",
-        "check_conditions.py",
+        "capture/related.py",
+        "capture/cells.py",
+        "validation/inputs.py",
+        "validation/qualification.py",
+        "capture/component_studies.py",
+        "capture/additional_figures.py",
+        "capture/bmi085.py",
+        "capture/bmi085_guides.py",
+        "models/component_transfer.py",
+        "models/stress_cases.py",
+        "models/trend_stress.py",
+        "validation/closeout.py",
+        "validation/replay.py",
+        "models/axis_transfer.py",
+        "validation/export_scenarios.py",
+        "capture/supplement.py",
+        "capture/replication.py",
+        "validation/check_conditions.py",
         "horizons.py",
-        "forecast.py",
-        "forecast_checks.py",
-        "transfer.py",
-        "adis16470_transfer.py",
+        "models/forecast.py",
+        "models/forecast_checks.py",
+        "models/transfer.py",
+        "models/adis16470_transfer.py",
     ):
         yield Path("research/allan") / name
 

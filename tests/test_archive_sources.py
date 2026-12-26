@@ -168,7 +168,7 @@ def test_model_capture_assignments() -> None:
 
 def test_historical_listings_and_revision_specific_captures() -> None:
     from examples.catalog_explorer import citations, registers, supplemental
-    from examples.source_review import render
+    from examples.qualification.source_review import render
 
     records = registers()
     checks, _ = records
@@ -242,7 +242,7 @@ def test_parts_documents_preserve_page_locators() -> None:
 
 def test_cat_supporting_documents_are_separate_from_listing_captures() -> None:
     from examples.catalog_explorer import citations, registers, supplemental
-    from examples.source_review import render
+    from examples.qualification.source_review import render
 
     related = supplemental("supporting_archives")
     records = registers()

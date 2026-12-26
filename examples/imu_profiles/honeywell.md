@@ -136,7 +136,7 @@ They omit bias dynamics, filtering, clipping, thermal effects, deterministic
 errors and magnetometer outputs. Bias repeatability and instability remain
 separate 1σ comparisons. No correlation time is inferred.
 
-Run `python -m examples.honeywell_study` from the checkout. Each line
+Run `python -m examples.studies.honeywell_study` from the checkout. Each line
 reports the largest relative white-noise Allan deviation error across
 six axes and cluster sizes 1, 4 and 16 from 8192 stationary intervals.
 Paired conditions reuse the same seed. The test checks conversion and

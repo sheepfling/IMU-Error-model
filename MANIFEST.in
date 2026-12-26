@@ -12,13 +12,13 @@ recursive-include src/imu_error_model/data/example_profiles *.json *.yaml
 include docs/measurement-v1.md
 include docs/catalog.md
 include examples/imu_profiles/*.json
-include examples/catalog_explorer.html
-include examples/catalog_paper.html
-include examples/catalog_charts.js
-include examples/catalog_coverage.js
-include examples/catalog_inspector.js
-include examples/catalog_guide.js
-recursive-include examples/vendor echarts.min.js LICENSE NOTICE
+include examples/catalog/web/explorer.html
+include examples/catalog/web/paper.html
+include examples/catalog/web/charts.js
+include examples/catalog/web/coverage.js
+include examples/catalog/web/inspector.js
+include examples/catalog/web/guide.js
+recursive-include examples/catalog/web/vendor echarts.min.js LICENSE NOTICE
 include research/README.md
 include research/manifest.json
 include research/*.py

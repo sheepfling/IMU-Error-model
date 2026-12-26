@@ -76,7 +76,7 @@ configuration. The simulation does not emulate SPI registers or packet timing.
   profiles omit these processes, clipping, quantization and calibration
   errors. No production spread is inferred.
 
-Run `python -m examples.adis_study` from the checkout to simulate 8192
+Run `python -m examples.studies.adis_study` from the checkout to simulate 8192
 stationary intervals per new variant. The script reports the largest
 relative discrepancy between simulated and expected white-noise Allan
 deviation across six axes at cluster sizes 1, 4 and 16. This short test

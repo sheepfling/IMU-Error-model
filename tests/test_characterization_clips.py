@@ -43,7 +43,7 @@ def test_characterization_sources() -> None:
 
 def test_clip_rendering(tmp_path: Path) -> None:
     pdf = pytest.importorskip("pymupdf")
-    from research.allan.clip import render, source_path
+    from research.allan.capture.clip import render, source_path
 
     path = tmp_path / "source-pdfs" / "bad.pdf"
     path.parent.mkdir()

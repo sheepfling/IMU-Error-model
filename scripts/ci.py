@@ -21,11 +21,11 @@ RESEARCH_CHECKS = (
     "research/records.py",
     "research/tables.py",
     "research/allan/audit.py",
-    "research/allan/figure_paths.py",
-    "research/allan/fit.py",
-    "research/allan/pulse.py",
-    "research/allan/pulse_records.py",
-    "research/allan/pulse_visibility.py",
+    "research/allan/capture/figure_paths.py",
+    "research/allan/models/fit.py",
+    "research/allan/capture/pulse.py",
+    "research/allan/capture/pulse_records.py",
+    "research/allan/capture/pulse_visibility.py",
 )
 
 def run(*args: str) -> None:

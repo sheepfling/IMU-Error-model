@@ -13,7 +13,7 @@ from pathlib import Path
 
 import numpy as np
 
-from examples.catalog_family_studies import IPNT_SHA, calibration_record
+from examples.catalog.family_studies import IPNT_SHA, calibration_record
 
 
 def visible(image, color, x, y):

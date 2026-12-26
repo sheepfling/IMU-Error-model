@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from examples.catalog_allan import predictions
-from examples.horizon_native import Native
+from examples.catalog.allan import predictions
+from examples.qualification.horizon_native import Native
 from imu_error_model import AxisConfig, ImuConfig, ImuModel, characterize_imu_error_process
 from imu_error_model.checkpoint import ImuModelCheckpoint
 from imu_error_model.processes import FlickerBiasProcess, flicker_component_parameters

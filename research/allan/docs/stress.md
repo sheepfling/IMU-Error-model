@@ -29,7 +29,7 @@ That comparison still ends at 7,200 seconds of averaging time.
 
 Use `case_checks.csv` to compare the selected profile with each optional
 configuration. Join to `case_traces.csv` by device, profile, role and
-averaging time. The [calculation](../paired.py) replays the additive Allan
+averaging time. The [calculation](../validation/paired.py) replays the additive Allan
 equations at the actual printed times. It checks the selected predictions
 against the archived evidence before comparing the alternative. The model
 uses continuous kernels. Both columns exclude output electronics.
@@ -143,7 +143,7 @@ comparison to a LiDAR assembly or treat the upturn as validation.
 
 ### Does a shared bias model explain the misses?
 
-The [prefix test](../forecast.py) now repeats the same calculation with one
+The [prefix test](../models/forecast.py) now repeats the same calculation with one
 set of slow coefficients per triad. Compare `forecast_shared.csv` and
 `forecast_shared_both.csv` against `forecast.csv` and `forecast_both.csv`.
 In all four files, the starting white coefficient belongs to the
@@ -209,7 +209,7 @@ The same acceleration drawing is reused for three ADIS suffixes.
    supported tails. It is no guarantee of statistical independence.
 
 3. Hold N fixed. Fit positive amplitudes in log deviation using
-   [the same variance kernels](../growth.py) as the other figure studies.
+   [the same variance kernels](../models/growth.py) as the other figure studies.
    W keeps white alone. F adds finite flicker with 16 correlation
    scales from 1 to 10,000 s. R adds independent bias diffusion and
    G adds reverting bias. Compare W, F, R, FR and FG. F and G have
@@ -223,7 +223,7 @@ The same acceleration drawing is reused for three ADIS suffixes.
    reverting term only for a resolved decline or a shoulder that
    also improves the late test, with an interior time and room to
    see a turnover. One correlation time per triad means a weaker
-   shoulder may be omitted. See [the explicit selection rules](../trend_stress.py).
+   shoulder may be omitted. See [the explicit selection rules](../models/trend_stress.py).
    These are sensitivity choices. A rise alone cannot identify diffusion.
 
 5. Refit the selected terms to the first 75% of slow bins and score the
@@ -278,7 +278,7 @@ acceleration Z prediction is 3.82 times the other reading.
 ## Transfers
 
 A brand is never the selection rule. The transfer list in
-[stress_cases.py](../stress_cases.py) checks exact device, identified
+[stress_cases.py](../models/stress_cases.py) checks exact device, identified
 component, technology, white coefficients and output period. It rejects
 a changed configuration or an already active slow model. Keep the
 target white input N. Scaling a relative shape to that input assumes
@@ -337,7 +337,7 @@ grid and partial document hash. A circle or star marks a coefficient,
 so counting it as an extra observation would score part of the fit
 against itself.
 
-The [extractor](../bmi085_guides.py) averages the starting vertices of
+The [extractor](../capture/bmi085_guides.py) averages the starting vertices of
 each marker outline. A star's bounding box would shift its center.
 Each center is within 0.001 PDF point vertically of its line. The
 log slopes are approximately −0.499 and +0.500. One vertical PDF point
@@ -472,7 +472,7 @@ Each entry below divides the 100 s result by the 3,600 s result. The
 Allan columns use averaging time. The integrated columns use the same
 number of seconds as elapsed run time, starting from the initial draw.
 The model uses identical parameters for X, Y and Z. See [source
-cells](../data/simulation_inputs.json), [formulas and native block simulation](../../../examples/horizon.py)
+cells](../data/simulation_inputs.json), [formulas and native block simulation](../../../examples/qualification/horizon.py)
 and [assumptions in the two papers](../../../examples/imu_profiles/scale-review.md#additional-figure-sources).
 
 | Seconds | Gyro Allan deviation | Accel Allan deviation | Angle SD | Velocity SD |
@@ -632,7 +632,7 @@ another trace or the spread lines.
 ## Verification and reproduction
 
 The [numerical checks](../results/stress_checks.json) use the native discrete
-transitions from [the horizon study](../../../examples/horizon.py).
+transitions from [the horizon study](../../../examples/qualification/horizon.py).
 For each axis and averaging factor, run 512 trials of 16 adjacent
 windows, seeded with 37419. Reset between scales and reuse the seed
 for paired comparisons. No separate blocks are joined into a single
@@ -661,15 +661,15 @@ editions in the register. The Oxford file can be the recorded prefix
 or a longer file with an identical prefix. Only the prefix is read.
 
 ```sh
-python -m research.allan.tabulated --sources "$source_dir"
-python -m research.allan.simulation_sources --sources "$source_dir"
+python -m research.allan.capture.tabulated --sources "$source_dir"
+python -m research.allan.capture.simulation_sources --sources "$source_dir"
 python -m research.evidence.ipnt --pdf "$YU_PDF"
-python -m research.allan.bmi085 artifacts/source-pdfs
-python -m research.allan.additional_figures --phone "$KOS_PDF" --oxford "$BUCHANAN_PDF"
-python -m research.allan.bmi085_guides --pdf "$BUCHANAN_PDF"
+python -m research.allan.capture.bmi085 artifacts/source-pdfs
+python -m research.allan.capture.additional_figures --phone "$KOS_PDF" --oxford "$BUCHANAN_PDF"
+python -m research.allan.capture.bmi085_guides --pdf "$BUCHANAN_PDF"
 python -m research.lidar.xsens_curves --images artifacts/source-images
-python -m research.allan.endpoint --images artifacts/source-images
-python -m research.allan.pulse_visibility --images artifacts/source-images
+python -m research.allan.models.endpoint --images artifacts/source-images
+python -m research.allan.capture.pulse_visibility --images artifacts/source-images
 ```
 
 Use the following checks without downloading anything. The first command
@@ -679,12 +679,12 @@ review JSON with the corresponding inactive parameter document.
 
 ```sh
 python -m research.allan.ledger --refit
-python -m research.allan.export_scenarios
+python -m research.allan.validation.export_scenarios
 ```
 
 To rebuild after changing underlying readings, regenerate the figure
 index and review the [proposed ledger change](../../README.md) first.
-Run `python -m research.allan.stress_cases` to update the cases and
+Run `python -m research.allan.models.stress_cases` to update the cases and
 diagnostics, review the resulting input hashes and then rebuild
-`python -m research.allan.closeout`. A regeneration alone does not
+`python -m research.allan.validation.closeout`. A regeneration alone does not
 authorize an evidence upgrade.

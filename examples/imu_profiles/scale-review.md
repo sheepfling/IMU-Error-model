@@ -99,7 +99,7 @@ run duration follows from it.
 **Source values for this profile** on the device page lists the input
 before conversion. Download the values to retain the original tokens and
 locations. The [source register](../../src/imu_error_model/qualification/source_cells.json)
-and [replay code](../../research/allan/cells.py) check both sensors separately.
+and [replay code](../../research/allan/capture/cells.py) check both sensors separately.
 The 521 records in `source_checks.csv` comprise 322 white inputs or explicit
 gaps, eight bias diffusion inputs and 191 separate stability references.
 Each record covers its applicable axes. A stability number is never added
@@ -333,7 +333,7 @@ unit or at a different sampling rate. The following experiments are
 research diagnostics. They do not update the default configuration,
 its published specifications or the strict eligibility intervals.
 
-1. [Prefix prediction](../../research/allan/forecast.py) holds N fixed and replaces time-varying
+1. [Prefix prediction](../../research/allan/models/forecast.py) holds N fixed and replaces time-varying
    bias with finite-band flicker F or F plus independent bias walk R.
    Train separately per axis through half or one quarter of the requested
    time. Always withhold both target neighbors and the newly extracted
@@ -347,12 +347,12 @@ its published specifications or the strict eligibility intervals.
    keeps the same early data. Sharing slow amplitudes across the three
    axes loses both two-hour matches.
 
-2. [Reconstruction](../../research/allan/forecast_checks.py) exercises those eleven configurations
+2. [Reconstruction](../../research/allan/models/forecast_checks.py) exercises those eleven configurations
    through 172,800,000 native intervals and 66 selected axis comparisons
    using 512 paths of 16 windows. Empirical Allan deviation differs from
    the discrete prediction by at most 2.26%. This tests the software.
 
-3. [Cross-panel tests](../../research/allan/transfer.py) use training cutoffs of 100 and 700 s,
+3. [Cross-panel tests](../../research/allan/models/transfer.py) use training cutoffs of 100 and 700 s,
    compare all later values on each panel and keep the tested groups
    separate. Fixed white W and refitted white N are mutually exclusive.
    G is a stationary Gauss–Markov component. Twelve combinations span
@@ -363,7 +363,7 @@ its published specifications or the strict eligibility intervals.
    but its time constant hits the search ceiling. No choice passes every
    line of any independent panel under both cuts.
 
-4. [Published coefficient check](../../research/allan/adis16470_transfer.py) uses the printed
+4. [Published coefficient check](../../research/allan/models/adis16470_transfer.py) uses the printed
    Table 5 means, verified alongside the sample deviations. Table 1 gives
    the direct B contribution as B × √(2 ln 2 / π). The software's finite
    bank matches this only at its 100 s center. Applying the reported
@@ -413,20 +413,20 @@ The extraction CLIs expect the original files using the documented names
 in their modules. No source PDFs or images are required at runtime.
 
 ```sh
-python examples/qualify_catalog.py
-python -m examples.horizon --reuse-native
+python examples/qualification/qualify_catalog.py
+python -m examples.qualification.horizon --reuse-native
 python -m research.allan.long_profiles
-python -m research.allan.qualification
+python -m research.allan.validation.qualification
 python -m research.allan.horizons
-python -m research.allan.forecast
-python -m research.allan.forecast_checks --native
-python -m research.allan.transfer
-python -m research.allan.adis16470_transfer
-python -m research.allan.related
-python -m research.allan.cells
+python -m research.allan.models.forecast
+python -m research.allan.models.forecast_checks --native
+python -m research.allan.models.transfer
+python -m research.allan.models.adis16470_transfer
+python -m research.allan.capture.related
+python -m research.allan.capture.cells
 python -m research.allan.ledger --refit
 python -m research.allan.package_review
-python -m research.allan.export_scenarios
+python -m research.allan.validation.export_scenarios
 python -m scripts.ci catalog
 ```
 
@@ -435,17 +435,17 @@ record lengths, order of operations and analytical limits. For offline
 replay from physical documents, use the following independent checks.
 
 ```sh
-python -m research.allan.check_conditions artifacts/source-pdfs "$source_dir" "$lidar_dir"
-python -m research.allan.cells --sources artifacts/source-pdfs "$source_dir" "$lidar_dir" \
+python -m research.allan.validation.check_conditions artifacts/source-pdfs "$source_dir" "$lidar_dir"
+python -m research.allan.capture.cells --sources artifacts/source-pdfs "$source_dir" "$lidar_dir" \
     --m3dgr "$source_dir/m3dgr_calibration.md"
-python -m research.allan.adis16470_transfer --sources "$source_dir"
-python -m research.allan.supplement --sources "$source_dir"
-python -m research.allan.component_studies --sources "$source_dir"
-python -m research.allan.replication --sources "$source_dir"
-python -m research.allan.related --sources "$source_dir"
-python -m research.allan.digitize --edges
-python -m research.allan.pulse --independent
-python -m research.allan.pulse_visibility --images artifacts/source-images
+python -m research.allan.models.adis16470_transfer --sources "$source_dir"
+python -m research.allan.capture.supplement --sources "$source_dir"
+python -m research.allan.capture.component_studies --sources "$source_dir"
+python -m research.allan.capture.replication --sources "$source_dir"
+python -m research.allan.capture.related --sources "$source_dir"
+python -m research.allan.capture.digitize --edges
+python -m research.allan.capture.pulse --independent
+python -m research.allan.capture.pulse_visibility --images artifacts/source-images
 ```
 
 Use the exact bytes identified in the extraction scripts. In the local

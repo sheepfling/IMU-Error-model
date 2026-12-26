@@ -125,7 +125,7 @@ def test_reported_fits_are_existing_profiles_and_only_assemblies_replace_white()
 
 
 def test_component_fit_requires_an_identified_chip_and_rising_late_axes() -> None:
-    from research.allan.component_transfer import screen
+    from research.allan.models.component_transfer import screen
 
     for sensor in ("gyro", "accel"):
         accepted = screen("icm_20948", sensor)
@@ -169,8 +169,8 @@ def test_short_fit_compares_deviation_and_uses_original_study_rate() -> None:
 
 
 def test_axis_fit_replays_disjoint_grid_checks_without_reclassifying_the_baseline() -> None:
-    from research.allan.axis_transfer import review
-    from research.allan.growth import components
+    from research.allan.models.axis_transfer import review
+    from research.allan.models.growth import components
 
     decisions = review()
     assert len(decisions) == 14
@@ -214,7 +214,7 @@ def test_axis_fit_replays_disjoint_grid_checks_without_reclassifying_the_baselin
 
 def test_machine_control_stress_preserves_initial_variance_and_native_innovations() -> None:
     from imu_error_model.processes import gauss_markov_parameters
-    from research.allan.run_scenarios import INDUSTRIAL
+    from research.allan.models.run_scenarios import INDUSTRIAL
 
     assert len(INDUSTRIAL) == 8
     for device in INDUSTRIAL:
@@ -271,8 +271,8 @@ def test_short_figure_estimates_use_only_five_sampled_points_and_no_transferred_
 
 def test_figure_reproduction_keeps_all_points_and_the_prediction_veto() -> None:
     import json
-    from research.allan.growth import components
-    from research.allan.run_scenarios import DIAGNOSTICS
+    from research.allan.models.growth import components
+    from research.allan.models.run_scenarios import DIAGNOSTICS
 
     screens = json.loads(DIAGNOSTICS.read_bytes())["axis_screen"]
     assert {d for d, r in screens.items() if r.get("replay_passes")} == {
@@ -334,9 +334,9 @@ def test_two_level_register_keeps_gaps_and_excludes_references() -> None:
 
 def test_numeric_paths_recover_original_figures_without_pdfs() -> None:
     import csv
-    from research.allan.figure_paths import HERE, verify_paths
-    from research.allan.fit import Figure
-    from research.allan.window_fit import READINGS
+    from research.allan.capture.figure_paths import HERE, verify_paths
+    from research.allan.models.fit import Figure
+    from research.allan.models.window_fit import READINGS
 
     records = verify_paths()
     with (HERE.parent / "evidence/results/sources.csv").open(encoding="utf-8") as stream:
@@ -372,11 +372,11 @@ def test_numeric_paths_recover_original_figures_without_pdfs() -> None:
 
 def test_bounded_fit_keeps_both_prior_rejections_and_respects_the_figure_domain() -> None:
     import json
-    from examples.catalog_allan import predictions
+    from examples.catalog.allan import predictions
     from imu_error_model import ImuConfig
-    from research.allan.growth import components
-    from research.allan.run_scenarios import DIAGNOSTICS
-    from research.allan.window_fit import verify_windows
+    from research.allan.models.growth import components
+    from research.allan.models.run_scenarios import DIAGNOSTICS
+    from research.allan.models.window_fit import verify_windows
 
     screens = json.loads(DIAGNOSTICS.read_bytes())["axis_screen"]
     verify_windows(screens)

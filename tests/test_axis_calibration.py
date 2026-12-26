@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from examples.catalog_experiments import triad
+from examples.catalog.experiments import triad
 from imu_error_model import (
     AxisCalibration,
     AxisConfig,

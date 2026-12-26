@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from imu_error_model.qualification import load_ledger
-from research.allan.figure_paths import Polyline, Segment, compact, expand, load_paths, path_bytes
+from research.allan.capture.figure_paths import Polyline, Segment, compact, expand, load_paths, path_bytes
 from research.records import Manifest, decode, diagnostic_bytes, manifest
 from research.tables import DeviceRows, csv_export, location, read_table, serialize
 

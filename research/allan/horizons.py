@@ -12,13 +12,13 @@ from typing import TypedDict
 import numpy as np
 
 from examples.catalog_explorer import horizon_report, interval_review
-from examples.horizon import TIMES, timing_study
+from examples.qualification.horizon import TIMES, timing_study
 from research.tables import location, serialize
 from imu_error_model import catalog
 from imu_error_model.qualification import figure_comparison, horizon_evidence, profile_scope, repeated_studies
 from imu_error_model.qualification.comparison import passes
-from research.allan.inputs import reconcile
-from research.allan.run_scenarios import CHANNELS, projection
+from research.allan.validation.inputs import reconcile
+from research.allan.models.run_scenarios import CHANNELS, projection
 
 
 HERE = Path(__file__).parent
@@ -587,7 +587,8 @@ def write(rows, path: Path):
 
 
 if __name__ == "__main__":
-    from research.allan import bmi085_guides, paired
+    from research.allan.capture import bmi085_guides
+    from research.allan.validation import paired
 
     checks, points, agreements = [], [], []
     data = list(inventory(checks=checks, points=points, agreements=agreements))

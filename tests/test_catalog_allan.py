@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from examples.catalog_allan import block_samples, block_transition, ensemble, predictions
-from examples.catalog_experiments import ou_variance
-from examples.qualify_catalog import record
+from examples.catalog.allan import block_samples, block_transition, ensemble, predictions
+from examples.catalog.experiments import ou_variance
+from examples.qualification.qualify_catalog import record
 from imu_error_model import AxisConfig, ImuConfig, catalog
 from imu_error_model.analysis import allan_variance
 from imu_error_model.processes import flicker_component_parameters

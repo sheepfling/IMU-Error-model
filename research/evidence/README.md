@@ -63,7 +63,7 @@ matrix, digital output checks and the disposition of all 24 figure fits.
 
 ## Calibration review
 
-Run `python -m examples.calibration` to regenerate the [review matrix](results/calibration.jsonl).
+Run `python -m examples.studies.calibration` to regenerate the [review matrix](results/calibration.jsonl).
 Use the [table reader](../README.md#read-or-export-the-review-tables) or
 `python -m research --csv calibration > calibration.csv` to inspect it.
 The catalog invokes the same Python function at build time. Open **Detailed
@@ -336,7 +336,7 @@ require more than these residuals. The data give no averaging-time
 support and do not replace any manufacturer specification.
 
 ```python
-from examples.catalog_family_studies import calibration_record, grade_calibration
+from examples.catalog.family_studies import calibration_record, grade_calibration
 
 source = calibration_record()
 study = grade_calibration()["hg5700aa01"]

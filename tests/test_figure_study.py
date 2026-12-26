@@ -11,7 +11,7 @@ from examples.catalog_explorer import figure_studies
 from imu_error_model import catalog, load_profile_document_stream
 from research.allan.audit import HERE, audit, fields
 from research.tables import read_table
-from research.allan.fit import Figure, PulseFigure, fit
+from research.allan.models.fit import Figure, PulseFigure, fit
 
 
 def test_coverage_matches_resolved_catalog() -> None:
@@ -127,7 +127,7 @@ def test_pulse_pixels_and_fit_sensitivity() -> None:
 
 
 def test_hardware_review_matches_live_models_and_published_figures() -> None:
-    from research.allan.review import matrix
+    from research.allan.validation.review import matrix
 
     rows = matrix()
     expected = [r for r in audit() if r.kind == "hardware" and r.profile == "nominal"]

@@ -223,7 +223,7 @@ A missing figure leaves the input specification available for simulation.
 The times are discrete comparisons. They do not define a continuous
 interval or a safe duration between corrections.
 
-For a catalog-wide view, run `python -m research.allan.export_scenarios`
+For a catalog-wide view, run `python -m research.allan.validation.export_scenarios`
 after the [scale review](../examples/imu_profiles/scale-review.md).
 Open `artifacts/catalog-scales/model-coverage.csv` for the nominal profile of
 each device and `run-index.csv` for every configuration. The companion
@@ -602,7 +602,7 @@ baseline convention and is separate from the stationary bias estimate.
 
 For ADIS16475/77 and ADIS16500/01/05/07 open **Detailed specifications →
 Sensitivity error versus temperature**. Export one fitted profile or run
-`python -m examples.thermal_study` to generate the complete study ZIP.
+`python -m examples.studies.thermal_study` to generate the complete study ZIP.
 The [thermal study](../research/evidence/docs/thermal.md) covers the supported
 temperature interval, model comparison and limits on sweep direction.
 
@@ -610,7 +610,7 @@ Open **Detailed specifications → Bias error versus temperature** for signed
 mean traces and linear or quadratic fits relative to 25 °C. Dashed lines
 show linear fits and dotted lines show screened quadratic alternatives. The [bias study](../research/evidence/docs/bias.md)
 explains which fits support experimental exports. Run
-`python -m examples.bias_study` to generate the ZIP including withheld results.
+`python -m examples.studies.bias_study` to generate the ZIP including withheld results.
 
 ### Exchange and extend characterizations
 
@@ -1008,7 +1008,7 @@ Keep `artifacts/catalog-data/` beside the HTML. Each generated script carries
 one compressed dataset. The browser loads it on demand when a chart enters
 view, including when opened directly from disk. The landing page uses
 precomputed summaries. Apache ECharts 6.0.0 is bundled with its license and
-notice from `examples/vendor/`. To generate a larger, self-contained file
+notice from `examples/catalog/web/vendor/`. To generate a larger, self-contained file
 instead, run `python examples/catalog_explorer.py --plots --standalone`.
 The analytical `--light` build always embeds its datasets.
 
@@ -1046,7 +1046,7 @@ exists, the marks show individual times on the same logarithmic scale.
 
 **Accumulated error** shows the per-axis standard deviation of the
 uncorrected angle or velocity change. Python evaluates the first integral
-on the native sample grid with the same moments as `examples/horizon.py`.
+on the native sample grid with the same moments as `examples/qualification/horizon.py`.
 Independent additive variances sum, including the persistent turn-on
 variance multiplied by T². This calculation precedes clipping and
 quantization. It excludes changing temperature, deterministic motion
@@ -1267,14 +1267,14 @@ from an editable checkout. It reads the catalog, source checks and
 available numerical results locally. The comparison and index pick up
 new devices automatically. The slider study includes devices that share
 the GS520 controls and declare a uses-estimate relationship to it.
-Optional Cat assembly details live in `examples/cat_specs.py`.
+Optional Cat assembly details live in `examples/studies/cat_specs.py`.
 The full `python -m scripts.ci all` run generates the same page. GitHub
 Actions uploads it as `imu-catalog` from the Python 3.12 job. A clean
 checkout includes analytical accumulated errors and source readings even
 when the optional numerical run reports are absent.
 Opening an external reference requires internet access.
 
-Run `python examples/qualify_catalog.py` before building the browser
+Run `python examples/qualification/qualify_catalog.py` before building the browser
 to include per-profile numerical evidence. The browser builder checks
 the device, profile, period and resolved configuration before embedding
 a run. Expand **Simulation settings and qualification** to inspect the
@@ -1290,7 +1290,7 @@ explains the limits of each comparison.
 
 Open `#/methodology` for the signal path and eight interactive experiments.
 The build embeds compressed datasets produced by
-`examples/catalog_experiments.py`. Controls select reproducible Python
+`examples/catalog/experiments.py`. Controls select reproducible Python
 results. Expand **Figure data and controls** to download the selected
 example, including its settings, units and paper section.
 
@@ -1317,6 +1317,6 @@ After changing the paper, style file or bibliography, rebuild the PDFs,
 then run `python scripts/catalog_paper.py` with Pandoc 3 on PATH. This reads
 the LaTeX syntax tree, resolves equation numbers from the compiled auxiliary
 file and renders citations from the paper bibliography. Review and commit
-`examples/catalog_paper.html` with the source changes. A test checks the
+`examples/catalog/web/paper.html` with the source changes. A test checks the
 source digest. The PDF contains the complete derivations, figures, tables
 and references.

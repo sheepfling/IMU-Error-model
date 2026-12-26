@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from research.allan.axis_sensitivity import DEVICES, fit_axes, results, split_masks
-from research.allan.growth import flicker
+from research.allan.models.axis_sensitivity import DEVICES, fit_axes, results, split_masks
+from research.allan.models.growth import flicker
 
 
 def test_axis_recovery_and_no_holdout_leakage() -> None:

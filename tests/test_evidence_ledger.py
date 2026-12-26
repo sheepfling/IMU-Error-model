@@ -20,8 +20,9 @@ from imu_error_model.qualification import (
     load_evidence,
     load_ledger,
 )
-from research.allan import clip, ledger
-from research.allan.replay import compare, compare_csv
+from research.allan.capture import clip
+from research.allan import ledger
+from research.allan.validation.replay import compare, compare_csv
 
 
 def test_replay_tolerates_log_error_roundoff_without_changing_evidence() -> None:
@@ -306,7 +307,7 @@ def test_retrieval_falls_back_only_to_identical_bytes(tmp_path: Path, monkeypatc
 
 
 def test_ipnt_calibration_preserves_pixel_coordinates_and_scope() -> None:
-    from examples.catalog_family_studies import calibration_record, grade_calibration
+    from examples.catalog.family_studies import calibration_record, grade_calibration
 
     raw = calibration_record()
     assert [p["unit"] for p in raw["panels"][:2]] == [None, None]

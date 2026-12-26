@@ -214,7 +214,7 @@ axis with stationary bias. A ratio always uses the model in the same
 row as its denominator. Columns distinguish requested seconds from
 sample count times sample period. A bounded comparison ends at its
 own limit. Axes with no stationary bias have no such test. The
-[native calculations](../../../examples/horizon.py) sum independent
+[native calculations](../../../examples/qualification/horizon.py) sum independent
 variances before clipping and quantization.
 
 ### When a bias walk becomes important
@@ -310,7 +310,7 @@ validation. Neither test establishes a continuous time interval.
 
 ### Separate axis fits for previously withheld profiles
 
-The [screen](../axis_transfer.py) revisits all 14 withheld pairs without
+The [screen](../models/axis_transfer.py) revisits all 14 withheld pairs without
 changing the original decisions. The [axis results](../results/family_transfer.json)
 under `axis_screen` preserve both training splits, individual time grids,
 source hashes, plot conditions and rejected fits. Treat all results as
@@ -409,7 +409,7 @@ into these cases or transfer their fitted walks to another grade.
 
 ### Bounded figure check
 
-The [window study](../window_fit.py) asks a different question for the
+The [window study](../models/window_fit.py) asks a different question for the
 six ADIS16475 and ADIS16477 variants. How closely can an illustrative
 model reproduce the 25 °C drawing over **0.1–7,200 s of averaging time**?
 Both previous screens using the published white coefficient still fail.
@@ -443,7 +443,7 @@ It does not qualify two hours of accumulated angle or velocity error.
    The tests cannot identify a unique cause. A full-range fit remains
    unsupported even for the two retained alternatives.
 
-Use `python -m research.allan.window_fit` to recreate the CSV and
+Use `python -m research.allan.models.window_fit` to recreate the CSV and
 `python -m research.allan.ledger --refit` to verify the archived inputs
 and results. The [per-axis records](../results/family_transfer.json) retain both
 candidate amplitudes, peak locations, endpoint ratios and decisions.
@@ -469,10 +469,10 @@ Only nominal settings receive this stress test.
 
 `python -m research.allan.ledger --refit` recomputes the fits and
 projections without writing them. For an intentional review update,
-`python -m research.allan.run_scenarios` regenerates both JSON files.
+`python -m research.allan.models.run_scenarios` regenerates both JSON files.
 Review changes before proposing new digests in the ledger.
 After generating the scale review, run
-`python -m research.allan.export_scenarios` for the offline profiles,
+`python -m research.allan.validation.export_scenarios` for the offline profiles,
 per-axis diagnostics and modeled trends in
 `artifacts/catalog-scales/run-scenarios.zip`.
 
@@ -578,10 +578,10 @@ pass over built-in profiles. Skip it to run sequentially with the second
 command alone.
 
 ```bash
-python -m examples.horizon_native
-python -m examples.horizon --reuse-native
+python -m examples.qualification.horizon_native
+python -m examples.qualification.horizon --reuse-native
 python -m research.allan.long_profiles
-python -m research.allan.qualification
+python -m research.allan.validation.qualification
 python -m research.allan.horizons
 python -m scripts.ci catalog
 ```
@@ -708,7 +708,7 @@ Only the ten accepted alternatives have downloadable configurations.
 The [axis review](../results/long_profiles.csv) covers the 24 built-in devices
 in the original figure fit. The measured comparison now also includes
 other studies, extended endpoints and additional axes. The generator reuses the alternating-point
-solutions in [the growth study](../growth.py). It replaces baseline
+solutions in [the growth study](../models/growth.py). It replaces baseline
 time-varying bias terms while preserving white noise, startup,
 electronics and sampling. F uses a bank of 16 stationary components
 with assumed correlation times from 1 to 10,000 seconds. FR adds
@@ -761,7 +761,7 @@ fit = load_profile_document("artifacts/long-profiles/ADIS16470.json")
 ## Local checks at two hours
 
 Regenerate the packaged figure index with
-`python -m research.allan.qualification` after updating digitized
+`python -m research.allan.validation.qualification` after updating digitized
 curves or their fits. The [time check](../../../docs/catalog.md#check-evidence-for-a-requested-time)
 checks the requested neighborhood separately from the pooled RMS.
 
@@ -777,7 +777,7 @@ a different error process has been identified.
 
 ## Axis-specific gyro flicker
 
-Run `python -m research.allan.axis_sensitivity` with SciPy to regenerate
+Run `python -m research.allan.models.axis_sensitivity` with SciPy to regenerate
 the [axis sensitivity results](../results/axis_sensitivity.csv). The four source
 figures report X, Y and Z separately after ten hours of settling at
 25 °C. The two pairs of nearly identical traces provide limited

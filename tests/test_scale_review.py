@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from examples.catalog_explorer import figure_review
-from examples.horizon import TIMES
+from examples.qualification.horizon import TIMES
 from imu_error_model import catalog
 from imu_error_model.qualification import (
     AxisTrace,
@@ -18,7 +18,7 @@ from imu_error_model.qualification import (
     operating_conditions,
     resolve_for_horizon,
 )
-from research.allan.inputs import reconcile
+from research.allan.validation.inputs import reconcile
 
 
 def test_input_reconciliation_and_scope():
@@ -316,8 +316,8 @@ def test_two_hour_comparison_includes_each_profile_once():
 
 
 def test_reported_coefficient_case_is_separate_from_the_baseline():
-    from research.allan.adis16470_transfer import evaluate, finite_model, means, published_approximation
-    from research.allan.growth import components
+    from research.allan.models.adis16470_transfer import evaluate, finite_model, means, published_approximation
+    from research.allan.models.growth import components
 
     tau = np.array([0.02, 1.0, 100.0, 5200.0])
     for method in range(3):
@@ -339,9 +339,9 @@ def test_reported_coefficient_case_is_separate_from_the_baseline():
 
 def test_fits_never_learn_from_the_target():
     pytest.importorskip("scipy.optimize")
-    from research.allan.forecast import predict
-    from research.allan.transfer import calibrate, pairs, scores
-    from research.allan.growth import components, solve
+    from research.allan.models.forecast import predict
+    from research.allan.models.transfer import calibrate, pairs, scores
+    from research.allan.models.growth import components, solve
 
     pair = next(pairs())
     test = list(scores(pair, 100, "FR"))
@@ -368,7 +368,7 @@ def test_fits_never_learn_from_the_target():
 
 def test_coordinates_can_remove_an_apparent_match():
     """Cross-check against moving the actual ordinate and the model abscissa."""
-    from research.allan.growth import components
+    from research.allan.models.growth import components
 
     checks: tuple[tuple[str, Literal["accel", "gyro"], str, float], ...] = (
         ("ADIS16500", "accel", "Y", 10000.0),
@@ -402,8 +402,8 @@ def test_coordinates_can_remove_an_apparent_match():
 
 
 def test_honeywell_family_evidence_is_kept_separate():
-    from examples.catalog_family_studies import family_data, related_coefficients
-    from research.allan.related import archive_rows
+    from examples.catalog.family_studies import family_data, related_coefficients
+    from research.allan.capture.related import archive_rows
 
     studies = family_data()
     assert [(s["family"], s["record_hours"]) for s in studies] == [("hg1700", 2), ("hg1700", 8), ("hg1930", None)]
@@ -490,7 +490,7 @@ def test_review_archive_only_includes_declared_data(tmp_path, monkeypatch):
 def test_original_cells_agree_with_each_selected_input():
     import json
 
-    from research.allan.cells import FILE, checks, records
+    from research.allan.capture.cells import FILE, checks, records
 
     register = json.loads(FILE.read_bytes())
     data = list(checks(register))
@@ -546,7 +546,7 @@ def test_public_input_evidence_keeps_specific_cells_and_donors():
 
 
 def test_typical_allan_minimum_applies_only_when_defined_by_the_source():
-    from research.allan.cells import minimum_checks
+    from research.allan.capture.cells import minimum_checks
 
     cases = list(minimum_checks())
     assert len(cases) == 30
@@ -626,8 +626,8 @@ def test_additive_bound_matches_exhaustive_search_and_preserves_source_axes() ->
 
 
 def test_case_comparison_has_no_points_beyond_scope_or_across_gaps() -> None:
-    from examples.catalog_cases import change, restrict
-    from research.allan.paired import error_bounds
+    from examples.catalog.cases import change, restrict
+    from research.allan.validation.paired import error_bounds
 
     times = (1., 2., 5., 10.)
     trace = AxisTrace(times, (1., 2., 3., 4.), (2., 2., 2., 1.), .01)
@@ -649,8 +649,8 @@ def test_case_comparison_has_no_points_beyond_scope_or_across_gaps() -> None:
 
 
 def test_all_optional_cases_use_the_same_observations_and_preserve_failures() -> None:
-    from examples.catalog_cases import prediction
-    from research.allan.paired import tables
+    from examples.catalog.cases import prediction
+    from research.allan.validation.paired import tables
 
     records = tables()
     checks, details = records["case_checks"], records["case_traces"]
@@ -725,8 +725,8 @@ def test_all_optional_cases_use_the_same_observations_and_preserve_failures() ->
 
 def test_shared_fit_preserves_each_white_level_and_original_time_grid() -> None:
     pytest.importorskip("scipy.optimize")
-    from research.allan.forecast import shared_fit
-    from research.allan.growth import flicker
+    from research.allan.models.forecast import shared_fit
+    from research.allan.models.growth import flicker
 
     samples = []
     for density, times in ((.05, (.05, .2, 5., 50., 500.)), (.3, (.04, .4, 10., 50., 350.)),
@@ -746,7 +746,7 @@ def test_shared_fit_preserves_each_white_level_and_original_time_grid() -> None:
 
 def test_shared_prediction_uses_exactly_the_per_axis_training_prefixes() -> None:
     pytest.importorskip("scipy.optimize")
-    from research.allan.forecast import forecasts, pooled
+    from research.allan.models.forecast import forecasts, pooled
 
     records = []
     for name in ("ADIS16500", "ADIS16501", "ADIS16507-2", "ADIS16507-3"):
@@ -777,7 +777,7 @@ def test_shared_prediction_uses_exactly_the_per_axis_training_prefixes() -> None
 
 
 def test_case_sources_count_shared_publications_and_retain_mixed_grades() -> None:
-    from research.allan.paired import source_groups, tables
+    from research.allan.validation.paired import source_groups, tables
 
     records = tables()
     checks, details, groups = records["case_checks"], records["case_traces"], records["case_sources"]

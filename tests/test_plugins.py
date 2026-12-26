@@ -11,7 +11,7 @@ import pytest
 import yaml
 
 from examples.catalog_explorer import coverage_matrix, entries
-from examples.qualify_catalog import density
+from examples.qualification.qualify_catalog import density
 from imu_error_model import (
     Catalog, Company, Device, Estimate, Unknown, catalog, load_noiseless_profile, load_profile_document_stream,
 )

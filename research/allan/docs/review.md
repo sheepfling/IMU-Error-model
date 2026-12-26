@@ -79,7 +79,7 @@ in these particular registers. Off describes the simulation only.
 
 ## Reproduction and interpretation
 
-Run `python -m research.allan.review` after refreshing the
+Run `python -m research.allan.validation.review` after refreshing the
 [figure study](../README.md#reproduction) or changing baselines. Then run
 `python -m scripts.ci catalog`. The generator repeats each stationary
 fit against its saved figure and checks the stored prediction. Simulation

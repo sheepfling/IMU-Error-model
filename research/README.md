@@ -85,7 +85,7 @@ python -m research --csv calibration > calibration.csv
 
 3. Rebuild the affected outputs with the owning module. For example,
    `python -m research.allan.audit` rewrites coverage and
-   `python -m examples.calibration` rewrites calibration. The
+   `python -m examples.studies.calibration` rewrites calibration. The
    [time register](allan/docs/horizon.md) also requires numerical reports.
    Check shared panels and dependent assemblies. Review model changes
    separately from changes to transcriptions.
@@ -114,11 +114,11 @@ A recovery link alone does not count as a verified copy.
 | Limits of the fit | [Whole-trace checks](evidence/results/curve_limits.csv), [Pulse-80 pixels](allan/data/pulse_interleaved.json), [boundary-error trial](allan/results/endpoint_checks.json), [IILABS fit coordinates](lidar/data/xsens_guides.json) and [axis results](lidar/results/xsens_guides.json) |
 | Temperature calibration | [HG5700AA01 residual markers](evidence/data/yu_2023.json), [study conditions](evidence/README.md#hg5700aa01-at-different-temperatures) and [PDF checks](evidence/ipnt.py) |
 | Printed coefficient tables | [146 source cells](allan/data/coefficients.json), [HG1700 study comparison](allan/results/hg1700_checks.json) and [reproduction](allan/docs/stress.md#hg1700-acceleration-walk) |
-| External simulation choices | [Values and locations](allan/data/simulation_inputs.json), [HG9900 sensitivity](allan/docs/stress.md#hg9900-correlation-time) and [reader](allan/simulation_sources.py) |
+| External simulation choices | [Values and locations](allan/data/simulation_inputs.json), [HG9900 sensitivity](allan/docs/stress.md#hg9900-correlation-time) and [reader](allan/capture/simulation_sources.py) |
 | Scalar specifications | [Source cells](../src/imu_error_model/qualification/source_cells.json), [research register](evidence/data/register.json), [phones](evidence/data/iphone.json) and [LiDAR](lidar/data/register.json) |
 | Use in the model | [Decisions](evidence/results/ledger.csv), [original fits](allan/results/fits.json), [candidate comparisons](allan/results/growth.json) and [sensitivity diagnostics](allan/results/family_transfer.json) |
 
-Run `python -m research.allan.related` to export flat copies in
+Run `python -m research.allan.capture.related` to export flat copies in
 `artifacts/catalog-scales/`. In `printed_cells.csv`, the `reported` flag
 keeps 49 empty cells distinct from the 146 published entries.
 In `thermal_markers.csv`, 338 HG5700AA01 markers have units, 47 HG1700AG90
@@ -206,7 +206,7 @@ print(case.warning, case.traces[0].tail_rms_decades)
 print(case.examples[-1].seconds, case.examples[-1].scenario_gyro_rad)
 ```
 
-Run `python -m research.allan.closeout` to regenerate both coverage CSVs
+Run `python -m research.allan.validation.closeout` to regenerate both coverage CSVs
 and the [whole-trace checks](evidence/results/curve_limits.csv) after a reviewed change. Run `python -m research.allan.ledger --refit`
 to check the decisions, diagnostics, registers and sensitivity cases offline.
 
@@ -287,16 +287,16 @@ if e.figure and e.fit:
 | Primary figures | [Page, crop and plot coordinates](allan/data/clips.json), [Analog Devices](allan/results/points.json), [Pulse](allan/data/pulse_points.json) and [independent plot checks](allan/data/pulse_checks.json) |
 | Original stationary fit | [Inputs, fitted parameters and simulations](allan/results/fits.json) and [scores](allan/results/scores.csv) |
 | Competing processes | [Candidate coefficients](allan/results/growth.csv), [curves and sensitivity](allan/results/growth.json), [paired decisions by axis](allan/results/long_profiles.csv) and [screening rules](allan/docs/horizon.md) |
-| Secondary checks | [Repeat studies](allan/data/replication.json), [Xsens diagnostics](lidar/results/xsens_screen.csv), [transfer checks](allan/transfer.py) and [forward prediction](allan/forecast.py) |
-| Unassigned studies | [Honeywell plots](allan/data/related.json) and [family reader](../examples/catalog_family_studies.py). Keep the unknown suffix explicit. |
+| Secondary checks | [Repeat studies](allan/data/replication.json), [Xsens diagnostics](lidar/results/xsens_screen.csv), [transfer checks](allan/models/transfer.py) and [forward prediction](allan/models/forecast.py) |
+| Unassigned studies | [Honeywell plots](allan/data/related.json) and [family reader](../examples/catalog/family_studies.py). Keep the unknown suffix explicit. |
 | Time support | [Per-profile and sensor register](allan/results/horizons.jsonl) and [packaged readings](../src/imu_error_model/qualification/figures.json) |
 
 In a checkout, `research.allan.ledger.load_fit_inputs()` loads typed
 `Figure` or `PulseFigure` objects keyed by device and sensor. For family
-studies use `examples.catalog_family_studies.family_data()`. Repeated
+studies use `examples.catalog.family_studies.family_data()`. Repeated
 references to one original do not count as independent measurements.
 
-The [solver](allan/growth.py) tests eight choices of slow process against
+The [solver](allan/models/growth.py) tests eight choices of slow process against
 the same white coefficient. W is white alone. F adds a finite flicker bank,
 G stationary Gauss–Markov bias and R a free bias walk. A combination such
 as FR retains white and uses both indicated terms. The 16-component
@@ -350,7 +350,7 @@ Filter the source register by `retrieval_exception` for the outstanding cases.
   no confirmed copy, and a DTIC copy could not be checked.
 
 - **One** Oxford thesis capture ends after 46,349,618 bytes. Its digest
-  covers this prefix alone. The [extractor](allan/additional_figures.py)
+  covers this prefix alone. The [extractor](allan/capture/additional_figures.py)
   recovers page 31, including Figure 2.5 and the caption, from the original
   page object in memory. The saved readings identify this limitation.
 
@@ -385,15 +385,15 @@ catalog and Python readers work without the binaries.
    A historical revision, an unverified capture and a calendar search each
    remain separate from a byte match.
 
-3. With PyMuPDF installed, `python -m research.allan.clip --fetch` tries
+3. With PyMuPDF installed, `python -m research.allan.capture.clip --fetch` tries
    the registered captures and live links for the clip manifest. Only
    matching bytes enter the ignored `artifacts/` cache. Omit `--fetch`
    to regenerate locally. The [clip manifest](allan/data/clips.json) retains the
    original page, crop, source digest and coordinate system.
 
 4. For a local collection of PDFs, run
-   `python -m research.allan.check_conditions DIRECTORY ...` and
-   `python -m research.allan.cells --sources DIRECTORY ...`. These optional
+   `python -m research.allan.validation.check_conditions DIRECTORY ...` and
+   `python -m research.allan.capture.cells --sources DIRECTORY ...`. These optional
    byte checks require the referenced editions. The portable
    [review bundle builder](allan/package_review.py) includes text and
    numerical results with checksums, and excludes original binaries.

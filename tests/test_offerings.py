@@ -114,7 +114,7 @@ def test_catalog_evidence_covers_sources_and_distinguishes_proxies(tmp_path) -> 
 
 def test_evidence_requires_matching_run(tmp_path) -> None:
     from examples.catalog_explorer import qualification
-    from examples.qualify_catalog import run
+    from examples.qualification.qualify_catalog import run
 
     device = catalog["ideal"]
     row, = device.offerings
@@ -138,7 +138,7 @@ def test_catalog_reading_guide_matches_paper() -> None:
     for name in ("imu_error_model.tex", "imu_style.tex", "imu_error_model_references.bib"):
         digest.update((root / "docs" / name).read_bytes().replace(b"\r\n", b"\n"))
     ####
-    guide = (root / "examples/catalog_paper.html").read_text(encoding="utf-8")
+    guide = (root / "examples/catalog/web/paper.html").read_text(encoding="utf-8")
     assert digest.hexdigest() in guide, "Recompile the paper and run python scripts/catalog_paper.py"
     assert '<math display="block"' in guide and 'id="ref-allan1966"' in guide
     assert 'data-equations="3.7"' in guide and 'id="scale-factor-and-radial-nonlinearity"' in guide
@@ -151,7 +151,7 @@ def test_offline_catalog_and_cat_sources() -> None:
     import json
 
     from examples.catalog_explorer import build_page
-    from examples.cat_specs import ASSEMBLIES, GS520Sheet
+    from examples.studies.cat_specs import ASSEMBLIES, GS520Sheet
 
     page = build_page()
     encoded = page.split("atob('", 1)[1].split("'", 1)[0]
@@ -210,7 +210,7 @@ def test_offline_catalog_and_cat_sources() -> None:
 
 def test_catalog_simulation_and_source_conditions() -> None:
     from examples.catalog_explorer import simulate
-    from examples.qualify_catalog import record
+    from examples.qualification.qualify_catalog import record
     from imu_error_model.analysis import analyze_rates
 
     profile = catalog["ADIS16470"].resolve()
@@ -239,7 +239,7 @@ def test_catalog_simulation_and_source_conditions() -> None:
 
 def test_inspector_draw_values_and_stationary_errors() -> None:
     from examples.catalog_explorer import simulate
-    from examples.qualify_catalog import record
+    from examples.qualification.qualify_catalog import record
 
     row = next(r for r in entries() if r.offering.device == "cat_3338538" and r.seed is not None)
     assert row.parameters["output_rate"].evidence == "proxy"
@@ -260,7 +260,7 @@ def test_local_pdf_requires_inspected_hash(tmp_path, monkeypatch) -> None:
     from hashlib import sha256
 
     from examples import catalog_explorer as explorer
-    from examples.source_review import Inspection
+    from examples.qualification.source_review import Inspection
 
     content = b"%PDF-1.7"
     digest = sha256(content).hexdigest()

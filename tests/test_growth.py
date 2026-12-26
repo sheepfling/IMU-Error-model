@@ -4,9 +4,9 @@ import numpy as np
 import pytest
 
 from examples.catalog_explorer import figure_studies
-from examples.catalog_allan import ensemble
+from examples.catalog.allan import ensemble
 from imu_error_model import ImuConfig
-from research.allan.growth import components, flicker, solve
+from research.allan.models.growth import components, flicker, solve
 
 
 def test_synthetic_positive_walk_recovery() -> None:

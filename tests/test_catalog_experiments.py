@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from examples.catalog_experiments import (
+from examples.catalog.experiments import (
     electronics,
     experiments,
     frames,
@@ -95,7 +95,7 @@ def test_time_scales_and_reproducibility() -> None:
 
 
 def test_catalog_prediction_ends_independently_of_sampled_record() -> None:
-    from examples.catalog_data import chart_data
+    from examples.catalog.data import chart_data
     from imu_error_model import catalog
 
     profile = catalog["hg5700aa01"].resolve("nominal")

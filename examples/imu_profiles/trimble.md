@@ -87,7 +87,7 @@ ARW and VRW follow from noise density and are never sampled independently.
 
 ## Stationary simulation
 
-Run `python -m examples.trimble_characterization` for five 600 s runs with
+Run `python -m examples.studies.trimble_characterization` for five 600 s runs with
 60,000 samples each, level Z-up, 100 Hz, simulator seed 42, no thermal input.
 Each row reports non-overlapping X-axis Allan deviation of decoded rates.
 These are synthetic single-run results. The first column of numbers is the

@@ -48,7 +48,7 @@ From a checkout with development dependencies installed, run
 
 ```bash
 python -m pytest -q tests/test_numerical_qualification.py tests/test_analog_devices.py tests/test_honeywell.py tests/test_pulse.py
-python examples/qualify_catalog.py
+python examples/qualification/qualify_catalog.py
 python -m scripts.ci catalog
 ```
 
@@ -70,7 +70,7 @@ order code was established. A parts listing supports identification only.
 | Cross-axis, cross-process and finite-lag correlations | Same resets | 0.12 absolute | 0.0792 rounded up on Cat 333-8538 stochastic |
 | Signed response and encoding | 139 configurations × 6 inputs | NumPy relative tolerance 1e−7 plus 1e−12 absolute | All passed |
 
-The [campaign](../qualify_catalog.py) uses 16,384 intervals per run, fixed
+The [campaign](../qualification/qualify_catalog.py) uses 16,384 intervals per run, fixed
 orientation and 9.80665 m/s² upward specific force. No temperature input
 is applied. The measurement seed is the CRC32 of the device key, paired
 across modes. Each stochastic mode uses one parameter draw with seed 117.

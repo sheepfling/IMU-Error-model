@@ -5,7 +5,7 @@ from math import radians
 
 import pytest
 
-from examples.trimble_catalog import build_page
+from examples.studies.trimble_catalog import build_page
 from imu_error_model import (
     catalog, list_example_profiles, load_example_profile, profile_families, profile_scenario, scenario_parameters,
 )

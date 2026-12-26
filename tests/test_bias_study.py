@@ -6,7 +6,7 @@ from io import StringIO
 import numpy as np
 import pytest
 
-from examples.bias_study import BiasTrace, bias_studies, curvature, screen, sweep_gap, ROOT
+from examples.studies.bias_study import BiasTrace, bias_studies, curvature, screen, sweep_gap, ROOT
 from imu_error_model import ImuModel, catalog, load_profile_document_stream
 
 

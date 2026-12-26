@@ -146,14 +146,14 @@ binning. Each record contains the original PDF digest, revision, page,
 figure, associated devices, sensor, units, condition, frame and base-10
 axis limits. Join the digest to [source links](../evidence/results/sources.csv).
 
-Run `python -m research.allan.figure_paths` to verify [the 1,485 original
+Run `python -m research.allan.capture.figure_paths` to verify [the 1,485 original
 samples](results/points.json) and [endpoint coordinates](results/adis_edges.json) offline.
 Only re-extraction needs PyMuPDF and the matching PDFs. Use
-`python research/allan/digitize.py --paths` to capture the coordinates
+`python research/allan/capture/digitize.py --paths` to capture the coordinates
 after verifying both previous tables.
 
 ```python
-from research.allan.figure_paths import load_paths
+from research.allan.capture.figure_paths import load_paths
 
 plot = next(p for p in load_paths() if "ADIS16477-2" in p.devices and p.sensor == "gyro")
 log_seconds, log_deviation, endpoints_pt = plot.coordinates("Y")
@@ -168,7 +168,7 @@ cubic Bézier (`c`, including both control points). Figure 10 in the
 stroke and use the last for the historical extraction. Repeated strokes
 do not constitute more measurements.
 
-The [loader](figure_paths.py) samples cubic paths at 41 parameter values,
+The [loader](capture/figure_paths.py) samples cubic paths at 41 parameter values,
 takes the median ordinate per 0.1 point horizontal bin, then maps to log
 scales. The [additional checks](data/adis_window.csv) distinguish white and
 slow fits, intermediate readings and the 7,200 s check. These numerical
@@ -275,7 +275,7 @@ only. It does not quantify uncertainty in a digitized trace.
 With PyMuPDF installed, run from the repository root.
 
 ```sh
-python -m research.allan.clip --fetch
+python -m research.allan.capture.clip --fetch
 ```
 
 Omit `--fetch` for offline use with cached files under `artifacts/source-pdfs`
@@ -310,10 +310,10 @@ step above first to populate the caches. Inspect the marked points under
 `artifacts/pulse-review`. With committed readings, start at the audit step.
 
 ```sh
-python research/allan/digitize.py
-python -m research.allan.pulse
+python research/allan/capture/digitize.py
+python -m research.allan.capture.pulse
 python -m research.allan.audit
-python -m research.allan.fit
+python -m research.allan.models.fit
 python -m scripts.ci catalog
 ```
 
@@ -324,7 +324,7 @@ or a screened candidate in the existing profile JSON format.
 
 ## Testing long-term growth
 
-Run `python -m research.allan.growth` after regenerating fits.json, before building
+Run `python -m research.allan.models.growth` after regenerating fits.json, before building
 the catalog. Only refitting requires SciPy. The catalog checks the input digest.
 The [scores](results/growth.csv) compare 48 channel configurations from 24 devices
 using 33 distinct figures. Shared figures are not independent replications.

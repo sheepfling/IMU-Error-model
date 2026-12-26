@@ -3,9 +3,9 @@
 import numpy as np
 import pytest
 
-from examples.catalog_allan import block_samples, ensemble, predictions
-from examples.catalog_experiments import signatures, stochastic_reference
-from examples.qualify_catalog import CLUSTERS, theoretical
+from examples.catalog.allan import block_samples, ensemble, predictions
+from examples.catalog.experiments import signatures, stochastic_reference
+from examples.qualification.qualify_catalog import CLUSTERS, theoretical
 from imu_error_model import AxisConfig, ImuConfig, ImuModel, ImuModelCheckpoint, characterize_imu_error_process
 
 

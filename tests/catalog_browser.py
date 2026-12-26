@@ -13,8 +13,8 @@ import numpy as np
 
 from imu_error_model import ImuConfig, catalog, load_profile_document_stream
 from examples.catalog_explorer import figure_review, figure_studies
-from examples.catalog_data import simulate
-from examples.catalog_experiments import stochastic_reference
+from examples.catalog.data import simulate
+from examples.catalog.experiments import stochastic_reference
 
 
 def check_projections(page: Any, path: Path) -> None:

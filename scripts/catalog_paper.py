@@ -94,7 +94,7 @@ def main() -> None:
     for name in ("imu_error_model.tex", "imu_style.tex", "imu_error_model_references.bib"):
         digest.update((DOCS / name).read_bytes().replace(b"\r\n", b"\n"))
     ####
-    (ROOT / "examples/catalog_paper.html").write_text(
+    (ROOT / "examples/catalog/web/paper.html").write_text(
         f"<!-- Paper SHA256 {digest.hexdigest()} -->\n{html}", encoding="utf-8"
     )
 

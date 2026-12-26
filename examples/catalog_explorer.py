@@ -30,21 +30,21 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 ####
 
-from examples.catalog_allan import predictions
-from examples.catalog_cases import readings as option_readings
-from examples.bias_study import bias_studies
-from examples.thermal_study import studies as thermal_studies
-from examples.calibration import qualification as calibration_checks
-from examples.catalog_experiments import experiments
-from examples.catalog_projection import accumulation_example, projections, review_windows
-from examples.catalog_family_studies import family_data, grade_calibration, related_coefficients
-from examples.horizon import TIMES as REVIEW_TIMES
-from examples.horizon_native import fingerprint
-from examples.catalog_terms import terms
-from examples.catalog_data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
-from examples.cat_specs import ASSEMBLIES, GS520Sheet
-from examples.qualify_catalog import OUTPUT, Run
-from examples.source_review import Inspection, PublicCheck, registers
+from examples.catalog.allan import predictions
+from examples.catalog.cases import readings as option_readings
+from examples.studies.bias_study import bias_studies
+from examples.studies.thermal_study import studies as thermal_studies
+from examples.studies.calibration import qualification as calibration_checks
+from examples.catalog.experiments import experiments
+from examples.catalog.projection import accumulation_example, projections, review_windows
+from examples.catalog.family_studies import family_data, grade_calibration, related_coefficients
+from examples.qualification.horizon import TIMES as REVIEW_TIMES
+from examples.qualification.horizon_native import fingerprint
+from examples.catalog.terms import terms
+from examples.catalog.data import Channel, ScenarioMetrics, chart_data, scenario_metrics, simulate
+from examples.studies.cat_specs import ASSEMBLIES, GS520Sheet
+from examples.qualification.qualify_catalog import OUTPUT, Run
+from examples.qualification.source_review import Inspection, PublicCheck, registers
 
 
 class DocumentLabels(Specification):
@@ -214,7 +214,7 @@ def long_duration_studies() -> dict:
     ####
     data = json.loads(path.read_bytes())
     research = Path(__file__).resolve().parents[1] / "research/allan"
-    for source in (research / "long_profiles.py", research / "results/growth.json", Path(__file__).with_name("horizon.py")):
+    for source in (research / "long_profiles.py", research / "results/growth.json", (Path(__file__).parent / "qualification/horizon.py")):
         if data.get("versions", {}).get(source.name) != hashlib.sha256(source.read_bytes()).hexdigest():
             return {}
         ####
@@ -230,7 +230,7 @@ def horizon_report(row: ProfileOffering, profile: LoadedProfile, directory: Path
     ####
     doc = json.loads(path.read_bytes())
     seed = crc32((row.device + "/" + row.profile).encode())
-    version = hashlib.sha256(Path(__file__).with_name("horizon.py").read_bytes()).hexdigest()
+    version = hashlib.sha256((Path(__file__).parent / "qualification/horizon.py").read_bytes()).hexdigest()
     if (doc.get("device"), doc.get("profile"), doc.get("version")) != (row.device, row.profile, version):
         return None
     ####
@@ -766,7 +766,7 @@ def figure_studies() -> dict:
     studies = json.loads(source)
     growth = json.loads(path.with_name("growth.json").read_bytes())
     if growth["fits_sha256"] != hashlib.sha256(source).hexdigest():
-        raise ValueError("Regenerate the long-term study with python -m research.allan.growth")
+        raise ValueError("Regenerate the long-term study with python -m research.allan.models.growth")
     ####
     for name, study in studies.items():
         profile = catalog[name].resolve()
@@ -827,7 +827,7 @@ def coverage_matrix(rows: list[Entry]) -> dict:
             active = terms(axis, sensor, entry.parameters, entry.offering.noise_evidence.value)
             review = checks.get((name, sensor))
             if review and any(review[k] != v for k, v in active.items()):
-                raise ValueError(f"Rebuild the baseline review for {name} with python -m research.allan.review")
+                raise ValueError(f"Rebuild the baseline review for {name} with python -m research.allan.validation.review")
             ####
             result[name][sensor] = {"terms": active, "review": review}
         ####
@@ -949,22 +949,23 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
         "gs520": GS520Sheet().model_dump(),
     }, ensure_ascii=False, separators=(",", ":")).encode()
     packed = base64.b64encode(gzip.compress(payload, mtime=0)).decode("ascii")
-    template = Path(__file__).with_suffix(".html").read_text(encoding="utf-8")
-    charts = Path(__file__).with_name("catalog_charts.js").read_text(encoding="utf-8")
-    charts += "\n" + Path(__file__).with_name("catalog_coverage.js").read_text(encoding="utf-8")
-    inspector = Path(__file__).with_name("catalog_inspector.js").read_text(encoding="utf-8")
-    companion = Path(__file__).with_name("catalog_guide.js").read_text(encoding="utf-8")
+    web = Path(__file__).parent / "catalog/web"
+    template = (web / "explorer.html").read_text(encoding="utf-8")
+    charts = (web / "charts.js").read_text(encoding="utf-8")
+    charts += "\n" + (web / "coverage.js").read_text(encoding="utf-8")
+    inspector = (web / "inspector.js").read_text(encoding="utf-8")
+    companion = (web / "guide.js").read_text(encoding="utf-8")
     photo = json.dumps(family_photos(Path("artifacts/source-pdfs")))
     demos = {key: [item.model_dump() for item in items] for key, items in experiments().items()}
     demos["accumulation"] = [accumulation_example().model_dump()]
     packed_demos = compress(json.dumps(demos, allow_nan=False, separators=(",", ":")).encode())
     inspector = companion.replace("/*EXAMPLES*/", packed_demos) + "\n" + inspector.replace("/*PHOTO*/", photo)
-    vendor = Path(__file__).with_name("vendor")
+    vendor = web / "vendor"
     library = (vendor / "echarts.min.js").read_text(encoding="utf-8")
     attribution = "\n".join((vendor / f).read_text(encoding="utf-8") for f in ("NOTICE", "LICENSE"))
     blocks = "\n".join(f'<script type="application/octet-stream" id="dataset-{r.chart_index}">{r.chart_blob}</script>'
                        for r in rows if r.chart_blob)
-    guide = Path(__file__).with_name("catalog_paper.html").read_text(encoding="utf-8")
+    guide = (web / "paper.html").read_text(encoding="utf-8")
     docs = Path(__file__).resolve().parents[1] / "docs"
     pdf = docs / "artifacts/imu_error_model.pdf"
     sources = [docs / name for name in ("imu_error_model.tex", "imu_style.tex", "imu_error_model_references.bib")]

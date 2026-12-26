@@ -10,15 +10,17 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from examples.catalog_allan import density_covariance
-from examples.horizon import window
+from examples.catalog.allan import density_covariance
+from examples.qualification.horizon import window
 from imu_error_model import catalog, load_profile_document_stream
 from imu_error_model.qualification import (
     StressCase, figure_comparison, load_ledger, model_coverage, repeated_studies, resolve_for_horizon, run_scenario,
     stress_case,
 )
-from research.allan import additional_figures, bmi085, bmi085_guides, closeout, pulse_visibility, stress_cases
-from research.allan.growth import components
+from research.allan.capture import additional_figures, bmi085, bmi085_guides, pulse_visibility
+from research.allan.validation import closeout
+from research.allan.models import stress_cases
+from research.allan.models.growth import components
 
 
 def test_additional_studies_preserve_original_ordinates_and_calibration() -> None:
@@ -344,7 +346,7 @@ def test_short_window_keeps_gaps_endpoints_and_matching_limits_distinct() -> Non
 
 
 def test_independent_endpoint_error_stays_a_diagnostic() -> None:
-    from research.allan import endpoint
+    from research.allan.models import endpoint
 
     points = endpoint.interleaved()
     assert set(points) == {"Y", "Z"}
@@ -410,7 +412,8 @@ def test_iilabs_fit_guide_is_separate_from_the_six_axis_readings() -> None:
 
 
 def test_coefficient_cells_keep_reported_errors_and_absences() -> None:
-    from research.allan import hg1700, tabulated
+    from research.allan.models import hg1700
+    from research.allan.capture import tabulated
 
     tables = tabulated.load()
     assert sum(c is not None for tab in tables.values() for r in tab["cells"].values() for c in r.values()) == 146
@@ -430,7 +433,7 @@ def test_coefficient_cells_keep_reported_errors_and_absences() -> None:
 
 
 def test_sorted_json_preserves_table_axes_units_and_missing_cells(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from research.allan import tabulated
+    from research.allan.capture import tabulated
 
     source = json.loads(tabulated.PATH.read_bytes())
     reference = list(tabulated.cell_rows())
@@ -457,7 +460,7 @@ def test_sorted_json_preserves_table_axes_units_and_missing_cells(tmp_path: Path
 
 
 def test_thermal_coordinate_export_keeps_rejected_markers_and_unknown_units() -> None:
-    from examples.catalog_family_studies import calibration_readings, grade_calibration
+    from examples.catalog.family_studies import calibration_readings, grade_calibration
 
     rows = list(calibration_readings())
     assert Counter(r["status"] for r in rows) == {"retained": 338, "units unspecified": 47, "excluded": 34}
@@ -481,7 +484,7 @@ def test_thermal_coordinate_export_keeps_rejected_markers_and_unknown_units() ->
 
 
 def test_external_simulations_cannot_replace_hardware_specs() -> None:
-    from research.allan import simulation_sources as external
+    from research.allan.capture import simulation_sources as external
 
     entries = list(external.rows())
     assert len(entries) == 50
@@ -532,7 +535,7 @@ def test_external_simulations_cannot_replace_hardware_specs() -> None:
 
 
 def test_hg1700_stress_stays_separate_and_replays_family_evidence() -> None:
-    from research.allan import hg1700
+    from research.allan.models import hg1700
 
     diagnostic = hg1700.build()
     assert diagnostic["selected_accel_k"] == pytest.approx(1.1572/216000)

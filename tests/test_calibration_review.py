@@ -3,7 +3,7 @@
 
 import numpy as np
 
-from examples.calibration import qualification
+from examples.studies.calibration import qualification
 from research.tables import read_table
 from imu_error_model import AxisConfig, catalog
 from imu_error_model.distortions import apply_distortions

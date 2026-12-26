@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from examples.catalog_explorer import lidar_evidence
-from research.allan.growth import solve
+from research.allan.models.growth import solve
 
 
 def screen():

@@ -588,7 +588,7 @@ reference = ImuConfig(gyroscope=AxisConfig(
 ))
 ```
 
-The [catalog experiment](examples/catalog_experiments.py) uses 16 Hz,
+The [catalog experiment](examples/catalog/experiments.py) uses 16 Hz,
 seed 81 and 4,096 seconds of stationary input. The constant startup draw
 cancels in adjacent averages. Deterministic distortion, clipping and
 rounding are disabled to isolate the additive processes. For estimator

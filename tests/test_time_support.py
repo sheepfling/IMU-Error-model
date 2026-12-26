@@ -7,17 +7,17 @@ from importlib.resources import files
 import numpy as np
 import pytest
 
-from examples.horizon import support
+from examples.qualification.horizon import support
 from imu_error_model import catalog
 from imu_error_model.qualification import HorizonWarning, WalkCrossing, horizon_evidence, profile_scope, resolve_for_horizon
-from research.allan.qualification import build
-from research.allan.replay import compare
+from research.allan.validation.qualification import build
+from research.allan.validation.replay import compare
 
 
 @pytest.mark.parametrize("device,profile", [("iphone_13_pro", "bias_walk"), ("iphone_xr", "bias_walk"),
                                               ("livox_avia", "m3dgr_experimental"), ("livox_mid_360", "m3dgr_experimental")])
 def test_walk_crossings_against_native_innovation_weights(device: str, profile: str) -> None:
-    from research.allan.closeout import walk_times
+    from research.allan.validation.closeout import walk_times
 
     scope = profile_scope(device, profile)
     dt = scope.sample_period_s

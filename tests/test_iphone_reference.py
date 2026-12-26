@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from examples.catalog_allan import predictions
+from examples.catalog.allan import predictions
 from imu_error_model import catalog
 
 

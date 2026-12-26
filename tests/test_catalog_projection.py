@@ -2,10 +2,10 @@
 
 import numpy as np
 
-from examples.catalog_experiments import analysis_examples, stochastic_reference
+from examples.catalog.experiments import analysis_examples, stochastic_reference
 from examples.catalog_explorer import entries
-from examples.catalog_projection import ELAPSED_S, accumulation_example, integral_variance, native_window
-from examples.horizon import window
+from examples.catalog.projection import ELAPSED_S, accumulation_example, integral_variance, native_window
+from examples.qualification.horizon import window
 from imu_error_model import AxisConfig, catalog
 
 

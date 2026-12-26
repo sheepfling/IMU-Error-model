@@ -7,9 +7,9 @@ from zlib import crc32
 import numpy as np
 import pytest
 
-from examples.catalog_data import ChartData
+from examples.catalog.data import ChartData
 from examples.catalog_explorer import entries
-from examples.qualify_catalog import record
+from examples.qualification.qualify_catalog import record
 from imu_error_model import catalog
 from imu_error_model.analysis import analyze_rates
 

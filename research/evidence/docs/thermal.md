@@ -10,7 +10,7 @@ range. Such extrapolation has no qualification here.
 
 Open **Detailed specifications → Sensitivity error versus temperature**
 on a supported device and export a fit. Alternatively, run
-`python -m examples.thermal_study` at the repository root. The resulting
+`python -m examples.studies.thermal_study` at the repository root. The resulting
 `artifacts/thermal-study.zip` contains 22 profile documents, this guide and
 `thermal-study.json` with the source traces, capture links, PDF hashes,
 plot coordinates, fits and diagnostics. After extracting the ZIP, run

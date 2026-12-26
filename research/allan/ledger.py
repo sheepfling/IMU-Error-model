@@ -36,8 +36,8 @@ from .replay import compare
 ROOT = HERE.parents[1]
 RESOURCES = cells.FILE.parent
 LEDGER = RESOURCES / "ledger.json"
-TABLE = HERE.parent / "evidence/ledger.csv"
-RECOVERY = TABLE.with_name("retrieval.json")
+TABLE = HERE.parent / "evidence/results/ledger.csv"
+RECOVERY = HERE.parent / "evidence/data/retrieval.json"
 PROPOSAL = ROOT / "artifacts/catalog-scales/proposed-ledger"
 LINKS = ROOT / "examples/imu_profiles"
 
@@ -52,50 +52,50 @@ def digests():
         *(
             HERE / name
             for name in (
-                "clips.json",
-                "points.json",
-                "pulse_points.json",
-                "pulse_axes.json",
-                "pulse_checks.json",
-                "pulse_interleaved.json",
-                "pulse_columns.json",
-                "endpoint_checks.json",
-                "coefficients.json",
-                "simulation_inputs.json",
-                "hg1700_checks.json",
-                "fits.json",
-                "growth.json",
-                "growth.csv",
-                "long_profiles.csv",
-                "adis_edges.json",
-                "adis_paths.json",
-                "adis_window.csv",
-                "supplement.json",
-                "replication.json",
-                "related.json",
-                "family_transfer.json",
-                "stress_checks.json",
-                "bmi085.json",
-                "bmi085_oxford.json",
-                "bmi085_guides.json",
-                "iphone4_kos.json",
-                "bmi088.json",
-                "icm20948.json",
+                "data/clips.json",
+                "results/points.json",
+                "data/pulse_points.json",
+                "data/pulse_axes.json",
+                "data/pulse_checks.json",
+                "data/pulse_interleaved.json",
+                "data/pulse_columns.json",
+                "results/endpoint_checks.json",
+                "data/coefficients.json",
+                "data/simulation_inputs.json",
+                "results/hg1700_checks.json",
+                "results/fits.json",
+                "results/growth.json",
+                "results/growth.csv",
+                "results/long_profiles.csv",
+                "results/adis_edges.json",
+                "data/adis_paths.json",
+                "data/adis_window.csv",
+                "data/supplement.json",
+                "data/replication.json",
+                "data/related.json",
+                "results/family_transfer.json",
+                "results/stress_checks.json",
+                "data/bmi085.json",
+                "data/bmi085_oxford.json",
+                "data/bmi085_guides.json",
+                "data/iphone4_kos.json",
+                "data/bmi088.json",
+                "data/icm20948.json",
             )
         ),
         *(
             HERE.parent / "evidence" / name
-            for name in ("register.json", "traces.json", "hg1930_runs.json", "iphone.json", "yu_2023.json")
+            for name in ("data/register.json", "data/traces.json", "data/hg1930_runs.json", "data/iphone.json", "data/yu_2023.json")
         ),
         *(
             HERE.parent / "lidar" / name
             for name in (
-                "register.json",
-                "analytic_allan_curves.csv",
-                "xsens_measured_figure_digitized.csv",
-                "analysis/xsens_screen.csv",
-                "xsens_guides.json",
-                "analysis/xsens_guides.json",
+                "data/register.json",
+                "data/analytic_allan_curves.csv",
+                "data/xsens_measured_figure_digitized.csv",
+                "results/xsens_screen.csv",
+                "data/xsens_guides.json",
+                "results/xsens_guides.json",
             )
         ),
         RECOVERY,
@@ -143,9 +143,9 @@ def archive_captures():
 
 def load_fit_inputs():
     """Validate both source schemas. Preserve the original grid before later checks."""
-    sources = read(HERE / "clips.json")["sources"]
+    sources = read(HERE / "data/clips.json")["sources"]
     figures = TypeAdapter(list[Figure | PulseFigure]).validate_python(
-        read(HERE / "points.json") + read(HERE / "pulse_points.json")
+        read(HERE / "results/points.json") + read(HERE / "data/pulse_points.json")
     )
     result = {}
     for f in figures:
@@ -194,8 +194,8 @@ def prediction(axis, times, *, unassigned=False):
 def fit_reviews(*, refit=False):
     """Join the original printed inputs, stationary study, later growth tests and paired decision."""
     original = load_fit_inputs()
-    fits, growth = read(HERE / "fits.json"), read(HERE / "growth.json")
-    if growth["fits_sha256"] != sha256((HERE / "fits.json").read_text(encoding="utf-8").encode()).hexdigest():
+    fits, growth = read(HERE / "results/fits.json"), read(HERE / "results/growth.json")
+    if growth["fits_sha256"] != sha256((HERE / "results/fits.json").read_text(encoding="utf-8").encode()).hexdigest():
         raise ValueError("Stale growth study")
     if set(fits) != set(growth["studies"]) or {(n, s) for n in fits for s in FIELDS} != set(original):
         raise ValueError("Unassigned source figure or missing study")
@@ -284,7 +284,7 @@ def replay_xsens():
     """The independent MTi study used separate axes, three cutoffs and six hypotheses."""
     from research.lidar.xsens import screen as xsens_screen
 
-    path = HERE.parent / "lidar/analysis/xsens_screen.csv"
+    path = HERE.parent / "lidar/results/xsens_screen.csv"
     with path.open(encoding="utf-8", newline="") as stream:
         for old, new in zip(csv.DictReader(stream), xsens_screen(), strict=True):
             for field, value in new.items():
@@ -418,7 +418,7 @@ def sources(ledger: EvidenceLedger):
             add("external simulation", identity, entry["url"], entry["sha256"])
     ipnt = calibration_record()
     add("temperature calibration", "hg5700aa01", ipnt["url"], ipnt["sha256"])
-    for digest, item in read(HERE / "bmi085.json")["sources"].items():
+    for digest, item in read(HERE / "data/bmi085.json")["sources"].items():
         add("wavelet study" if "Bakalli" in item["edition"] else "supporting reference",
             "bmi085", item["url"], digest)
     for study in family_data():
@@ -426,7 +426,7 @@ def sources(ledger: EvidenceLedger):
             add("unassigned family", study["family"], panel["url"], panel["sha256"])
     for record in related_coefficients():
         add("unassigned family", record["family"], record["source"], record["source_sha256"])
-    for digest, item in read(HERE / "clips.json")["sources"].items():
+    for digest, item in read(HERE / "data/clips.json")["sources"].items():
         add("clip", item["edition"], item["url"], digest)
         if item.get("archive") and not ledger.source(item["url"], digest).captures:
             leads[digest] = item["archive"]

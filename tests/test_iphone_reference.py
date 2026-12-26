@@ -10,7 +10,7 @@ from imu_error_model import catalog
 
 
 def test_phone_studies_are_separate() -> None:
-    source = Path(__file__).resolve().parents[1] / "research/evidence/iphone.json"
+    source = Path(__file__).resolve().parents[1] / "research/evidence/data/iphone.json"
     evidence = json.loads(source.read_text(encoding="utf-8"))["devices"]
     assert {k: len(v) for k, v in evidence.items()} == {
         "Apple iPhone XR": 58,
@@ -105,7 +105,7 @@ def test_phone_models_have_no_assumed_calibration_or_clipping() -> None:
 
 
 def test_phone_replays_match_every_exported_study() -> None:
-    path = Path(__file__).resolve().parents[1] / "research/evidence/iphone.json"
+    path = Path(__file__).resolve().parents[1] / "research/evidence/data/iphone.json"
     register = json.loads(path.read_text(encoding="utf-8"))
     for name, timestamp in [
         ("iphone_4", "20261225210252"),

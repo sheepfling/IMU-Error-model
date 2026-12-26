@@ -110,7 +110,7 @@ def results(name):
 
 if __name__ == "__main__":
     rows = [row for name in DEVICES for row in results(name)]
-    with (HERE / "axis_sensitivity.csv").open("w", newline="", encoding="utf-8") as stream:
+    with (HERE / "results/axis_sensitivity.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(
             stream, fieldnames=list(dict.fromkeys(k for row in rows for k in row)), lineterminator="\n"
         )

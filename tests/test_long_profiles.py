@@ -11,7 +11,7 @@ from research.allan.long_profiles import HERE, prepare
 
 
 def test_long_duration_gate_and_export() -> None:
-    growth = json.loads((HERE / "growth.json").read_bytes())["studies"]
+    growth = json.loads((HERE / "results/growth.json").read_bytes())["studies"]
     accepted = set()
     for name, study in studies().items():
         doc, scores = prepare(name, study, growth[name])
@@ -45,7 +45,7 @@ def test_long_duration_gate_and_export() -> None:
 
 def test_long_duration_growth_and_projection() -> None:
     name = "ADIS16470"
-    growth = json.loads((HERE / "growth.json").read_bytes())["studies"]
+    growth = json.loads((HERE / "results/growth.json").read_bytes())["studies"]
     doc, scores = prepare(name, studies()[name], growth[name])
     assert doc
     score = scores["gyro"]

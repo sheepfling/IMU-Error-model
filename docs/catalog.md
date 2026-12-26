@@ -99,7 +99,7 @@ gyro = AxisConfig(
 
 The X and Y targets apply at 100 seconds. Z has no configured flicker.
 Use a scalar for older readers that cannot parse an array. The
-[axis study](../research/allan/horizon.md#axis-specific-gyro-flicker)
+[axis study](../research/allan/docs/horizon.md#axis-specific-gyro-flicker)
 explains why these additional parameters require separate evidence.
 
 ## Trace a catalog decision
@@ -121,7 +121,7 @@ if evidence.fit:
 
 Use `evidence.scope.source_inputs` for the selected source cells and
 `evidence.figure` for the original readings paired with analytical
-predictions. Each can be absent independently. The [retrieval register](../research/evidence/sources.csv)
+predictions. Each can be absent independently. The [retrieval register](../research/evidence/results/sources.csv)
 distinguishes matching archived bytes, equivalence by page rendering
 and leads that still need verification.
 
@@ -228,11 +228,11 @@ after the [scale review](../examples/imu_profiles/scale-review.md).
 Open `artifacts/catalog-scales/model-coverage.csv` for the nominal profile of
 each device and `run-index.csv` for every configuration. The companion
 `run-scenarios.zip` includes both tables, inactive configurations and their reviews.
-See the [two-level coverage](../research/allan/horizon.md#two-level-coverage)
-and [group register](../research/evidence/family_coverage.csv) before
+See the [two-level coverage](../research/allan/docs/horizon.md#two-level-coverage)
+and [group register](../research/evidence/results/family_coverage.csv) before
 using a longer-run alternative.
 
-For a [whole-trace check](../research/allan/stress.md#can-changing-the-bias-fit-fix-the-curve),
+For a [whole-trace check](../research/allan/docs/stress.md#can-changing-the-bias-fit-fix-the-curve),
 call `trace.additive_limits(channel.white_input_si(axis))` on an axis
 from `figure_comparison` and the corresponding channel in `profile_scope`.
 The results bound how closely the independent additive prediction can
@@ -294,12 +294,12 @@ component noise densities. The optional
 document loads through the usual profile reader and is marked inactive.
 Keep its companion review with exported results. A missing comparison
 returns `None`. No alternative is selected automatically. See the
-[transfer rules and checks](../research/allan/horizon.md#optional-run-comparisons)
+[transfer rules and checks](../research/allan/docs/horizon.md#optional-run-comparisons)
 before interpreting a projection.
 
 **Axis-by-axis fit review** shows why a paired fit was withheld and
 whether separate XYZ estimates are useful for sensitivity testing. The
-[axis screen](../research/allan/horizon.md#separate-axis-fits-for-previously-withheld-profiles)
+[axis screen](../research/allan/docs/horizon.md#separate-axis-fits-for-previously-withheld-profiles)
 keeps short-term white inputs fixed. Use the overlay to compare
 predictions with the digitized readings and the simulated points.
 
@@ -314,7 +314,7 @@ It changes the white inputs as well as the slow model. Inspect
 `case.allan_window_s` for the comparison range in seconds. The selected
 25 °C figure points cover 0.1–7,200 s of averaging time. Reading
 uncertainty can change the outcome. Do not infer an elapsed-run rating
-or extend this fit to a day. See the [checks and source readings](../research/allan/horizon.md#bounded-figure-check).
+or extend this fit to a day. See the [checks and source readings](../research/allan/docs/horizon.md#bounded-figure-check).
 
 **Drift stress test** removes the assumed return to zero from the
 nominal Caterpillar and Trimble bias models. They share one engineering
@@ -346,20 +346,20 @@ The inactive document is available as `case.document`. Selection is
 explicit. A call returns `None` when there is no reviewed stress case.
 For the HG1700 grades, `run_scenario` holds the initial offset constant
 while `stress_case` adds an acceleration bias walk from an unidentified
-HG1700 grade. The [two published studies](../research/allan/stress.md#hg1700-acceleration-walk)
+HG1700 grade. The [two published studies](../research/allan/docs/stress.md#hg1700-acceleration-walk)
 disagree on its size. The alternative keeps gyro walk disabled.
-On HG9900, the [separate timing trial](../research/allan/stress.md#hg9900-correlation-time)
+On HG9900, the [separate timing trial](../research/allan/docs/stress.md#hg9900-correlation-time)
 uses 100 s for both bias correlation times while keeping the same
 startup, white and stationary amplitudes.
 A separate `run_scenario` can exist on the same device. For instance,
 ADIS16477-2 retains its bounded comparison through 7,200 s. Turning on
 an extrapolation cannot extend that comparison or change the default
-model. See the [methods and residuals](../research/allan/stress.md).
+model. See the [methods and residuals](../research/allan/docs/stress.md).
 
 ### Inspect the evidence
 
 Open **Time horizon evidence** beneath the directory filters to compare
-all profiles or download the filtered JSON. The [sensor register](../research/allan/horizons.csv)
+all profiles or download the filtered JSON. The [sensor register](../research/allan/results/horizons.csv)
 also gives per-axis comparisons with the reviewed figures. A source record
 duration is not a validated run length. Empty intervals mean no screened
 support. Use strict resolution when a prediction requires support.
@@ -370,7 +370,7 @@ axis and averaging time against the available trace. On a device page,
 those points. Ratios above one mean that the prediction is low.
 A trend note compares the direction of the change between two actual
 points. A close magnitude can still miss that change. See the
-[paired checks](../research/allan/stress.md#checking-the-same-readings)
+[paired checks](../research/allan/docs/stress.md#checking-the-same-readings)
 for the exact limits and held-out tests.
 
 **Run duration and bias sensitivity** asks how much uncorrected bias could matter.
@@ -386,12 +386,12 @@ For the phone and Livox study profiles with white noise and a bias walk,
 first modeled crossing on each axis. Read `allan_s` as averaging time
 and `integral_s` as time since initialization. An empty tuple means the
 two-term comparison does not apply. A missing time means no crossing
-through one day. The [walk register](../research/evidence/walk_times.csv)
+through one day. The [walk register](../research/evidence/results/walk_times.csv)
 includes the sources and nearby readings where available.
 
 Use the [time-scale review](../examples/imu_profiles/scale-review.md) for the
 source conditions, per-family recommendations and transfer tests.
-The [numerical review](../research/allan/horizon.md) covers simulation
+The [numerical review](../research/allan/docs/horizon.md) covers simulation
 checks through 24 hours.
 
 ## Integrated perception sensors
@@ -603,12 +603,12 @@ baseline convention and is separate from the stationary bias estimate.
 For ADIS16475/77 and ADIS16500/01/05/07 open **Detailed specifications →
 Sensitivity error versus temperature**. Export one fitted profile or run
 `python -m examples.thermal_study` to generate the complete study ZIP.
-The [thermal study](../research/evidence/thermal.md) covers the supported
+The [thermal study](../research/evidence/docs/thermal.md) covers the supported
 temperature interval, model comparison and limits on sweep direction.
 
 Open **Detailed specifications → Bias error versus temperature** for signed
 mean traces and linear or quadratic fits relative to 25 °C. Dashed lines
-show linear fits and dotted lines show screened quadratic alternatives. The [bias study](../research/evidence/bias.md)
+show linear fits and dotted lines show screened quadratic alternatives. The [bias study](../research/evidence/docs/bias.md)
 explains which fits support experimental exports. Run
 `python -m examples.bias_study` to generate the ZIP including withheld results.
 

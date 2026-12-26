@@ -17,7 +17,7 @@ def test_coverage_matches_resolved_catalog() -> None:
     rows = audit()
     assert len(rows) == len(list(catalog.offerings())) * 2
     assert len({(r.device, r.profile, r.channel) for r in rows}) == len(rows)
-    with (HERE / "coverage.csv").open() as stream:
+    with (HERE / "results/coverage.csv").open() as stream:
         saved = list(csv.DictReader(stream))
     ####
     for row, line in zip(rows, saved, strict=True):
@@ -39,10 +39,10 @@ def test_coverage_matches_resolved_catalog() -> None:
 def test_digitized_paths_and_fit_exports() -> None:
     studies = figure_studies()
     sources: list[Figure | PulseFigure] = [
-        Figure.model_validate(f) for f in json.loads((HERE / "points.json").read_text())
+        Figure.model_validate(f) for f in json.loads((HERE / "results/points.json").read_text())
     ]
     assert len(sources) == 27
-    pulse = [PulseFigure.model_validate(f) for f in json.loads((HERE / "pulse_points.json").read_text())]
+    pulse = [PulseFigure.model_validate(f) for f in json.loads((HERE / "data/pulse_points.json").read_text())]
     assert len(pulse) == 6
     sources.extend(pulse)
     for name, study in studies.items():
@@ -96,8 +96,8 @@ def test_digitized_paths_and_fit_exports() -> None:
 
 def test_pulse_pixels_and_fit_sensitivity() -> None:
     """Shift the reading grid by two pixels in each direction and repeat the screen."""
-    clips = {c["source"]: c for c in json.loads((HERE / "clips.json").read_text())["clips"]}
-    for data in json.loads((HERE / "pulse_points.json").read_text()):
+    clips = {c["source"]: c for c in json.loads((HERE / "data/clips.json").read_text())["clips"]}
+    for data in json.loads((HERE / "data/pulse_points.json").read_text()):
         f = PulseFigure.model_validate(data)
         clip = clips[f.sha256]
         assert clip["log_ticks"] == f.log_ticks.model_dump(mode="json")
@@ -131,7 +131,7 @@ def test_hardware_review_matches_live_models_and_published_figures() -> None:
 
     rows = matrix()
     expected = [r for r in audit() if r.kind == "hardware" and r.profile == "nominal"]
-    with (HERE / "review.csv").open(encoding="utf-8") as stream:
+    with (HERE / "results/review.csv").open(encoding="utf-8") as stream:
         saved = list(csv.DictReader(stream))
     ####
     for row, original, source in zip(rows, saved, expected, strict=True):
@@ -158,7 +158,7 @@ def test_hardware_review_matches_live_models_and_published_figures() -> None:
 
 
 def test_tail_amplitudes_cannot_affect_training() -> None:
-    f = Figure.model_validate(json.loads((HERE / "points.json").read_text())[0])
+    f = Figure.model_validate(json.loads((HERE / "results/points.json").read_text())[0])
     axis = catalog[f.devices[0]].resolve().config
     sensor = axis.gyroscope if f.sensor == "gyro" else axis.accelerometer
     split = 3 * len(f.tau_s) // 4

@@ -7,7 +7,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "research/evidence"
-TRACES = json.loads((DATA / "traces.json").read_text(encoding="utf-8"))
+TRACES = json.loads((DATA / "data/traces.json").read_text(encoding="utf-8"))
 
 
 def test_signed_thermal_curves() -> None:
@@ -46,7 +46,7 @@ def test_signed_thermal_curves() -> None:
 
 
 def test_ffi_family_only_original_units() -> None:
-    study = json.loads((DATA / "hg1930_runs.json").read_text(encoding="utf-8"))
+    study = json.loads((DATA / "data/hg1930_runs.json").read_text(encoding="utf-8"))
     assert study["tested_suffix"] is None
     assert len(study["records"]) == 5
     assert study["records"][0][1] == 9.9681

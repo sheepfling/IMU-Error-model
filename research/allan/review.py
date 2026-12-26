@@ -61,16 +61,16 @@ def diagnostics(name: str, channel: str, trial: Fit) -> dict:
 
 
 def matrix() -> list[dict]:
-    studies = json.loads((HERE / "fits.json").read_text(encoding="utf-8"))
-    register = json.loads((EVIDENCE / "register.json").read_text(encoding="utf-8"))
+    studies = json.loads((HERE / "results/fits.json").read_text(encoding="utf-8"))
+    register = json.loads((EVIDENCE / "data/register.json").read_text(encoding="utf-8"))
     records = {device: register["devices"][label] for label, device in register["matches"].items() if device}
-    with (EVIDENCE / "calibration.csv").open(encoding="utf-8") as stream:
+    with (EVIDENCE / "results/calibration.csv").open(encoding="utf-8") as stream:
         checks = Counter(
             (r["device"], r["channel"].lower()) for r in csv.DictReader(stream) if r["profile"] == "nominal"
         )
     sweeps: dict[tuple[str, str], set[str]] = {}
     for file, effect in [("bias_traces", "bias"), ("traces", "gain")]:
-        for trace in json.loads((EVIDENCE / (file + ".json")).read_text(encoding="utf-8")):
+        for trace in json.loads((EVIDENCE / "data" / (file + ".json")).read_text(encoding="utf-8")):
             if trace["x_unit"] != "°C":
                 continue
             target = trace["device"]
@@ -146,4 +146,4 @@ def write(path: Path) -> None:
 
 
 if __name__ == "__main__":
-    write(HERE / "review.csv")
+    write(HERE / "results/review.csv")

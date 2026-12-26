@@ -139,7 +139,7 @@ for fig, devs, corner, bounds in [
         g if fig < 10 else u,
     )
 ####
-original = Path(__file__).with_name("points.json")
+original = (Path(__file__).parent / "results/points.json")
 if args.paths:
     if out != json.loads(original.read_bytes()) or edges != json.loads(original.with_name("adis_edges.json").read_bytes()):
         raise ValueError("Source extraction changed. Check the original grids and endpoints before capturing paths.")

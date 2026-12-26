@@ -45,14 +45,14 @@ COMPANIONS = (
     "examples/imu_profiles/trimble.md",
     "examples/noiseless_model.py",
     "examples/qualify_catalog.py",
-    "research/allan/axis_sensitivity.csv",
+    "research/allan/results/axis_sensitivity.csv",
     "research/allan/package_review.py",
     "research/allan/paired.py",
-    "research/evidence/bias.md",
-    "research/evidence/calibration.csv",
-    "research/evidence/thermal.md",
-    "research/lidar/dataset_leads.json",
-    "research/lidar/parameter_coverage.csv",
+    "research/evidence/docs/bias.md",
+    "research/evidence/results/calibration.csv",
+    "research/evidence/docs/thermal.md",
+    "research/lidar/data/dataset_leads.json",
+    "research/lidar/data/parameter_coverage.csv",
     "src/imu_error_model/data/example_profiles/catalog.json",
     "src/imu_error_model/data/example_profiles/hardware_estimates/ADIS16470.yaml",
     "src/imu_error_model/data/example_profiles/hardware_estimates/human.yaml",
@@ -99,11 +99,11 @@ CSV_FILES = (
 )
 README = """# Catalog evidence and time scales
 
-Start with [families](research/evidence/family_coverage.csv) to count hardware once.
-Use [profile coverage](research/evidence/scale_coverage.csv) to choose a short-term
-input and a separate long-run test. The [decision ledger](research/evidence/ledger.csv)
+Start with [families](research/evidence/results/family_coverage.csv) to count hardware once.
+Use [profile coverage](research/evidence/results/scale_coverage.csv) to choose a short-term
+input and a separate long-run test. The [decision ledger](research/evidence/results/ledger.csv)
 and [review guide](research/README.md) explain what each choice can support.
-The [source links](research/evidence/sources.csv)
+The [source links](research/evidence/results/sources.csv)
 distinguish pinned captures from unverified leads and archive calendars.
 The [machine-readable ledger](src/imu_error_model/qualification/ledger.json)
 records candidate changes alongside the original fit grids.
@@ -124,19 +124,19 @@ records candidate changes alongside the original fit grids.
    establish an independent measurement per catalog suffix. Unassigned Honeywell
    [readings](artifacts/catalog-scales/family_readings.csv) and
    [coefficients](artifacts/catalog-scales/family_coefficients.csv) inform a
-   separate sensitivity test. The [printed tables](research/allan/coefficients.json)
+   separate sensitivity test. The [printed tables](research/allan/data/coefficients.json)
    preserve 146 numeric cells with units and coordinates. Both HG1700
    studies leave the instrument grade unidentified. Use [printed cells](artifacts/catalog-scales/printed_cells.csv)
    for quoted units and blank entries. The [thermal marker list](artifacts/catalog-scales/thermal_markers.csv)
    separates HG5700AA01 from a different HG1700 grade and preserves excluded positions.
    See [external models](artifacts/catalog-scales/simulation_inputs.csv) for the separate
    assumptions used in two published simulations.
-   [Short-time comparisons](research/evidence/short_windows.csv) keep the observed
+   [Short-time comparisons](research/evidence/results/short_windows.csv) keep the observed
    span and gaps of each trace. See [extra Pulse checks](artifacts/catalog-scales/pulse_short.csv)
    for the individual coordinates. These points share the original figures.
    The [Oxford BMI085 guide markers](artifacts/catalog-scales/bmi085_intercepts.csv)
    give a separate [100 Hz response check](artifacts/catalog-scales/bmi085_replay.csv).
-   Use [the study notes](research/allan/stress.md#reading-the-oxford-guides) for scope.
+   Use [the study notes](research/allan/docs/stress.md#reading-the-oxford-guides) for scope.
 4. The [short runs](artifacts/qualification/results.csv) and [time projections](artifacts/horizon/summary.csv)
    test the configured model. The numerical records include the seeds, settings
    and native checks. For SI data, rate is rad/s, acceleration is m/s², angle is
@@ -148,21 +148,21 @@ records candidate changes alongside the original fit grids.
    Compare the [same measurements](artifacts/catalog-scales/case_checks.csv) under each
    option. [Trace details](artifacts/catalog-scales/case_traces.csv) retain observed
    changes and both model directions. [Source reuse](artifacts/catalog-scales/case_sources.csv)
-   groups comparable cases by the two source files. Read [the limits](research/allan/stress.md#checking-the-same-readings)
+   groups comparable cases by the two source files. Read [the limits](research/allan/docs/stress.md#checking-the-same-readings)
    before interpreting a match. Check the forecasts that withheld both
    neighbors with [shared](artifacts/catalog-scales/forecast_shared_both.csv) and
    [axis-specific](artifacts/catalog-scales/forecast_both.csv) coefficients.
-   See [walk transitions](research/evidence/walk_times.csv) for the four phone and
+   See [walk transitions](research/evidence/results/walk_times.csv) for the four phone and
    LiDAR study profiles with no stationary process to retime.
 
 Averaging time is the width of one Allan window. An elapsed run has a separate
 error budget. None of the hardware entries has a verified elapsed run duration.
 A match at a pair of plotted times does not qualify a duration or a new profile.
 
-The [Analog Devices paths](research/allan/adis_paths.json) preserve curve coordinates.
+The [Analog Devices paths](research/allan/data/adis_paths.json) preserve curve coordinates.
 Run `python research/allan/figure_paths.py` with Python 3.11+, NumPy and Pydantic 2
-to verify the original and endpoint tables offline. The [window readings](research/allan/adis_window.csv)
-identify each fit and check point. Join document hashes to the [source links](research/evidence/sources.csv).
+to verify the original and endpoint tables offline. The [window readings](research/allan/data/adis_window.csv)
+identify each fit and check point. Join document hashes to the [source links](research/evidence/results/sources.csv).
 
 This is an evidence snapshot. Rebuilding the catalog requires the IMU Error Model repository.
 Original publications remain external. To verify file integrity after extraction,
@@ -225,7 +225,7 @@ def files():
         "axis",
         "requested_s",
     )
-    if (OUT / "profiles.csv").read_bytes() != (HERE / "horizons.csv").read_bytes():
+    if (OUT / "profiles.csv").read_bytes() != (HERE / "results/horizons.csv").read_bytes():
         raise ValueError("Regenerate the per-profile register")
 
     for r in offerings:
@@ -284,11 +284,11 @@ def files():
     yield Path("research/allan/run_scenarios.py")
     yield Path("research/README.md")
     yield Path("research/evidence/README.md")
-    yield Path("research/evidence/scale_coverage.csv")
-    yield Path("research/evidence/family_coverage.csv")
-    yield Path("research/evidence/curve_limits.csv")
-    yield Path("research/evidence/short_windows.csv")
-    yield Path("research/evidence/walk_times.csv")
+    yield Path("research/evidence/results/scale_coverage.csv")
+    yield Path("research/evidence/results/family_coverage.csv")
+    yield Path("research/evidence/results/curve_limits.csv")
+    yield Path("research/evidence/results/short_windows.csv")
+    yield Path("research/evidence/results/walk_times.csv")
     yield Path("src/imu_error_model/qualification/usage.py")
     yield Path("research/evidence/ipnt.py")
     yield Path("research/lidar/xsens.py")
@@ -297,11 +297,11 @@ def files():
     yield Path("research/lidar/README.md")
     yield Path("LICENSE")
     for name in (
-        "horizons.csv",
-        "horizon.md",
-        "stress.md",
-        "coverage.csv",
-        "review.csv",
+        "results/horizons.csv",
+        "docs/horizon.md",
+        "docs/stress.md",
+        "results/coverage.csv",
+        "results/review.csv",
         "README.md",
         "ledger.py",
         "fit.py",
@@ -318,8 +318,8 @@ def files():
         "tabulated.py",
         "hg1700.py",
         "simulation_sources.py",
-        "scores.csv",
-        "review.md",
+        "results/scores.csv",
+        "docs/review.md",
         "related.py",
         "cells.py",
         "inputs.py",

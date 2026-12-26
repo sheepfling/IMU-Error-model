@@ -372,7 +372,7 @@ def sweep_gap(warm: BiasTrace, cool: BiasTrace) -> SweepGap:
 
 def bias_studies() -> list[BiasStudy]:
     """Validate every trace first, then pair branches and screen the reviewed variants."""
-    traces = TypeAdapter(list[BiasTrace]).validate_json((EVIDENCE / "bias_traces.json").read_bytes())
+    traces = TypeAdapter(list[BiasTrace]).validate_json((EVIDENCE / "data/bias_traces.json").read_bytes())
     studies: list[BiasStudy] = []
     for row in traces:
         names = TARGETS.get(row.device, (row.device,))
@@ -414,6 +414,6 @@ if __name__ == "__main__":
             ####
         ####
         bundle.writestr("bias-study.json", json.dumps([r.export() for r in data], ensure_ascii=False, indent=2) + "\n")
-        bundle.write(EVIDENCE / "bias.md", "bias.md")
+        bundle.write(EVIDENCE / "docs/bias.md", "bias.md")
     ####
 ####

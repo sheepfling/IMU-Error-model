@@ -34,7 +34,7 @@ class Coverage(BaseModel):
 
 def audit(index: Catalog = catalog) -> list[Coverage]:
     sheets = {
-        name: "Rev. " + f["revision"] for f in json.loads((HERE / "points.json").read_text()) for name in f["devices"]
+        name: "Rev. " + f["revision"] for f in json.loads((HERE / "results/points.json").read_text()) for name in f["devices"]
     }
     rows = []
     for offering in index.offerings():
@@ -98,7 +98,7 @@ def audit(index: Catalog = catalog) -> list[Coverage]:
 
 
 
-def write(index: Catalog = catalog, output: Path = HERE / "coverage.csv") -> None:
+def write(index: Catalog = catalog, output: Path = HERE / "results/coverage.csv") -> None:
     rows = audit(index)
     with output.open("w", newline="", encoding="utf-8") as stream:
         writer = None
@@ -139,9 +139,9 @@ if __name__ == "__main__":
     selected = selected.with_plugins(*args.plugin)
     validate_catalog(selected)
     if args.include or args.plugin:
-        if not args.output or args.output.resolve() == (HERE / "coverage.csv").resolve():
+        if not args.output or args.output.resolve() == (HERE / "results/coverage.csv").resolve():
             parser.error("Specify a separate --output file for an extended catalog")
         ####
     ####
-    write(selected, args.output or HERE / "coverage.csv")
+    write(selected, args.output or HERE / "results/coverage.csv")
 ####

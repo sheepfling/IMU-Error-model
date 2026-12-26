@@ -185,8 +185,8 @@ def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None,
 
 
 def run() -> None:
-    figures: list[Figure | PulseFigure] = [Figure.model_validate(f) for f in json.loads((HERE / "points.json").read_text())]
-    figures.extend(PulseFigure.model_validate(f) for f in json.loads((HERE / "pulse_points.json").read_text()))
+    figures: list[Figure | PulseFigure] = [Figure.model_validate(f) for f in json.loads((HERE / "results/points.json").read_text())]
+    figures.extend(PulseFigure.model_validate(f) for f in json.loads((HERE / "data/pulse_points.json").read_text()))
     results = {}
     for name in sorted({n for f in figures for n in f.devices}):
         p = catalog[name].resolve()
@@ -277,7 +277,7 @@ def run() -> None:
             document=document.model_dump(mode="json") if all(v.accepted for v in fits.values()) else None,
         )
     ####
-    with (HERE / "scores.csv").open("w", newline="") as stream:
+    with (HERE / "results/scores.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(
             [
@@ -325,7 +325,7 @@ def run() -> None:
             ####
         ####
     ####
-    (HERE / "fits.json").write_text(json.dumps(results, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
+    (HERE / "results/fits.json").write_text(json.dumps(results, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
 ####
 
 

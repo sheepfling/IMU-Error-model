@@ -77,7 +77,7 @@ def expected(row, sensor, use):
         source = {"iphone_4": "Apple iPhone 4", "iphone_13_pro": "Apple iPhone 13 Pro", "iphone_xr": "Apple iPhone XR"}[
             name
         ]
-        rows = register("evidence/iphone.json")["devices"][source]
+        rows = register("evidence/data/iphone.json")["devices"][source]
         if name == "iphone_4":
             # Provisional one-second ordinate interpretation. Preserve the conflicting literal units.
             n = (
@@ -94,7 +94,7 @@ def expected(row, sensor, use):
             else None
         )
         return source + " stationary study", n, k
-    data = register("lidar/register.json")
+    data = register("lidar/data/register.json")
     if name in data["models"].values():
         if use.noise_input == "component_proxy":
             name = next(r.target for r in d.identity.relationships if r.kind == "uses_estimate")

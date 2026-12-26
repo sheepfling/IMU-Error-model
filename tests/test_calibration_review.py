@@ -16,7 +16,7 @@ def test_calibration_matrix() -> None:
     assert len(data) == 41
     assert sum(map(len, data.values())) == 80
     assert "hg4930as36" not in data
-    path = Path(__file__).resolve().parents[1] / "research/evidence/calibration.csv"
+    path = Path(__file__).resolve().parents[1] / "research/evidence/results/calibration.csv"
     with path.open(encoding="utf-8") as stream:
         saved = list(csv.DictReader(stream))
     ####

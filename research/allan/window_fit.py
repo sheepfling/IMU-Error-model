@@ -12,7 +12,7 @@ from .fit import UNITS
 from .growth import solve
 from .replay import compare_csv
 
-READINGS = HERE / "adis_window.csv"
+READINGS = HERE / "data/adis_window.csv"
 LIMIT = 7200
 
 
@@ -121,7 +121,7 @@ def verify_windows(reviews: dict) -> None:
 if __name__ == "__main__":
     import json
 
-    reviews = json.loads((HERE / "family_transfer.json").read_bytes())["axis_screen"]
+    reviews = json.loads((HERE / "results/family_transfer.json").read_bytes())["axis_screen"]
     sample_csv = review_windows(reviews)
     READINGS.write_text(sample_csv, encoding="utf-8", newline="")
     for device, row in reviews.items():

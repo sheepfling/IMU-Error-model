@@ -236,7 +236,7 @@ def window(axis: AxisConfig, dt: float, count: int, rng: np.random.Generator, ru
 
 @lru_cache(maxsize=1)
 def studies() -> dict:
-    return json.loads((Path(__file__).resolve().parents[1] / "research/allan/fits.json").read_bytes())
+    return json.loads((Path(__file__).resolve().parents[1] / "research/allan/results/fits.json").read_bytes())
 ####
 
 

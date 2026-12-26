@@ -9,7 +9,7 @@ from math import degrees, sqrt
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1] / "research/allan"
-DATA = HERE / "related.json"
+DATA = HERE / "data/related.json"
 HOU = "7533bbdaf11f913ad099166ea99e7879d0acfab7fd72ac88cbb3916b4e676dd0"
 YI = "12488d3a8e1b086a3872bc1d06fabad7bbbd84c2843c16cf989bc28c46af287c"
 LUONG = "https://ir-api.ua.edu/api/core/bitstreams/c4f3c18f-6263-4b0d-a102-6ecc0599aabf/content"
@@ -92,7 +92,7 @@ def hg1700():
 
 def family_data(traces: list[dict] | None = None) -> list[dict]:
     data: list[dict] = list(hg1700())
-    records = traces if traces is not None else json.loads((HERE.parent / "evidence" / "traces.json").read_bytes())
+    records = traces if traces is not None else json.loads((HERE.parent / "evidence" / "data/traces.json").read_bytes())
     figures = [r for r in records if r["sha256"] == FFI and r["device"] == "hg1930"]
     if {r["figure"] for r in figures} != {"3.143", "3.156"}:
         raise ValueError("Missing HG1930 study")
@@ -147,7 +147,7 @@ def related_coefficients():
 ####
 
 
-IPNT = HERE.parent / "evidence" / "yu_2023.json"
+IPNT = HERE.parent / "evidence" / "data/yu_2023.json"
 IPNT_SHA = "8821cbb1b0db4b9954830d0ca8644aa1a74b15bc0b49831edceb53a744d65384"
 
 

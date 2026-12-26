@@ -14,7 +14,7 @@ import numpy as np
 from .growth import solve
 
 HERE = Path(__file__).parent
-FILE = HERE / "bmi085.json"
+FILE = HERE / "data/bmi085.json"
 EARLY = "2889e72eadad1e899aa5290985d9b2eede5c027c068dac37a4994e1601127155"
 LATE = "cfabdb1e58fcb32a88cf60f1789b38e4e9933c746366e7db401d48ae933ffb68"
 SOURCES = {

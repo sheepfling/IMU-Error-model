@@ -38,8 +38,8 @@ def test_reviewed_variants_and_sources() -> None:
 
 def test_only_reviewed_sources_supply_characterization() -> None:
     evidence = ROOT / "research/evidence"
-    traces = json.loads((evidence / "traces.json").read_text(encoding="utf-8"))
-    phones = json.loads((evidence / "iphone.json").read_text(encoding="utf-8"))
+    traces = json.loads((evidence / "data/traces.json").read_text(encoding="utf-8"))
+    phones = json.loads((evidence / "data/iphone.json").read_text(encoding="utf-8"))
     keys = {item["device"] for item in traces}
     assert {key for binding in research_links().values() for key in binding.trace_keys} == keys
     for name, binding in research_links().items():

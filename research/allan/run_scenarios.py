@@ -24,7 +24,7 @@ from .window_fit import LIMIT, verify_windows
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "src/imu_error_model/qualification/run_scenarios.json"
-DIAGNOSTICS = Path(__file__).with_name("family_transfer.json")
+DIAGNOSTICS = (Path(__file__).parent / "results/family_transfer.json")
 TIMES = (1, 60, 600, 3600, 7200, 14400, 28800, 43200, 86400)
 
 

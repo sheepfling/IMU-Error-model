@@ -204,7 +204,7 @@ def studies(traces: list[dict]) -> dict:
 
 
 if __name__ == "__main__":
-    traces = json.loads((ROOT / "research/evidence/traces.json").read_text(encoding="utf-8"))
+    traces = json.loads((ROOT / "research/evidence/data/traces.json").read_text(encoding="utf-8"))
     directory = ROOT / "artifacts/thermal-study"
     directory.mkdir(parents=True, exist_ok=True)
     data = studies(traces)
@@ -224,7 +224,7 @@ if __name__ == "__main__":
         encoding="utf-8",
     )
     with ZipFile(directory.parent / "thermal-study.zip", "w", compression=ZIP_DEFLATED) as bundle:
-        for path in [*profiles, directory.parent / "thermal-study.json", ROOT / "research/evidence/thermal.md"]:
+        for path in [*profiles, directory.parent / "thermal-study.json", ROOT / "research/evidence/docs/thermal.md"]:
             bundle.write(path, path.name)
         ####
     ####

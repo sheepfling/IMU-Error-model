@@ -14,7 +14,7 @@ from .additional_figures import additional
 from .component_studies import COORDS, coordinates, source_drawings
 from .growth import components
 
-SOURCE = Path(__file__).with_name("replication.json")
+SOURCE = (Path(__file__).parent / "data/replication.json")
 ADIS = {
     "title": "Lethander & Taylor (2023)",
     "source": "https://navi.ion.org/content/navi/70/3/navi.563.full.pdf",

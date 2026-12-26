@@ -18,7 +18,7 @@ from .growth import components
 from .run_scenarios import CHANNELS, check_technology, flicker_settings, freeze, remove_reversion
 
 GRADES = ("hg1700ag58", "hg1700ag59", "hg1700ag60", "hg1700ag61", "hg1700ag71")
-REPORT = Path(__file__).with_name("hg1700_checks.json")
+REPORT = (Path(__file__).parent / "results/hg1700_checks.json")
 SCALES = {"°/h": np.deg2rad(1.)/3600, "m/s/h": 1/3600, "m/s²": 1., "rad/s": 1.}
 FACTOR = np.sqrt(2*np.log(2)/np.pi)
 

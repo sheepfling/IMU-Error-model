@@ -9,7 +9,7 @@ import pytest
 from examples.thermal_study import ROOT, studies
 from imu_error_model import ImuModel, catalog, load_profile_document_stream
 
-TRACES = json.loads((ROOT / "research/evidence/traces.json").read_text(encoding="utf-8"))
+TRACES = json.loads((ROOT / "research/evidence/data/traces.json").read_text(encoding="utf-8"))
 
 
 def test_thermal_exports_reproduce_response() -> None:

@@ -105,7 +105,7 @@ def test_livox_reproduces_all_supplied_analytical_points() -> None:
         assert "5fc892c" in str(fit.sources[0].url)
         fits[device.identity.model_name] = device.resolve(fit.profile).config
     ####
-    with (HERE / "analytic_allan_curves.csv").open(encoding="utf-8") as stream:
+    with (HERE / "data/analytic_allan_curves.csv").open(encoding="utf-8") as stream:
         points = list(csv.DictReader(stream))
     ####
     assert len(points) == 1452

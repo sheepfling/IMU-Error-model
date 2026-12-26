@@ -37,7 +37,7 @@ def screen():
 
 if __name__ == "__main__":
     rows = list(screen())
-    with Path(__file__).with_name("analysis").joinpath("xsens_screen.csv").open("w", encoding="utf-8", newline="") as stream:
+    with (Path(__file__).parent / "results/xsens_screen.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)

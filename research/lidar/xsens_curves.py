@@ -18,9 +18,9 @@ import numpy as np
 from imu_error_model.qualification import AxisTrace
 
 HERE = Path(__file__).parent
-FILES = HERE / "xsens_guides.json"
-REPORT = HERE / "analysis" / "xsens_guides.json"
-READINGS = HERE / "xsens_measured_figure_digitized.csv"
+FILES = HERE / "data/xsens_guides.json"
+REPORT = HERE / "results/xsens_guides.json"
+READINGS = HERE / "data/xsens_measured_figure_digitized.csv"
 # left, top, right, bottom tick centers and top decade, checked against the tick labels.
 FRAMES = {"gyroscope": (121, 15, 1050, 654, -1), "accelerometer": (125, 15, 1066, 646, -2)}
 TRACES = {"X": (162, 18, 46), "Y": (118, 171, 46), "Z": (0, 114, 189)}
@@ -38,7 +38,7 @@ def extract(cache: Path) -> dict:
     """Retain all unambiguous samples of each guide, preserving exact pixel centers."""
     from PIL import Image
 
-    sources = json.loads((HERE / "register.json").read_bytes())["sources"]
+    sources = json.loads((HERE / "data/register.json").read_bytes())["sources"]
     result = {}
     for name, bounds in FRAMES.items():
         ref = sources["iilabs_"+name]

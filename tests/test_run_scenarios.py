@@ -338,7 +338,7 @@ def test_numeric_paths_recover_original_figures_without_pdfs() -> None:
     from research.allan.window_fit import READINGS
 
     records = verify_paths()
-    with (HERE.parent / "evidence/sources.csv").open(encoding="utf-8") as stream:
+    with (HERE.parent / "evidence/results/sources.csv").open(encoding="utf-8") as stream:
         links = {row["sha256"] for row in csv.DictReader(stream) if row["url"]}
     ####
     assert {p.sha256 for p in records} <= links

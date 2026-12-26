@@ -25,11 +25,11 @@ from .replay import compare_csv
 from .pulse_visibility import readings as pulse_readings
 
 HERE = Path(__file__).resolve().parents[1] / "evidence"
-OFFERINGS = HERE / "scale_coverage.csv"
-FAMILIES = HERE / "family_coverage.csv"
-LIMITS = HERE / "curve_limits.csv"
-SHORT = HERE / "short_windows.csv"
-WALK = HERE / "walk_times.csv"
+OFFERINGS = HERE / "results/scale_coverage.csv"
+FAMILIES = HERE / "results/family_coverage.csv"
+LIMITS = HERE / "results/curve_limits.csv"
+SHORT = HERE / "results/short_windows.csv"
+WALK = HERE / "results/walk_times.csv"
 
 
 def rows():

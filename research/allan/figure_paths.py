@@ -8,7 +8,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 HERE = Path(__file__).parent
-PATHS = HERE / "adis_paths.json"
+PATHS = HERE / "data/adis_paths.json"
 Point = tuple[float, float]
 Axis = Literal["X", "Y", "Z", "unspecified"]
 Segment = tuple[Literal["l"], Point, Point] | tuple[Literal["qu", "c"], Point, Point, Point, Point]
@@ -101,7 +101,7 @@ def verify_paths() -> list[FigurePath]:
     """Refuse a capture which cannot regenerate both existing tables."""
     records = load_paths()
     points, edges = zip(*(p.grids() for p in records), strict=True)
-    for name, actual in (("points.json", points), ("adis_edges.json", edges)):
+    for name, actual in (("results/points.json", points), ("results/adis_edges.json", edges)):
         if list(actual) != json.loads((HERE / name).read_bytes()):
             raise ValueError(f"Coordinates do not reproduce {name}")
     return records

@@ -147,13 +147,13 @@ def check() -> list[str]:
         text = path.read_text(encoding="utf-8")
         for line_number, line in enumerate(text.splitlines(), start=1):
             # The research register quotes public guide titles and HTTPS addresses.
-            if relative == Path("research/lidar/register.json"):
+            if relative == Path("research/lidar/data/register.json"):
                 # Keep source titles, filenames and identifiers verbatim in the evidence register.
                 if re.match(r'\s*"(?:url|archive_url|revision|locator|condition|source_id|filename|xsens_manual)":', line):
                     line = re.sub("(?i)manual", "", line)
                 ####
             ####
-            if relative == Path("research/evidence/register.json"):
+            if relative == Path("research/evidence/data/register.json"):
                 if re.match(r'\s*"(?:url|retrieval_url|archive_url)": "https://', line):
                     line = re.sub(r"(?i)manual", "", line)
                 elif re.match(r'\s*"(?:title|condition|issue)": ', line):

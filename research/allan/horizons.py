@@ -591,7 +591,7 @@ if __name__ == "__main__":
     checks, points, agreements = [], [], []
     data = list(inventory(checks=checks, points=points, agreements=agreements))
     OUT.mkdir(parents=True, exist_ok=True)
-    write(data, HERE / "horizons.csv")
+    write(data, HERE / "results/horizons.csv")
     write(data, OUT / "profiles.csv")
     write(checks, OUT / "scales.csv")
     write(list(timing_rows()), OUT / "bias_timing.csv")

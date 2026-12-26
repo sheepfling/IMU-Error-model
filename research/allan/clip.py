@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 from imu_error_model.qualification import load_ledger
 
-MANIFEST = Path(__file__).with_name("clips.json")
+MANIFEST = (Path(__file__).parent / "data/clips.json")
 
 
 def source_path(root: Path, key: str, source: dict[str, Any], fetch: bool) -> Path:

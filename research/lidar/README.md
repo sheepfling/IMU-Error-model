@@ -1,11 +1,11 @@
 # LiDAR assembly and IMU evidence
 
 The [catalog guide](../../docs/catalog.md#integrated-perception-sensors) lists
-the runnable profiles. The [register](register.json) covers 21 products
+the runnable profiles. The [register](data/register.json) covers 21 products
 and hardware revisions, five separate components and two firmware contexts.
 It preserves 302 records, including 84 with actionable identity or hardware
 qualifications. Join each row to its source by `source_id` for the revision,
-URL, digest and replay status. The [coverage matrix](parameter_coverage.csv)
+URL, digest and replay status. The [coverage matrix](data/parameter_coverage.csv)
 keeps missing values explicit. For candidate identities, read the qualification
 on the original row before using an apparent match.
 
@@ -40,15 +40,15 @@ www link and the packaged profile uses the captured address.
   `5fc892c84defef42feb2418f7d38897bef40f490` for their experimental profiles.
   Each axis has its own white density N and independent diffusion K. The
   Allan deviation prediction is `sqrt(N²/τ + K²τ/3)`. All 1,452 supplied
-  [analytical points](analytic_allan_curves.csv) are checked against the
+  [analytical points](data/analytic_allan_curves.csv) are checked against the
   resolved configurations. The 78.1 s and 44.1 s gyro minima use the reported
   mean coefficients. Individual axis minima differ.
 
 - The Xsens MTi-630 baseline uses the February 2025 datasheet. The
-  [789 digitized readings](xsens_measured_figure_digitized.csv) retain the
+  [789 digitized readings](data/xsens_measured_figure_digitized.csv) retain the
   source pixel locations, units and axes. The observed curves and the model
   prediction are plotted separately. In-run stability cannot determine a
-  diffusion coefficient or a correlation time. The [recording links](dataset_leads.json)
+  diffusion coefficient or a correlation time. The [recording links](data/dataset_leads.json)
   describe the unavailable stationary bags. No raw time series was reprocessed.
 
 - The 18 configurations each passed 16,384 stationary samples per run at
@@ -62,13 +62,13 @@ The [scale review](../../examples/imu_profiles/scale-review.md) compares publish
 and ICM-20948 board tests with the standalone component profiles. The
 studies use different carrier boards and rates. No board trace qualifies
 a Livox or Ouster assembly. The later checks of TDK ICM-40609-D Rev. 1.2 and IAM-20680HT Rev. 1.0
-use [archived PDFs](../evidence/sources.csv). The selected IAM density
+use [archived PDFs](../evidence/results/sources.csv). The selected IAM density
 uses Rev. 1.1, pp. 9–10 in the same register.
 The figures agree in both revisions. The accelerometer table labels its
 row as power spectral density but prints µg/√Hz. We use the printed units.
 The original ZIP lacks both PDFs. Its register and coefficients are unchanged.
 
-The [separate stress tests](../allan/stress.md#transfers) use relative
+The [separate stress tests](../allan/docs/stress.md#transfers) use relative
 shapes only. L515 uses BMI085, Horizon uses BMI088 and both Ouster
 Rev 7.1 proxies use an explicitly different MEMS chip for their slow
 shape. Rev C/D keep their previous comparison. No tested assembly or
@@ -88,13 +88,13 @@ establish usable raw noise densities for these twelve products.
 
 ## Xsens MTi-630 consistency check
 
-The [archived MTi 600-series datasheet](../evidence/sources.csv)
+The [archived MTi 600-series datasheet](../evidence/results/sources.csv)
 (MT1603P, Rev. 2020.B, p. 13, Tables 6–7) agrees with the February 2025
 MTi-630 leaflet on gyro and accelerometer noise densities (0.007 °/s/√Hz
 and 60 µg/√Hz), bias stability (8 °/h and 10 µg X/Y, 15 µg Z) and
 bandwidths (520 and 500 Hz). The cover says June 2020, while the revision
 history on p. 2 dates 2020.B to September. Footnote 4 allows component
-changes. The [table crop](../allan/clips.json) corroborates these values
+changes. The [table crop](../allan/data/clips.json) corroborates these values
 without identifying the tested unit's revision or replacing the measured
 Allan plots.
 
@@ -120,8 +120,8 @@ temperature or sensor differences.
 
 ### The aggregate fit and the axis readings
 
-The [original image coordinates](xsens_guides.json) keep the gray fit
-separate from all six colored traces. See [all comparisons](analysis/xsens_guides.json)
+The [original image coordinates](data/xsens_guides.json) keep the gray fit
+separate from all six colored traces. See [all comparisons](results/xsens_guides.json)
 for the 789 original digitizations. Their tick mappings reproduce the
 supplied times and levels to within 10⁻¹² relative error. Joining the
 gray pixels in log coordinates at those same times gives the following
@@ -151,7 +151,7 @@ level in the drawing and identifies no time constant or flicker bank.
 Neither the reconstruction nor the overlay has been applied to a device.
 
 The X gyro drop between about 0.2 and 0.5 seconds is close to the
-[shape threshold](../allan/stress.md#can-changing-the-bias-fit-fix-the-curve).
+[shape threshold](../allan/docs/stress.md#can-changing-the-bias-fit-fix-the-curve).
 The original binned coordinates give a lower error bound of 0.159
 decades. Allowing the entire visible colored stroke at each of 756
 columns gives 0.160. Allow an additional two pixels in both directions
@@ -166,7 +166,7 @@ from the original hash-named PNGs.
 ### Per-axis alternatives
 
 Run `python -m research.lidar.xsens` to regenerate the
-[axis screening results](analysis/xsens_screen.csv). Each fit fixes the
+[axis screening results](results/xsens_screen.csv). Each fit fixes the
 catalog white term W. The existing positive log-residual solver tests
 finite-band flicker F (16 components, assumed 1–10,000 s), stationary
 Gauss–Markov G, random walk R and the pairs FR and GR independently on
@@ -184,11 +184,11 @@ from the same figures. Digitization uncertainty and the effective number
 of independent observations remain unresolved. The fixed-white screen
 does not qualify a fitted profile.
 
-A [separate comparison](../allan/stress.md#individual-figures) permits a
+A [separate comparison](../allan/docs/stress.md#individual-figures) permits a
 different white input on each axis. The gyro and accelerometer X errors
 still exceed 0.15 decades at some points. The extrapolation is runnable
 only as an explicit sensitivity exercise. Both source plots now have
-byte-identical [archived copies](../evidence/sources.csv).
+byte-identical [archived copies](../evidence/results/sources.csv).
 
 The Livox M3DGR coefficient tables provide no corresponding empirical
 time grid. The 1,452 analytical checks verify coefficient interpretation.

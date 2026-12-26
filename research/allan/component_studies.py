@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).parent
-COORDS = HERE / "icm20948.json"
+COORDS = HERE / "data/icm20948.json"
 CMU = {
     "title": "Jain, CMU-RI-TR-26-31 (2026), Figure B.20, p. 205",
     "source": "https://publications.ri.cmu.edu/storage/publications/2026/05/ri_thesis_20260505225109.pdf#page=231",
@@ -150,7 +150,7 @@ def jao(paths):
     return dict(**UCI, panels=sensors)
 
 
-HUANG_PATH = HERE / "bmi088.json"
+HUANG_PATH = HERE / "data/bmi088.json"
 
 HUANG = {
     "title": "Huang et al. (2023), Figure 9, p. 2701",

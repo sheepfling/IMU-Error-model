@@ -329,7 +329,7 @@ def review(name: str, profile: str, register: dict) -> list[CalibrationRow]:
 
 
 def qualification() -> dict[str, dict[str, list[CalibrationRow]]]:
-    register = json.loads((ROOT / "research/evidence/register.json").read_text(encoding="utf-8"))
+    register = json.loads((ROOT / "research/evidence/data/register.json").read_text(encoding="utf-8"))
     register["captures"] = json.loads((ROOT / "examples/imu_profiles/archive_checks.json").read_text(encoding="utf-8"))
     result = {}
     for device in catalog.devices():
@@ -345,7 +345,7 @@ def qualification() -> dict[str, dict[str, list[CalibrationRow]]]:
 
 
 if __name__ == "__main__":
-    with (ROOT / "research/evidence/calibration.csv").open("w", encoding="utf-8", newline="") as stream:
+    with (ROOT / "research/evidence/results/calibration.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(
             stream, fieldnames=["device", "profile", *CalibrationRow.model_fields], lineterminator="\n"
         )

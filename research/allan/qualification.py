@@ -72,7 +72,7 @@ def read(value, ticks):
 
 def individual_points(figure, axes):
     """Visible portions of one mean trace do not authorize an all-axis fit."""
-    extra = json.loads((HERE / "pulse_axes.json").read_bytes()).get(figure["sha256"], {})
+    extra = json.loads((HERE / "data/pulse_axes.json").read_bytes()).get(figure["sha256"], {})
     ticks = figure["log_ticks"]
     for axis, pixels in extra.items():
         readings = [(read(x, ticks["x_px_seconds"]), read(y, ticks["y_px_value"])) for x, y in pixels]
@@ -87,7 +87,7 @@ def printed_edges(figure, axes):
     """Recover the visible ends discarded by the quarter-decade training grid."""
     key = ("sha256", "page", "figure")
     (edge,) = [
-        item for item in json.loads((HERE / "adis_edges.json").read_bytes()) if all(item[k] == figure[k] for k in key)
+        item for item in json.loads((HERE / "results/adis_edges.json").read_bytes()) if all(item[k] == figure[k] for k in key)
     ]
     x0, y0, x1, y1 = edge["frame_pt"]
     a, b, c, d = edge["log10_bounds"]
@@ -127,7 +127,7 @@ def pulse_allowance(ticks):
 
 
 def add_comparisons(index, studies, lidar):
-    extra = json.loads((HERE / "supplement.json").read_bytes())
+    extra = json.loads((HERE / "data/supplement.json").read_bytes())
     extra["icm_20948"] = component_study()
     # Keep the earlier X-only poster as its own external comparison.
     extra["bmi088"] = board_study()
@@ -231,7 +231,7 @@ def add_comparisons(index, studies, lidar):
 
 def include_check_points(figure):
     """Add newly read points after the fit and its original screens are frozen."""
-    checks = json.loads((HERE / "pulse_checks.json").read_bytes())
+    checks = json.loads((HERE / "data/pulse_checks.json").read_bytes())
     if figure["sha256"] != checks["sha256"] or figure["sensor"] != checks["sensor"]:
         return
     if any(p[0] in {q[0] for q in figure["pixels"]} for p in checks["pixels"]):
@@ -247,8 +247,8 @@ def include_check_points(figure):
 
 
 def build():
-    raw = (HERE / "fits.json").read_text(encoding="utf-8").encode()
-    growth = json.loads((HERE / "growth.json").read_bytes())
+    raw = (HERE / "results/fits.json").read_text(encoding="utf-8").encode()
+    growth = json.loads((HERE / "results/growth.json").read_bytes())
     if growth["fits_sha256"] != sha256(raw).hexdigest():
         raise ValueError("Stale growth study")
     index = {}

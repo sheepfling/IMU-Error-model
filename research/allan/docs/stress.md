@@ -6,15 +6,15 @@ offset vanishes in adjacent-window differences, yet its accumulated
 angle or velocity error grows linearly. Compare both the Allan curve and
 the integrated error when deciding whether an omitted process matters.
 
-See the [study links](../../examples/imu_profiles/scale-review.md#additional-figure-sources)
-and [source checksums](../evidence/sources.csv) for the exact editions.
-Start with the [two-level register](../evidence/scale_coverage.csv).
+See the [study links](../../../examples/imu_profiles/scale-review.md#additional-figure-sources)
+and [source checksums](../../evidence/results/sources.csv) for the exact editions.
+Start with the [two-level register](../../evidence/results/scale_coverage.csv).
 Use `model_coverage` for a particular profile. Review the packaged
 `run_scenario` first. Use `stress_case` explicitly to test an
 additional assumption. The cases here are inactive, have no approved
 hardware duration and cannot pass a strict horizon check. They never
 replace a published coefficient, the selected model or the previous
-[fit decisions](../evidence/ledger.csv).
+[fit decisions](../../evidence/results/ledger.csv).
 
 The 27 cases cover 25 devices and two further L515 output rates.
 Ten use individual figures, five use the relative shape of a component,
@@ -29,7 +29,7 @@ That comparison still ends at 7,200 seconds of averaging time.
 
 Use `case_checks.csv` to compare the selected profile with each optional
 configuration. Join to `case_traces.csv` by device, profile, role and
-averaging time. The [calculation](paired.py) replays the additive Allan
+averaging time. The [calculation](../paired.py) replays the additive Allan
 equations at the actual printed times. It checks the selected predictions
 against the archived evidence before comparing the alternative. The model
 uses continuous kernels. Both columns exclude output electronics.
@@ -137,13 +137,13 @@ opposite slope.
 **Longer extrapolation.** ICM-20948 has the only two-sensor coverage at
 8–24 h. At 10 s its component case increases the peak error. At 2 h the
 same case is close. At 85,983 s the predicted gyro Z deviation is about
-4.82 times the reading. The [66-hour board record](icm20948.json) is
+4.82 times the reading. The [66-hour board record](../data/icm20948.json) is
 very short relative to this averaging window. Do not transfer this
 comparison to a LiDAR assembly or treat the upturn as validation.
 
 ### Does a shared bias model explain the misses?
 
-The [prefix test](forecast.py) now repeats the same calculation with one
+The [prefix test](../forecast.py) now repeats the same calculation with one
 set of slow coefficients per triad. Compare `forecast_shared.csv` and
 `forecast_shared_both.csv` against `forecast.csv` and `forecast_both.csv`.
 In all four files, the starting white coefficient belongs to the
@@ -177,7 +177,7 @@ profiles and includes repeated publications.
 F alone yields no two-sensor matches here. With FR only the two
 Pulse-80 entries pass both training lengths at 2 h. Shortening the
 assumed bank to 1,000 s removes even that result in the
-[band sensitivity check](../../examples/imu_profiles/scale-review.md#can-a-fit-transfer).
+[band sensitivity check](../../../examples/imu_profiles/scale-review.md#can-a-fit-transfer).
 
 For the four ADIS gyro Y misses above, the ratio of reading to FR
 prediction at 10,000 s is 1.62–1.84 with shared coefficients and
@@ -190,8 +190,8 @@ No fitted time constant or walk drive becomes a hardware specification.
 
 ## Individual figures
 
-[Source readings](../README.md) retain the original units.
-[All candidate scores and fitted parameters](stress_checks.json)
+[Source readings](../../README.md) retain the original units.
+[All candidate scores and fitted parameters](../results/stress_checks.json)
 use SI units, with angles in radians. The `direct` records identify
 each sensor, axis, source, record length if known, averaging times, error
 allowance, predictions and split. Shared panels count once as evidence.
@@ -209,7 +209,7 @@ The same acceleration drawing is reused for three ADIS suffixes.
    supported tails. It is no guarantee of statistical independence.
 
 3. Hold N fixed. Fit positive amplitudes in log deviation using
-   [the same variance kernels](growth.py) as the other figure studies.
+   [the same variance kernels](../growth.py) as the other figure studies.
    W keeps white alone. F adds finite flicker with 16 correlation
    scales from 1 to 10,000 s. R adds independent bias diffusion and
    G adds reverting bias. Compare W, F, R, FR and FG. F and G have
@@ -223,7 +223,7 @@ The same acceleration drawing is reused for three ADIS suffixes.
    reverting term only for a resolved decline or a shoulder that
    also improves the late test, with an interior time and room to
    see a turnover. One correlation time per triad means a weaker
-   shoulder may be omitted. See [the explicit selection rules](trend_stress.py).
+   shoulder may be omitted. See [the explicit selection rules](../trend_stress.py).
    These are sensitivity choices. A rise alone cannot identify diffusion.
 
 5. Refit the selected terms to the first 75% of slow bins and score the
@@ -258,7 +258,7 @@ For ADIS16475-1 the fitted gyro X contribution turns over as Y and Z
 rise. The other variants keep their own directions. The BMI088 board
 study ran at 100 Hz and the target runs at 200 Hz. Filtering is unresolved.
 The Pulse-40 V2 study cannot be assigned to the original Pulse-40.
-The [IILABS case](../lidar/README.md#xsens-mti-630-consistency-check)
+The [IILABS case](../../lidar/README.md#xsens-mti-630-consistency-check)
 still misses both X traces by more than the local tolerance at some
 times. Acceleration X gains no supported slow term in this comparison.
 
@@ -266,7 +266,7 @@ times. Acceleration X gains no supported slow term in this comparison.
 
 Kos et al., Figure 4
 shows one iPhone 4. Keep its six traces separate from the six-phone
-summary and the other study by Niu et al. The [96 marker boxes](iphone4_kos.json)
+summary and the other study by Niu et al. The [96 marker boxes](../data/iphone4_kos.json)
 give the source image objects, calibration, units and plotted XYZ
 values at one second. The chart has 16 dyadic points per axis from
 1/64 to 512 s. The values described in the text use a different grid.
@@ -278,7 +278,7 @@ acceleration Z prediction is 3.82 times the other reading.
 ## Transfers
 
 A brand is never the selection rule. The transfer list in
-[stress_cases.py](stress_cases.py) checks exact device, identified
+[stress_cases.py](../stress_cases.py) checks exact device, identified
 component, technology, white coefficients and output period. It rejects
 a changed configuration or an already active slow model. Keep the
 target white input N. Scaling a relative shape to that input assumes
@@ -286,7 +286,7 @@ proportional errors and independent axes. No source interval transfers.
 
 ### BMI085 and RealSense L515
 
-The [two editions](bmi085.json) contain 828 central readings across
+The [two editions](../data/bmi085.json) contain 828 central readings across
 eight panels, including repetitions of the same data. Retain the original
 vector paths, band vertices, tick locations and edition identities.
 Bakalli et al. 2021 and the
@@ -322,7 +322,7 @@ specification is changed. On the Oxford example,
 a separate three-hour recording sampled at 100 Hz, acceleration RMS
 errors are 0.153, 0.392 and 0.064 decades on X, Y and Z. The Y
 prediction at the last compared point is just 15% of the reading.
-The [source paths](bmi085_oxford.json) preserve XYZ and the partial
+The [source paths](../data/bmi085_oxford.json) preserve XYZ and the partial
 archive status. Never treat this time dependence as verified for
 the component or any L515 rate.
 
@@ -330,14 +330,14 @@ the component or any L515 rate.
 
 Buchanan (2023), Figure 2.5 on printed page 22 (PDF page 31),
 also shows fitted lines over the three acceleration traces. The
-[guide record](bmi085_guides.json) keeps the six symbols, segment
+[guide record](../data/bmi085_guides.json) keeps the six symbols, segment
 endpoints, vertical rules and axis colors apart from the
-[observed paths](bmi085_oxford.json). Both use the same coordinate
+[observed paths](../data/bmi085_oxford.json). Both use the same coordinate
 grid and partial document hash. A circle or star marks a coefficient,
 so counting it as an extra observation would score part of the fit
 against itself.
 
-The [extractor](bmi085_guides.py) averages the starting vertices of
+The [extractor](../bmi085_guides.py) averages the starting vertices of
 each marker outline. A star's bounding box would shift its center.
 Each center is within 0.001 PDF point vertically of its line. The
 log slopes are approximately −0.499 and +0.500. One vertical PDF point
@@ -377,7 +377,7 @@ BMI088 study axes, including zeros. The donor is the identified
 component. The board axes and installed axes cannot be aligned reliably.
 
 For ICM-40609-D, IAM-20680HT and the two Ouster Rev 7.1 proxies,
-the stress comparison instead uses the [ICM-20948 study](icm20948.json)
+the stress comparison instead uses the [ICM-20948 study](../data/icm20948.json)
 at 100 Hz for 66 hours. Require vibratory MEMS, a reviewed component
 mapping, 100 or 200 Hz target output, and effective donor white
 coefficients within a factor of two of each target axis on both
@@ -407,8 +407,8 @@ distinct and does not assign any of these chip ratios to them.
 
 Two studies of HG1700 units show a rise in accelerometer Allan
 deviation. Neither identifies a catalog suffix. Use the [original
-curves](related.json), [printed coefficients](coefficients.json) and
-[per-axis comparisons](hg1700_checks.json) together. Each study has
+curves](../data/related.json), [printed coefficients](../data/coefficients.json) and
+[per-axis comparisons](../results/hg1700_checks.json) together. Each study has
 three accelerometer and three gyro panels. The reconstructions apply
 the terms in each table separately to the same plotted averaging times.
 
@@ -432,7 +432,7 @@ Use the median of Hou's axes divided by 3,600 × 60, giving
 medians. The axis correspondence is unknown, so the comparison uses
 one coefficient for the triad. The gyro has no added walk. Do not
 transfer this result to the HG5700 or HG9900. Their accelerometers
-differ. The [thermal study](../evidence/README.md#hg5700aa01-at-different-temperatures)
+differ. The [thermal study](../../evidence/README.md#hg5700aa01-at-different-temperatures)
 also uses a different HG1700 grade.
 
 The table shows the range across five grades and three axes of RMS
@@ -472,8 +472,8 @@ Each entry below divides the 100 s result by the 3,600 s result. The
 Allan columns use averaging time. The integrated columns use the same
 number of seconds as elapsed run time, starting from the initial draw.
 The model uses identical parameters for X, Y and Z. See [source
-cells](simulation_inputs.json), [formulas and native block simulation](../../examples/horizon.py)
-and [assumptions in the two papers](../../examples/imu_profiles/scale-review.md#additional-figure-sources).
+cells](../data/simulation_inputs.json), [formulas and native block simulation](../../../examples/horizon.py)
+and [assumptions in the two papers](../../../examples/imu_profiles/scale-review.md#additional-figure-sources).
 
 | Seconds | Gyro Allan deviation | Accel Allan deviation | Angle SD | Velocity SD |
 | ---: | ---: | ---: | ---: | ---: |
@@ -500,7 +500,7 @@ amplitude, timing or bandwidth from that table is transferred.
 
 ## Can changing the bias fit fix the curve?
 
-Read the [whole-trace checks](../evidence/curve_limits.csv) before
+Read the [whole-trace checks](../../evidence/results/curve_limits.csv) before
 fitting another coefficient. Each row concerns the continuous expectation
 at the actual printed times. A successful local comparison can coexist
 with a mismatch elsewhere. The register has 540 profile and trace pairs.
@@ -534,7 +534,7 @@ Of 276 primary comparisons, 15 exceed the shape limit and another 47
 fail the fixed white input check. Among nominal profiles the counts are
 8 and 14 out of 158. The three main shape conflicts are the shared
 ADIS16475 acceleration Z panel, Pulse-80 and OEM gyro Y and Z, and MTi-630
-gyro X. The [MTi-630 result](../lidar/README.md#the-aggregate-fit-and-the-axis-readings)
+gyro X. The [MTi-630 result](../../lidar/README.md#the-aggregate-fit-and-the-axis-readings)
 depends on pixel placement. Of the other 264 comparisons, 216 are the
 same 72 ADIS16470 gyro traces under three parameter choices. Keeping
 their respective white inputs puts 208 of these 216 above tolerance
@@ -551,9 +551,9 @@ gives coefficients 1, −2, 1 on the three boundaries. Halving that
 difference variance gives 3q²/τ² in Allan variance. The integrated
 error telescopes to the last boundary minus the first and has variance
 2q². This mechanism is distinct from rounding each reported rate.
-See the [second-difference reference](../../examples/imu_profiles/scale-review.md#additional-figure-sources).
+See the [second-difference reference](../../../examples/imu_profiles/scale-review.md#additional-figure-sources).
 
-The [diagnostic](endpoint_checks.json) holds each underlying model
+The [diagnostic](../results/endpoint_checks.json) holds each underlying model
 fixed. Fit one nonnegative q using log deviation through 1 s, refit on
 alternating early points and score the remainder. Keep the later readings
 separate. Extend the coordinate sensitivity to allow slopes of magnitude
@@ -570,7 +570,7 @@ Lag-one covariance is −1.0000. This tests the mathematics only.
 
 The peaks are absolute log₁₀ deviation errors with the coordinate
 allowance added. The first two rows use the figure stress cases and
-the last two use the existing experimental fit. The [new Pulse-80 readings](pulse_interleaved.json)
+the last two use the existing experimental fit. The [new Pulse-80 readings](../data/pulse_interleaved.json)
 retain 11 disjoint column neighborhoods per visible axis. All X positions
 remain unassigned. The two visible axes are consistent with this trial,
 including the extra pixels. The nominal white model with q still misses
@@ -581,7 +581,7 @@ independent validation. No q has been added to a profile.
 
 ## Short-time figure check
 
-Use the [short-window register](../evidence/short_windows.csv) to check
+Use the [short-window register](../../evidence/results/short_windows.csv) to check
 the selected profile against each retained trace between 0.1 and 1 s.
 The first and last readings give the actual span. One study can supply many
 traces and multiple profiles can use one trace. Count the readings once
@@ -606,7 +606,7 @@ white coefficient at the sampled centers. This calculation needs
 at least two readings. It excludes digitization uncertainty and
 does not select a replacement coefficient.
 
-The [Pulse data](pulse_columns.json) retain the 5,457 column scores
+The [Pulse data](../data/pulse_columns.json) retain the 5,457 column scores
 from the six original plots. We checked for a continuous colored
 stroke in a 25-pixel neighborhood, a clear center on both sides and
 separation from previous windows. Of the 65 extra samples in
@@ -631,8 +631,8 @@ another trace or the spread lines.
 
 ## Verification and reproduction
 
-The [numerical checks](stress_checks.json) use the native discrete
-transitions from [the horizon study](../../examples/horizon.py).
+The [numerical checks](../results/stress_checks.json) use the native discrete
+transitions from [the horizon study](../../../examples/horizon.py).
 For each axis and averaging factor, run 512 trials of 16 adjacent
 windows, seeded with 37419. Reset between scales and reuse the seed
 for paired comparisons. No separate blocks are joined into a single
@@ -649,7 +649,7 @@ additive deviation and native prediction differed by at most 0.00065%.
 These 1,458 checks concern numerical behavior only. The extrapolation
 can still differ substantially from another experiment.
 
-Use the [source register](../evidence/sources.csv) to retrieve documents.
+Use the [source register](../../evidence/results/sources.csv) to retrieve documents.
 Place the BMI085 PDFs in an ignored directory as `<sha256>.pdf` and
 use `<sha256>.png` for all six Pulse figures and the two IILABS plots.
 For the printed tables place the Hou, Yi and Lethander documents in
@@ -683,7 +683,7 @@ python -m research.allan.export_scenarios
 ```
 
 To rebuild after changing underlying readings, regenerate the figure
-index and review the [proposed ledger change](../README.md) first.
+index and review the [proposed ledger change](../../README.md) first.
 Run `python -m research.allan.stress_cases` to update the cases and
 diagnostics, review the resulting input hashes and then rebuild
 `python -m research.allan.closeout`. A regeneration alone does not

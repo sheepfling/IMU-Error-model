@@ -13,7 +13,7 @@ from pathlib import Path
 
 from imu_error_model import AxisConfig, catalog
 
-PATH = Path(__file__).with_name("simulation_inputs.json")
+PATH = (Path(__file__).parent / "data/simulation_inputs.json")
 BRODY = "Brody"
 FLARE = "Sequeira"
 DOCUMENTS = {

@@ -10,7 +10,7 @@ from imu_error_model import catalog
 
 
 def test_register_scope() -> None:
-    path = Path(__file__).resolve().parents[1] / "research/evidence/register.json"
+    path = Path(__file__).resolve().parents[1] / "research/evidence/data/register.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     assert len(data["sources"]) == 47
     assert sum(bool(s["sha256"]) for s in data["sources"].values()) == 12

@@ -1,6 +1,6 @@
 # Numerical qualification through 24 hours
 
-Read the [review by time scale](../../examples/imu_profiles/scale-review.md) before using a result for
+Read the [review by time scale](../../../examples/imu_profiles/scale-review.md) before using a result for
 hardware selection. The checks here establish simulator consistency.
 
 Open **Projections through 24 hours** beneath a device's Allan chart. The
@@ -93,7 +93,7 @@ No elapsed time follows directly from an Allan averaging time.
   differences but integrates linearly. The noise isolation profiles
   intentionally stay separate. The five HG1700 models also have an
   [acceleration walk test](stress.md#hg1700-acceleration-walk) based on
-  same-family studies. The [HG5700AA01 calibration figures](../evidence/README.md#hg5700aa01-at-different-temperatures)
+  same-family studies. The [HG5700AA01 calibration figures](../../evidence/README.md#hg5700aa01-at-different-temperatures)
   show temperature effects and supply no time-series coefficients.
   The [HG9900 timing trial](stress.md#hg9900-correlation-time) changes
   correlation time alone, keeping both bias amplitudes fixed.
@@ -104,7 +104,7 @@ No elapsed time follows directly from an Allan averaging time.
 
 ### HG1930 family fit
 
-The [diagnostics](family_transfer.json) retain FFI 2014/01970 figure
+The [diagnostics](../results/family_transfer.json) retain FFI 2014/01970 figure
 locations, hashes, original point indices and all fit results. Figures
 3.143 and 3.156 do not identify a catalog grade. The gyro text conflicts
 with the figure. Use the plotted readings for this sensitivity case.
@@ -128,7 +128,7 @@ support extrapolation to 24 h.
 
 ### Two-level coverage
 
-The [coverage loader](../../src/imu_error_model/qualification/coverage.py)
+The [coverage loader](../../../src/imu_error_model/qualification/coverage.py)
 joins the ledger, repeat checks and available simulation cases for the
 selected profile. The following snapshot counts each hardware identity
 once using its nominal profile, irrespective of website display order.
@@ -156,8 +156,8 @@ once using its nominal profile, irrespective of website display order.
   white-input exercises. The 17 include the additional L515 rates.
   The two non-hardware controls are counted separately.
 
-The [family register](../evidence/family_coverage.csv) aggregates the
-[profile rows](../evidence/scale_coverage.csv) using the catalog's
+The [family register](../../evidence/results/family_coverage.csv) aggregates the
+[profile rows](../../evidence/results/scale_coverage.csv) using the catalog's
 hardware groups. A day option means a calculation is available.
 Look at the independent duration column for elapsed-time evidence.
 
@@ -214,14 +214,14 @@ axis with stationary bias. A ratio always uses the model in the same
 row as its denominator. Columns distinguish requested seconds from
 sample count times sample period. A bounded comparison ends at its
 own limit. Axes with no stationary bias have no such test. The
-[native calculations](../../examples/horizon.py) sum independent
+[native calculations](../../../examples/horizon.py) sum independent
 variances before clipping and quantization.
 
 ### When a bias walk becomes important
 
 The other four devices offer a separate study profile that combines
 white input and random-walk bias. It has no assumed time of return
-toward a mean. The [walk comparison](../evidence/walk_times.csv)
+toward a mean. The [walk comparison](../../evidence/results/walk_times.csv)
 reports the first native sample count where modeled walk variance
 reaches at least the white contribution on each axis. No
 measurement curve or fit domain is implied by that transition.
@@ -238,16 +238,16 @@ samples, the walk-to-white variance ratio is (q Δt / N)² multiplied
 by (2n² + 1) / 6 for Allan variance. The factor for the first integral
 is (n + 1)(2n + 1) / 6. These follow by summing squared innovation
 weights on the post-update samples. Both ratios increase with n.
-The [loader](../../src/imu_error_model/qualification/usage.py) checks
-the discrete grid through one day. The [regression check](../../tests/test_time_support.py)
+The [loader](../../../src/imu_error_model/qualification/usage.py) checks
+the discrete grid through one day. The [regression check](../../../tests/test_time_support.py)
 sums weights directly at the reported sample and the preceding one.
 
-The [phone sources](../../examples/imu_profiles/qualification.md#phone-study-sources)
+The [phone sources](../../../examples/imu_profiles/qualification.md#phone-study-sources)
 support different conclusions. The XR has provisional Y readings
 near the two predicted Allan transitions. The acceleration levels
 are close and gyro levels borderline. Neither observation isolates
 the walk. The iPhone 13 Pro uses a shared scalar with an unresolved
-acceleration unit. The [Livox assembly fits](../../examples/imu_profiles/scale-review.md)
+acceleration unit. The [Livox assembly fits](../../../examples/imu_profiles/scale-review.md)
 replace the chip noise as well as adding walk. Their source gives
 no fitting span or record length. Extrapolating the growth term
 through a day is a sensitivity exercise in all four cases.
@@ -255,7 +255,7 @@ through a day is a sensitivity exercise in all four cases.
 ### Short manufacturer figure fits
 
 ADIS16475 Rev. D, p. 10 and ADIS16477 Rev. E, p. 11
-([retrieval links](../evidence/sources.csv), [figure coordinates](points.json))
+([retrieval links](../../evidence/results/sources.csv), [figure coordinates](../results/points.json))
 show variant gyros in Figures 8–10 and one shared accelerometer panel in
 Figure 11 at 25 °C. Reuse the original five quarter-decade readings per
 axis at 0.1–1 s. Estimate the geometric mean of deviation times the square
@@ -271,7 +271,7 @@ outside this approximation.
 
 ### Component tests at short and long averaging times
 
-Use the [board figures](../../examples/imu_profiles/scale-review.md#independent-measurements)
+Use the [board figures](../../../examples/imu_profiles/scale-review.md#independent-measurements)
 at their original 100 Hz. For BMI088 and ICM-20948 the short case fits
 a white coefficient separately for each named axis. Over sampled points
 from 0.1 to 1 s, take the geometric mean of deviation times the square
@@ -304,14 +304,14 @@ prefix fit and in the full refit. This screens for a rising trend only.
 - **BMI088** fails. Its gyro axes do not even agree on the direction
   of the tail. No paired long case transfers to Livox Horizon.
 
-The [diagnostics](family_transfer.json) preserve point indices, splits,
+The [diagnostics](../results/family_transfer.json) preserve point indices, splits,
 errors and slopes. Selection on those same splits gives no independent
 validation. Neither test establishes a continuous time interval.
 
 ### Separate axis fits for previously withheld profiles
 
-The [screen](axis_transfer.py) revisits all 14 withheld pairs without
-changing the original decisions. The [axis results](family_transfer.json)
+The [screen](../axis_transfer.py) revisits all 14 withheld pairs without
+changing the original decisions. The [axis results](../results/family_transfer.json)
 under `axis_screen` preserve both training splits, individual time grids,
 source hashes, plot conditions and rejected fits. Treat all results as
 retrospective sensitivity checks. Multiple drawings may show one test.
@@ -400,7 +400,7 @@ the simulated and discrete model deviations on the nine comparison
 scales was 1.52% or less. The latter tests numerical implementation,
 independently of agreement with a source.
 
-The per-axis `replay` entries in [the diagnostics](family_transfer.json)
+The per-axis `replay` entries in [the diagnostics](../results/family_transfer.json)
 keep both candidates, splits, residuals and exact time spans. The plotted
 overlay defaults to the available span per axis. A source span can
 contain gaps. Tables projecting accumulated errors through 24 hours
@@ -409,7 +409,7 @@ into these cases or transfer their fitted walks to another grade.
 
 ### Bounded figure check
 
-The [window study](window_fit.py) asks a different question for the
+The [window study](../window_fit.py) asks a different question for the
 six ADIS16475 and ADIS16477 variants. How closely can an illustrative
 model reproduce the 25 °C drawing over **0.1–7,200 s of averaging time**?
 Both previous screens using the published white coefficient still fail.
@@ -423,10 +423,10 @@ It does not qualify two hours of accumulated angle or velocity error.
    minimum after 300 s by more than two reading allowances, the preceding
    point exceeds that minimum and FR reduces training log RMS by over 20%.
 
-2. Check the [recorded path](adis_paths.json) at all bin centers inside
+2. Check the [recorded path](../data/adis_paths.json) at all bin centers inside
    the window, at intermediate eighth decades and at 7,200 s. Read that
    final point from the digitized line in log coordinates. No 7,200 s
-   ordinate enters the amplitude fit. The [960 readings](adis_window.csv)
+   ordinate enters the amplitude fit. The [960 readings](../data/adis_window.csv)
    include 480 calibration and 480 check points on 24 distinct traces.
    The two accelerometer panels are each shared by three variants.
 
@@ -445,7 +445,7 @@ It does not qualify two hours of accumulated angle or velocity error.
 
 Use `python -m research.allan.window_fit` to recreate the CSV and
 `python -m research.allan.ledger --refit` to verify the archived inputs
-and results. The [per-axis records](family_transfer.json) retain both
+and results. The [per-axis records](../results/family_transfer.json) retain both
 candidate amplitudes, peak locations, endpoint ratios and decisions.
 The bounded overlays and exported comparisons stop at 7,200 s.
 
@@ -483,11 +483,11 @@ is checked against 512 simulated paths. The comparison excludes
 clipping, rounding, deterministic motion errors, changing temperature
 and external corrections. It gives neither a navigation error nor an
 upper bound. Keep the selected result, alternative and assumptions
-together using the [catalog API](../../docs/catalog.md#compare-a-longer-run).
+together using the [catalog API](../../../docs/catalog.md#compare-a-longer-run).
 
 ## Catalog evidence limits
 
-The [profile register](horizons.csv) covers all 159 hardware profiles
+The [profile register](../results/horizons.csv) covers all 159 hardware profiles
 and both references, with separate gyroscope and acceleration rows.
 Run `python -m research.allan.horizons` after generating the numerical
 reports. It refuses a missing or stale report. The directory's **Time
@@ -499,7 +499,7 @@ includes local extensions with unknown evidence unless reviewed.
 | Analog Devices and SBG | The original fit used 45 profiles across 24 identities. Three more legacy Pulse-40 profiles have provisional readings. Some figures cover several suffixes. |
 | Xsens | One independent three-hour study, with about 962 s of common XYZ averaging times on acceleration and 966 s on gyro. |
 | Apple | XR was recorded for four hours, 4 and 13 Pro for eight. XR has provisional Y readings and 4 has provisional XYZ readings. No plotted trace was established for 13 Pro. |
-| Honeywell | All 54 profiles lack a matched digitization. The [HG1700, HG1930 and HG4930 studies](../../examples/imu_profiles/scale-review.md#what-the-honeywell-measurements-show) omit the grade. Their records remain separate. |
+| Honeywell | All 54 profiles lack a matched digitization. The [HG1700, HG1930 and HG4930 studies](../../../examples/imu_profiles/scale-review.md#what-the-honeywell-measurements-show) omit the grade. Their records remain separate. |
 | Livox | M3DGR supplies assembly coefficients without a fitted time domain. The component proxies do not establish assembly performance. |
 | BMI088 and ICM-20948 | Separate board studies at 100 Hz, lasting 12 and 66 hours. The catalog assumes 200 Hz. Keep these tests with the components. |
 | ICM-42688-P | One gyro axis in two groups of four, with unknown axis identity. |
@@ -511,7 +511,7 @@ Blank source times mean unknown. For each axis with a matched trace,
 times, final observed deviation divided by predicted deviation and
 contiguous brackets where the configured additive prediction is within
 0.15 log₁₀ decades at adjacent digitized points after allowing for the
-[plot-reading sensitivity](../../examples/imu_profiles/scale-review.md#figure-resolution). These are retrospective
+[plot-reading sensitivity](../../../examples/imu_profiles/scale-review.md#figure-resolution). These are retrospective
 comparisons. They cannot validate unobserved behavior between points,
 electronics, temperature response or accumulated navigation errors.
 Single passing points do not establish brackets. Repeated source hashes
@@ -705,10 +705,10 @@ ensemble statistics, source hashes and baseline comparison under
 `long_fit`. The earlier stationary fit remains a separate experiment.
 Only the ten accepted alternatives have downloadable configurations.
 
-The [axis review](long_profiles.csv) covers the 24 built-in devices
+The [axis review](../results/long_profiles.csv) covers the 24 built-in devices
 in the original figure fit. The measured comparison now also includes
 other studies, extended endpoints and additional axes. The generator reuses the alternating-point
-solutions in [the growth study](growth.py). It replaces baseline
+solutions in [the growth study](../growth.py). It replaces baseline
 time-varying bias terms while preserving white noise, startup,
 electronics and sampling. F uses a bank of 16 stationary components
 with assumed correlation times from 1 to 10,000 seconds. FR adds
@@ -762,7 +762,7 @@ fit = load_profile_document("artifacts/long-profiles/ADIS16470.json")
 
 Regenerate the packaged figure index with
 `python -m research.allan.qualification` after updating digitized
-curves or their fits. The [time check](../../docs/catalog.md#check-evidence-for-a-requested-time)
+curves or their fits. The [time check](../../../docs/catalog.md#check-evidence-for-a-requested-time)
 checks the requested neighborhood separately from the pooled RMS.
 
 Six experimental profiles have two-channel coverage at 7,200 seconds.
@@ -778,11 +778,11 @@ a different error process has been identified.
 ## Axis-specific gyro flicker
 
 Run `python -m research.allan.axis_sensitivity` with SciPy to regenerate
-the [axis sensitivity results](axis_sensitivity.csv). The four source
+the [axis sensitivity results](../results/axis_sensitivity.csv). The four source
 figures report X, Y and Z separately after ten hours of settling at
 25 °C. The two pairs of nearly identical traces provide limited
 independent evidence. The source hashes identify the digitizations in
-[the figure study](fits.json).
+[the figure study](../results/fits.json).
 
 The experiment holds the published-walk white coefficients and the
 16-component flicker bank (1–10,000 s) fixed. F denotes the flicker

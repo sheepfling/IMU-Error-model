@@ -10,11 +10,11 @@ ROOT = Path(__file__).resolve().parents[1] / "research" / "allan"
 
 
 def test_characterization_sources() -> None:
-    manifest = json.loads((ROOT / "clips.json").read_text(encoding="utf-8"))
+    manifest = json.loads((ROOT / "data/clips.json").read_text(encoding="utf-8"))
     clips = manifest["clips"]
     assert len({c["file"] for c in clips}) == len(clips)
     assert {c["source"] for c in clips} == set(manifest["sources"])
-    with (ROOT / "coverage.csv").open(encoding="utf-8") as stream:
+    with (ROOT / "results/coverage.csv").open(encoding="utf-8") as stream:
         missing = {
             r["device"] for r in csv.DictReader(stream) if r["profile"] == "nominal" and r["missing_dynamics"] == "True"
         }
@@ -34,7 +34,7 @@ def test_characterization_sources() -> None:
         assert all(left < x < right and t > 0 for x, t in ticks["x_px_seconds"])
         assert all(top < y < bottom and v > 0 for y, v in ticks["y_px_value"])
     ####
-    for row in json.loads((ROOT / "points.json").read_text(encoding="utf-8")):
+    for row in json.loads((ROOT / "results/points.json").read_text(encoding="utf-8")):
         (clip,) = [c for c in clips if c["source"] == row["sha256"] and c["figure"] == row["figure"]]
         assert clip["frame_pt"] == row["frame_pt"]
         assert clip["page"] == row["page"]

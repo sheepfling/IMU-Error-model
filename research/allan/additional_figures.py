@@ -12,8 +12,8 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).parent
-PHONE = HERE / "iphone4_kos.json"
-OXFORD = HERE / "bmi085_oxford.json"
+PHONE = HERE / "data/iphone4_kos.json"
+OXFORD = HERE / "data/bmi085_oxford.json"
 KOS = "851ac2db46ab30de5c4fd2623a48d6b21e65fb03d086033c040d94b2a792525b"
 BUCHANAN_PREFIX_BYTES = 46_349_618
 BUCHANAN = "34620053bc1e7948f5cdc44949fec3a0a65e2eb399416af27584b5ed95a5ed74"

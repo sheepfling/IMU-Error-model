@@ -136,7 +136,7 @@ def run(item):
 
 
 def write_review(results):
-    with (HERE / "long_profiles.csv").open("w", newline="") as stream:
+    with (HERE / "results/long_profiles.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(
             "device sensor axis profile model baseline_test fit_test prefix_tail baseline_late fit_late first_late_s last_late_s source_end_s figure_ratio fit_ratio decision".split()
@@ -177,8 +177,8 @@ def main():
     from concurrent.futures import ProcessPoolExecutor
 
     OUT.mkdir(parents=True, exist_ok=True)
-    raw = (HERE / "fits.json").read_text().encode()
-    growth = (HERE / "growth.json").read_bytes()
+    raw = (HERE / "results/fits.json").read_text().encode()
+    growth = (HERE / "results/growth.json").read_bytes()
     data = json.loads(growth)
     if data["fits_sha256"] != sha256(raw).hexdigest():
         raise ValueError("Stale growth study")
@@ -196,7 +196,7 @@ def main():
     write_review(results)
     versions = {
         p.name: sha256(p.read_bytes()).hexdigest()
-        for p in (Path(__file__), Path(horizon.__file__), HERE / "growth.json")
+        for p in (Path(__file__), Path(horizon.__file__), HERE / "results/growth.json")
     }
     (OUT / "report.json").write_text(json.dumps(dict(versions=versions, results=results), allow_nan=False))
 

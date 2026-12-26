@@ -69,7 +69,7 @@ def recover():
 
 
 if __name__ == "__main__":
-    Path(__file__).with_name("bias_traces.json").write_text(
+    (Path(__file__).parent / "data/bias_traces.json").write_text(
         json.dumps(recover(), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
     )
 ####

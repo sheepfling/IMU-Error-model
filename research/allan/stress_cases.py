@@ -23,7 +23,7 @@ from .run_scenarios import CHANNELS, TARGET, TIMES, flicker_settings, projection
 from .trend_stress import ADIS, DIRECT, stress_channels
 
 DATA = TARGET.with_name("stress_cases.json")
-AUDIT = Path(__file__).with_name("stress_checks.json")
+AUDIT = (Path(__file__).parent / "results/stress_checks.json")
 CLASS = {
     "iam_20680ht": "iam_20680ht", "icm_40609_d": "icm_40609_d",
     "ouster_os0_rev_7_1": "iam_20680ht", "ouster_os1_rev_7_1": "iam_20680ht",

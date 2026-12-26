@@ -75,7 +75,7 @@ Use `--light` for a quick analytical preview or
 and [numerical qualification](examples/imu_profiles/qualification.md).
 
 The [evidence ledger](research/README.md) connects source tables and
-digitized Allan curves to model decisions. Browse [one row per profile](research/evidence/ledger.csv)
+digitized Allan curves to model decisions. Browse [one row per profile](research/evidence/results/ledger.csv)
 or run `python -m research.allan.ledger` for the offline completeness check.
 
 Before choosing a model for a time interval, check the

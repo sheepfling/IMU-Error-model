@@ -213,7 +213,7 @@ def validation(original, cfg, results, fig, runs, sensor, screen):
 
 
 def run():
-    source = (HERE / "fits.json").read_text(encoding="utf-8").encode()
+    source = (HERE / "results/fits.json").read_text(encoding="utf-8").encode()
     studies = {}
     scores = []
     for name, study in json.loads(source).items():
@@ -290,12 +290,12 @@ def run():
             fits=fits,
         )
         print(name, [k for k, v in fits.items() if v["screen"]], flush=True)
-    with (HERE / "growth.csv").open("w", newline="") as stream:
+    with (HERE / "results/growth.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(scores[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(scores)
     data = dict(fits_sha256=sha256(source).hexdigest(), studies=studies)
-    (HERE / "growth.json").write_text(
+    (HERE / "results/growth.json").write_text(
         json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     )
 

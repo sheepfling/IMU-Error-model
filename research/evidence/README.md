@@ -1,9 +1,9 @@
 # Supplementary hardware evidence
 
-For the catalog-wide outcome, open the [decision ledger](ledger.csv),
-[source links](sources.csv) or [loader and completion guide](../README.md).
+For the catalog-wide outcome, open the [decision ledger](results/ledger.csv),
+[source links](results/sources.csv) or [loader and completion guide](../README.md).
 
-The [register](register.json) preserves the 2026-12-25 research package
+The [register](data/register.json) preserves the 2026-12-25 research package
 independently of runtime profiles. All 1,410 parameter records are retained.
 The package covers 66 identifiers. Of these, 55 match catalog devices
 (1,268 records). Eleven historical HG1700 identifiers have no match.
@@ -58,12 +58,12 @@ No time constants, process distributions, clipping behavior or independent
 axis performance are inferred from this import. Dataset leads and proposed
 changes remain research items.
 
-See the [baseline review](../allan/review.md) for the characterization
+See the [baseline review](../allan/docs/review.md) for the characterization
 matrix, digital output checks and the disposition of all 24 figure fits.
 
 ## Calibration review
 
-Run `python -m examples.calibration` to regenerate the [review matrix](calibration.csv).
+Run `python -m examples.calibration` to regenerate the [review matrix](results/calibration.csv).
 The catalog invokes the same Python function at build time. Open **Detailed
 specifications** and **Calibration evidence and sensitivity** on a reviewed
 device. Choose a profile to see the applicable source conditions and export
@@ -205,8 +205,8 @@ A single temperature coefficient cannot preserve that path dependence.
 
 ### HG1930 power cycles
 
-FFI 2014/01970 reports testing in 2012. The [run table](hg1930_runs.json)
-links to the publisher and the [digitized figures](traces.json) include
+FFI 2014/01970 reports testing in 2012. The [run table](data/hg1930_runs.json)
+links to the publisher and the [digitized figures](data/traces.json) include
 the direct PDF links with page numbers. The retrieved document
 has two pages before printed page 1. Tables 3.27 and 3.28 report five
 runs, with fixed orientation and no temperature sweep. The first record
@@ -238,7 +238,7 @@ plot at zero input gives no gain sensitivity.
 
 See the [study sources](../../examples/imu_profiles/qualification.md#phone-study-sources)
 for the original publications and unit conventions.
-[Phone evidence](iphone.json) contains the 123 Apple records from
+[Phone evidence](data/iphone.json) contains the 123 Apple records from
 reference_model_evidence.json in imu_reference_model_research.zip.
 The digest covers the original JSON bytes. Rows retain the source,
 axis, conditions, units and qualifications. The three source IDs are
@@ -301,7 +301,7 @@ Clipping, quantization, thermal effects and filtering remain unmodeled.
 
 ## HG5700AA01 at different temperatures
 
-The [IPNT 2023 record](yu_2023.json) retains the publisher and
+The [IPNT 2023 record](data/yu_2023.json) retains the publisher and
 attachment addresses, digest and page references. Download the
 attachment on the [conference page linked here](../../examples/imu_profiles/scale-review.md#additional-figure-sources)
 in the same browser session. A request for the file alone may return an

@@ -1,10 +1,10 @@
 # What each IMU model can support
 
 The [evidence ledger](../../research/README.md) explains how to reproduce
-the [decision for each profile](../../research/evidence/ledger.csv), inspect the
+the [decision for each profile](../../research/evidence/results/ledger.csv), inspect the
 original figure and check an archived source.
 
-Reviewed 26 December 2026. The [profile register](../../research/allan/horizons.csv) contains
+Reviewed 26 December 2026. The [profile register](../../research/allan/results/horizons.csv) contains
 one row per sensor for 159 hardware profiles on 81 devices, plus the
 ideal and human references. It identifies the input being reproduced,
 configured mechanisms, limitations, evidence, and experimental alternatives.
@@ -86,7 +86,7 @@ documents. Several suffixes use the same printed curve.
 
 ### How much do the optional cases help?
 
-[Compare against the same readings](../../research/allan/stress.md#checking-the-same-readings)
+[Compare against the same readings](../../research/allan/docs/stress.md#checking-the-same-readings)
 before choosing a case. At 7,200 s, alternative predictions reduce
 the largest discrepancy on 19 of 19 comparable devices. Thirteen
 are within the local reading tolerance. Only the two Pulse-80 fits,
@@ -174,14 +174,14 @@ At 24 h, holding the initial gyro drift fixed would give **12.02×** the
 integrated standard deviation of that drift term on HG1700 and HG5700,
 and **3.54×** on HG9900. This isolates one modeling choice. It supplies
 neither a correction factor for total error nor an uncertainty bound.
-See the [calculation and acquisition priorities](../../research/allan/horizon.md#honeywell-review-by-time-between-corrections).
+See the [calculation and acquisition priorities](../../research/allan/docs/horizon.md#honeywell-review-by-time-between-corrections).
 
 ### What the Honeywell measurements show
 
 The family pages include separate studies under **Family research**.
 Their record lengths describe the individual experiments. None gives
 a time limit for any named catalog grade. The readings are excluded from
-the counts above. The [coordinate register](../../research/allan/related.json)
+the counts above. The [coordinate register](../../research/allan/data/related.json)
 stores the exact editions, PDF crops in points, embedded image numbers,
 excluded legends, plot frames, axis limits and sample positions.
 
@@ -279,12 +279,12 @@ For ADIS16500, ADIS16501, ADIS16507-2 and ADIS16507-3, the experimental
 acceleration fit remains eligible to about 5,623 s. In each case the
 10,000 s reading needed to bracket two hours is sensitive to the allowance.
 
-The original fits use a frozen grid. Additional [Analog Devices endpoints](../../research/allan/adis_edges.json),
-[Pulse axes](../../research/allan/pulse_axes.json) and [Pulse checks](../../research/allan/pulse_checks.json) stay
+The original fits use a frozen grid. Additional [Analog Devices endpoints](../../research/allan/results/adis_edges.json),
+[Pulse axes](../../research/allan/data/pulse_axes.json) and [Pulse checks](../../research/allan/data/pulse_checks.json) stay
 out of that calibration. At five extra Pulse-80 gyro times around 64–401 s,
 all 15 XYZ comparisons fall within tolerance. This is another part of the
 same drawing. Curves shared across physical suffixes retain the same source
-hash. The [provisional readings](../../research/allan/supplement.json) preserve page and pixel
+hash. The [provisional readings](../../research/allan/data/supplement.json) preserve page and pixel
 coordinates, units and the reason a reading may be unreliable.
 
 ### Independent measurements
@@ -320,8 +320,8 @@ coordinates, units and the reason a reading may be unreliable.
   from model ensemble quantiles. [Jao et al., Fig. 2](https://bpb-us-e2.wpmucdn.com/faculty.sites.uci.edu/dist/e/700/files/2023/04/IEEE_Inertial_2023_Prioritizable_IMU_Array_v3.pdf#page=3)
   supply another 1,800 Hz test with unnamed axes.
 
-See [the panel data](../../research/allan/replication.json), [BMI088 extraction](../../research/allan/bmi088.json)
-and [ICM-20948 extraction](../../research/allan/icm20948.json). The source checks include
+See [the panel data](../../research/allan/data/replication.json), [BMI088 extraction](../../research/allan/data/bmi088.json)
+and [ICM-20948 extraction](../../research/allan/data/icm20948.json). The source checks include
 77 condition entries in 43 PDF editions for 79 physical devices. The remaining two use the Cat part
 listings above. The PDF check verifies exact bytes, page and populated
 regions. Each interpretation requires reading the document.
@@ -343,7 +343,7 @@ its published specifications or the strict eligibility intervals.
    Only the two Pulse-80 packages pass both cuts with the allowance.
    With a 1,000 s upper correlation time and the shorter prefix, all
    eleven fail at least one axis. This sensitivity prevents promotion.
-   The [matched shared-coefficient test](../../research/allan/stress.md#does-a-shared-bias-model-explain-the-misses)
+   The [matched shared-coefficient test](../../research/allan/docs/stress.md#does-a-shared-bias-model-explain-the-misses)
    keeps the same early data. Sharing slow amplitudes across the three
    axes loses both two-hour matches.
 
@@ -376,11 +376,11 @@ its published specifications or the strict eligibility intervals.
 
 ## Completing the two-level review
 
-The [profile register](../../research/evidence/scale_coverage.csv) separates
+The [profile register](../../research/evidence/results/scale_coverage.csv) separates
 the short input, agreement at 1 s, comparison with a figure, slow model
-choice and elapsed-time qualification. The [group register](../../research/evidence/family_coverage.csv)
+choice and elapsed-time qualification. The [group register](../../research/evidence/results/family_coverage.csv)
 counts nominal identities once per hardware group. Empty limits are unknown.
-Consult the [extrapolation study](../../research/allan/stress.md) for
+Consult the [extrapolation study](../../research/allan/docs/stress.md) for
 additional iPhone 4 and BMI085 readings, retrospective fits, and cases
 where a different component supplies the assumed time dependence.
 These comparisons do not upgrade the prediction screens above.
@@ -389,10 +389,10 @@ These comparisons do not upgrade the prediction screens above.
 
 | Edition | Use in the comparison |
 | --- | --- |
-| [Brody et al., pp. 11–12, Tables 2 and 3](https://arl.devcom.army.mil/wp-content/uploads/sites/3/ARL-TR-9798.pdf#page=17) | The [100 s HG9900 comparison](../../research/allan/stress.md#hg9900-correlation-time) tests the published simulation choice. |
-| [Sequeira et al., Table 1](https://www.flarebright.com/wp-content/uploads/2024/12/GPS-FreeCapabilityAssessment_UPDATED.pdf#page=4) | Retain original markers for four HG9900 entries borrowed from HG1700 in the [external simulation record](../../research/allan/simulation_inputs.json). |
-| [Hou, Tables 5.3 and 5.4](https://www.ucalgary.ca/engo_webdocs/NES/04.20201.HaiyingHou.pdf#page=130) | The [source cells](../../research/allan/coefficients.json) retain uncertainty entries alongside the coefficients. |
-| [Yi, Tables B.7 to B.15](https://earthsciences.osu.edu/sites/earthsciences.osu.edu/files/report-484.pdf#page=198) | Compare the Allan, spectral and adopted terms in the [HG1700 sensitivity study](../../research/allan/stress.md#hg1700-acceleration-walk). |
+| [Brody et al., pp. 11–12, Tables 2 and 3](https://arl.devcom.army.mil/wp-content/uploads/sites/3/ARL-TR-9798.pdf#page=17) | The [100 s HG9900 comparison](../../research/allan/docs/stress.md#hg9900-correlation-time) tests the published simulation choice. |
+| [Sequeira et al., Table 1](https://www.flarebright.com/wp-content/uploads/2024/12/GPS-FreeCapabilityAssessment_UPDATED.pdf#page=4) | Retain original markers for four HG9900 entries borrowed from HG1700 in the [external simulation record](../../research/allan/data/simulation_inputs.json). |
+| [Hou, Tables 5.3 and 5.4](https://www.ucalgary.ca/engo_webdocs/NES/04.20201.HaiyingHou.pdf#page=130) | The [source cells](../../research/allan/data/coefficients.json) retain uncertainty entries alongside the coefficients. |
+| [Yi, Tables B.7 to B.15](https://earthsciences.osu.edu/sites/earthsciences.osu.edu/files/report-484.pdf#page=198) | Compare the Allan, spectral and adopted terms in the [HG1700 sensitivity study](../../research/allan/docs/stress.md#hg1700-acceleration-walk). |
 | [Yu et al. 2023, Figures 3–10](https://ipnt.or.kr/2023proc/61) | Download the attachment. Figures 5–10 show HG5700AA01 thermal calibration residuals. Figures 3–4 concern a different HG1700 suffix. |
 | [NIST SP 1065, equation 7](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication1065.pdf#page=25) | Apply the second-difference form to the hypothetical boundary errors. |
 | [Pulse-80 gyro plot](https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_gyr.png?version=1&modificationDate=1797437552542&api=v2) | Additional visible Y and Z points check a short-time hypothesis. |
@@ -430,7 +430,7 @@ python -m research.allan.export_scenarios
 python -m scripts.ci catalog
 ```
 
-The [numerical review](../../research/allan/horizon.md) explains simulation seeds, caching,
+The [numerical review](../../research/allan/docs/horizon.md) explains simulation seeds, caching,
 record lengths, order of operations and analytical limits. For offline
 replay from physical documents, use the following independent checks.
 
@@ -474,12 +474,12 @@ publications and images.
 | `agreement.csv`, `readings.csv` | Local decisions and original primary measurements, units, axis, figure, limitations, source hash and model ratios |
 | `family_readings.csv`, `family_coefficients.csv` | Unsuffixed Honeywell studies, with printed and SI values kept outside qualification |
 | `printed_cells.csv` | Published tokens, units, printed ± entries, cell and table coordinates. Empty values carry a separate flag. |
-| [short_windows.csv](../../research/evidence/short_windows.csv) | Readings at 0.1 to 1 s by profile and trace. Blank endpoints indicate no readings in this interval. |
+| [short_windows.csv](../../research/evidence/results/short_windows.csv) | Readings at 0.1 to 1 s by profile and trace. Blank endpoints indicate no readings in this interval. |
 | `case_checks.csv`, `case_traces.csv` | Matched readings for selected profiles and optional cases. Keep provisional readings and separate studies apart from two-sensor checks. |
 | `bias_timing.csv` | Same stationary variance tested at two assumed correlation times. Compare the effect on Allan deviation with the effect on the integrated error. |
-| [walk_times.csv](../../research/evidence/walk_times.csv) | First native sample counts at which bias walk matches or exceeds white variance in the four study profiles. See [interpretation](../../research/allan/horizon.md#when-a-bias-walk-becomes-important). |
-| `bmi085_intercepts.csv`, `bmi085_replay.csv` | Six Oxford guide coefficients and two reconstructions against the same recorded paths. See [reading the Oxford guides](../../research/allan/stress.md#reading-the-oxford-guides). |
-| `pulse_short.csv` | Extra Pulse samples with coordinates, source keys, axis, time, printed units and SI values. See [visibility](../../research/allan/pulse_columns.json) for rejected columns. |
+| [walk_times.csv](../../research/evidence/results/walk_times.csv) | First native sample counts at which bias walk matches or exceeds white variance in the four study profiles. See [interpretation](../../research/allan/docs/horizon.md#when-a-bias-walk-becomes-important). |
+| `bmi085_intercepts.csv`, `bmi085_replay.csv` | Six Oxford guide coefficients and two reconstructions against the same recorded paths. See [reading the Oxford guides](../../research/allan/docs/stress.md#reading-the-oxford-guides). |
+| `pulse_short.csv` | Extra Pulse samples with coordinates, source keys, axis, time, printed units and SI values. See [visibility](../../research/allan/data/pulse_columns.json) for rejected columns. |
 | `simulation_inputs.csv` | Published simulation settings and cited choices. Original footnotes distinguish borrowed values. |
 | `thermal_markers.csv` | Original marker pixels, scales and exclusions by grade. Keep unlabelled HG1700AG90 readings separate. |
 | `independent_checks.csv`, `independent_readings.csv` | Repeated units and observations kept separate from the principal figures |

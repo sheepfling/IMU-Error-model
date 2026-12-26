@@ -3,7 +3,7 @@
 Open **Device directory → Characterization coverage** in the offline catalog.
 Search and manufacturer filters also narrow the matrix. Select a sensor
 and review evidence, noise, calibration or temperature. Download JSON for
-both channels of the matching hardware. The [CSV](review.csv) includes
+both channels of the matching hardware. The [CSV](../results/review.csv) includes
 the built-in hardware. Extensions use their live term settings and have
 no figure study unless separately reviewed.
 
@@ -12,7 +12,7 @@ record, longer Allan ensembles and simulated error accumulation.
 
 ## Decision
 
-For time-specific evidence, see the [catalog scale review](../../examples/imu_profiles/scale-review.md).
+For time-specific evidence, see the [catalog scale review](../../../examples/imu_profiles/scale-review.md).
 The results below apply to the original 24-device manufacturer study.
 Of those 24 devices,
 16 pass the original alternating-point screen on both sensors. Only
@@ -47,25 +47,25 @@ The wider grid retains all original times and adds 24 logarithmic
 steps up to ten times the original upper bound. The seven new optima
 have slightly higher alternating validation error than the boundary fits.
 They provide no reason to lift the export restriction. The [density
-review](../evidence/README.md#reconciliation) also distinguishes
+review](../../evidence/README.md#reconciliation) also distinguishes
 unfiltered spectral measurements from walk coefficients. Switching
 density conventions cannot be justified from these residuals alone.
 
 ## Honeywell evidence search
 
 No matching long-duration XYZ series suitable for fitting was recovered
-for the 21 baselines below. Source IDs refer to the [register](../evidence/register.json).
+for the 21 baselines below. Source IDs refer to the [register](../../evidence/data/register.json).
 
 | Family | Devices | Evidence and next requirement |
 | --- | ---: | --- |
 | HG1120 | 3 | h1120 distinguishes grade and temperature conditions. Obtain stationary traces with filter and rate settings. |
 | HG1125 | 3 | h1125 covers configurable hardware. Confirm the suffix, range and bandwidth of any test unit. |
-| HG1930 | 3 | h1930 separates typical and standard values. The [FFI runs](../evidence/README.md#hg1930-power-cycles) lack an exact AA50, BA50 or CA50 match. |
+| HG1930 | 3 | h1930 separates typical and standard values. The [FFI runs](../../evidence/README.md#hg1930-power-cycles) lack an exact AA50, BA50 or CA50 match. |
 | HG4930 | 12 | h4930m, July 2017, pp. 7–8 describes a 1/f contribution. Its frequency limits are unresolved. Match age, output mode and ordering code before fitting. |
 
 ## Calibration and digital output
 
-The matrix joins baseline rows of the [calibration review](../evidence/calibration.csv)
+The matrix joins baseline rows of the [calibration review](../../evidence/results/calibration.csv)
 for 41 devices and links temperature figure identifiers for 15. Shared
 family traces follow the existing temperature studies. Repeatability
 records for 36 devices include operating-condition residuals or bounds
@@ -80,10 +80,10 @@ in these particular registers. Off describes the simulation only.
 ## Reproduction and interpretation
 
 Run `python -m research.allan.review` after refreshing the
-[figure study](README.md#reproduction) or changing baselines. Then run
+[figure study](../README.md#reproduction) or changing baselines. Then run
 `python -m scripts.ci catalog`. The generator repeats each stationary
 fit against its saved figure and checks the stored prediction. Simulation
-residuals come from the existing [seeded study](scores.csv).
+residuals come from the existing [seeded study](../results/scores.csv).
 
 Errors are RMS log₁₀ ratios of deviation. The original fit reserves odd
 indices for validation. The prefix test fits the first floor(0.75 × n)

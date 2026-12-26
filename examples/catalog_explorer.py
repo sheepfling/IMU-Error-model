@@ -214,7 +214,7 @@ def long_duration_studies() -> dict:
     ####
     data = json.loads(path.read_bytes())
     research = Path(__file__).resolve().parents[1] / "research/allan"
-    for source in (research / "long_profiles.py", research / "growth.json", Path(__file__).with_name("horizon.py")):
+    for source in (research / "long_profiles.py", research / "results/growth.json", Path(__file__).with_name("horizon.py")):
         if data.get("versions", {}).get(source.name) != hashlib.sha256(source.read_bytes()).hexdigest():
             return {}
         ####
@@ -378,7 +378,7 @@ def figure_review(row: ProfileOffering, index: Catalog = catalog, *, usage: Prof
 
 def _review_file(name: str) -> dict:
     """Read one offline review keyed by section after checking its evidence ledger hash."""
-    relative = "research/allan/" + name
+    relative = "research/allan/results/" + name
     raw = (Path(__file__).resolve().parents[1] / relative).read_bytes().replace(b"\r\n", b"\n")
     if hashlib.sha256(raw).hexdigest() != load_ledger().inputs[relative]:
         raise ValueError(f"Stale review {relative}")
@@ -697,7 +697,7 @@ def supplemental(name: str) -> dict:
 
 def research_notes() -> dict:
     """Only exact hardware matches enter the supplemental reading list."""
-    path = Path(__file__).resolve().parents[1] / "research/evidence/register.json"
+    path = Path(__file__).resolve().parents[1] / "research/evidence/data/register.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     devices = {}
     for label, key in data["matches"].items():
@@ -725,7 +725,7 @@ def local_pdfs(directory: Path) -> list[str]:
     verified = []
     digests = {inspection.sha256 for inspection in checks.values() if inspection.format == "pdf"}
     digests.update(entry["sha256"] for entry in supplemental("pdf_editions").values())
-    runs_path = Path(__file__).resolve().parents[1] / "research/evidence/hg1930_runs.json"
+    runs_path = Path(__file__).resolve().parents[1] / "research/evidence/data/hg1930_runs.json"
     digests.add(json.loads(runs_path.read_text(encoding="utf-8"))["sha256"])
     for digest in sorted(digests):
         path = directory / f"{digest}.pdf"
@@ -739,7 +739,7 @@ def local_pdfs(directory: Path) -> list[str]:
 
 def figure_studies() -> dict:
     """Convert independent research overlays to chart units without changing the profile."""
-    path = Path(__file__).resolve().parents[1] / "research/allan/fits.json"
+    path = Path(__file__).resolve().parents[1] / "research/allan/results/fits.json"
     source = path.read_text(encoding="utf-8").encode()
     studies = json.loads(source)
     growth = json.loads(path.with_name("growth.json").read_bytes())
@@ -790,7 +790,7 @@ def figure_studies() -> dict:
 
 def coverage_matrix(rows: list[Entry]) -> dict:
     """Use live profile terms even for extensions with no figure review."""
-    path = Path(__file__).resolve().parents[1] / "research/allan/review.csv"
+    path = Path(__file__).resolve().parents[1] / "research/allan/results/review.csv"
     with path.open(encoding="utf-8") as stream:
         checks = {(row["device"], row["channel"]): row for row in csv.DictReader(stream)}
     ####
@@ -817,8 +817,8 @@ def coverage_matrix(rows: list[Entry]) -> dict:
 def lidar_evidence() -> dict:
     """Load the reviewed assembly identities and digitized data without source binaries."""
     folder = Path(__file__).resolve().parents[1] / "research/lidar"
-    register = json.loads((folder / "register.json").read_text(encoding="utf-8"))
-    with (folder / "xsens_measured_figure_digitized.csv").open(encoding="utf-8") as stream:
+    register = json.loads((folder / "data/register.json").read_text(encoding="utf-8"))
+    with (folder / "data/xsens_measured_figure_digitized.csv").open(encoding="utf-8") as stream:
         register["points"] = list(csv.DictReader(stream))
     ####
     config = catalog["xsens_mti_630"].resolve().config
@@ -879,8 +879,8 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
         ####
     ####
     evidence_dir = Path(__file__).resolve().parents[1] / "research/evidence"
-    traces = json.loads((evidence_dir / "traces.json").read_text(encoding="utf-8"))
-    runs = json.loads((evidence_dir / "hg1930_runs.json").read_text(encoding="utf-8"))
+    traces = json.loads((evidence_dir / "data/traces.json").read_text(encoding="utf-8"))
+    runs = json.loads((evidence_dir / "data/hg1930_runs.json").read_text(encoding="utf-8"))
     family_studies = family_data(traces)
     for study in family_studies:
         if study["family"] == "hg1930":
@@ -915,7 +915,7 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
         "studies": figure_studies(),
         "research": research_notes(),
         "lidar": lidar_evidence(),
-        "phones": json.loads((evidence_dir / "iphone.json").read_text(encoding="utf-8")),
+        "phones": json.loads((evidence_dir / "data/iphone.json").read_text(encoding="utf-8")),
         "calibrations": {
             name: {key: [item.model_dump(exclude_none=True) for item in items] for key, items in profiles.items()}
             for name, profiles in calibration_checks().items()

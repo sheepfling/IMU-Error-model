@@ -21,8 +21,8 @@ from .fit import UNITS
 from .growth import components
 
 HERE = Path(__file__).parent
-EXTRA = HERE / "pulse_interleaved.json"
-RESULT = HERE / "endpoint_checks.json"
+EXTRA = HERE / "data/pulse_interleaved.json"
+RESULT = HERE / "results/endpoint_checks.json"
 PULSE = "sbg_pulse_80"
 HASH = "2ab93177beee08e52948476a371f084db8da4f2f722bb6de6c5660c42e9785ec"
 
@@ -35,9 +35,9 @@ def extract(cache: Path) -> dict:
     source = cache / (HASH + ".png")
     if sha256(source.read_bytes()).hexdigest() != HASH:
         raise ValueError("Expected the original Pulse-80 gyroscope figure")
-    figure, = (r for r in json.loads((HERE / "pulse_points.json").read_bytes()) if r["sha256"] == HASH)
-    previous = json.loads((HERE / "pulse_axes.json").read_bytes())[HASH]
-    joint = json.loads((HERE / "pulse_checks.json").read_bytes())
+    figure, = (r for r in json.loads((HERE / "data/pulse_points.json").read_bytes()) if r["sha256"] == HASH)
+    previous = json.loads((HERE / "data/pulse_axes.json").read_bytes())[HASH]
+    joint = json.loads((HERE / "data/pulse_checks.json").read_bytes())
     if joint["sha256"] != HASH:
         raise ValueError("Recheck supplemental readings")
     columns = sorted(set(
@@ -74,7 +74,7 @@ def interleaved() -> dict[str, tuple[np.ndarray, np.ndarray]]:
     from .qualification import read as calibrate
 
     record = json.loads(EXTRA.read_bytes())
-    original, = (r for r in json.loads((HERE / "pulse_points.json").read_bytes()) if r["sha256"] == HASH)
+    original, = (r for r in json.loads((HERE / "data/pulse_points.json").read_bytes()) if r["sha256"] == HASH)
     ticks = record["log_ticks"]
     if (record["sha256"], record["unit"], ticks) != (HASH, "°/h", original["log_ticks"]):
         raise ValueError("Changed Pulse source or calibration")

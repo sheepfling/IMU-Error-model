@@ -107,9 +107,9 @@ def independent_samples(rgb: np.ndarray, clip: Clip, joint: list[JointReading]) 
 
 def extract_independent() -> None:
     """Leave the original fit inputs unchanged. Source coordinates in pixels from the upper left."""
-    manifest = json.loads((HERE / "clips.json").read_text())
-    original = json.loads((HERE / "pulse_points.json").read_text())
-    checks = json.loads((HERE / "pulse_checks.json").read_text())
+    manifest = json.loads((HERE / "data/clips.json").read_text())
+    original = json.loads((HERE / "data/pulse_points.json").read_text())
+    checks = json.loads((HERE / "data/pulse_checks.json").read_text())
     result = {}
     output = Path("artifacts/pulse-review")
     output.mkdir(parents=True, exist_ok=True)
@@ -141,12 +141,12 @@ def extract_independent() -> None:
             im.save(output / ("axes_" + clip["file"]))
         ####
     ####
-    (HERE / "pulse_axes.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+    (HERE / "data/pulse_axes.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
 ####
 
 
 def run() -> None:
-    manifest = json.loads((HERE / "clips.json").read_text())
+    manifest = json.loads((HERE / "data/clips.json").read_text())
     output = Path("artifacts/pulse-review")
     output.mkdir(parents=True, exist_ok=True)
     figures = []
@@ -189,7 +189,7 @@ def run() -> None:
             )
         )
     ####
-    (HERE / "pulse_points.json").write_text(json.dumps(figures, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
+    (HERE / "data/pulse_points.json").write_text(json.dumps(figures, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
 ####
 
 

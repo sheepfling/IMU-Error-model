@@ -19,12 +19,12 @@ def coverage():
     alternates = supplemental("alternate_pages")
     supporting = supplemental("supporting_archives")
     local = set(local_pdfs(ROOT / "artifacts/source-pdfs"))
-    lidar = json.loads((ROOT / "research/lidar/register.json").read_bytes())["sources"]
+    lidar = json.loads((ROOT / "research/lidar/data/register.json").read_bytes())["sources"]
     supplied = {v["url"]: v for v in lidar.values() if v.get("sha256")}
     by_capture = {
         v["archive_url"]: v for v in supplied.values() if v.get("archive_url") and v.get("archive_replay_verified")
     }
-    phones = json.loads((ROOT / "research/evidence/iphone.json").read_bytes())["sources"]
+    phones = json.loads((ROOT / "research/evidence/data/iphone.json").read_bytes())["sources"]
     replays = {r["archive_url"]: r for r in phones.values() if r["archive_replay_verified"]}
     debug = {d.name for d in catalog.debug_devices()}
     for row in catalog.offerings():

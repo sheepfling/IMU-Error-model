@@ -15,7 +15,7 @@ HERE = Path(__file__).parent
 
 
 def verify(research: Path, provenance: Path) -> None:
-    register = json.loads((HERE / "register.json").read_bytes())
+    register = json.loads((HERE / "data/register.json").read_bytes())
     with ZipFile(research) as bundle, ZipFile(provenance) as originals:
         manifest = bundle.read("source_manifest.json")
         if manifest != originals.read("source_manifest.json"):
@@ -33,7 +33,7 @@ def verify(research: Path, provenance: Path) -> None:
                 ####
             ####
         ####
-        for path in [*HERE.glob("*.csv"), HERE / "dataset_leads.json"]:
+        for path in [*(HERE / "data").glob("*.csv"), HERE / "data/dataset_leads.json"]:
             if bundle.read(path.name).decode().splitlines() != path.read_text(encoding="utf-8").splitlines():
                 raise ValueError(f"Changed data in {path.name}")
             ####

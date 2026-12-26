@@ -22,7 +22,7 @@ from .fit import HERE, UNITS
 from .pulse_records import Clip, EndpointCheck, Frame, JointCheck, LogTicks, Pixel, PulseFigure
 from .qualification import read as calibrate
 
-DATA = HERE / "pulse_columns.json"
+DATA = HERE / "data/pulse_columns.json"
 
 
 @dataclass(frozen=True)
@@ -138,12 +138,12 @@ def separated(centers: Mapping[int, float], used: Set[int]) -> list[int]:
 
 def figures() -> Iterator[Panel]:
     """Join unique source calibrations to the columns reserved by earlier studies."""
-    independent = TypeAdapter(dict[str, dict[str, list[Pixel]]]).validate_json((HERE / "pulse_axes.json").read_bytes())
-    checks = JointCheck.model_validate_json((HERE / "pulse_checks.json").read_bytes())
+    independent = TypeAdapter(dict[str, dict[str, list[Pixel]]]).validate_json((HERE / "data/pulse_axes.json").read_bytes())
+    checks = JointCheck.model_validate_json((HERE / "data/pulse_checks.json").read_bytes())
     old = EndpointCheck.model_validate_json(EXTRA.read_bytes())
-    register = json.loads((HERE / "clips.json").read_bytes())
+    register = json.loads((HERE / "data/clips.json").read_bytes())
     clips = {c["source"]: Clip.model_validate(c) for c in register["clips"] if c.get("log_ticks")}
-    for f in TypeAdapter(list[PulseFigure]).validate_json((HERE / "pulse_points.json").read_bytes()):
+    for f in TypeAdapter(list[PulseFigure]).validate_json((HERE / "data/pulse_points.json").read_bytes()):
         digest = f.sha256
         clip = clips[digest]
         if (clip.log_ticks != f.log_ticks or clip.unit != f.unit

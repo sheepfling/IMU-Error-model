@@ -15,7 +15,7 @@ import re
 from examples.catalog_family_studies import HOU, YI
 from .replication import ADIS
 
-PATH = Path(__file__).with_name("coefficients.json")
+PATH = (Path(__file__).parent / "data/coefficients.json")
 SOURCES = {
     "Hou": ("hou.pdf", HOU, "https://www.ucalgary.ca/engo_webdocs/NES/04.20201.HaiyingHou.pdf", "HG1700"),
     "Yi": ("osu.pdf", YI, "https://earthsciences.osu.edu/sites/earthsciences.osu.edu/files/report-484.pdf", "HG1700"),

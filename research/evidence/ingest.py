@@ -65,4 +65,4 @@ def normalize(raw: bytes) -> dict:
 if __name__ == "__main__":
     with ZipFile(sys.argv[1]) as package:
         result = normalize(package.read("imu_research_evidence.json"))
-    (HERE / "register.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (HERE / "data/register.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

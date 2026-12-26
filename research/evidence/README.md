@@ -230,6 +230,30 @@ followed extended storage. Norms of mean vectors discard axis signs.
 Within-run standard deviations cannot establish across-reset gain variance.
 Reference 7 cites AA90 documentation. The exact test suffix remains open.
 
+The same record preserves the text estimates from PDF pages 110 and
+119, including the disputed Z walk. Figures 3.140–142 and 3.153–155
+show one-minute averages after power-on with the X accelerometer down.
+The captions identify HG1930. The introductory gyro paragraph on
+printed page 113 says MinIM, so retain that attribution conflict.
+
+Run `python -m research.evidence.trace` with the cached editions to
+check the six paths and regenerate the separate Allan and thermal traces.
+Each panel stores its PDF frame in points, path indices and vertical
+vertices by drawing column. The linear grid has 434 horizontal and
+342 vertical divisions. The final occupied column is 427 of 434 over
+a 2,500 minute frame, or about 41 hours. Several readings share each
+column. The figure cannot recover the original samples or exact elapsed
+duration. Do not run an Allan estimator on these columns.
+
+The [family calculation](../../examples/catalog/family_studies.py) takes
+the plotted ranges in hours 1–2 and 25–26. Include columns touching
+the window within half a grid division and expand the vertical extrema
+by half a division. Subtract the earlier high from the later low and
+the earlier low from the later high. These ranges describe displayed
+output changes over two windows a day apart. They include any warm-up
+and environmental effects. They cannot establish accumulated angle,
+velocity error, an uncertainty bound or a drift law.
+
 Figures 3.143 and 3.156 show Allan deviation after one-second pre-summing.
 The acceleration abscissa uses seconds and the gyro abscissa hours.
 The original paths include repeated and slightly reversing abscissas

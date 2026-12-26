@@ -1111,6 +1111,41 @@ function calibrationStudy(box,id){
  }
  panel.addEventListener('toggle',render);
 }
+function staticChanges(panel,study){
+ const windows=study.static_windows;
+ node(panel,'h4','Stationary output across a day');
+ node(panel,'p','The one-minute averages cover about '+Math.round(windows.plotted_end_minutes/60)+' hours after power-on. Several minutes share each plotted position. These changes in sensor output cannot establish accumulated error. The gyro captions say HG1930, though the introduction on printed page 113 says MinIM.');
+ const bounds=pair=>pair.map(v=>numberLabel(v)).join(' to ');
+ const [early,late]=[windows.early_hours,windows.late_hours].map(pair=>pair.join('–')+' h');
+ const body=tableHead(panel,['Signal',early,late,'Later minus earlier']);
+ for(const row of windows.rows){
+  const tr=node(body,'tr','');
+  link(node(tr,'th',''),row.url,(row.unit==='°/s'?'Gyro ':'Accel. ')+row.axis+' ('+row.unit+') ↗');
+  for(const pair of [row.early,row.late,row.change])node(tr,'td',bounds(pair)).sortKey=pair[0];
+ }
+}
+function ffiComparison(panel,study,r){
+ const scores=study.comparisons[r.offering.device+'/'+r.offering.profile];
+ if(!scores)return;
+ node(panel,'h4','Observed / predicted Allan deviation');
+ node(panel,'p',profileLabel(r)+' · The ranges span median ratios across all axis pairings. Above 1 means this test showed more variation than predicted. The tested grade and axis alignment are unknown.');
+ const body=tableHead(panel,['Signal','Averaging time', 'Selected profile','Flicker scenario']);
+ for(const channel of ['gyroscope','accelerometer']){
+  for(const band of ['below_100s','from_100s']){
+   const tr=node(body,'tr','');
+   node(tr,'th',human(channel));
+   const range=values=>[Math.min(...values),Math.max(...values)].map(v=>String(+v.toPrecision(3))).join('–');
+   const rows=key=>scores[channel][key].filter(row=>row.window===band);
+   const times=rows('profile').flatMap(row=>row.selected_indices.map(i=>study.selected_si[channel][i][3]));
+   node(tr,'td',range(times)+' s').sortKey=Math.min(...times);
+   for(const key of ['profile','family_proxy']){
+    const ratios=rows(key).map(row=>row.median_observed_over_model);
+    node(tr,'td',range(ratios)+'×').sortKey=Math.min(...ratios);
+   }
+  }
+ }
+ node(panel,'small','The 100 s split marks the center of the assumed flicker band. The same study informed the choice of flicker, so this comparison cannot independently validate it.');
+}
 function characterizationEvidence(box,r){
  const id=r.identity.name;
  const {trace_keys,power_cycles}=assets(r);
@@ -1119,6 +1154,7 @@ function characterizationEvidence(box,r){
  const family=power_cycles;
  const panel=fold(box,family?familyName(r)+' family study · power cycles and Allan deviation':'Sensitivity error versus temperature');
  const runs=family?ffiRuns:null,study=thermalStudies[id];
+ const ffi=family?familyStudies.find(s=>s.family==='hg1930'):null;
  if(runs){
   node(panel,'p','FFI tested a single HG1930. The report cites an AA90 document and does not establish the tested suffix. These measurements cannot qualify the AA50, BA50 or CA50 profiles.');
   node(panel,'h4','Five power-ons at the same orientation');
@@ -1134,8 +1170,9 @@ function characterizationEvidence(box,r){
   link(refs,records[0].url.split('#')[0]+'#page='+runs.pdf_pages[0],' · Tables 3.27–3.28 ↗');
   node(panel,'h4','Static test after extended storage');
   node(panel,'p','The vertical axes show root Allan variance (Allan deviation) after one-second pre-summing. Drift during warm-up and few long intervals limit interpretation. Gyro averaging time is in hours and accelerometer averaging time in seconds.');
-  node(panel,'p',familyStudies.find(s=>s.family==='hg1930').description);
-  node(panel,'p','The report also claims compliance with a 0.09 or 0.125 °/√h limit. Some plotted tails fall below the quoted minima. These traces are excluded from fitting.');
+  node(panel,'p',ffi.description);
+  node(panel,'p','The report also claims compliance with a 0.09 or 0.125 °/√h limit. Some plotted tails fall below the quoted minima. No grade-specific parameters were fitted to this unit.');
+  ffiComparison(panel,ffi,r);
  }else{
   node(panel,'p','Mean traces digitized from Analog Devices figures. These describe the published population, without individual axis calibrations or repeated starts. Lines end where the printed traces end.');
  }
@@ -1153,7 +1190,7 @@ function characterizationEvidence(box,r){
   thermalProfiles(panel,id,study);
 
  }
- node(panel,'button','Export characterization data').onclick=()=>download({records,runs,study},id+'-characterization.json');
+ node(panel,'button','Export characterization data').onclick=()=>download({records,runs,study,...(ffi?{family_review:ffi}:{})},id+'-characterization.json');
 }
 function calibrationEvidence(box,r){
  const id=r.identity.name,profile=r.offering.profile;
@@ -1608,6 +1645,7 @@ function relatedHoneywellStudies(box,r){
  for(const study of studies){
   node(panel,'h4',study.label);
   node(panel,'p',study.description);
+  if(study.static_windows)staticChanges(panel,study);
   if(study.figures[0].discrete)node(panel,'small','Points show visible portions of printed curves in the original units. Gaps include obscured or ambiguous readings.');
   const grid=node(panel,'div','','figures');
   for(const t of study.figures){
@@ -1641,7 +1679,7 @@ function relatedHoneywellStudies(box,r){
   node(ref,'small',c.source_access+'. Excluded from grade-specific fits.');
  }
  node(panel,'button','Export family research').onclick=()=>download({
-  family:key,tested_suffix:null,scope:'Family context only',studies,coefficients
+  family:key,tested_suffix:null,scope:'Family context only',studies,coefficients,...(key==='hg1930'?{runs:ffiRuns}:{})
  },key+'-family-research.json');
 }
 function collection(box,rows,isFamily){

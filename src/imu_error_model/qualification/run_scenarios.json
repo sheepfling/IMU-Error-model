@@ -3847,7 +3847,7 @@
     "basis_profile": null,
     "label": "HG1930 grade proxy",
     "source": "FFI 2014/01970 · Figures 3.143 and 3.156 · Honeywell N61-1637-001-002",
-    "warning": "An ungraded FFI unit supports a flicker shape only. The gyro text and plot disagree. Assumes the grade's Allan coefficients use the 0.664 convention. The 1–10,000 s band is assumed. Selected readings end near 4,200 s. No startup bias or unbounded walk.",
+    "warning": "Against an unidentified HG1930 at roughly 130–4,200 s averaging times, this scenario reduces acceleration mismatch but increases gyro mismatch. The gyro text and plot disagree. The 0.664 conversion and 1–10,000 s flicker band are assumptions. No startup bias or unbounded walk. The roughly 41 h plot span does not validate elapsed accuracy.",
     "document": {
       "schema_version": 1,
       "model_name": "hg1930aa50/nominal · HG1930 grade proxy · unqualified",
@@ -3946,7 +3946,7 @@
     "basis_profile": null,
     "label": "HG1930 grade proxy",
     "source": "FFI 2014/01970 · Figures 3.143 and 3.156 · Honeywell N61-1637-001-002",
-    "warning": "An ungraded FFI unit supports a flicker shape only. The gyro text and plot disagree. Assumes the grade's Allan coefficients use the 0.664 convention. The 1–10,000 s band is assumed. Selected readings end near 4,200 s. No startup bias or unbounded walk.",
+    "warning": "Against an unidentified HG1930 at roughly 130–4,200 s averaging times, this scenario reduces acceleration mismatch but increases gyro mismatch. The gyro text and plot disagree. The 0.664 conversion and 1–10,000 s flicker band are assumptions. No startup bias or unbounded walk. The roughly 41 h plot span does not validate elapsed accuracy.",
     "document": {
       "schema_version": 1,
       "model_name": "hg1930aa50/standard · HG1930 grade proxy · unqualified",
@@ -4039,7 +4039,7 @@
     "basis_profile": null,
     "label": "HG1930 grade proxy",
     "source": "FFI 2014/01970 · Figures 3.143 and 3.156 · Honeywell N61-1637-001-002",
-    "warning": "An ungraded FFI unit supports a flicker shape only. The gyro text and plot disagree. Assumes the grade's Allan coefficients use the 0.664 convention. The 1–10,000 s band is assumed. Selected readings end near 4,200 s. No startup bias or unbounded walk.",
+    "warning": "Against an unidentified HG1930 at roughly 130–4,200 s averaging times, this scenario reduces acceleration mismatch but increases gyro mismatch. The gyro text and plot disagree. The 0.664 conversion and 1–10,000 s flicker band are assumptions. No startup bias or unbounded walk. The roughly 41 h plot span does not validate elapsed accuracy.",
     "document": {
       "schema_version": 1,
       "model_name": "hg1930ba50/nominal · HG1930 grade proxy · unqualified",
@@ -4138,7 +4138,7 @@
     "basis_profile": null,
     "label": "HG1930 grade proxy",
     "source": "FFI 2014/01970 · Figures 3.143 and 3.156 · Honeywell N61-1637-001-002",
-    "warning": "An ungraded FFI unit supports a flicker shape only. The gyro text and plot disagree. Assumes the grade's Allan coefficients use the 0.664 convention. The 1–10,000 s band is assumed. Selected readings end near 4,200 s. No startup bias or unbounded walk.",
+    "warning": "Against an unidentified HG1930 at roughly 130–4,200 s averaging times, this scenario reduces acceleration mismatch but increases gyro mismatch. The gyro text and plot disagree. The 0.664 conversion and 1–10,000 s flicker band are assumptions. No startup bias or unbounded walk. The roughly 41 h plot span does not validate elapsed accuracy.",
     "document": {
       "schema_version": 1,
       "model_name": "hg1930ba50/standard · HG1930 grade proxy · unqualified",
@@ -4231,7 +4231,7 @@
     "basis_profile": null,
     "label": "HG1930 grade proxy",
     "source": "FFI 2014/01970 · Figures 3.143 and 3.156 · Honeywell N61-1637-001-002",
-    "warning": "An ungraded FFI unit supports a flicker shape only. The gyro text and plot disagree. Assumes the grade's Allan coefficients use the 0.664 convention. The 1–10,000 s band is assumed. Selected readings end near 4,200 s. No startup bias or unbounded walk.",
+    "warning": "Against an unidentified HG1930 at roughly 130–4,200 s averaging times, this scenario reduces acceleration mismatch but increases gyro mismatch. The gyro text and plot disagree. The 0.664 conversion and 1–10,000 s flicker band are assumptions. No startup bias or unbounded walk. The roughly 41 h plot span does not validate elapsed accuracy.",
     "document": {
       "schema_version": 1,
       "model_name": "hg1930ca50/nominal · HG1930 grade proxy · unqualified",
@@ -4330,7 +4330,7 @@
     "basis_profile": null,
     "label": "HG1930 grade proxy",
     "source": "FFI 2014/01970 · Figures 3.143 and 3.156 · Honeywell N61-1637-001-002",
-    "warning": "An ungraded FFI unit supports a flicker shape only. The gyro text and plot disagree. Assumes the grade's Allan coefficients use the 0.664 convention. The 1–10,000 s band is assumed. Selected readings end near 4,200 s. No startup bias or unbounded walk.",
+    "warning": "Against an unidentified HG1930 at roughly 130–4,200 s averaging times, this scenario reduces acceleration mismatch but increases gyro mismatch. The gyro text and plot disagree. The 0.664 conversion and 1–10,000 s flicker band are assumptions. No startup bias or unbounded walk. The roughly 41 h plot span does not validate elapsed accuracy.",
     "document": {
       "schema_version": 1,
       "model_name": "hg1930ca50/standard · HG1930 grade proxy · unqualified",

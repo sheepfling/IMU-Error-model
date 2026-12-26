@@ -921,6 +921,11 @@ def check(path: Path, channel: str | None) -> None:
             payload = json.loads(family_file.value.path().read_text())
             assert payload["family"] == family_id and payload["tested_suffix"] is None
             assert sum(len(s["figures"]) for s in payload["studies"]) == chart_count
+            if family_id == "hg1930":
+                assert "Stationary output across a day" in research_panel.inner_text()
+                assert len(payload["runs"]["minute_plots"]["panels"]) == 6
+                assert len(payload["studies"][0]["comparisons"]) == 6
+            ####
             if family_id == "hg4930":
                 assert payload["coefficients"][0]["n_si"] == 1.009e-5
             ####
@@ -958,6 +963,11 @@ def check(path: Path, channel: str | None) -> None:
             ####
             data = json.loads(traces_download.value.path().read_text())
             assert bool(data["runs"]) == device_id.startswith("hg")
+            if device_id == "hg1930ca50":
+                assert "Observed / predicted Allan deviation" in panel.inner_text()
+                assert "8.58–9.88×" in panel.inner_text()
+                assert data["family_review"]["tested_suffix"] is None
+            ####
             assert data["records"][0]["device"] in device_id
             if not device_id.startswith("hg"):
                 for trial in data["study"]["trials"]:

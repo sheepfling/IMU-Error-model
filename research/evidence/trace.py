@@ -115,6 +115,74 @@ def trace(digest, url, page, figure, frame, indices, limits, log=False):
 
 
 
+def minute_plots() -> dict:
+    """Recover the six FFI paths as columns of plotted ordinates, never as raw samples."""
+    path = PDF / (FFI + ".pdf")
+    if sha256(path.read_bytes()).hexdigest() != FFI:
+        raise ValueError("Check FFI edition")
+    ####
+    panels = []
+    # PDF page, figure, frame path, inclusive blue path indices, upper and lower labels.
+    with pymupdf.open(path) as pdf:
+        for page, figure, frame, first, last, top, bottom in (
+            (109, 140, 0, 90, 100, 10., 9.8),
+            (109, 141, 101, 179, 189, -0.08, -0.22),
+            (110, 142, 0, 77, 87, 0.02, -0.12),
+            (117, 153, 84, 154, 164, 0.01, -0.015),
+            (118, 154, 0, 77, 88, 0.001, -0.006),
+            (118, 155, 89, 151, 161, -0.01, -0.025),
+        ):
+            strokes = pdf[page - 1].get_drawings()
+            box = strokes[frame]["rect"]
+            columns: list[list[int]] = []
+            for stroke in strokes[first:last + 1]:
+                if stroke["color"] != (0., 0., 1.):
+                    raise ValueError("Expected blue FFI trace")
+                ####
+                for kind, a, b in stroke["items"]:
+                    if kind != "l":
+                        raise ValueError("Expected FFI line segments")
+                    ####
+                    for point in (a, b):
+                        x = (point.x - box.x0) * 434 / box.width
+                        y = (point.y - box.y0) * 342 / box.height
+                        i, j = round(x), round(y)
+                        if max(abs(x - i), abs(y - j)) > 0.002 or not 0 <= j <= 342:
+                            raise ValueError("Unexpected FFI drawing grid")
+                        ####
+                        if i == len(columns):
+                            columns.append([])
+                        ####
+                        if i != len(columns) - 1:
+                            raise ValueError("Missing or reversed column")
+                        ####
+                        if not columns[i] or columns[i][-1] != j:
+                            columns[i].append(j)
+                        ####
+                    ####
+                ####
+            ####
+            if len(columns) != 428:
+                raise ValueError("Recheck FFI plot extent")
+            ####
+            panels.append(dict(
+                figure=f"3.{figure}", pdf_page=page, frame_pt=[round(v, 2) for v in box],
+                frame_path=frame, first_path=first, last_path=last, url=f"{URL}#page={page}",
+                unit="°/s" if figure >= 153 else "m/s²", axis="XYZ"[len(panels) % 3],
+                top=top, bottom=bottom, columns=columns,
+            ))
+        ####
+    ####
+    return dict(
+        source_average_s=60, frame_minutes=2500, x_divisions=434, y_divisions=342,
+        method="Linear axes. Upper left origin. Each column index is x. Values are y vertices in drawing "
+               "order with consecutive repeats removed. Path IDs are inclusive. Multiple minutes share "
+               "one x coordinate. This is drawing geometry, not a uniformly sampled time series.",
+        panels=panels,
+    )
+####
+
+
 def diagnostic(points):
     """Equal temperature weighting, interpolating only inside the plotted path."""
     x, y = np.array(points).T
@@ -182,6 +250,10 @@ def recover():
 
 
 if __name__ == "__main__":
+    runs = Path(__file__).parent / "data/hg1930_runs.json"
+    if minute_plots() != json.loads(runs.read_bytes())["minute_plots"]:
+        raise ValueError("FFI minute plots differ from the reviewed record")
+    ####
     (Path(__file__).parent / "data/traces.json").write_text(
         json.dumps(recover(), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8"
     )

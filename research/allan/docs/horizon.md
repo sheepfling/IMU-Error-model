@@ -126,6 +126,37 @@ including its fitted white coefficient. They do not validate the grade
 models with their own coefficients, identify a unique mechanism, or
 support extrapolation to 24 h.
 
+#### Transfer to the six catalog configurations
+
+A pooled fit with a free white coefficient answers a different question
+from applying the actual grade parameters. The `hg1930` section of
+`family_transfer.json` compares each profile and its optional flicker
+scenario at the same selected observations. Pair each observed axis
+with every distinct modeled axis curve because the test orientation
+does not establish an ordering-grade axis mapping. No refitting occurs.
+
+Split the points at 100 s, the assumed bank center. Seven readings per
+axis fall on each side. The following ranges span median observed
+deviation divided by prediction across grades and axis pairings in
+the later interval, about 130–4,200 s. A ratio above one means the
+study shows more variation. These ranges are descriptive.
+
+| Sensor and specification | Selected profile | Optional flicker scenario |
+| --- | ---: | ---: |
+| Accelerometer, typical | 30.15–62.55 | 4.29–9.88 |
+| Accelerometer, standard | 15.08–20.85 | 0.34–0.67 |
+| Gyroscope, typical | 0.74–1.21 | 0.39–0.71 |
+| Gyroscope, standard | 0.34–0.81 | 0.11–0.23 |
+
+Adding flicker decreases the later RMS log residual in every acceleration
+pairing and increases it in every gyro pairing. The standard acceleration
+case goes from underpredicting to overpredicting this unit. The study
+already informed the choice of flicker, so it cannot independently
+validate this choice. Retain the original grade values and treat the
+alternative as a sensitivity test. The [roughly 41 hours of plotted
+output](../../evidence/README.md#hg1930-power-cycles) enter neither the
+fit nor the comparison.
+
 ### Two-level coverage
 
 The [coverage loader](../../../src/imu_error_model/qualification/coverage.py)

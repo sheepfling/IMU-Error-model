@@ -38,7 +38,7 @@ from examples.studies.thermal_study import studies as thermal_studies
 from research.intake import Register, read_register
 from examples.catalog.experiments import experiments
 from examples.catalog.projection import accumulation_example, projections, review_windows
-from examples.catalog.family_studies import family_data, grade_calibration, related_coefficients
+from examples.catalog.family_studies import FFI_COLUMNS, family_data, ffi_readings, ffi_screen, grade_calibration, related_coefficients
 from examples.qualification.horizon import TIMES as REVIEW_TIMES
 from examples.qualification.horizon_native import fingerprint
 from examples.catalog.terms import terms
@@ -899,6 +899,20 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
     family_studies = family_data(traces)
     for study in family_studies:
         if study["family"] == "hg1930":
+            selected = {p["channel"].lower(): ffi_readings(p) for p in study["figures"]}
+            study["selected_columns"] = FFI_COLUMNS
+            study["selected_si"] = selected
+            study["comparisons"] = {}
+            for entry in rows:
+                device, key = entry.offering.device, entry.offering.profile
+                if entry.identity.family != "hg1930" or device not in catalog or index[device] != catalog[device]:
+                    continue
+                ####
+                proxy = run_scenario(device, key, index=index)
+                if proxy and proxy.kind == "family":
+                    study["comparisons"][f"{device}/{key}"] = ffi_screen(selected, entry.document, proxy.document)
+                ####
+            ####
             # The FFI paths are already in traces for the power-cycle view.
             study["trace_digest"] = study.pop("figures")[0]["sha256"]
         ####

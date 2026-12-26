@@ -11,7 +11,7 @@ import numpy as np
 
 from research.records import diagnostic_bytes
 
-from examples.catalog.family_studies import family_data, related_coefficients
+from examples.catalog.family_studies import FFI_COLUMNS, family_data, ffi_readings, ffi_screen, related_coefficients
 from examples.qualification.horizon import RUNS, WINDOWS, window
 from imu_error_model import AxisConfig, catalog
 from imu_error_model.config import ProfileDocument
@@ -31,24 +31,7 @@ TIMES = (1, 60, 600, 3600, 7200, 14400, 28800, 43200, 86400)
 
 def family_fit(panel: dict) -> dict:
     """Fit a common effective flicker level to pooled FFI curves in SI units."""
-    gyro = panel["channel"] == "Gyroscope"
-    if (panel["x_unit"], panel["unit"]) != (("h", "°/h") if gyro else ("s", "m/s²")):
-        raise ValueError("Unexpected FFI units")
-    readings = []
-    # One actual observation per occupied quarter-decade per axis. The plot
-    # paths sometimes double back. Keep original indices, never interpolate.
-    for axis in "XYZ":
-        times, values = np.array(panel["series"][axis]).T
-        if gyro:
-            times *= 3600
-            values = np.deg2rad(values) / 3600
-        log_time = np.log10(times)
-        for i in range(15):
-            ids = np.flatnonzero((log_time >= i / 4) & (log_time < (i + 1) / 4))
-            if len(ids):
-                j = ids[np.argmin(abs(log_time[ids] - (i + 0.5) / 4))]
-                readings.append((i, axis, int(j), times[j], values[j]))
-    readings.sort()
+    readings = ffi_readings(panel)
     bins, _, _, t, y = zip(*readings, strict=True)
     tau = np.array(t)
     observed = np.array([y])
@@ -63,7 +46,7 @@ def family_fit(panel: dict) -> dict:
             if any(fits[split]["NF"]["held_out_log10_rms"] >= fits[split][k]["held_out_log10_rms"] for k in ("N", "NR")):
                 raise ValueError("Flicker no longer improves both family comparisons")
     return dict(url=panel["url"], sha256=panel["sha256"], figure=panel["figure"], selected=readings,
-                columns=["quarter_decade", "axis", "point_index", "tau_s", "deviation_si"], fits=fits)
+                columns=FFI_COLUMNS, fits=fits)
 
 
 @lru_cache(maxsize=None)
@@ -152,9 +135,10 @@ def slow_terms(row, p, fits, coeff):
     if not scope.source_inputs or scope.source_inputs.source_device != d:
         raise ValueError("Missing grade-specific source")
     if family == "hg1930":
-        warning = ("An ungraded FFI unit supports a flicker shape only. The gyro text and plot disagree. "
-                   "Assumes the grade's Allan coefficients use the 0.664 convention. The 1–10,000 s band is assumed. "
-                   "Selected readings end near 4,200 s. No startup bias or unbounded walk.")
+        warning = ("Against an unidentified HG1930 at roughly 130–4,200 s averaging times, this scenario "
+                   "reduces acceleration mismatch but increases gyro mismatch. The gyro text and plot disagree. "
+                   "The 0.664 conversion and 1–10,000 s flicker band are assumptions. No startup bias or "
+                   "unbounded walk. The roughly 41 h plot span does not validate elapsed accuracy.")
         return ("family", "HG1930 grade proxy", "FFI 2014/01970 · Figures 3.143 and 3.156 · Honeywell N61-1637-001-002",
                 warning, [fits[k]["url"] for k, _ in CHANNELS], grade_settings(scope, True))
     if family == "hg4930" and key == "nominal" and "N61-3380-000-000" in scope.source_inputs.title:
@@ -224,6 +208,12 @@ def axis_case(review: dict, base, dt: float) -> dict:
 def build() -> tuple[dict, dict]:
     ffi = next(f for f in family_data() if f["family"] == "hg1930")
     fits = {p["channel"].lower(): family_fit(p) for p in ffi["figures"]}
+    fits["hg1930"] = dict(
+        tested_suffix=None, static_windows=ffi["static_windows"], comparisons={},
+        scope="One unidentified unit. Compare each observed axis with every distinct grade prediction "
+              "on the selected Allan points. No axis mapping, refit, performance ranking or validation. "
+              "The elapsed-time plots are separate and never enter the Allan scores.",
+    )
     fits["components"] = {d: {channel: screen(d, channel) for _, channel in CHANNELS}
                           for d in ("icm_20948", "bmi088")}
     fits["axis_screen"] = axis_review()
@@ -341,6 +331,10 @@ def build() -> tuple[dict, dict]:
                         tags=["unqualified_run", kind, "sensitivity", *(t for t in p.metadata.tags if "_technology_" in t)])
         doc = ProfileDocument.model_validate(dict(model_name=f"{d}/{key} · {label} · unqualified", metadata=metadata,
                                                    sample_period_s=p.sample_period_s, **axes))
+        if family == "hg1930":
+            fits["hg1930"]["comparisons"][f"{d}/{key}"] = ffi_screen(
+                {name: fits[name]["selected"] for name, _ in CHANNELS}, base, doc
+            )
         changed_white = any(getattr(doc, name).white_noise_density != getattr(base, name).white_noise_density
                             or getattr(doc, name).noise_covariance != getattr(base, name).noise_covariance
                             for name, _ in CHANNELS)

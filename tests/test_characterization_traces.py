@@ -65,3 +65,69 @@ def test_ffi_family_only_original_units() -> None:
     np.testing.assert_allclose(np.array(gyro["series"]["X"])[[0, -1], 0] * 3600, [1, 4560], rtol=0.03)
     np.testing.assert_allclose(np.array(accel["series"]["X"])[[0, -1], 0], [1, 4560], rtol=0.03)
 ####
+
+
+def test_ffi_minute_plots_preserve_elapsed_time_and_axis_ranges() -> None:
+    from examples.catalog.family_studies import family_data
+
+    runs = json.loads((DATA / "data/hg1930_runs.json").read_bytes())
+    plots = runs["minute_plots"]
+    assert runs["printed_estimates"]["gyroscope"]["arw_deg_per_sqrt_h"] == [0.069, 0.092, 0.60]
+    assert runs["printed_estimates"]["accelerometer"]["vrw_m_s_per_sqrt_h"] == [0.28, 0.14, 0.19]
+    study = family_data()[-1]
+    assert study["record_hours"] is None and study["tested_suffix"] is None
+    windows = study["static_windows"]
+    assert windows["plotted_end_minutes"] == 427 * (2500 / 434)
+    assert [p["pdf_page"] for p in plots["panels"]] == [109, 109, 110, 117, 118, 118]
+    for panel, row in zip(plots["panels"], windows["rows"], strict=True):
+        assert panel["figure"] == row["figure"] and panel["axis"] == row["axis"]
+        assert len(panel["columns"]) == 428
+        assert all(c and 0 <= min(c) <= max(c) <= 342 for c in panel["columns"])
+        assert row["early"][0] < row["early"][1] and row["late"][0] < row["late"][1]
+    ####
+    np.testing.assert_allclose(windows["rows"][0]["change"], [0.11111111, 0.16257310])
+    np.testing.assert_allclose(windows["rows"][3]["change"], [-0.01016082, -0.00694444], atol=1e-8)
+    assert windows["rows"][4]["change"][0] < 0 < windows["rows"][4]["change"][1]
+####
+
+
+def test_ffi_transfer_checks_the_actual_grade_configurations_separately() -> None:
+    from examples.catalog.family_studies import family_data, ffi_readings, ffi_screen
+    from imu_error_model import catalog
+    from imu_error_model.qualification import run_scenario
+
+    study = family_data()[-1]
+    chosen = {p["channel"].lower(): ffi_readings(p) for p in study["figures"]}
+    for sensor, readings in chosen.items():
+        assert len(readings) == 42
+        figure = next(f for f in study["figures"] if f["channel"].lower() == sensor)
+        for _, axis, i, tau, observed in readings:
+            t, y = figure["series"][axis][i]
+            if sensor == "gyroscope":
+                t, y = t * 3600, np.deg2rad(y) / 3600
+            ####
+            np.testing.assert_allclose([tau, observed], [t, y])
+        ####
+    ####
+    for device in ("hg1930aa50", "hg1930ba50", "hg1930ca50"):
+        for profile in ("nominal", "standard"):
+            base = catalog[device].resolve(profile).config
+            case = run_scenario(device, profile)
+            assert case and case.kind == "family" and case.allan_window_s is None
+            result = ffi_screen(chosen, base, case.document)
+            for sensor, models in result.items():
+                split = sensor == "gyroscope" and profile == "standard" and device != "hg1930aa50"
+                assert {r["model_axes"] for r in models["profile"]} == ({"X", "YZ"} if split else {"XYZ"})
+                for original, proxy in zip(models["profile"], models["family_proxy"], strict=True):
+                    ids = original["selected_indices"]
+                    assert ids == proxy["selected_indices"] and len(ids) == 7
+                    assert {chosen[sensor][i][1] for i in ids} == {original["observed_axis"]}
+                    if original["window"] == "from_100s":
+                        assert all(100 <= chosen[sensor][i][3] < 4200 for i in ids)
+                        assert (proxy["log10_rms"] < original["log10_rms"]) == (sensor == "accelerometer")
+                    ####
+                ####
+            ####
+        ####
+    ####
+####

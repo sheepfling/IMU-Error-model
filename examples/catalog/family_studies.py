@@ -4,16 +4,23 @@ These are deliberately outside the per-profile qualification API. The readings
 are in the plots' printed units and retain the source figure for each axis.
 """
 
-from research import captures
 import json
 from math import degrees, sqrt
 from pathlib import Path
+
+import numpy as np
+
+from research import captures
+from examples.catalog.cases import components
+from imu_error_model import AxisConfig, ImuConfig
+from imu_error_model.config import ProfileDocument
 
 HERE = Path(__file__).resolve().parents[2] / "research/allan"
 DATA = HERE / "data/related.json"
 HOU = "7533bbdaf11f913ad099166ea99e7879d0acfab7fd72ac88cbb3916b4e676dd0"
 YI = "12488d3a8e1b086a3872bc1d06fabad7bbbd84c2843c16cf989bc28c46af287c"
 LUONG = "https://ir-api.ua.edu/api/core/bitstreams/c4f3c18f-6263-4b0d-a102-6ecc0599aabf/content"
+FFI_COLUMNS = ["quarter_decade", "axis", "point_index", "tau_s", "deviation_si"]
 FFI = "010b9ed039595733f15427d76fdb3c329cef03c31613b26a5c1be0bdd7553ddb"
 
 
@@ -91,6 +98,130 @@ def hg1700():
 ####
 
 
+def ffi_readings(panel: dict) -> list:
+    """Select the existing FFI fit points. Keep source indices and SI units."""
+    if panel["sha256"] != FFI or panel["channel"] not in ("Gyroscope", "Accelerometer"):
+        raise ValueError("Unexpected FFI figure")
+    ####
+    gyro = panel["channel"] == "Gyroscope"
+    if (panel["x_unit"], panel["unit"]) != (("h", "°/h") if gyro else ("s", "m/s²")):
+        raise ValueError("Unexpected FFI units")
+    ####
+    readings = []
+    # One actual observation per occupied quarter-decade per axis. The plot
+    # paths sometimes double back. Keep original indices, never interpolate.
+    for axis in "XYZ":
+        times, values = np.array(panel["series"][axis]).T
+        if gyro:
+            times *= 3600
+            values = np.deg2rad(values) / 3600
+        ####
+        log_time = np.log10(times)
+        for i in range(15):
+            ids = np.flatnonzero((log_time >= i / 4) & (log_time < (i + 1) / 4))
+            if len(ids):
+                j = ids[np.argmin(abs(log_time[ids] - (i + 0.5) / 4))]
+                readings.append((i, axis, int(j), times[j], values[j]))
+            ####
+        ####
+    ####
+    readings.sort()
+    return readings
+####
+
+
+def ffi_comparison(readings: list, axis: AxisConfig) -> list[dict]:
+    """Screen unmodified predictions against each observed axis, without assuming frame alignment.
+
+    Indices reference the selected quarter-decade readings of this FFI channel.
+    Ratios above one mean the observed deviation exceeds the prediction. The
+    100 s split is the center of the sensitivity model's assumed flicker bank.
+    """
+    times = np.array([row[3] for row in readings])
+    curves = np.sqrt(sum(components(axis, times).values()))
+    groups: dict[tuple, str] = {}
+    for label, curve in zip("XYZ", curves, strict=True):
+        key = tuple(curve)
+        groups[key] = groups.get(key, "") + label
+    ####
+    comparisons = []
+    for prediction, labels in groups.items():
+        for observed in "XYZ":
+            for window in ("below_100s", "from_100s"):
+                ids = [i for i, row in enumerate(readings)
+                       if row[1] == observed and (row[3] < 100) == (window == "below_100s")]
+                if not ids:
+                    raise ValueError("No FFI readings for this axis and interval")
+                ####
+                ratios = np.array([readings[i][4] / prediction[i] for i in ids])
+                comparisons.append(dict(
+                    model_axes=labels, observed_axis=observed, window=window, selected_indices=ids,
+                    predicted_si=[float(prediction[i]) for i in ids],
+                    median_observed_over_model=float(np.median(ratios)),
+                    log10_rms=float(np.sqrt(np.mean(np.log10(ratios) ** 2))),
+                ))
+            ####
+        ####
+    ####
+    return comparisons
+####
+
+
+def ffi_screen(selected: dict, base: ImuConfig | ProfileDocument, proxy: ProfileDocument) -> dict:
+    """Compare each channel and model separately with the same unassigned observations."""
+    return {
+        name: {label: ffi_comparison(readings, getattr(model, name))
+               for label, model in (("profile", base), ("family_proxy", proxy))}
+        for name, readings in selected.items()
+    }
+####
+
+
+def static_windows(record: dict) -> dict:
+    """Read ranges from plotted HG1930 minute averages at equal offsets from power-on.
+
+    Each row retains the printed unit and the extrema in both elapsed-hour windows.
+    Change spans cover any later minus earlier pair, allowing half a drawing cell
+    in each direction. These are plotting ranges, not uncertainty estimates.
+    """
+    if record["sha256"] != FFI or record["tested_suffix"] is not None:
+        raise ValueError("Check unassigned FFI test")
+    ####
+    data = record["minute_plots"]
+    step = data["frame_minutes"] / data["x_divisions"]
+    rows = []
+    for panel in data["panels"]:
+        columns = panel["columns"]
+        if len(columns) != 428 or any(not col for col in columns):
+            raise ValueError("Incomplete HG1930 trace")
+        ####
+        scale = (panel["top"] - panel["bottom"]) / data["y_divisions"]
+        windows = []
+        for start in (60, 1500):
+            # Include columns whose horizontal cells intersect the hour.
+            values = [
+                y for x, column in enumerate(columns)
+                if (x + 0.5) * step >= start and (x - 0.5) * step <= start + 60
+                for y in column
+            ]
+            windows.append([
+                panel["top"] - (max(values) + 0.5) * scale,
+                panel["top"] - (min(values) - 0.5) * scale,
+            ])
+        ####
+        early, late = windows
+        rows.append(dict(
+            figure=panel["figure"], axis=panel["axis"], unit=panel["unit"], url=panel["url"],
+            early=early, late=late, change=[late[0] - early[1], late[1] - early[0]],
+        ))
+    ####
+    return dict(
+        plotted_end_minutes=(len(data["panels"][0]["columns"]) - 1) * step,
+        minutes_per_column=step, early_hours=[1, 2], late_hours=[25, 26], rows=rows,
+    )
+####
+
+
 def family_data(traces: list[dict] | None = None) -> list[dict]:
     data: list[dict] = list(hg1700())
     records = traces if traces is not None else json.loads((HERE.parent / "evidence" / "data/traces.json").read_bytes())
@@ -98,6 +229,8 @@ def family_data(traces: list[dict] | None = None) -> list[dict]:
     if {r["figure"] for r in figures} != {"3.143", "3.156"}:
         raise ValueError("Missing HG1930 study")
     ####
+    runs = json.loads((HERE.parent / "evidence/data/hg1930_runs.json").read_bytes())
+    printed = runs["printed_estimates"]["gyroscope"]["arw_deg_per_sqrt_h"][2]
     gyro = next(v for v in figures if v["channel"] == "Gyroscope")
     t, a = gyro["series"]["Z"][0]
     if gyro["x_unit"] != "h" or gyro["unit"] != "°/h":
@@ -109,10 +242,11 @@ def family_data(traces: list[dict] | None = None) -> list[dict]:
             family="hg1930",
             tested_suffix=None,
             record_hours=None,
+            static_windows=static_windows(runs),
             description=(
                 "One-second pre-summing. The report cites AA90 documentation without identifying the tested grade. "
                 f"The first Z gyro point implies {a * sqrt(t):.3f} °/√h if attributed solely to white noise. "
-                "The text reports 0.60 °/√h. The discrepancy is unresolved."
+                f"The text reports {printed:.2f} °/√h. The discrepancy is unresolved."
             ),
             figures=figures,
         )

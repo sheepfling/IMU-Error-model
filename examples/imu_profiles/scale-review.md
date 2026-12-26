@@ -204,6 +204,11 @@ excluded legends, plot frames, axis limits and sample positions.
   gives about 0.062 °/√h. The text gives 0.60 °/√h yet claims compliance
   with a much lower limit. The discrepancy remains unresolved. The
   AA90 document in the bibliography does not identify the unit tested.
+  The [grade comparison](../../research/allan/docs/horizon.md#transfer-to-the-six-catalog-configurations)
+  finds that adding flicker reduces acceleration mismatch and increases
+  gyro mismatch at the later points. The [one-minute averages](../../research/evidence/README.md#hg1930-power-cycles)
+  span about 41 hours of elapsed time. They give no independent
+  duration guarantee.
 
 - **HG4930.** [Luong, §6.3.1](https://ir-api.ua.edu/api/core/bitstreams/c4f3c18f-6263-4b0d-a102-6ecc0599aabf/content#page=174)
   describes about 30 hours stationary. The 600 Hz stream and 100 Hz

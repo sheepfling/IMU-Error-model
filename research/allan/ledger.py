@@ -6,6 +6,7 @@ from collections.abc import Iterator
 import csv
 from hashlib import sha256
 from io import StringIO
+from pathlib import Path
 from typing import NamedTuple
 import json
 
@@ -35,7 +36,7 @@ from research.allan.capture import cells, simulation_sources
 from research.allan.validation import qualification
 from research.allan.models.fit import HERE, Figure, Fit, PulseFigure
 from research import benchmarks
-from research.records import manifest
+from research.records import Stage, decode, manifest
 from research.allan.models.growth import MODELS, assess, components
 from .long_profiles import FIELDS, screen
 from research.allan.validation.replay import compare, compare_scenarios
@@ -53,17 +54,24 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def reviewed_inputs() -> Iterator[tuple[str, bytes]]:
+def reviewed_paths() -> Iterator[tuple[Stage, str, Path]]:
+    """Yield owning stage, stable ledger key and local path without opening downstream files."""
+    for entry in manifest().datasets.values():
+        if entry.ledger:
+            yield entry.stage, entry.file.relative_to(ROOT).as_posix(), entry.file
+    for name in ("archive_checks.json", "pdf_editions.json"):
+        yield "research", (LINKS / name).relative_to(ROOT).as_posix(), LINKS / name
+    for name in ("source_cells.json", "conditions.json"):
+        yield "capture", name, RESOURCES / name
+    for name in ("figures.json", "run_scenarios.json", "stress_cases.json"):
+        yield "qualification", name, RESOURCES / name
+
+
+def reviewed_inputs(stage: Stage | None = None) -> Iterator[tuple[str, bytes]]:
     """Yield each ledger key and its LF-normalized source bytes in manifest order."""
-    paths = [
-        *(dataset.file for dataset in manifest().datasets.values() if dataset.ledger),
-        LINKS / "archive_checks.json",
-        LINKS / "pdf_editions.json",
-        *(RESOURCES / name for name in ("source_cells.json", "conditions.json", "figures.json", "run_scenarios.json", "stress_cases.json")),
-    ]
-    for path in paths:
-        key = path.name if path.parent == RESOURCES else path.relative_to(ROOT).as_posix()
-        yield key, path.read_bytes().replace(b"\r\n", b"\n")
+    for owner, key, path in reviewed_paths():
+        if stage is None or owner == stage:
+            yield key, path.read_bytes().replace(b"\r\n", b"\n")
 
 
 def digests() -> dict[str, str]:
@@ -408,11 +416,32 @@ def source_rows(ledger: EvidenceLedger) -> list[dict]:
         add("clip", item["edition"], item["url"], digest)
         if item.get("archive") and not ledger.source(item["url"], digest).captures:
             leads[digest] = item["archive"]
+    rows = source_inventory(ledger)
+    expected = {(r["url"], r["sha256"]) for r in rows}
+    if expected != uses.keys():
+        raise ValueError(f"Check source inventory against the published uses: {sorted(expected ^ uses.keys())}")
+    for row in rows:
+        digest = row["sha256"]
+        roles, names = uses[row["url"], digest]
+        row.update(uses=" | ".join(sorted(roles)), devices_or_editions=" | ".join(sorted(names)),
+                   unverified_capture=leads.get(digest) or row["unverified_capture"])
+    return rows
+
+
+def source_inventory(ledger: EvidenceLedger) -> list[dict]:
+    """Verify accepted editions and recovery exceptions without resolving a profile or reading a curve."""
+    from research.intake import EditionKey
+
+    path = manifest().datasets["evidence.editions"].file
+    entries = TypeAdapter(list[EditionKey]).validate_python(decode(path.read_bytes()))
+    if not entries or len(set(entries)) != len(entries):
+        raise ValueError("Missing or duplicate research editions")
     recovery = read(RECOVERY)["files"]
-    if obsolete := recovery.keys() - {digest for _, digest in uses}:
+    if obsolete := recovery.keys() - {entry.sha256 for entry in entries}:
         raise ValueError(f"Unlinked recovery entries {sorted(obsolete)}")
     rows = []
-    for (url, digest), (roles, names) in sorted(uses.items(), key=lambda x: (x[0][0], x[0][1] or "")):
+    for entry in sorted(entries, key=lambda item: (item.url, item.sha256)):
+        url, digest = entry.url, entry.sha256
         source = ledger.source(url, digest)
         receipt = recovery.get(digest, {})
         exception = receipt.get("exception")
@@ -423,13 +452,13 @@ def source_rows(ledger: EvidenceLedger) -> list[dict]:
             raise ValueError(f"Expected a verified archive or a documented retrieval exception for {url}")
         rows.append(
             dict(
-                uses=" | ".join(sorted(roles)),
-                devices_or_editions=" | ".join(sorted(names)),
+                uses="",
+                devices_or_editions="",
                 url=url,
                 sha256=digest,
                 exact_archives=" | ".join(c.url for c in source.captures),
                 rendered_matches=" | ".join(c.url for c in source.rendered_matches),
-                unverified_capture=leads.get(digest) or receipt.get("partial_archive"),
+                unverified_capture=receipt.get("partial_archive"),
                 search_only=source.history_url,
                 alternate_live=receipt.get("alternate_live"),
                 retrieval_exception=exception,
@@ -488,20 +517,16 @@ class CheckedInputs(NamedTuple):
     web: dict[tuple[str, str], cells.WebLocation]
 
 
-def checked_inputs(*, refit: bool = False) -> CheckedInputs:
-    """Check source custody, observations, SI inputs and model decisions in dependency order."""
-    manifest().check_files()
-    saved = load_ledger(LEDGER)
-    compare(digests(), saved.inputs, "source digests")
-    documents = source_rows(saved)
+def check_observations(documents: list[dict], paths: list[Path], identities: set[str]) -> int:
+    """Check retained source and prefix links without invoking a model or fit."""
     registered = {row["sha256"] for row in documents}
     prefixes = {r["sha256"]: r["prefix_bytes"] for r in documents if r["verified_prefix_archive"]}
     observed_prefixes = set()
     observations = 0
-    for path in sorted(captures.DATA.glob("*.json")):
+    for path in paths:
         book = captures.book(path)
         for row in book.records:
-            if row.sha256 not in registered or any(name not in catalog for name in row.devices):
+            if row.sha256 not in registered or not identities.issuperset(row.devices):
                 raise ValueError(f"Unlinked observation in {path.name} at {row.key}")
             if row.extent == "prefix" and row.sha256 in prefixes:
                 length = book.context.get("source_prefix_bytes", book.context.get("size_bytes"))
@@ -512,6 +537,16 @@ def checked_inputs(*, refit: bool = False) -> CheckedInputs:
     if prefixes.keys() != observed_prefixes:
         raise ValueError("A partial archive must be linked to a recorded document prefix")
 
+    return observations
+
+
+def checked_inputs(*, refit: bool = False) -> CheckedInputs:
+    """Check source custody, observations, SI inputs and model decisions in dependency order."""
+    manifest().check_files()
+    saved = load_ledger(LEDGER)
+    compare(digests(), saved.inputs, "source digests")
+    documents = source_rows(saved)
+    observations = check_observations(documents, sorted(captures.DATA.glob("*.json")), set(catalog))
     register = read(cells.FILE)
     web = cells.web_locations(register)
     readings = list(cells.checks(register))

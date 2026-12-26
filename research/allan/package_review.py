@@ -60,6 +60,7 @@ COMPANIONS = (
     "research/benchmarks.py",
     "research/ingestion.py",
     "research/intake.py",
+    "research/stages.py",
     "research/contracts.py",
     "research/bundle.py",
     "research/units.py",

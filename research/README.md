@@ -5,6 +5,52 @@ Start with one hardware identity and one question about its use. The
 the source to the resolved `ImuConfig`. The website consumes the result.
 An archive, a close fit and a successful simulation answer different questions.
 
+## Close intake in four stages
+
+Work forward from the saved evidence. Each checkpoint identifies the
+files owned by that stage and their SHA-256 digests. Keep the checkpoint
+with the corresponding Git revision or evidence bundle. The receipt alone
+cannot restore the evidence bytes. Rechecking saved data is offline and
+requires no fresh downloads, picture extraction or refitting.
+
+| Stage | What to preserve | What can remain open |
+| --- | --- | --- |
+| Research | Family scope, [edition keys](evidence/data/editions.json), live URLs, dated captures and [recovery exceptions](evidence/data/retrieval.json) | An explicit retrieval gap. Keep a partial response or a matching rendering distinct from a complete byte match. |
+| Capture | Original table text and units, source coordinates, paths, clips, conditions, axes and missing spans | An unreadable point or unresolved grade. Keep the source data even if no fit follows. |
+| Digitization | Decoded figures, original-to-SI conversions and unresolved quantities | Unknown time units or unsupported parameter mappings. Leave them unassigned. |
+| Qualification | Exact runnable profile, model comparisons, limitations, alternatives and evidence-supported scope | A rejected fit or unverified physical duration is a valid recorded decision. |
+
+From the repository root, save one receipt per stage. Each command checks
+the supplied earlier receipt before starting the next stage.
+
+```sh
+mkdir -p artifacts/intake
+python -m research --through research > artifacts/intake/research.json
+python -m research --through capture --against artifacts/intake/research.json > artifacts/intake/capture.json
+python -m research --through digitization --against artifacts/intake/capture.json > artifacts/intake/digitization.json
+python -m research --through qualification --against artifacts/intake/digitization.json > artifacts/intake/qualification.json
+```
+
+Use a new output path each time. Check the exit status before keeping a
+receipt. For new evidence awaiting ledger review, add `--candidate` to the
+first three commands. A candidate records a proposed handoff. It cannot
+change the accepted ledger, qualify a model or authorize publication.
+After accepting reviewed inputs, use the same receipt with `--against`
+to confirm the handoff is unchanged.
+
+If a fit changes, compare through digitization against the old receipt
+and review the new qualification. If a unit interpretation changes, start
+at digitization. A corrected original reading starts at capture. A replacement
+edition starts at research. Preserve earlier editions. The tool names
+the first changed stage and affected inputs. Checkpoints cover the catalog
+as a whole, so inspect the named changes and retain unrelated work.
+
+A file belongs to one stage. Original evidence defaults to `capture` in the
+[manifest](manifest.json). Set `stage` explicitly for research, derived
+digitizations and qualification outputs. Keep numerical decisions out of
+original readings. Stage checks compare the overlapping prefix, so a
+previous complete receipt also works with `--through capture`.
+
 ## From a family to an offline page
 
 1. **Research the family.** Write one [short purpose](evidence/data/families.json)
@@ -101,6 +147,14 @@ reviewed fits. `registers/` retains unassigned labels and contextual
 observations. The JSON schemas under `schemas/` describe the exported
 records. The Python readers additionally check relationships between fields.
 
+Use `stages.json` as a full checkpoint. `sources.json` includes the
+unassigned studies and archive gaps. `digitization.json` preserves the
+converted XYZ readings, input panels, separate family curves and temperature
+markers. Each `source_row` is a zero-based index into the `rows` array in
+`inputs/source_cells.json`. Original units and masks remain available
+in the underlying inputs. Keep HG4930's unscaled horizontal coordinates
+out of time-based comparisons.
+
 ```python
 from zipfile import ZipFile
 from research.contracts import ModelQualification
@@ -124,7 +178,11 @@ approved ledger and the advertised configurations.
    ID, purpose and complete device list. [FamilyResearch](intake.py)
    checks membership against the catalog. Each device needs a nominal model.
 
-2. Declare contextual registers in the [manifest](manifest.json). Use
+2. Enter each new canonical URL and digest once in the
+   [edition inventory](evidence/data/editions.json). Check the archive or
+   record its retrieval exception. The final check matches these pairs
+   against the actual document uses, including unassigned studies.
+   Declare contextual registers in the [manifest](manifest.json). Use
    `register_by` to select an explicit `matches` map, `models` map or
    exact catalog `aliases`. Source IDs are local to their register.
    [SourceRecord and EvidenceObservation](intake.py) retain the original

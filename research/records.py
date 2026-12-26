@@ -71,6 +71,8 @@ def diagnostic_bytes(data: object) -> bytes:
 ####
 
 
+Stage = Literal["research", "capture", "digitization", "qualification"]
+
 LongOption = Literal[
     "isolation",
     "reference",
@@ -94,6 +96,7 @@ class Dataset(Record):
     path: str = Field(pattern=r"^[a-z_]+/(data|reviewed)/[a-z0-9_]+\.(jsonl?|csv)$")
     owner: str = Field(pattern=r"^(research|examples)(\.[A-Za-z_][a-z0-9_]*)+$")
     ledger: bool
+    stage: Stage = "capture"
     register_by: Literal["matches", "models", "aliases"] | None = None
     panel_method: Literal["table", "trace", "path", "pixels"] | None = None
     context_for: tuple[str, ...] = ()
@@ -143,6 +146,9 @@ class Manifest(Record):
             raise ValueError("Duplicate dataset path")
         ####
         for key, dataset in self.datasets.items():
+            if "/reviewed/" in dataset.path and dataset.ledger and dataset.stage != "qualification":
+                raise ValueError(f"Reviewed model outputs belong to qualification for {key}")
+            ####
             if dataset.register_by and (not dataset.ledger or dataset.panel_method):
                 raise ValueError(f"A parameter register must be a distinct reviewed input for {key}")
             ####

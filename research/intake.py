@@ -29,6 +29,14 @@ class FamilyResearch(Record):
 ####
 
 
+class EditionKey(Record):
+    """A canonical URL and edition digest, independent of later consumers and profile decisions."""
+
+    url: Url
+    sha256: Digest
+####
+
+
 class SourceRecord(Record):
     """A citation or edition. A register's replay flag is separate from a checked byte match."""
 
@@ -178,10 +186,24 @@ class Register(Record):
 ####
 
 
-def families() -> dict[str, FamilyResearch]:
-    """Index each family by its ID and require complete, explicit variant membership."""
+def family_briefs() -> dict[str, FamilyResearch]:
+    """Read named research targets before their models are added to the catalog."""
     path = manifest().datasets["evidence.families"].file
     grouped = TypeAdapter(dict[str, FamilyResearch]).validate_python(decode(path.read_bytes()))
+    seen: set[str] = set()
+    for key, family in grouped.items():
+        if key != family.family or not family.purpose.strip() or len(set(family.devices) - seen) != len(family.devices):
+            raise ValueError(f"Check research and variants for {key}")
+        ####
+        seen.update(family.devices)
+    ####
+    return grouped
+####
+
+
+def families() -> dict[str, FamilyResearch]:
+    """Index each family by its ID and require complete, explicit variant membership."""
+    grouped = family_briefs()
     expected: dict[str, list[str]] = defaultdict(list)
     for dev in catalog.devices():
         expected[dev.identity.family].append(dev.name)
@@ -190,7 +212,7 @@ def families() -> dict[str, FamilyResearch]:
         raise ValueError("Research and catalog families differ")
     ####
     for key, family in grouped.items():
-        if key != family.family or sorted(family.devices) != sorted(expected[key]) or not family.purpose.strip():
+        if sorted(family.devices) != sorted(expected[key]):
             raise ValueError(f"Check research and variants for {key}")
         ####
     ####
@@ -198,7 +220,7 @@ def families() -> dict[str, FamilyResearch]:
 ####
 
 
-def read_register(dataset: str) -> Register:
+def read_register(dataset: str, archives: tuple[ArchiveCapture, ...] | None = None) -> Register:
     entry = manifest().datasets[dataset]
     field = entry.register_by
     data = decode(entry.file.read_bytes())
@@ -221,7 +243,7 @@ def read_register(dataset: str) -> Register:
         labels.update(data[field])
     ####
     # Keep the original replay flag and digest even when a later check found another edition.
-    captures = {c.url: c for c in load_ledger().captures}
+    captures = {c.url: c for c in (load_ledger().captures if archives is None else archives)}
     sources = {}
     for key, record in data["sources"].items():
         capture = captures.get(record.get("archive_url"))
@@ -240,7 +262,7 @@ def read_register(dataset: str) -> Register:
 ####
 
 
-def registers() -> dict[str, Register]:
+def registers(archives: tuple[ArchiveCapture, ...] | None = None) -> dict[str, Register]:
     """Return registers by manifest ID, keeping source IDs in their own namespace."""
-    return {k: read_register(k) for k, v in manifest().datasets.items() if v.register_by}
+    return {k: read_register(k, archives) for k, v in manifest().datasets.items() if v.register_by}
 ####

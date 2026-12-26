@@ -2,11 +2,13 @@
 
 import argparse
 from collections.abc import Sequence
+from pathlib import Path
 import sys
 
 from imu_error_model.qualification import load_ledger
 from .index import Entry, lookup
 from .reports import csv_names, csv_report, export
+from .stages import STAGES, checkpoint
 
 
 def describe(entry: Entry) -> str:
@@ -51,6 +53,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="write the reviewed models, schemas and evidence to artifacts/catalog-review/model-evidence.zip",
     )
+    mode.add_argument("--through", choices=STAGES, help="verify intake through this stage and emit a JSON checkpoint")
+    parser.add_argument("--against", type=Path, help="require a saved checkpoint to match before continuing")
+    parser.add_argument("--candidate", action="store_true", help="inspect proposed evidence without accepting changes")
     mode.add_argument("--list", action="store_true", help="list device IDs and reviewed profiles")
     mode.add_argument(
         "--export",
@@ -73,7 +78,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.device and (args.profile or args.sensor or args.json):
         parser.error("select a device to use --profile, --sensor or --json")
     ####
-    if args.export:
+    if (args.against or args.candidate) and not args.through:
+        parser.error("use --through with --against or --candidate")
+    ####
+    if args.through:
+        from .bundle import json_bytes
+
+        try:
+            result_json = checkpoint(args.through, against=args.against, candidate=args.candidate)
+        except (ValueError, KeyError, AssertionError, OSError) as exc:
+            parser.error(f"Intake incomplete. {exc}")
+        ####
+        sys.stdout.buffer.write(json_bytes(result_json))
+    elif args.export:
         paths = export()
         print(f"Rebuilt {len(paths)} reports under artifacts/research")
     elif args.check or args.flow or args.bundle:

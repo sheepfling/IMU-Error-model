@@ -12,6 +12,7 @@ from .contracts import ModelQualification
 from .ingestion import Review
 from .intake import FamilyResearch, Register
 from .records import ROOT
+from .stages import checkpoint, digitization
 
 OUTPUT = ROOT.parent / "artifacts/catalog-review/model-evidence.zip"
 
@@ -38,6 +39,12 @@ Only model.config is active. A parameter draw uses the recorded draw seed, separ
 from the simulator's realization seed. Alternatives under comparison.opt_in are
 inactive. Check their conditions and evidence before using them. An Allan averaging
 time does not establish physical accuracy over a run of that duration.
+
+stages.json groups the reviewed inputs by intake stage. sources.json lists all
+editions, including unassigned studies and exceptions. Check the archive status
+and scope separately from the model decision. digitization.json retains decoded
+figure inputs and SI conversions. source_row indexes inputs/source_cells.json
+rows from zero. Family traces without a grade or time unit stay separate.
 
 inputs/ preserves the reviewed transcriptions, source cells, curves, fits and
 other ledger inputs. Keys correspond to inputs.json. registers/ includes even
@@ -115,6 +122,11 @@ def write_bundle(checked: Review, destination: Path = OUTPUT) -> Path:
                 raise ValueError("Research inputs changed during publication")
             ####
             _put(archive, "inputs.json", json_bytes(inputs))
+            _put(archive, "sources.json", json_bytes(checked.documents))
+            decoded = digitization()
+            _put(archive, "digitization.json", json_bytes(decoded))
+            receipts = checkpoint("qualification", checked=checked, digitized=decoded)
+            _put(archive, "stages.json", json_bytes(receipts))
             for name, register in sorted(checked.registers.items()):
                 _put(archive, f"registers/{name}.json", json_bytes(register.model_dump(mode="json")))
             ####

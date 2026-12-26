@@ -509,6 +509,17 @@ def test_publish_all_records(reviewed: ingestion.Review, tmp_path: Path, monkeyp
     with ZipFile(path) as archive:
         assert json.loads(archive.read("schemas/ModelQualification.json"))["title"] == "ModelQualification"
         assert json.loads(archive.read("inputs.json")) == reviewed.evidence.inputs
+        assert json.loads(archive.read("sources.json")) == reviewed.documents
+        steps = json.loads(archive.read("stages.json"))["stages"]
+        assert list(steps) == ["research", "capture", "digitization", "qualification"]
+        assert {k: v for stage in steps.values() for k, v in stage["inputs"].items()} == reviewed.evidence.inputs
+        assert len(steps["qualification"]["profiles"]) == len(reviewed.profiles)
+        assert steps["qualification"]["physical_run_limits"] == 0
+        data = json.loads(archive.read("digitization.json"))
+        assert len(data["fit_inputs"]) == steps["digitization"]["fit_panels"] == 33
+        assert len(data["source_cells"]) == steps["digitization"]["xyz_fields"]
+        assert all(row["x_unit"] is None for row in data["unscaled_hg4930"])
+        assert len(data["unassigned_family_figures"]) == 6
         for key, digest in reviewed.evidence.inputs.items():
             assert sha256(archive.read("inputs/" + key)).hexdigest() == digest
         ####
@@ -536,4 +547,85 @@ def test_publish_all_records(reviewed: ingestion.Review, tmp_path: Path, monkeyp
     ####
 
     assert path.read_bytes() == original
+####
+
+
+def test_intake_stops_before_missing_downstream_files() -> None:
+    """Deny downstream file reads even through a fresh CLI import and the packaged ledger."""
+    program = """
+from pathlib import Path
+import sys
+from research.allan import ledger
+
+stop = sys.argv[1]
+names = ("research", "capture", "digitization", "qualification")
+forbidden = {p.resolve() for stage, _, p in ledger.reviewed_paths() if names.index(stage) > names.index(stop)}
+def guard(event, args):
+    if event == "open" and isinstance(args[0], str) and Path(args[0]).resolve() in forbidden:
+        raise RuntimeError("Premature read: " + args[0])
+sys.addaudithook(guard)
+from research.__main__ import main
+raise SystemExit(main(["--through", stop]))
+"""
+    for stage in ("research", "capture", "digitization"):
+        run = subprocess.run([sys.executable, "-c", program, stage], capture_output=True, check=True)
+        result = json.loads(run.stdout)
+        assert result["through"] == stage and list(result["stages"])[-1] == stage
+        assert len(result["stages"]["research"]["archive_exceptions"]) == 6
+        assert not result["candidate"]
+    ####
+####
+
+
+def test_intake_freezes_the_reviewed_prefix(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from research import stages
+
+    prior = tmp_path / "prior.json"
+    saved = stages.checkpoint("capture")
+    prior.write_bytes(bundle.json_bytes(saved))
+    later = stages.checkpoint("digitization", against=prior)
+    assert later["stages"]["capture"] == saved["stages"]["capture"]
+    assert later["stages"]["digitization"]["xyz_fields"] == 303
+    # A changed draft can be inspected, but cannot inherit the earlier sign-off.
+    original = ledger.reviewed_inputs
+
+    def modified(stage):
+        for key, data in original(stage):
+            yield key, data + b" " if key == "source_cells.json" else data
+        ####
+    ####
+
+    monkeypatch.setattr(ledger, "reviewed_inputs", modified)
+    assert stages.checkpoint("research", against=prior)["stages"]["research"] == saved["stages"]["research"]
+    with pytest.raises(ValueError, match="capture input.*source_cells"):
+        stages.checkpoint("capture")
+    ####
+    assert stages.checkpoint("capture", candidate=True)["candidate"]
+    with pytest.raises(ValueError, match="Review capture"):
+        stages.checkpoint("digitization", against=prior, candidate=True)
+    ####
+    with pytest.raises(ValueError, match="cannot qualify"):
+        stages.checkpoint("qualification", candidate=True)
+    ####
+    del saved["stages"]["research"]
+    prior.write_bytes(bundle.json_bytes(saved))
+    with pytest.raises(ValueError, match="Incomplete"):
+        stages.checkpoint("capture", against=prior)
+    ####
+####
+
+
+def test_normalization_change_blocks_qualification_before_model_review(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from research import stages
+
+    prior = tmp_path / "numbers.json"
+    prior.write_bytes(bundle.json_bytes(stages.checkpoint("digitization")))
+    monkeypatch.setattr(stages, "review", lambda: pytest.fail("model review ran before evidence verification"))
+    convert = stages.cells.convert
+    monkeypatch.setattr(stages.cells, "convert", lambda field, row: convert(field, row) * 2)
+    with pytest.raises(ValueError, match="Review digitization"):
+        stages.checkpoint("qualification", against=prior)
+    ####
 ####

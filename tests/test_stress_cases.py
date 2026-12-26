@@ -190,9 +190,31 @@ def test_axis_directions_and_mismatches_survive_serialization() -> None:
 ####
 
 
+def test_cross_build_roundoff_only_applies_to_the_simulated_estimate() -> None:
+    from research.allan.validation.replay import ENSEMBLE_RTOL, compare
+
+    # One-hour ADIS16475-1 X, same seed and configuration on macOS and Linux.
+    original, replayed = 1.1282345556479877e-05, 1.1282345556324137e-05
+    record = "checks/simulation/ADIS16475-1/nominal/gyro/3/"
+    estimate = record + "simulated_allan_si/0"
+    compare(replayed, original, estimate)
+    for field in ("allan_si/0", "seconds", "integral_si/0"):
+        with pytest.raises(ValueError, match="changed"):
+            compare(replayed, original, record + field)
+        ####
+    ####
+    with pytest.raises(ValueError, match="changed"):
+        compare(original * (1 + 2 * ENSEMBLE_RTOL), original, estimate)
+    ####
+    with pytest.raises(ValueError, match="changed"):
+        compare(1e-30, 0.0, estimate)
+    ####
+####
+
+
 def test_native_ensemble_replays_new_profiles_and_saved_estimates() -> None:
     from research import benchmarks
-    from research.allan.validation.replay import compare
+    from research.allan.validation.replay import ENSEMBLE_RTOL, compare
 
     _, saved = stress_cases.build()
     compare(benchmarks.sensitivity_samples(saved), benchmarks.reviewed().sensitivity)
@@ -209,10 +231,10 @@ def test_native_ensemble_replays_new_profiles_and_saved_estimates() -> None:
                 expected = np.sqrt(sum(components(cfg, np.array([seconds])).values()))[:, 0]
                 np.testing.assert_allclose(step["continuous_si"], expected, rtol=1e-11)
                 np.testing.assert_allclose(step["allan_si"], expected, rtol=1e-5)
-                # The stored examples and the fresh replay can use different NumPy builds.
-                # Bound roundoff at the actual SI magnitude, including very small coefficients.
+                # Over 16 windows the 12 h integral differed by up to 29 ULP
+                # across x86 Linux and arm64 macOS. No absolute SI tolerance.
                 reference = eg.scenario_gyro_rad if sensor == "gyro" else eg.scenario_accel_m_s
-                np.testing.assert_array_max_ulp(step["integral_si"], reference, maxulp=8)
+                np.testing.assert_array_max_ulp(step["integral_si"], reference, maxulp=64)
                 total = np.sum(list(step["variance"].values()), axis=0)
                 np.testing.assert_allclose(total, np.square([step["allan_si"], step["integral_si"]]), rtol=1.e-12)
                 # Retain the existing six-sigma bound on variance of an average of Gaussian quadratic forms.
@@ -228,7 +250,7 @@ def test_native_ensemble_replays_new_profiles_and_saved_estimates() -> None:
             assert reproduced["rms"] == repeated["rms"]
             np.testing.assert_allclose(
                 [last["simulated_allan_si"], last["simulated_integral_si"]],
-                reproduced["rms"][:2], rtol=sqrt(np.finfo(float).eps), atol=0.,
+                reproduced["rms"][:2], rtol=ENSEMBLE_RTOL, atol=0.,
             )
         ####
     ####

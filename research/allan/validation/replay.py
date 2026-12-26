@@ -2,7 +2,13 @@
 
 import csv
 from io import StringIO
-from math import isclose, isfinite
+from math import isclose, isfinite, sqrt
+from sys import float_info
+
+# Drawing from a nearly singular aggregate covariance takes square roots
+# of its eigenvalues. O(eps) differences in a vanishing mode can contribute
+# O(sqrt(eps)) to an ensemble RMS on different LAPACK builds.
+ENSEMBLE_RTOL = sqrt(float_info.epsilon)
 
 
 def compare_csv(expected: str, saved: str, name: str, *, derived: set[str]) -> None:
@@ -45,7 +51,9 @@ def compare(expected, saved, path="ledger"):
             ("/change_log10", "/inner_change", "/late_slope", "/calibration_rms")
         )
         atol = 5e-13 if log_metric else 0.0
-        if not (isfinite(expected) and isfinite(saved) and isclose(expected, saved, rel_tol=2e-12, abs_tol=atol)):
+        ensemble = "/simulation/" in path and "/simulated_allan_si/" in path
+        rtol = ENSEMBLE_RTOL if ensemble else 2e-12
+        if not (isfinite(expected) and isfinite(saved) and isclose(expected, saved, rel_tol=rtol, abs_tol=atol)):
             raise ValueError(f"{path} changed from {saved} to {expected}")
     elif type(expected) is not type(saved) or expected != saved:
         raise ValueError(f"{path} changed from {saved} to {expected}")

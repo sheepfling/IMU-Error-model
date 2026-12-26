@@ -68,7 +68,10 @@ it to `research/intake.lock` in the same change as the evidence. Run
 `python -m research --check` and regenerate the bundle. Builds never update
 acceptance. The family filter limits the offering list. The input inventory
 and publication check always cover the entire catalog, including unassigned
-observations. The status command requires a consistent evidence ledger.
+observations. For portable comparisons the lock uses 12 significant digits
+for the recomputed short-noise diagnostic and white-noise crossing times.
+Source digests, saved fits, executable configuration hashes and exported
+numerical values retain their original precision. The status command requires a consistent evidence ledger.
 Use candidate stage receipts while that earlier review is pending.
 
 - A changed archive for the same edition reopens research. Changing the

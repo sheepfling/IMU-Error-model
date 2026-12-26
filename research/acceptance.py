@@ -37,6 +37,21 @@ def _reading(path: Path, pointer: str, cache: dict) -> object:
 ####
 
 
+def _derived(value: object) -> object:
+    """Ignore platform libm rounding in recalculated diagnostic fields only."""
+    if isinstance(value, float):
+        return float(format(value, ".12g"))
+    ####
+    if isinstance(value, dict):
+        return {k: _derived(v) for k, v in value.items()}
+    ####
+    if isinstance(value, list):
+        return [_derived(v) for v in value]
+    ####
+    return value
+####
+
+
 def snapshot(checked: Review) -> dict:
     """Group accepted inputs by stage and fingerprint each offering's actual dependencies."""
     paths = {path: stage for stage, _, path in ledger.reviewed_paths()}
@@ -81,6 +96,17 @@ def snapshot(checked: Review) -> dict:
         parts["digitization"].append(row["normalization"])
         for study in row["evidence"]["contextual_studies"].values():
             parts["digitization"].append(study["observations"])
+        ####
+        # Only the transient log-space fit and squared white/bias crossing use
+        # platform math here. Preserve exact source, saved fit and config hashes.
+        options = row["comparison"]["opt_in"]
+        if "short_noise_case" in options:
+            options["short_noise_case"] = _derived(options["short_noise_case"])
+        ####
+        for channel in row["model"]["channels"].values():
+            if stability := channel["stability"]:
+                stability["white_equal_s"] = _derived(stability["white_equal_s"])
+            ####
         ####
         parts["qualification"].extend([row["model"], row["comparison"], row["evidence"]["calibration"]])
         profiles[f"{device}/{profile}"] = dict(

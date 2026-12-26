@@ -700,3 +700,22 @@ def test_plugin_does_not_inherit_acceptance() -> None:
     assert plugin and all("ingestion" not in row.horizon for row in plugin)
     assert any("ingestion" in row.horizon for row in rows if row.identity.name == "ADIS16470")
 ####
+
+
+def test_platform_roundoff_isolated_to_computed_diagnostics(reviewed: ingestion.Review) -> None:
+    from math import nextafter
+
+    key = "hg1120aa50", "nominal"
+    profile = reviewed.profiles[key].model_copy(deep=True)
+    stability = profile.model.channels["gyro"].stability
+    assert stability
+    original = stability.white_equal_s
+    single = ingestion.Review(
+        reviewed.evidence, reviewed.documents, reviewed.observations, reviewed.families, reviewed.registers, {key: profile}
+    )
+    before = acceptance.snapshot(single)
+    object.__setattr__(stability, "white_equal_s", tuple(nextafter(x, 0.0) for x in original))
+    assert before == acceptance.snapshot(single)
+    object.__setattr__(stability, "white_equal_s", tuple(x * 1.001 for x in original))
+    assert before != acceptance.snapshot(single)
+####

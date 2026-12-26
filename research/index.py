@@ -7,10 +7,13 @@ from typing import Literal
 
 from pydantic import BaseModel, TypeAdapter
 
+from examples.studies.calibration import CalibrationInputs
 from examples.studies.thermal_study import TARGETS
 from imu_error_model import catalog
 from imu_error_model.qualification import ProfileReview, load_ledger
+from imu_error_model.qualification.ledger import Coverage
 from .captures import DATA, book
+from .intake import registers
 from .records import ROOT, Record, decode, manifest
 
 PACKAGE = ROOT.parent / "src/imu_error_model"
@@ -39,7 +42,7 @@ class Entry(Record):
     reason: str
     input_kind: str
     input_device: str | None
-    coverage: dict[Sensor, str]
+    coverage: dict[Sensor, Coverage]
     locations: tuple[Location, ...]
     consumers: tuple[str, ...]
 ####
@@ -101,28 +104,10 @@ def _mappings() -> dict[str, tuple[Location, ...]]:
         siblings = tuple(k for k, v in data["envelope_refs"].items() if v == key and k != name)
         found[name].append(_at("Shared scenario", package, "envelopes", key, shared=siblings))
     ####
-    for dataset, key in (("evidence.register", "matches"), ("lidar.register", "models"), ("evidence.iphone", None)):
+    for dataset, register in registers().items():
         path = manifest().datasets[dataset].file
-        register = decode(path.read_bytes())
-        if not isinstance(register, dict):
-            raise ValueError(f"Expected a register in {path}")
-        ####
-        # The phone register is keyed by the exact Apple aliases. No fuzzy or family matching.
-        mapping = (
-            register[key]
-            if key
-            else {
-                alias: name
-                for name in catalog
-                for alias in catalog[name].identity.aliases
-                if alias in register["devices"]
-            }
-        )
-        for label, name in mapping.items():
+        for label, name in register.matches.items():
             if name is not None:
-                if label not in register["devices"]:
-                    raise ValueError(f"Missing register label {label}")
-                ####
                 found[name].append(_at("Research register", path, "devices", label))
             ####
         ####
@@ -133,6 +118,20 @@ def _mappings() -> dict[str, tuple[Location, ...]]:
         ####
     ####
     return {name: tuple(refs) for name, refs in found.items()}
+####
+
+
+@lru_cache
+def _calibration_locations() -> dict[tuple[str, str], Location]:
+    """Map exact device and profile pairs to their shared calibration readings."""
+    inputs = CalibrationInputs.read()
+    path = manifest().datasets["evidence.calibration_inputs"].file
+    result = {}
+    for name, key, index in inputs.assignments():
+        siblings = tuple(d for d in inputs.groups[index].applies_to if d != name)
+        result[name, key] = _at("Calibration readings", path, "groups", index, shared=siblings)
+    ####
+    return result
 ####
 
 
@@ -168,6 +167,9 @@ def _locations(review: ProfileReview, sensor: Sensor | None) -> Iterator[Locatio
     yield _at("Model", model_file(review))
     yield _at("Family purpose", manifest().datasets["evidence.families"].file, catalog[name].identity.family)
     yield from _mappings()[name]
+    if calibration := _calibration_locations().get((name, review.profile)):
+        yield calibration
+    ####
     donor = _donor(review)
     if donor and donor != name:
         for item in _mappings()[donor]:
@@ -254,7 +256,7 @@ def lookup(device: str, profile: str = "nominal", *, sensor: Sensor | None = Non
     name = catalog[device].name
     review = ledger.review(name, profile)
     consumers = tuple(f"{r.device}/{r.profile}" for r in ledger.reviews if r.device != name and _donor(r) == name)
-    coverage: dict[Sensor, str] = {"gyro": review.gyro.coverage, "accel": review.accel.coverage}
+    coverage: dict[Sensor, Coverage] = {"gyro": review.gyro.coverage, "accel": review.accel.coverage}
     return Entry(
         device=name,
         profile=profile,

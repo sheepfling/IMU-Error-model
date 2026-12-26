@@ -35,7 +35,7 @@ from examples.catalog.allan import predictions
 from examples.catalog.cases import readings as option_readings
 from examples.studies.bias_study import bias_studies
 from examples.studies.thermal_study import studies as thermal_studies
-from examples.studies.calibration import qualification as calibration_checks
+from research.intake import Register, read_register
 from examples.catalog.experiments import experiments
 from examples.catalog.projection import accumulation_example, projections, review_windows
 from examples.catalog.family_studies import family_data, grade_calibration, related_coefficients
@@ -428,8 +428,12 @@ def _stress_figure(row: ProfileOffering, index: Catalog, review: dict) -> dict:
 
 
 def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0, dataset_dir: Path | None = None) -> list[Entry]:
+    return _entries(output, index, samples, dataset_dir, ingestion.review())
+####
+
+
+def _entries(output: Path, index: Catalog, samples: int, dataset_dir: Path | None, reviewed: ingestion.Review) -> list[Entry]:
     validate_catalog(index, website=True)
-    reviewed = ingestion.review()
     checks, public = registers()
     axis_reviews = _review_file("axis_fits.json")
     stress_review = _review_file("verification.json")["sensitivity"]
@@ -701,28 +705,10 @@ def supplemental(name: str) -> dict:
 ####
 
 
-def research_notes() -> dict:
+def research_notes(register: Register | None = None) -> dict:
     """Only exact hardware matches enter the supplemental reading list."""
-    path = Path(__file__).resolve().parents[1] / "research/evidence/data/register.json"
-    data = json.loads(path.read_text(encoding="utf-8"))
-    devices = {}
-    for label, key in data["matches"].items():
-        if key is not None:
-            if key not in catalog or key in devices:
-                raise ValueError(f"Invalid research mapping for {label}")
-            ####
-            devices[key] = data["devices"][label]
-        ####
-    ####
-    keys = {r["source_id"] for rows in devices.values() for r in rows if r["source_id"]}
-    sources = {k: data["sources"][k] for k in sorted(keys)}
-    for source in sources.values():
-        archive = source["archive_url"]
-        if not source["url"].startswith("https://") or (archive and not archive.startswith("https://web.archive.org/")):
-            raise ValueError("Unexpected research link")
-        ####
-    ####
-    return dict(date=data["as_of"], devices=devices, sources=sources, labels=document_labels().parameters)
+    data = (register or read_register("evidence.register")).presentation(catalog_ids=True)
+    return dict(date=data["as_of"], devices=data["devices"], sources=data["sources"], labels=document_labels().parameters)
 ####
 
 
@@ -842,10 +828,10 @@ def coverage_matrix(rows: list[Entry]) -> dict:
 ####
 
 
-def lidar_evidence() -> dict:
+def lidar_evidence(inputs: Register | None = None) -> dict:
     """Load the reviewed assembly identities and digitized data without source binaries."""
     folder = Path(__file__).resolve().parents[1] / "research/lidar"
-    register = json.loads((folder / "data/register.json").read_text(encoding="utf-8"))
+    register = (inputs or read_register("lidar.register")).presentation()
     with (folder / "data/xsens_measured_figure_digitized.csv").open(encoding="utf-8") as stream:
         register["points"] = list(csv.DictReader(stream))
     ####
@@ -887,7 +873,8 @@ def lidar_evidence() -> dict:
 
 def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path | None = None) -> str:
     """Compress repeated evidence and configurations once for offline use."""
-    rows = entries(index=index, samples=samples, dataset_dir=dataset_dir)
+    reviewed = ingestion.review()
+    rows = _entries(OUTPUT, index, samples, dataset_dir, reviewed)
     parts = {part.number for row in rows for part in row.identity.part_numbers if part.issuer == "Caterpillar"}
     if any(spec.part not in parts for spec in ASSEMBLIES):
         raise ValueError("Assembly facts must match catalog part numbers")
@@ -941,13 +928,9 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
         "alternatePages": supplemental("alternate_pages"),
         "supportingArchives": supplemental("supporting_archives"),
         "studies": figure_studies(),
-        "research": research_notes(),
-        "lidar": lidar_evidence(),
-        "phones": json.loads((evidence_dir / "data/iphone.json").read_text(encoding="utf-8")),
-        "calibrations": {
-            name: {key: [item.model_dump(exclude_none=True) for item in items] for key, items in profiles.items()}
-            for name, profiles in calibration_checks().items()
-        },
+        "research": research_notes(reviewed.registers["evidence.register"]),
+        "lidar": lidar_evidence(reviewed.registers["lidar.register"]),
+        "phones": reviewed.registers["evidence.iphone"].presentation(),
         "datasetDir": dataset_dir.name if dataset_dir else None,
         "local": local_pdfs(dataset_dir.parent / "source-pdfs") if dataset_dir else [],
         "devices": [pack_device(device) for device in device_records(rows, index)],

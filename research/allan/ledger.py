@@ -53,20 +53,22 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def digests() -> dict[str, str]:
-    """Map each reviewed input path to the SHA-256 of its LF-normalized contents."""
+def reviewed_inputs() -> Iterator[tuple[str, bytes]]:
+    """Yield each ledger key and its LF-normalized source bytes in manifest order."""
     paths = [
         *(dataset.file for dataset in manifest().datasets.values() if dataset.ledger),
         LINKS / "archive_checks.json",
         LINKS / "pdf_editions.json",
         *(RESOURCES / name for name in ("source_cells.json", "conditions.json", "figures.json", "run_scenarios.json", "stress_cases.json")),
     ]
-    return {
-        path.name if path.parent == RESOURCES else path.relative_to(ROOT).as_posix(): sha256(
-            path.read_bytes().replace(b"\r\n", b"\n")
-        ).hexdigest()
-        for path in paths
-    }
+    for path in paths:
+        key = path.name if path.parent == RESOURCES else path.relative_to(ROOT).as_posix()
+        yield key, path.read_bytes().replace(b"\r\n", b"\n")
+
+
+def digests() -> dict[str, str]:
+    """Map each reviewed input path to the SHA-256 of its LF-normalized contents."""
+    return {key: sha256(data).hexdigest() for key, data in reviewed_inputs()}
 
 
 def archive_captures():

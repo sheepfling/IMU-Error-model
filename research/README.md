@@ -90,6 +90,65 @@ scope and limitations. A seeded profile also carries the original
 Use each document's own sample period. The BMI088 and ICM-20948
 short-window board studies use 100 Hz and the catalog defaults use 200 Hz.
 
+## Reviewed evidence bundle
+
+Run `python -m research --bundle` to create
+`artifacts/catalog-review/model-evidence.zip`. Start with `index.csv`.
+Each row links to one checked JSON record and its SHA-256. The bundle
+contains no source PDFs. `inputs.json` lists the digests of the original
+ledger inputs under `inputs/`, including digitized coordinates and
+reviewed fits. `registers/` retains unassigned labels and contextual
+observations. The JSON schemas under `schemas/` describe the exported
+records. The Python readers additionally check relationships between fields.
+
+```python
+from zipfile import ZipFile
+from research.contracts import ModelQualification
+
+with ZipFile("artifacts/catalog-review/model-evidence.zip") as archive:
+    row = ModelQualification.load(archive.read("families/adis1647x/ADIS16470/nominal.json"))
+
+print(row.identity.purpose, row.comparison.restriction)
+config = row.model.config
+```
+
+Version 2 adds `evidence.contextual_studies` and `evidence.calibration`.
+An older export can be regenerated from the checkout. The runnable
+`ImuConfig` format is unchanged. Loading a file checks its internal
+consistency. Rerun `--check` in the checkout to compare against the
+approved ledger and the advertised configurations.
+
+### Adding a family or observation
+
+1. Give the [family record](evidence/data/families.json) its exact catalog
+   ID, purpose and complete device list. [FamilyResearch](intake.py)
+   checks membership against the catalog. Each device needs a nominal model.
+
+2. Declare contextual registers in the [manifest](manifest.json). Use
+   `register_by` to select an explicit `matches` map, `models` map or
+   exact catalog `aliases`. Source IDs are local to their register.
+   [SourceRecord and EvidenceObservation](intake.py) retain the original
+   citation, reading and conditions. A null match leaves the label available
+   for research without assigning a model.
+
+3. Add unit spellings and conversion rules once in [units.py](units.py).
+   `NormalizedParameters` preserves the multiplier, offset and reported
+   axis order. Unknown, descriptive and ambiguous inputs have no numeric
+   result. The model input allowlist separately checks each quantity.
+   Only a reviewed entry in the source cells selects a printed noise input.
+
+4. Add calibration groups to [calibration.json](evidence/data/calibration.json).
+   Name exact device and profile pairs in `applies_to`. Choose one origin
+   per reading, either a literal, a published field or a register parameter
+   with its source ID. The [sensitivity checks](../examples/studies/calibration.py)
+   leave the selected configuration untouched.
+
+5. Use the [fit replay](#reproduce-the-decision) to review any change to
+   a pinned input. [ModelQualification](contracts.py) joins the decision,
+   evidence and executable model before publication. A new PDF layout may
+   need a capture adapter. A new performance grade using the same readings
+   only needs an explicit assignment and its own model review.
+
 ## Find one IMU
 
 Run these commands from the checkout with the package installed. They read

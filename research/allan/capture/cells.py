@@ -11,7 +11,6 @@ from collections import Counter
 from collections.abc import Iterator
 from hashlib import sha256
 import json
-from math import radians
 from pathlib import Path
 import re
 
@@ -21,6 +20,7 @@ from pydantic import Field
 from imu_error_model import catalog
 from imu_error_model.qualification import figure_comparison, profile_scope
 from research.records import ROOT, Record
+from research.units import AXES, SI, xyz
 
 FILE = ROOT.parent / "src/imu_error_model/qualification/source_cells.json"
 
@@ -46,26 +46,6 @@ def numbers(page):
 
 # SI multiplier by printed quantity. One-hour walk coefficients use 60 √s.
 # Stability is kept in rate units, never converted into a new stochastic process.
-G = 9.80665
-DEG = radians(1.0)
-SI = {
-    "arw": {"°/√h": DEG / 60},
-    "vrw": {"m/s/√h": 1 / 60, "ft/s/√h": 0.3048 / 60},
-    "gyro_density": {
-        "rad/s/√Hz": 1,
-        "°/s/√Hz": DEG,
-        "°/h/√Hz": DEG / 3600,
-        "m°/s/√Hz": DEG / 1000,
-        "°/h at 1 s": DEG / 3600,
-    },
-    "accel_density": {"m/s²/√Hz": 1, "µm/s²/√Hz": 1e-6, "µg/√Hz": G * 1e-6, "m/s/h at 1 s": 1 / 3600},
-    "gyro_k": {"rad/s/√s": 1, "rad/s²/√Hz": 1},
-    "accel_k": {"m/s²/√s": 1, "m/s³/√Hz": 1},
-    "gyro_stability": {"°/h": DEG / 3600, "rad/s": 1},
-    "accel_stability": {"µg": G * 1e-6, "mg": G * 1e-3, "µm/s²": 1e-6, "m/s²": 1, "mGal": 1e-5},
-}
-
-
 def records(register):
     """Key by exact hardware and selection. The register is independent of the model coefficients."""
     result = {}
@@ -177,15 +157,8 @@ def author_file(register, path):
 
 def convert(field, row):
     unit, *cells = row[field]
-    raw = [float(c[0]) for c in cells]
-    if len(raw) == 1:
-        raw *= 3
-    elif len(raw) == 2:
-        # These groups are specifically the X/Y pair and a separate Z.
-        raw = [raw[0], raw[0], raw[1]]
-    if len(raw) != 3 or not all(x > 0 and np.isfinite(x) for x in raw):
-        raise ValueError("Invalid source axes")
-    return np.array(raw) * SI[field][unit]
+    labels = AXES.get(len(cells), ())
+    return np.array(xyz(field, unit, [(label, cell[0]) for label, cell in zip(labels, cells, strict=True)]))
 
 
 def checks(register: dict) -> Iterator[dict]:

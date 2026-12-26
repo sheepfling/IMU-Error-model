@@ -1,5 +1,7 @@
 """The publication path from a named offering to its original evidence and executable model."""
 
+from collections import Counter
+import csv
 from hashlib import sha256
 from io import BytesIO, StringIO
 import json
@@ -8,12 +10,17 @@ from pathlib import Path
 import subprocess
 import sys
 from urllib.request import Request
+from zipfile import ZipFile
 
+from pydantic import ValidationError
 import pytest
 
 from examples.catalog_explorer import build_page
 from imu_error_model import Characterization, ImuConfig, catalog, load_profile_document_stream
-from research import captures, ingestion, records, recovery
+from research import bundle, captures, ingestion, records, recovery
+from research.contracts import ModelQualification
+from research.intake import Register
+from research.units import normalize, xyz
 from research.allan import ledger
 from research.allan.capture.cells import web_locations
 from research.reports import csv_report
@@ -394,4 +401,133 @@ def test_follow_only_registered_attachment_and_require_matching_bytes() -> None:
     with pytest.raises(ValueError, match="No matching source"):
         recovery.retrieve("0" * 64, targets, "paper", opener=opener)
     ####
+####
+
+
+def test_unified_registers(reviewed: ingestion.Review) -> None:
+    statuses: Counter[str] = Counter()
+    unmatched = set()
+    for key, register in reviewed.registers.items():
+        for label, rows in register.devices.items():
+            statuses.update(row.normalized.status for row in rows)
+            device = register.matches[label]
+            if device is None:
+                unmatched.add((key, label))
+            else:
+                study = reviewed.profiles[device, "nominal"].evidence.contextual_studies[key]
+                assert study.label == label and study.observations == rows
+            ####
+        ####
+    ####
+
+    assert statuses == {"converted": 1289, "unknown": 476, "descriptive": 69, "unresolved": 1}
+    assert len(unmatched) == 25
+    assert sum(len(p.evidence.calibration) for p in reviewed.profiles.values()) == 605
+    original = reviewed.registers["evidence.register"]
+    raw = original.model_dump(mode="json")
+    raw["matches"].pop("GS520")
+    with pytest.raises(ValidationError, match="identity mismatch"):
+        Register.model_validate(raw)
+    ####
+
+    raw = original.model_dump(mode="json")
+    raw["devices"]["GS520"][0]["source_id"] = "wrong"
+    with pytest.raises(ValidationError, match="Unknown source"):
+        Register.model_validate(raw)
+    ####
+
+    raw = original.model_dump(mode="json")
+    reading = next(o for o in raw["devices"]["GS520"] if o["normalized"]["status"] == "converted")
+    reading["normalized"]["value"] = -42
+    with pytest.raises(ValidationError, match="Invalid normalization"):
+        Register.model_validate(raw)
+    ####
+####
+
+
+def test_normalize_original_observable() -> None:
+    assert normalize("temperature_range", (-40, 85), "degC").value == pytest.approx((233.15, 358.15))
+    assert normalize("temperature_resolution", 0.125, "degC").value == 0.125
+    assert normalize("gain", 0, "ppm").value == 0
+    assert normalize("gain", None, "ppm").status == "unknown"
+    assert normalize("available", False, "bool").status == "descriptive"
+    assert normalize("walk", 0.1, "ft/s/sqrt(h)").value == pytest.approx(0.000508)
+    assert normalize("noise", 10, "ug/sqrt(Hz)").value == pytest.approx(98.0665e-6)
+    assert xyz("arw", "°/√h", [("XY", "0.12"), ("Z", "0.06")]) == pytest.approx(
+        (radians(0.002), radians(0.002), radians(0.001))
+    )
+    with pytest.raises(ValueError, match="Unrecognized unit"):
+        normalize("gain", 100, "guess")
+    ####
+
+    with pytest.raises(ValueError, match="axes"):
+        xyz("arw", "°/√h", [("Y", "0.12"), ("Z", "0.06")])
+    ####
+
+    with pytest.raises(ValueError, match="Unsupported unit"):
+        xyz("vrw", "°/√h", [("Shared", "0.12")])
+    ####
+####
+
+
+def test_reject_mismatched_qualification(reviewed: ingestion.Review) -> None:
+    record = reviewed.describe("ADIS16470")
+    record["normalization"]["gyro"][0]["field"] = "vrw"
+    with pytest.raises(ValidationError, match="source conversion"):
+        ModelQualification.load(json.dumps(record))
+    ####
+
+    record = reviewed.describe("ADIS16470")
+    record["evidence"]["calibration"][0]["normalized"] = -1
+    with pytest.raises(ValidationError, match="Calibration conversion"):
+        ModelQualification.load(json.dumps(record))
+    ####
+
+    record = reviewed.describe("ADIS16470")
+    record["comparison"]["decision"] = "withheld"
+    with pytest.raises(ValidationError, match="Decision conflicts"):
+        ModelQualification.load(json.dumps(record))
+    ####
+
+    record = next(v.model_dump(mode="json") for v in reviewed.profiles.values() if v.model.requires_seed)
+    record["model"]["draw_seed"] += 1
+    with pytest.raises(ValidationError, match="draw does not reproduce"):
+        ModelQualification.load(json.dumps(record))
+    ####
+####
+
+
+def test_publish_all_records(reviewed: ingestion.Review, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = bundle.write_bundle(reviewed, tmp_path / "models.zip")
+    original = path.read_bytes()
+    with ZipFile(path) as archive:
+        assert json.loads(archive.read("schemas/ModelQualification.json"))["title"] == "ModelQualification"
+        assert json.loads(archive.read("inputs.json")) == reviewed.evidence.inputs
+        for key, digest in reviewed.evidence.inputs.items():
+            assert sha256(archive.read("inputs/" + key)).hexdigest() == digest
+        ####
+
+        for key, register in reviewed.registers.items():
+            assert Register.model_validate(records.decode(archive.read(f"registers/{key}.json"))) == register
+        ####
+
+        rows = list(csv.DictReader(StringIO(archive.read("index.csv").decode())))
+        assert len(rows) == len(reviewed.profiles)
+        for row in rows:
+            raw = archive.read(row["file"])
+            assert sha256(raw).hexdigest() == row["sha256"]
+            record = ModelQualification.load(raw)
+            expected = reviewed.describe(row["device"], row["profile"])
+            assert record.model_dump(mode="json") == expected
+            assert raw == bundle.json_bytes(expected)
+        ####
+    ####
+
+    assert bundle.write_bundle(reviewed, path).read_bytes() == original
+    monkeypatch.setattr(bundle, "reviewed_inputs", lambda: iter([("missing.json", b"{}")]))
+    with pytest.raises(ValueError, match="changed during publication"):
+        bundle.write_bundle(reviewed, path)
+    ####
+
+    assert path.read_bytes() == original
 ####

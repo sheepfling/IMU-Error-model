@@ -22,7 +22,7 @@ from imu_error_model.qualification import (
 from imu_error_model.qualification.comparison import LOG_TOLERANCE, close_in_time
 from research.allan.models.growth import components
 from research.allan.ledger import csv_text
-from research.records import manifest
+from research.records import LongOption, manifest
 from research.allan.capture.pulse_visibility import readings as pulse_readings
 
 HERE = Path(__file__).resolve().parents[2] / "evidence"
@@ -33,7 +33,7 @@ SHORT = manifest().exports["evidence.short_windows"].file
 WALK = manifest().exports["evidence.walk_times"].file
 
 
-def long_option(coverage: ModelCoverage | None, scenario: RunScenario | None, stress: StressCase | None) -> str:
+def long_option(coverage: ModelCoverage | None, scenario: RunScenario | None, stress: StressCase | None) -> LongOption:
     """Describe the available comparison without upgrading it to physical validation."""
     if not coverage:
         return "reference"

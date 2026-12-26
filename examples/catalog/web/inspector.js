@@ -1157,7 +1157,7 @@ function characterizationEvidence(box,r){
 }
 function calibrationEvidence(box,r){
  const id=r.identity.name,profile=r.offering.profile;
- const rows=calibrations[id]?.[profile];
+ const rows=r.horizon?.ingestion?.evidence.calibration;
  if(!rows?.length)return;
  const panel=fold(box,'Calibration evidence and sensitivity');
  const active=[];
@@ -1232,6 +1232,11 @@ function researchNotes(box,id,register=research){
   const value=Array.isArray(r.value)?r.value.map(v=>v??'Unknown').join(' / '):r.value;
   const cell=node(tr,'td',value==null?'Unknown':value+' '+r.unit);
   if(r.axis!=='all/unspecified')node(cell,'small',r.axis);
+  const si=r.normalized;
+  if(si?.status==='converted'&&(si.multiplier!==1||si.offset!==0)){
+   const values=Array.isArray(si.value)?si.value:[si.value];
+   node(cell,'small',values.map(v=>numberLabel(v)).join(' / ')+' '+si.unit);
+  }
   node(tr,'td',[r.locator,r.condition,r.notes].filter(Boolean).join(' · ')||'—');
   const ref=node(tr,'td',human(r.evidence));
   if(register===lidar)node(ref,'small',[r.statistic,human(r.qualification)].filter(Boolean).join(' · '));

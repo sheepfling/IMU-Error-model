@@ -80,7 +80,9 @@ model comparison and offline publication. Run `python -m research --check`
 to verify the built-in offerings before rendering. For one example, use
 `python -m research ADIS16470 --flow` to see the exact source readings,
 time limits, opt-in comparisons and resolved model. To find shared inputs,
-run `python -m research ADIS16475-1 --sensor accel`.
+run `python -m research ADIS16475-1 --sensor accel`. To save all reviewed
+models, original readings, curves and schemas in one [offline bundle](research/README.md#reviewed-evidence-bundle),
+run `python -m research --bundle`.
 
 Before choosing a model for a time interval, check the
 [review by time scale](examples/imu_profiles/scale-review.md) and

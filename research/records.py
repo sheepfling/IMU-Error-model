@@ -71,6 +71,18 @@ def diagnostic_bytes(data: object) -> bytes:
 ####
 
 
+LongOption = Literal[
+    "isolation",
+    "reference",
+    "comparison",
+    "configured",
+    "bounded_only",
+    "bounded_and_stress",
+    "stress_only",
+    "open",
+]
+
+
 class Record(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
 ####
@@ -82,6 +94,7 @@ class Dataset(Record):
     path: str = Field(pattern=r"^[a-z_]+/(data|reviewed)/[a-z0-9_]+\.(jsonl?|csv)$")
     owner: str = Field(pattern=r"^(research|examples)(\.[A-Za-z_][a-z0-9_]*)+$")
     ledger: bool
+    register_by: Literal["matches", "models", "aliases"] | None = None
     panel_method: Literal["table", "trace", "path", "pixels"] | None = None
     context_for: tuple[str, ...] = ()
 
@@ -130,6 +143,9 @@ class Manifest(Record):
             raise ValueError("Duplicate dataset path")
         ####
         for key, dataset in self.datasets.items():
+            if dataset.register_by and (not dataset.ledger or dataset.panel_method):
+                raise ValueError(f"A parameter register must be a distinct reviewed input for {key}")
+            ####
             if dataset.owner == "research.captures" and dataset.panel_method is None:
                 raise ValueError(f"Specify how the source was transcribed for {key}")
             ####

@@ -2,7 +2,6 @@
 
 import argparse
 from collections.abc import Sequence
-import json
 import sys
 
 from imu_error_model.qualification import load_ledger
@@ -47,6 +46,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="check all families, sources, readings, SI inputs and models before publication",
     )
+    mode.add_argument(
+        "--bundle",
+        action="store_true",
+        help="write the reviewed models, schemas and evidence to artifacts/catalog-review/model-evidence.zip",
+    )
     mode.add_argument("--list", action="store_true", help="list device IDs and reviewed profiles")
     mode.add_argument(
         "--export",
@@ -72,7 +76,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.export:
         paths = export()
         print(f"Rebuilt {len(paths)} reports under artifacts/research")
-    elif args.check or args.flow:
+    elif args.check or args.flow or args.bundle:
+        from .bundle import json_bytes, write_bundle
         from .ingestion import review
 
         try:
@@ -86,7 +91,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             except KeyError as exc:
                 parser.error(f"Unknown device or profile {exc}. See --list for available IDs.")
             ####
-            sys.stdout.buffer.write((json.dumps(record, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode())
+            sys.stdout.buffer.write(json_bytes(record))
+        elif args.bundle:
+            print(write_bundle(result))
         else:
             hardware = [row for row in result.evidence.reviews if row.decision != "reference"]
             names = {row.device for row in hardware}
@@ -99,7 +106,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 f"{sum(bool(d['rendered_matches']) and not d['exact_archives'] for d in docs)} with matching renderings only · "
                 f"{sum(bool(d['retrieval_exception']) for d in docs)} documented gaps"
             )
-            print(f"Observations · {result.observations} digitized records")
+            observations = [
+                o for register in result.registers.values() for group in register.devices.values() for o in group
+            ]
+            print(
+                f"Observations · {result.observations} digitized records · {len(observations)} register readings · {sum(o.normalized.status == 'converted' for o in observations)} converted"
+            )
             print(
                 f"SI inputs · {sum(row.source_device is not None for row in hardware)} hardware profiles tied to printed readings, including donors"
             )

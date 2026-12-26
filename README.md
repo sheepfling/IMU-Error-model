@@ -75,8 +75,11 @@ Use `--light` for a quick analytical preview or
 and [numerical qualification](examples/imu_profiles/qualification.md).
 
 The [evidence ledger](research/README.md) connects source tables and
-digitized Allan curves to model decisions. Browse [one row per profile](research/evidence/results/ledger.csv)
-or run `python -m research.allan.ledger` for the offline completeness check.
+digitized Allan curves to model decisions. From the checkout, run
+`python -m research ADIS16475-1 --sensor accel` to locate the model,
+original readings and variants sharing the same figure. Browse
+[one row per profile](research/evidence/results/ledger.csv) or run
+`python -m research.allan.ledger` for the offline completeness check.
 
 Before choosing a model for a time interval, check the
 [review by time scale](examples/imu_profiles/scale-review.md) and

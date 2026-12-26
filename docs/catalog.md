@@ -674,9 +674,11 @@ The third row removes drift and other error sources for a white-only comparison.
 
 ## Extend the catalog
 
-Use a data package for new sensors that run on the standard simulator.
-Use a Python provider for programmatic estimates or a custom model factory.
-Both produce an isolated catalog. Neither changes the shared index.
+To add devices to an isolated catalog, supply a data package or a
+[profile provider](#install-a-trusted-provider) that returns validated
+Python records for the standard simulator. Both leave the shared index
+unchanged. To supply a different measurement algorithm, install a
+[measurement factory](#install-a-measurement-model) and call it directly.
 
 ### Try a data package
 
@@ -783,9 +785,9 @@ Do not include the same records through both paths.
 Validation checks name collisions, companies, related devices, profile
 identity and reproducible parameter draws. Website validation also checks
 profile serialization and simulator compatibility. The static builder
-uses the standard ImuModel for analytical and simulated plots. A custom
-factory is supported through Python only. Test its behavior against the
-[measurement contract](measurement-v1.md) before using it.
+uses the standard `ImuModel` for analytical and simulated plots. The
+separate model plugin follows the [measurement contract](measurement-v1.md)
+and runs independently of the website.
 
 ### Audit an extended catalog
 

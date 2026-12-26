@@ -591,7 +591,11 @@ def check(path: Path, channel: str | None) -> None:
         calibration.locator(".chartHost svg").wait_for()
         host_cal = calibration.locator(".chartHost")
         assert [len(v["data"]) for v in host_cal.evaluate(read)["series"]] == [26, 24, 22]
+        assert "Median residuals by sensor temperature (°/h)" in calibration.inner_text()
+        calibration.get_by_label("Calibration figure").select_option("Accelerometer bias")
+        assert "Median residuals by sensor temperature (µg)" in calibration.inner_text()
         calibration.get_by_label("Calibration figure").select_option("Accelerometer misalignment")
+        assert "Median residuals" not in calibration.inner_text()
         assert [v["name"] for v in host_cal.evaluate(read)["series"]] == ["Axy", "Axz"]
         assert "arcsec" in (host_cal.get_attribute("aria-label") or "")
         with page.expect_download() as export_calibration:
@@ -599,6 +603,7 @@ def check(path: Path, channel: str | None) -> None:
         ####
         calibration_data = json.loads(export_calibration.value.path().read_bytes())
         assert len(calibration_data["panels"]) == 6
+        assert calibration_data["panels"][3]["bias_bands"]["axes"]["Bx"]["difference"] > 0.19
         assert {r["part"] for r in calibration_data["readings"]["panels"]} == {"HG5700AA01"}
         page.goto(path.resolve().as_uri() + "#/device/hg5700ba01")
         page.get_by_role("heading", name="HG5700BA01", exact=True).wait_for()
@@ -903,7 +908,7 @@ def check(path: Path, channel: str | None) -> None:
         for family_id, chart_count, note in (
             ("hg1700", 4, "quadratic temperature trend"),
             ("hg1930", 2, "0.062 °/√h"),
-            ("hg4930", 0, "original coefficients"),
+            ("hg4930", 2, "original coefficients"),
         ):
             page.goto(path.resolve().as_uri() + "#/catalog/Honeywell/" + family_id)
             summary = page.get_by_text("Family research · tested grade unknown", exact=True)
@@ -920,7 +925,8 @@ def check(path: Path, channel: str | None) -> None:
             ####
             payload = json.loads(family_file.value.path().read_text())
             assert payload["family"] == family_id and payload["tested_suffix"] is None
-            assert sum(len(s["figures"]) for s in payload["studies"]) == chart_count
+            extra = payload.get("coordinate_review", {}).get("figures", [])
+            assert sum(len(s["figures"]) for s in payload["studies"]) + len(extra) == chart_count
             if family_id == "hg1930":
                 assert "Stationary output across a day" in research_panel.inner_text()
                 assert len(payload["runs"]["minute_plots"]["panels"]) == 6
@@ -928,6 +934,12 @@ def check(path: Path, channel: str | None) -> None:
             ####
             if family_id == "hg4930":
                 assert payload["coefficients"][0]["n_si"] == 1.009e-5
+                assert len(extra) == 2 and all(p["x_unit"] is None for p in extra)
+                assert "5.61×" in research_panel.inner_text()
+                for chart_host in research_panel.locator(".chartHost").all():
+                    assert "Printed τ (unit unknown)" in (chart_host.get_attribute("aria-label") or "")
+                    assert all(v["lineStyle"]["width"] == 0 for v in chart_host.evaluate(read)["series"])
+                ####
             ####
         ####
         page.goto(path.resolve().as_uri() + "#/device/hg4930ca51")

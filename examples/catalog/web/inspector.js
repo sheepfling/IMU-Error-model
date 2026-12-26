@@ -987,7 +987,8 @@ function sourceChart(panel,slot,group,sensor,family,trials){
   const host=node(slot,'div','','chartHost');
   host.setAttribute('role','img');
   const quantity=family||first.unit==='°/s'?ordinate('Allan deviation',first.unit,sensor).label:'Gain error ('+first.unit+')';
-  host.setAttribute('aria-label',sensor+' · '+first.edition+' · '+quantity+' versus '+first.x_unit);
+  const horizontal=first.x_label||(family?'Averaging time ('+first.x_unit+')':first.temperature+' (°C)');
+  host.setAttribute('aria-label',sensor+' · '+first.edition+' · '+quantity+' versus '+horizontal);
   panel.addEventListener('toggle',function render(){
    if(!panel.open)return;
    panel.removeEventListener('toggle',render);
@@ -1004,9 +1005,9 @@ function sourceChart(panel,slot,group,sensor,family,trials){
    const scale=family?'log':'linear';
    chartInstance(host).setOption({animation:false,color:colors,grid:{left:76,right:22,top:35,bottom:52},
     legend:{type:"scroll",show:series.length>1,top:0,bottom:"auto"},series,
-    xAxis:axisOptions(family?'Averaging time ('+first.x_unit+')':first.temperature+' (°C)',scale,'x'),
+    xAxis:axisOptions(horizontal,scale,'x'),
     yAxis:axisOptions(quantity,scale,'y'),tooltip:{trigger:'axis',renderMode:'richText',confine:true,axisPointer:crosshair(),
-     formatter:items=>items.map(a=>a.seriesName+' · '+numberLabel(a.value[0])+' '+first.x_unit+' → '+numberLabel(a.value[1])+' '+first.unit).join('\n')}});
+     formatter:items=>items.map(a=>a.seriesName+' · '+numberLabel(a.value[0])+' '+(first.x_unit||'on printed scale')+' → '+numberLabel(a.value[1])+' '+first.unit).join('\n')}});
   });
 }
 function figureSource(slot,t){
@@ -1085,6 +1086,7 @@ function calibrationStudy(box,id){
  const host=node(panel,'div','','chartHost');
  host.setAttribute('role','img');
  const note=node(panel,'p','');
+ const comparison=node(panel,'div','');
  const refs=node(panel,'p','');
  link(refs,study.source,study.title+' ↗');
  node(refs,'small',' IPNT 2023 · Open the attached paper, p. 189. No verified archive copy.');
@@ -1104,6 +1106,18 @@ function calibrationStudy(box,id){
    tooltip:{trigger:'item',renderMode:'richText',confine:true,formatter:p=>
     p.seriesName+' · '+p.value[0].toFixed(1)+' °C → '+numberLabel(p.value[1])+' '+v.unit}
   },true);
+  comparison.replaceChildren();
+  if(v.bias_bands){
+   const b=v.bias_bands;
+   node(comparison,'strong','Median residuals by sensor temperature ('+v.unit+')');
+   const body=tableHead(comparison,['Axis','Below '+b.cold_below_c+' °C','Above '+b.warm_above_c+' °C','Change']);
+   for(const [key,row] of Object.entries(b.axes)){
+    const tr=node(body,'tr','');
+    node(tr,'th',key).scope='row';
+    for(const n of [row.cold.median,row.warm.median,row.difference])node(tr,'td',numberLabel(n));
+   }
+   node(comparison,'small',b.scope+' These points cannot test the assumed drift correlation time.');
+  }
   note.textContent='Figure '+v.figure+' · Selected visible markers. A two-pixel shift changes the reading by '+
    numberLabel(v.x_shift)+' °C or '+numberLabel(v.y_shift)+' '+v.unit+'. '+
    (v.figure===7?'Only the clearly distinguishable Axy and Axz series are shown. ' : '')+
@@ -1677,9 +1691,25 @@ function relatedHoneywellStudies(box,r){
    link(ref,capture.url+'#page=187',' · Figure 6.16(a) ↗');
   }
   node(ref,'small',c.source_access+'. Excluded from grade-specific fits.');
+  if(key==='hg4930'){
+   const review=hg4930Figure;
+   node(panel,'h4','Does the model reproduce the late rise?');
+   node(panel,'p','The printed scale extends beyond the possible averaging times in seconds or sample counts at either rate. Points retain the original scale. Gaps mark unreadable or overlapping traces.');
+   const grid=node(panel,'div','','figures');
+   for(const t of review.figures){
+    const slot=node(grid,'figure','');
+    node(slot,'strong',t.channel+' Allan deviation');
+    sourceChart(panel,slot,[t],t.channel,true,null);
+    figureSource(slot,t);
+    node(slot,'small','Increase by axis · '+Object.entries(t.growth).map(([a,g])=>a+' '+g.ratio.toFixed(1)+'×').join(' · '));
+   }
+   node(panel,'p','Between printed values '+review.printed_interval.map(numberLabel).join(' and ')+
+    ', white noise plus bias random walk predicts at most a '+review.expected_ratio_limit.toFixed(2)+
+    '× increase if the scale is proportional to time. All six traces rise faster. A single recording cannot establish the cause or how long the rise continues.');
+  }
  }
  node(panel,'button','Export family research').onclick=()=>download({
-  family:key,tested_suffix:null,scope:'Family context only',studies,coefficients,...(key==='hg1930'?{runs:ffiRuns}:{})
+  family:key,tested_suffix:null,scope:'Family context only',studies,coefficients,...(key==='hg4930'?{coordinate_review:hg4930Figure}:{}),...(key==='hg1930'?{runs:ffiRuns}:{})
  },key+'-family-research.json');
 }
 function collection(box,rows,isFamily){

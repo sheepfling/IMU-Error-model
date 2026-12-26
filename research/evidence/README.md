@@ -380,3 +380,84 @@ source = calibration_record()
 study = grade_calibration()["hg5700aa01"]
 print(study["panels"][3]["series"]["Bx"])
 ```
+
+### What the bias residuals can test
+
+Figures 5 and 8 report compensated residuals at different sensor
+temperatures. Compare the medians of selected markers below 0 °C and
+above 40 °C, excluding any within two pixels of either threshold.
+These are descriptive groups chosen for this review. Marker overlap
+and the selection of legible points affect both medians.
+
+| Residual | Cold | Warm | Warm minus cold |
+| --- | ---: | ---: | ---: |
+| Gyro Bx (°/h) | −0.228 | −0.037 | +0.191 |
+| Gyro By (°/h) | −0.008 | −0.026 | −0.018 |
+| Gyro Bz (°/h) | +0.144 | −0.013 | −0.157 |
+| Acceleration Ax (µg) | 82.8 | 131.4 | +48.5 |
+| Acceleration Ay (µg) | −68.6 | −174.0 | −105.3 |
+| Acceleration Az (µg) | −104.1 | −76.3 | +27.8 |
+
+Opposing two-pixel shifts of both medians change the difference by
+up to 0.0084 °/h or 4.74 µg. This checks reading sensitivity only.
+The exported `bias_bands` include the zero-based indices, extrema and
+medians for each group. The nominal AA01 model omits thermal bias.
+Do not interpret the residual differences as a time trend, a thermal
+coefficient or evidence for BA01 or CA01. The test supplies no
+time-ordered residuals to check the 300 s gyro or 250 s acceleration
+correlations, nor the alternative assumption of persistent drift.
+
+## HG4930 late rise
+
+[Luong (2025), Figure 6.16(a)](../../examples/imu_profiles/scale-review.md#what-the-honeywell-measurements-show)
+shows an unspecified HG4930. Use the upper image on printed page 166.
+The lower image concerns the ICM20600. The ordinates label Allan
+deviation despite the variance caption. The [coordinate record](data/hg4930_figure.json)
+retains the crop, checksums, ticks, color selection, visible pixel runs
+and gaps. The [extractor](luong.py) samples near quarter decades and
+the right endpoint. It recovers 85 gyro and 79 acceleration readings,
+including points on drawn segments between the original estimates.
+
+With PyMuPDF installed, run
+`python -m research.evidence.luong --pdf "$LUONG_PDF"` to replay all
+164 readings. The offline loader needs only the retained coordinates.
+
+```python
+from examples.catalog.family_studies import hg4930_figure
+
+review = hg4930_figure()
+print(review["figures"][0]["growth"]["X"])
+```
+
+Section 6.3.1 reports about 30 hours of static data. Two adjacent
+clusters require an averaging time below about 54,000 s. Even as
+sample counts the corresponding limits are about 32.4 million at
+600 Hz or 5.4 million at 100 Hz. The plot runs past 400 million.
+Its horizontal units and exact calibration stream remain unresolved.
+Keep the printed coordinate separate from every time-indexed trace.
+
+### Does white noise plus bias walk explain the rise?
+
+If printed coordinates are proportional to time, the ratio of two
+averaging times is known without choosing the conversion. For white
+noise and independent Brownian bias, expected Allan variance divided
+by averaging time equals N²/τ² + K²/3. This decreases or stays constant.
+The square root of the time ratio therefore limits the increase in
+the analytical deviation for **any** N and K, including the factory-fresh
+sensitivity models. The same recording supplied K in Table 6.3.
+
+Compare columns 796 and 970, near 3.16 × 10⁶ and 10⁸ on the printed scale.
+All axes are visible at both columns. The maximum analytical increase
+is 5.61×. The plotted gyro X, Y and Z increase 11.6×, 23.4× and 26.7×.
+The acceleration factors are 35.2×, 62.9× and 64.1×. Shifting both
+coordinates at both ends by up to two pixels in the most favorable
+directions leaves the smallest observed increase at 10× and raises
+the analytical limit to 5.84× at most.
+
+This comparison describes one interval selected to examine the rise.
+The gyro Z trace turns down again near the end. Finite records can
+produce estimates above the model expectation. The result establishes
+neither a missing mechanism nor an independent test of the borrowed
+coefficients. A fit requires the time mapping, actual grade, calibration
+stream and a record with enough independent intervals to assess variability.
+No assignment to the full-life or S-Class cases follows from this figure.

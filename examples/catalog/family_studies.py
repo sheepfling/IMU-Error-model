@@ -7,6 +7,7 @@ are in the plots' printed units and retain the source figure for each axis.
 import json
 from math import degrees, sqrt
 from pathlib import Path
+from statistics import median
 
 import numpy as np
 
@@ -19,6 +20,8 @@ HERE = Path(__file__).resolve().parents[2] / "research/allan"
 DATA = HERE / "data/related.json"
 HOU = "7533bbdaf11f913ad099166ea99e7879d0acfab7fd72ac88cbb3916b4e676dd0"
 YI = "12488d3a8e1b086a3872bc1d06fabad7bbbd84c2843c16cf989bc28c46af287c"
+LUONG_SHA = "f3b9053bc8a10e108d87e17d571392e8d9d6042e7071165fe42c301b4e9826ec"
+LUONG_TRACE = HERE.parent / "evidence/data/hg4930_figure.json"
 LUONG = "https://ir-api.ua.edu/api/core/bitstreams/c4f3c18f-6263-4b0d-a102-6ecc0599aabf/content"
 FFI_COLUMNS = ["quarter_decade", "axis", "point_index", "tau_s", "deviation_si"]
 FFI = "010b9ed039595733f15427d76fdb3c329cef03c31613b26a5c1be0bdd7553ddb"
@@ -265,7 +268,7 @@ def related_coefficients():
             channel=key,
             study="Luong (2025), §6.3.1 and Table 6.3",
             source=LUONG + "#page=188",
-            source_sha256="f3b9053bc8a10e108d87e17d571392e8d9d6042e7071165fe42c301b4e9826ec",
+            source_sha256=LUONG_SHA,
             source_access="Archived PDF · Figure 6.16(a) omits the averaging time unit",
             record_hours_approx=30,
             stream_hz=600,
@@ -321,6 +324,78 @@ def _linear_tick(ticks: list, value: float) -> float:
 ####
 
 
+def hg4930_figure() -> dict:
+    """Compare plotted growth to the N+K expectation without choosing a time unit.
+
+    For t2 > t1, variance divided by time is N²/t² + K²/3, a nonincreasing
+    function. Thus the deviation ratio cannot exceed sqrt(t2/t1). This is a
+    constraint on the expectation, never an upper bound on a sample estimate.
+    """
+    raw = json.loads(LUONG_TRACE.read_bytes())
+    if (raw["sha256"] != LUONG_SHA or raw["url"] != LUONG + "#page=187"
+            or raw["tested_suffix"] is not None or raw["x_unit"] is not None):
+        raise ValueError("Review HG4930 figure eligibility before assigning time or grade")
+    ####
+    x_ticks = raw["x_log_ticks"]
+    left, right = 796, 970  # nearest retained columns to printed 10^6.5 and 10^8
+    shift = 2
+    x = {c: 10 ** _linear_tick(x_ticks, c) for c in raw["columns"]}
+    limit = sqrt(x[right]/x[left])
+    shifted = 10 ** ((_linear_tick(x_ticks, right+shift)-_linear_tick(x_ticks, left-shift))/2)
+    figures = []
+    for panel in raw["panels"]:
+        series, growth = {}, {}
+        for label, trace in panel["axes"].items():
+            runs = trace["runs"]
+            if sorted([r[0] for r in runs]+trace["missing"]) != raw["columns"]:
+                raise ValueError("Missing or duplicate HG4930 column")
+            ####
+            y = {}
+            for column, top, bottom in runs:
+                if not panel["rows"][0] <= top <= bottom <= panel["rows"][1]:
+                    raise ValueError("Reading outside HG4930 panel")
+                ####
+                y[column] = 10 ** _linear_tick(panel["y_log_ticks"], (top+bottom)/2)
+            ####
+            series[label] = [[x[c], value] for c, value in y.items()]
+            ratio = y[right]/y[left]
+            ticks = panel["y_log_ticks"]
+            minimum = ratio * 10 ** (_linear_tick(ticks, 2*shift)-_linear_tick(ticks, 0))
+            growth[label] = dict(ratio=ratio, shifted_min=minimum, exceeds_after_shift=minimum > shifted)
+        ####
+        figures.append(dict(channel=panel["channel"], series=series, growth=growth, unit=panel["unit"],
+                            discrete=True, x_label="Printed τ (unit unknown)", x_unit=None,
+                            **{k: raw[k] for k in ("url", "sha256", "edition", "pdf_page", "figure")}))
+    ####
+    return dict(
+        readings=raw, figures=figures, columns=[left, right], printed_interval=[x[left], x[right]],
+        expected_ratio_limit=limit, shift_px=shift, shifted_limit=shifted,
+        scope="Assuming printed τ is proportional to time, compare the rise with the steepest expected "
+              "white noise plus bias walk curve. Moving both coordinates of both points tests digitization "
+              "sensitivity only. The calibration also supplied K. No independent grade or duration validation.",
+    )
+####
+
+
+def _bias_bands(series: dict, margin: float, shift: float) -> dict:
+    """Map marker labels to cold and warm summaries. Indices refer to the displayed point lists."""
+    def band(points: list, indices: list[int]) -> dict:
+        values = [points[i][1] for i in indices]
+        return dict(indices=indices, minimum=min(values), median=median(values), maximum=max(values))
+    ####
+
+    axes = {}
+    for label, points in series.items():
+        cold = band(points, [i for i, (t, _) in enumerate(points) if t < -margin])
+        warm = band(points, [i for i, (t, _) in enumerate(points) if t > 40+margin])
+        axes[label] = dict(cold=cold, warm=warm, difference=warm["median"]-cold["median"])
+    ####
+    return dict(axes=axes, cold_below_c=0, warm_above_c=40, margin_c=margin, difference_shift=2*shift,
+                scope="Warm minus cold medians of selected residual markers. Exclude points within two pixels "
+                      "of a threshold. No time ordering, calibration law or drift correlation inferred.")
+####
+
+
 def calibration_readings():
     """Yield one row per inspected marker. Leave rejected estimates and unspecified units empty."""
     source = calibration_record()
@@ -362,6 +437,7 @@ def grade_calibration() -> dict:
             x_code=p["temperature"], series=series, figure=p["figure"], pdf_page=p["page"],
             edition=source["edition"], url=source["publication"], sha256=IPNT_SHA,
             x_shift=delta_x, y_shift=delta_y,
+            bias_bands=_bias_bands(series, delta_x, delta_y) if p["figure"] in (5, 8) else None,
         ))
     ####
     # Keep the grade-specific coordinates together with the decoded points.

@@ -26,6 +26,7 @@
     "evidence.bias_traces": {"path": "evidence/data/bias_traces.json", "owner": "research.evidence.bias_trace", "ledger": false},
     "evidence.families": {"path": "evidence/data/families.json", "owner": "research.ingestion", "ledger": true},
     "evidence.calibration_inputs": {"path": "evidence/data/calibration.json", "owner": "examples.studies.calibration", "ledger": true},
+    "evidence.hg4930_figure": {"path": "evidence/data/hg4930_figure.json", "owner": "research.evidence.luong", "ledger": true},
     "evidence.hg1930_runs": {"path": "evidence/data/hg1930_runs.json", "owner": "examples.catalog_explorer", "ledger": true},
     "evidence.iphone": {"path": "evidence/data/iphone.json", "owner": "research.evidence.source_coverage", "ledger": true, "register_by": "aliases"},
     "evidence.register": {"path": "evidence/data/register.json", "owner": "research.evidence.ingest", "ledger": true, "register_by": "matches"},

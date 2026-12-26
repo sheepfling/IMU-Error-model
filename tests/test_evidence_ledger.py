@@ -323,3 +323,61 @@ def test_ipnt_calibration_preserves_pixel_coordinates_and_scope() -> None:
     assert panels[3]["y_shift"] == pytest.approx(1.4/334.)
     assert figure_comparison("hg5700aa01", sensor="gyro") is None
 ####
+
+
+def test_hg4930_shape_has_no_grade_or_time_mapping() -> None:
+    from examples.catalog.family_studies import hg4930_figure, related_coefficients
+
+    review = hg4930_figure()
+    raw = review["readings"]
+    assert raw["tested_suffix"] is None and raw["x_unit"] is None
+    assert load_ledger().source(raw["url"].split("#")[0], raw["sha256"]).captures
+    assert {c["source_sha256"] for c in related_coefficients()} == {raw["sha256"]}
+    assert review["expected_ratio_limit"] == pytest.approx(np.sqrt(10**(8*174/929.5)))
+    assert review["shifted_limit"] > review["expected_ratio_limit"]
+    gyro, accel = review["figures"]
+    assert [gyro["unit"], accel["unit"]] == ["rad/s", "m/s²"]
+    assert [len(points) for f in (gyro, accel) for points in f["series"].values()] == [29, 26, 30, 21, 28, 30]
+    for f in (gyro, accel):
+        assert f["discrete"] and f["x_unit"] is None
+        for axis, stats in f["growth"].items():
+            values = dict(f["series"][axis])
+            first, last = review["printed_interval"]
+            assert stats["ratio"] == pytest.approx(values[last]/values[first])
+            assert stats["exceeds_after_shift"] and stats["shifted_min"] > review["shifted_limit"]
+        ####
+    ####
+    assert gyro["growth"]["X"]["ratio"] == pytest.approx(11.63, abs=.01)
+    assert accel["growth"]["Z"]["ratio"] == pytest.approx(64.08, abs=.01)
+####
+
+
+def test_hg5700_bias_residuals_stay_separate_from_timing() -> None:
+    from examples.catalog.family_studies import grade_calibration
+    from research.allan.models.run_scenarios import bias_review
+
+    panels = grade_calibration()["hg5700aa01"]["panels"]
+    assert [p["figure"] for p in panels if p["bias_bands"]] == [5, 8]
+    for panel in (panels[0], panels[3]):
+        bands = panel["bias_bands"]
+        assert bands["difference_shift"] == 2*panel["y_shift"]
+        for axis, pair in bands["axes"].items():
+            points = np.array(panel["series"][axis])
+            cold = points[points[:, 0] < -panel["x_shift"], 1]
+            warm = points[points[:, 0] > 40+panel["x_shift"], 1]
+            assert pair["difference"] == pytest.approx(np.median(warm)-np.median(cold))
+        ####
+    ####
+    assert panels[3]["bias_bands"]["axes"]["Bx"]["difference"] == pytest.approx(.1907, abs=.0001)
+    for grade in ("aa01", "ba01", "ca01"):
+        result = bias_review(catalog["hg5700"+grade].resolve("nominal").config)
+        assert result["averaging_s"] == [7200, 86400]
+        for name, seconds in (("gyroscope", 300), ("accelerometer", 250)):
+            channel = result["channels"][name]
+            assert channel["correlation_s"] == seconds
+            assert channel["variance_terms"] == ["W", "G"]
+            assert not any(channel["thermal_bias_coefficient"])
+            assert all(a > b > 0 for a, b in channel["deviation_xyz"])
+        ####
+    ####
+####

@@ -642,7 +642,8 @@ commit and the archived Xsens family datasheet remain separate references.
 For the five Pulse specification pages and HG9900 the checksum identifies
 the raw archived HTML used to recheck the selected values. A fresh live page
 can contain different markup. For the HG4930 study we retain the source,
-table and figure locations. Figure 6.16(a) has no explicit time unit or
+table and [164 readings from Figure 6.16(a)](evidence/README.md#hg4930-late-rise).
+The horizontal scale has no explicit time unit. The figure lacks a
 grade assignment and contributes no fitted parameters.
 
 When reviewing a new capture, retrieve the complete file and compare the

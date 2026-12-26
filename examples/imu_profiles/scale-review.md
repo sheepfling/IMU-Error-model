@@ -220,7 +220,9 @@ excluded legends, plot frames, axis limits and sample positions.
   if this two-term model applies. These times follow from the coefficients.
   [Figure 6.16(a)](https://web.archive.org/web/20261018023940id_/https://ir-api.ua.edu/api/core/bitstreams/c4f3c18f-6263-4b0d-a102-6ecc0599aabf/content#page=187) shows three axes. The caption says variance, the axes say deviation
   and the horizontal scale lacks a time unit. We retain the figure as
-  family evidence and exclude it from fitting. We also exclude the larger
+  family evidence and exclude it from fitting. Under a proportional
+  time scale, [all six traces rise faster](../../research/evidence/README.md#hg4930-late-rise)
+  over the selected interval than white noise plus bias walk predicts. We also exclude the larger
   coefficients used in subsequent estimator tuning.
 
 ### Other hardware and references

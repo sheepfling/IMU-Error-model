@@ -687,7 +687,7 @@
     "basis_profile": null,
     "label": "Persistent initial bias",
     "source": "Selected profile · sensitivity to assumed drift correlation",
-    "warning": "The initial drift is held fixed for the run. Its variance moves into the independent turn-on draw. This tests persistence only and gives no upper bound on real drift.",
+    "warning": "The initial drift is held fixed for the run. Its variance moves into the independent turn-on draw. This tests persistence only and gives no upper bound on real drift. The nominal 300 s gyro and 250 s accelerometer correlation times remain unverified. Measured calibration residuals vary with temperature. Both models omit thermal bias.",
     "document": {
       "schema_version": 1,
       "model_name": "hg5700aa01/nominal · Persistent initial bias · unqualified",
@@ -790,7 +790,7 @@
     "basis_profile": null,
     "label": "Persistent initial bias",
     "source": "Selected profile · sensitivity to assumed drift correlation",
-    "warning": "The initial drift is held fixed for the run. Its variance moves into the independent turn-on draw. This tests persistence only and gives no upper bound on real drift.",
+    "warning": "The initial drift is held fixed for the run. Its variance moves into the independent turn-on draw. This tests persistence only and gives no upper bound on real drift. The nominal 300 s gyro and 250 s accelerometer correlation times remain unverified.",
     "document": {
       "schema_version": 1,
       "model_name": "hg5700ba01/nominal · Persistent initial bias · unqualified",
@@ -893,7 +893,7 @@
     "basis_profile": null,
     "label": "Persistent initial bias",
     "source": "Selected profile · sensitivity to assumed drift correlation",
-    "warning": "The initial drift is held fixed for the run. Its variance moves into the independent turn-on draw. This tests persistence only and gives no upper bound on real drift.",
+    "warning": "The initial drift is held fixed for the run. Its variance moves into the independent turn-on draw. This tests persistence only and gives no upper bound on real drift. The nominal 300 s gyro and 250 s accelerometer correlation times remain unverified.",
     "document": {
       "schema_version": 1,
       "model_name": "hg5700ca01/nominal · Persistent initial bias · unqualified",
@@ -4423,7 +4423,7 @@
     "basis_profile": null,
     "label": "HG4930 family proxy",
     "source": "Luong (2025), §6.3.1 and Table 6.3",
-    "warning": "Study grade unknown. The study used 600 Hz for about 30 h. This profile uses 100 Hz. White coefficients are 1.73× and 1.84× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. Unbounded wandering is a sensitivity assumption. Startup bias is omitted.",
+    "warning": "Study grade unknown. The 30 h calibration stream is unclear (600 Hz or 100 Hz). This profile uses 100 Hz. White coefficients are 1.73× and 1.84× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. The same study supplied the drives. Its plotted late rise exceeds the expected slope if τ scales with time. No grade validation. Startup bias is omitted.",
     "document": {
       "schema_version": 1,
       "model_name": "hg4930aa51/nominal · HG4930 family proxy · unqualified",
@@ -4608,7 +4608,7 @@
     "basis_profile": null,
     "label": "HG4930 family proxy",
     "source": "Luong (2025), §6.3.1 and Table 6.3",
-    "warning": "Study grade unknown. The study used 600 Hz for about 30 h. This profile uses 100 Hz. White coefficients are 1.73× and 1.84× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. Unbounded wandering is a sensitivity assumption. Startup bias is omitted.",
+    "warning": "Study grade unknown. The 30 h calibration stream is unclear (600 Hz or 100 Hz). This profile uses 100 Hz. White coefficients are 1.73× and 1.84× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. The same study supplied the drives. Its plotted late rise exceeds the expected slope if τ scales with time. No grade validation. Startup bias is omitted.",
     "document": {
       "schema_version": 1,
       "model_name": "hg4930ab50/nominal · HG4930 family proxy · unqualified",
@@ -4793,7 +4793,7 @@
     "basis_profile": null,
     "label": "HG4930 family proxy",
     "source": "Luong (2025), §6.3.1 and Table 6.3",
-    "warning": "Study grade unknown. The study used 600 Hz for about 30 h. This profile uses 100 Hz. White coefficients are 1.73× and 1.84× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. Unbounded wandering is a sensitivity assumption. Startup bias is omitted.",
+    "warning": "Study grade unknown. The 30 h calibration stream is unclear (600 Hz or 100 Hz). This profile uses 100 Hz. White coefficients are 1.73× and 1.84× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. The same study supplied the drives. Its plotted late rise exceeds the expected slope if τ scales with time. No grade validation. Startup bias is omitted.",
     "document": {
       "schema_version": 1,
       "model_name": "hg4930an01/nominal · HG4930 family proxy · unqualified",
@@ -4978,7 +4978,7 @@
     "basis_profile": null,
     "label": "HG4930 family proxy",
     "source": "Luong (2025), §6.3.1 and Table 6.3",
-    "warning": "Study grade unknown. The study used 600 Hz for about 30 h. This profile uses 400 Hz. White coefficients are 1.73× and 1.84× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. Unbounded wandering is a sensitivity assumption. Startup bias is omitted.",
+    "warning": "Study grade unknown. The 30 h calibration stream is unclear (600 Hz or 100 Hz). This profile uses 400 Hz. White coefficients are 1.73× and 1.84× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. The same study supplied the drives. Its plotted late rise exceeds the expected slope if τ scales with time. No grade validation. Startup bias is omitted.",
     "document": {
       "schema_version": 1,
       "model_name": "hg4930an04/nominal · HG4930 family proxy · unqualified",
@@ -5260,7 +5260,7 @@
     "basis_profile": null,
     "label": "HG4930 family proxy",
     "source": "Luong (2025), §6.3.1 and Table 6.3",
-    "warning": "Study grade unknown. The study used 600 Hz for about 30 h. This profile uses 100 Hz. White coefficients are 1.44× and 1.23× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. Unbounded wandering is a sensitivity assumption. Startup bias is omitted.",
+    "warning": "Study grade unknown. The 30 h calibration stream is unclear (600 Hz or 100 Hz). This profile uses 100 Hz. White coefficients are 1.44× and 1.23× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. The same study supplied the drives. Its plotted late rise exceeds the expected slope if τ scales with time. No grade validation. Startup bias is omitted.",
     "document": {
       "schema_version": 1,
       "model_name": "hg4930ba51/nominal · HG4930 family proxy · unqualified",
@@ -5542,7 +5542,7 @@
     "basis_profile": null,
     "label": "HG4930 family proxy",
     "source": "Luong (2025), §6.3.1 and Table 6.3",
-    "warning": "Study grade unknown. The study used 600 Hz for about 30 h. This profile uses 100 Hz. White coefficients are 1.15× and 0.92× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. Unbounded wandering is a sensitivity assumption. Startup bias is omitted.",
+    "warning": "Study grade unknown. The 30 h calibration stream is unclear (600 Hz or 100 Hz). This profile uses 100 Hz. White coefficients are 1.15× and 0.92× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. The same study supplied the drives. Its plotted late rise exceeds the expected slope if τ scales with time. No grade validation. Startup bias is omitted.",
     "document": {
       "schema_version": 1,
       "model_name": "hg4930ca51/nominal · HG4930 family proxy · unqualified",
@@ -5727,7 +5727,7 @@
     "basis_profile": null,
     "label": "HG4930 family proxy",
     "source": "Luong (2025), §6.3.1 and Table 6.3",
-    "warning": "Study grade unknown. The study used 600 Hz for about 30 h. This profile uses 100 Hz. White coefficients are 1.15× and 0.92× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. Unbounded wandering is a sensitivity assumption. Startup bias is omitted.",
+    "warning": "Study grade unknown. The 30 h calibration stream is unclear (600 Hz or 100 Hz). This profile uses 100 Hz. White coefficients are 1.15× and 0.92× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. The same study supplied the drives. Its plotted late rise exceeds the expected slope if τ scales with time. No grade validation. Startup bias is omitted.",
     "document": {
       "schema_version": 1,
       "model_name": "hg4930cb50/nominal · HG4930 family proxy · unqualified",
@@ -5912,7 +5912,7 @@
     "basis_profile": null,
     "label": "HG4930 family proxy",
     "source": "Luong (2025), §6.3.1 and Table 6.3",
-    "warning": "Study grade unknown. The study used 600 Hz for about 30 h. This profile uses 100 Hz. White coefficients are 1.15× and 0.92× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. Unbounded wandering is a sensitivity assumption. Startup bias is omitted.",
+    "warning": "Study grade unknown. The 30 h calibration stream is unclear (600 Hz or 100 Hz). This profile uses 100 Hz. White coefficients are 1.15× and 0.92× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. The same study supplied the drives. Its plotted late rise exceeds the expected slope if τ scales with time. No grade validation. Startup bias is omitted.",
     "document": {
       "schema_version": 1,
       "model_name": "hg4930cn01/nominal · HG4930 family proxy · unqualified",
@@ -6097,7 +6097,7 @@
     "basis_profile": null,
     "label": "HG4930 family proxy",
     "source": "Luong (2025), §6.3.1 and Table 6.3",
-    "warning": "Study grade unknown. The study used 600 Hz for about 30 h. This profile uses 400 Hz. White coefficients are 1.15× and 0.92× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. Unbounded wandering is a sensitivity assumption. Startup bias is omitted.",
+    "warning": "Study grade unknown. The 30 h calibration stream is unclear (600 Hz or 100 Hz). This profile uses 400 Hz. White coefficients are 1.15× and 0.92× the study values (gyro and acceleration). Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. The same study supplied the drives. Its plotted late rise exceeds the expected slope if τ scales with time. No grade validation. Startup bias is omitted.",
     "document": {
       "schema_version": 1,
       "model_name": "hg4930cn04/nominal · HG4930 family proxy · unqualified",

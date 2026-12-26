@@ -60,7 +60,10 @@ No elapsed time follows directly from an Allan averaging time.
   mapping and fitted averaging interval are unresolved. Retain each
   profile's white inputs and add independent walk drives of 1.0139 × 10⁻⁷
   (rad/s)/√s and 1.5946 × 10⁻⁵ (m/s²)/√s on each axis. With no restoring
-  force this assumption can dominate long integrations.
+  force this assumption can dominate long integrations. The
+  [late rise in the same study](../../evidence/README.md#hg4930-late-rise)
+  is steeper than this model predicts on a proportional time scale.
+  The unknown horizontal unit precludes an absolute time comparison.
 
 - **HG1120, HG1125, HG4930 full life and S-Class** use their own
   grade and condition. The study above identifies neither the S-Class
@@ -94,7 +97,14 @@ No elapsed time follows directly from an Allan averaging time.
   intentionally stay separate. The five HG1700 models also have an
   [acceleration walk test](stress.md#hg1700-acceleration-walk) based on
   same-family studies. The [HG5700AA01 calibration figures](../../evidence/README.md#hg5700aa01-at-different-temperatures)
-  show temperature effects and supply no time-series coefficients.
+  show [different cold and warm residuals](../../evidence/README.md#what-the-bias-residuals-can-test).
+  Their timing is unavailable. All three nominal HG5700 gyro models
+  predict about a 71% drop in Allan deviation between 2 h and 24 h
+  averaging times. That decline relies on the assumed correlation.
+  See the HG5700 and HG4930 entries in `family_transfer.json` for all
+  27 profiles and their available alternatives. The arrays give
+  X, Y and Z separately in SI units. W, G, F and R indicate white
+  noise, Gauss–Markov drift, finite-band flicker and bias walk.
   The [HG9900 timing trial](stress.md#hg9900-correlation-time) changes
   correlation time alone, keeping both bias amplitudes fixed.
 

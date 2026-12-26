@@ -38,7 +38,7 @@ from examples.studies.thermal_study import studies as thermal_studies
 from research.intake import Register, read_register
 from examples.catalog.experiments import experiments
 from examples.catalog.projection import accumulation_example, projections, review_windows
-from examples.catalog.family_studies import FFI_COLUMNS, family_data, ffi_readings, ffi_screen, grade_calibration, related_coefficients
+from examples.catalog.family_studies import FFI_COLUMNS, family_data, ffi_readings, ffi_screen, grade_calibration, hg4930_figure, related_coefficients
 from examples.qualification.horizon import TIMES as REVIEW_TIMES
 from examples.qualification.horizon_native import fingerprint
 from examples.catalog.terms import terms
@@ -934,6 +934,7 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
         "gradeCalibration": grade_calibration(),
         "familyStudies": family_studies,
         "familyCoefficients": list(related_coefficients()),
+        "hg4930Figure": hg4930_figure(),
         "familyWalk": family_walk,
         "featured": FEATURED_DEVICES,
         "coverage": coverage_matrix(rows),

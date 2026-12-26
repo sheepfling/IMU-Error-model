@@ -11,7 +11,10 @@ import numpy as np
 
 from research.records import diagnostic_bytes
 
-from examples.catalog.family_studies import FFI_COLUMNS, family_data, ffi_readings, ffi_screen, related_coefficients
+from examples.catalog.cases import components
+from examples.catalog.family_studies import (
+    FFI_COLUMNS, family_data, ffi_readings, ffi_screen, grade_calibration, hg4930_figure, related_coefficients,
+)
 from examples.qualification.horizon import RUNS, WINDOWS, window
 from imu_error_model import AxisConfig, catalog
 from imu_error_model.config import ProfileDocument
@@ -143,10 +146,11 @@ def slow_terms(row, p, fits, coeff):
                 warning, [fits[k]["url"] for k, _ in CHANNELS], grade_settings(scope, True))
     if family == "hg4930" and key == "nominal" and "N61-3380-000-000" in scope.source_inputs.title:
         ratios = [getattr(scope, k).density_si[0] / coeff[k]["n_si"] for _, k in CHANNELS]
-        warning = (f"Study grade unknown. The study used 600 Hz for about 30 h. This profile uses {1/p.sample_period_s:g} Hz. "
+        warning = (f"Study grade unknown. The 30 h calibration stream is unclear (600 Hz or 100 Hz). This profile uses {1/p.sample_period_s:g} Hz. "
                    f"White coefficients are {ratios[0]:.2f}× and {ratios[1]:.2f}× the study values (gyro and acceleration). "
                    "Only the bias-walk drives transfer, equally to XYZ. The fit interval is unknown. "
-                   "Unbounded wandering is a sensitivity assumption. Startup bias is omitted.")
+                   "The same study supplied the drives. Its plotted late rise exceeds the expected slope if τ scales "
+                   "with time. No grade validation. Startup bias is omitted.")
         changes = {name: {"bias_random_walk_density": coeff[k]["k_si"]} for name, k in CHANNELS}
         return ("family", "HG4930 family proxy", str(coeff["gyro"]["study"]), warning, [coeff["gyro"]["source"]], changes)
     if family not in {"hg1120", "hg1125", "hg4930"}:
@@ -205,6 +209,20 @@ def axis_case(review: dict, base, dt: float) -> dict:
     return axes
 
 
+def bias_review(config: ImuConfig | ProfileDocument) -> dict:
+    """Show what each channel assumes at long averaging times, independently of the physical studies."""
+    tau = np.array([7200., 86400.])
+    result = {}
+    for name, unit in (("gyroscope", "rad/s"), ("accelerometer", "m/s²")):
+        axis = getattr(config, name)
+        terms = components(axis, tau)
+        result[name] = dict(
+            unit=unit, correlation_s=axis.bias_correlation_time, thermal_bias_coefficient=axis.thermal_bias_coefficient,
+            variance_terms=list(terms), deviation_xyz=np.sqrt(sum(terms.values())).tolist(),
+        )
+    return dict(averaging_s=tau.tolist(), channels=result, scope="Additive model extrapolation only")
+
+
 def build() -> tuple[dict, dict]:
     ffi = next(f for f in family_data() if f["family"] == "hg1930")
     fits = {p["channel"].lower(): family_fit(p) for p in ffi["figures"]}
@@ -213,6 +231,11 @@ def build() -> tuple[dict, dict]:
         scope="One unidentified unit. Compare each observed axis with every distinct grade prediction "
               "on the selected Allan points. No axis mapping, refit, performance ranking or validation. "
               "The elapsed-time plots are separate and never enter the Allan scores.",
+    )
+    fits["hg4930"] = dict(coordinate_review=hg4930_figure(), predictions={})
+    fits["hg5700"] = dict(
+        calibration=grade_calibration(), predictions={},
+        scope="Only AA01 has residuals by sensor temperature. No timed bias data to test correlation or persistence.",
     )
     fits["components"] = {d: {channel: screen(d, channel) for _, channel in CHANNELS}
                           for d in ("icm_20948", "bmi088")}
@@ -236,6 +259,8 @@ def build() -> tuple[dict, dict]:
         if sha256(p.config.model_dump_json().encode()).hexdigest() != row.config_sha256:
             raise ValueError(f"Unreviewed input {d}/{key}")
         base = p.config
+        if family in ("hg4930", "hg5700"):
+            fits[family]["predictions"][f"{d}/{key}"] = dict(profile=bias_review(base))
         sources = [s.model_dump(mode="json") for s in p.metadata.sources]
         basis_profile = None
         if d in INDUSTRIAL:
@@ -320,6 +345,10 @@ def build() -> tuple[dict, dict]:
             kind, label = "persistence", "Persistent initial bias"
             source = "Selected profile · sensitivity to assumed drift correlation"
             warning = "The initial drift is held fixed for the run. Its variance moves into the independent turn-on draw. This tests persistence only and gives no upper bound on real drift."
+            if family == "hg5700":
+                warning += " The nominal 300 s gyro and 250 s accelerometer correlation times remain unverified."
+                if d == "hg5700aa01":
+                    warning += " Measured calibration residuals vary with temperature. Both models omit thermal bias."
             axes = {name: dict(getattr(base, name).model_dump() | freeze(getattr(base, name))) for name in ("gyroscope", "accelerometer")}
         else:
             kind, label, source, warning, extra, changes = slow_terms(row, p, fits, coeff)
@@ -335,6 +364,8 @@ def build() -> tuple[dict, dict]:
             fits["hg1930"]["comparisons"][f"{d}/{key}"] = ffi_screen(
                 {name: fits[name]["selected"] for name, _ in CHANNELS}, base, doc
             )
+        if family in ("hg4930", "hg5700"):
+            fits[family]["predictions"][f"{d}/{key}"]["scenario"] = bias_review(doc)
         changed_white = any(getattr(doc, name).white_noise_density != getattr(base, name).white_noise_density
                             or getattr(doc, name).noise_covariance != getattr(base, name).noise_covariance
                             for name, _ in CHANNELS)

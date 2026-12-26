@@ -319,6 +319,7 @@ def files():
     yield Path("research/evidence/README.md")
     yield Path("src/imu_error_model/qualification/usage.py")
     yield Path("research/evidence/ipnt.py")
+    yield Path("research/evidence/luong.py")
     yield Path("research/evidence/trace.py")
     yield Path("research/evidence/bias_trace.py")
     yield Path("research/evidence/ingest.py")

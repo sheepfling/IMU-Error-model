@@ -1,6 +1,5 @@
 """Constrained candidates from printed figures. Run python -m research.allan.models.fit."""
 
-from pathlib import Path
 from typing import NamedTuple
 import csv
 from zlib import crc32
@@ -15,7 +14,7 @@ from imu_error_model import AxisConfig, ImuConfig, catalog
 from imu_error_model.config import ProfileDocument, ProfileSource
 from imu_error_model.processes import flicker_component_parameters
 
-HERE = Path(__file__).parents[1]
+HERE = captures.DATA.parent
 UNITS = {"°/h": np.pi / 648000, "µg": 9.80665e-6, "µm/s²": 1e-6}
 
 

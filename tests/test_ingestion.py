@@ -5,6 +5,8 @@ from io import BytesIO, StringIO
 import json
 from math import radians
 from pathlib import Path
+import subprocess
+import sys
 from urllib.request import Request
 
 import pytest
@@ -20,6 +22,27 @@ from research.reports import csv_report
 @pytest.fixture(scope="module")
 def reviewed() -> ingestion.Review:
     return ingestion.review()
+####
+
+
+def test_source_register_uses_one_root_through_a_linked_checkout(tmp_path: Path) -> None:
+    linked = tmp_path / "linked checkout"
+    try:
+        linked.symlink_to(records.ROOT.parent, target_is_directory=True)
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 1314:
+            pytest.skip("Windows did not grant symlink creation")
+        ####
+        raise
+    ####
+    # Import from the alias first, as when PYTHONPATH contains /tmp on macOS.
+    program = """
+import sys
+sys.path.insert(0, sys.argv[1])
+from research.allan import ledger
+assert ledger.digests() == ledger.load_ledger().inputs
+"""
+    subprocess.run([sys.executable, "-c", program, str(linked)], check=True)
 ####
 
 

@@ -1,6 +1,7 @@
 """Check evidence replay, separation of unqualified stress tests, and the full catalog join."""
 
 from collections import Counter
+from csv import DictReader
 from io import StringIO
 import json
 from math import radians, sqrt
@@ -190,7 +191,11 @@ def test_axis_directions_and_mismatches_survive_serialization() -> None:
 
 
 def test_native_ensemble_replays_new_profiles_and_saved_estimates() -> None:
-    saved = json.loads(stress_cases.AUDIT.read_bytes())
+    from research import benchmarks
+    from research.allan.validation.replay import compare
+
+    _, saved = stress_cases.build()
+    compare(benchmarks.sensitivity_samples(saved), benchmarks.reviewed().sensitivity)
     setup = saved["methods"]
     assert setup["runs"] == 512 and setup["windows"] == 16
     for ident, record in saved["simulation"].items():
@@ -239,7 +244,10 @@ def test_two_level_register_partitions_every_identity_and_profile() -> None:
         "configured": 31, "isolation": 32, "reference": 2,
     }
     assert len([r for r in records if r["short_case"]]) == 8
-    closeout.check()
+    exports = closeout.snapshot()
+    reviewed = list(DictReader(StringIO(exports[closeout.OFFERINGS])))
+    assert [(r["device"], r["profile"]) for r in reviewed] == [(r["device"], r["profile"]) for r in records]
+    assert len(list(DictReader(StringIO(exports[closeout.FAMILIES])))) == len(groups)
 ####
 
 
@@ -355,7 +363,7 @@ def test_independent_endpoint_error_stays_a_diagnostic() -> None:
     stats = endpoint.sanity_check()
     observed = [stats[k] for k in ("increment", "lag_one", "allan_factor", "integral_factor")]
     np.testing.assert_allclose(observed, (2., -1., 3., 2.), atol=.04)
-    saved = json.loads(endpoint.RESULT.read_bytes())
+    saved = endpoint.build()
     assert len(saved["panels"]) == 4
     for study in saved["panels"]:
         device, axis = study["device"], study["axis"]

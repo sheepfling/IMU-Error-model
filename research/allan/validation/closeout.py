@@ -15,21 +15,37 @@ import numpy as np
 
 from imu_error_model import catalog
 from imu_error_model.qualification import (
+    ModelCoverage, RunScenario, StressCase,
     figure_comparison, horizon_evidence, load_ledger, model_coverage, profile_scope, repeated_studies,
     run_scenario, short_noise_case, stress_case,
 )
 from imu_error_model.qualification.comparison import LOG_TOLERANCE, close_in_time
 from research.allan.models.growth import components
 from research.allan.ledger import csv_text
-from research.allan.validation.replay import compare_csv
+from research.records import manifest
 from research.allan.capture.pulse_visibility import readings as pulse_readings
 
 HERE = Path(__file__).resolve().parents[2] / "evidence"
-OFFERINGS = HERE / "results/scale_coverage.csv"
-FAMILIES = HERE / "results/family_coverage.csv"
-LIMITS = HERE / "results/curve_limits.csv"
-SHORT = HERE / "results/short_windows.csv"
-WALK = HERE / "results/walk_times.csv"
+OFFERINGS = manifest().exports["evidence.scale_coverage"].file
+FAMILIES = manifest().exports["evidence.family_coverage"].file
+LIMITS = manifest().exports["evidence.curve_limits"].file
+SHORT = manifest().exports["evidence.short_windows"].file
+WALK = manifest().exports["evidence.walk_times"].file
+
+
+def long_option(coverage: ModelCoverage | None, scenario: RunScenario | None, stress: StressCase | None) -> str:
+    """Describe the available comparison without upgrading it to physical validation."""
+    if not coverage:
+        return "reference"
+    if scenario and scenario.allan_window_s:
+        return "bounded_and_stress" if stress else "bounded_only"
+    if scenario:
+        return "comparison"
+    if coverage.long_basis == "Isolated white input":
+        return "isolation"
+    if coverage.long_basis == "Configured bias dynamics":
+        return "configured"
+    return "stress_only" if stress else "open"
 
 
 def rows():
@@ -42,18 +58,7 @@ def rows():
         short = short_noise_case(d) if k == "nominal" else None
         scenario, stress = run_scenario(d, k), stress_case(d, k)
         h = horizon_evidence(d, k)
-        if not c:
-            choice = "reference"
-        elif scenario and scenario.allan_window_s:
-            choice = "bounded_and_stress" if stress else "bounded_only"
-        elif scenario:
-            choice = "comparison"
-        elif c.long_basis == "Isolated white input":
-            choice = "isolation"
-        elif c.long_basis == "Configured bias dynamics":
-            choice = "configured"
-        else:
-            choice = "stress_only" if stress else "open"
+        choice = long_option(c, scenario, stress)
         result.append(dict(
             manufacturer=identity.vendor, family=identity.family, device=d, profile=k, decision=r.decision,
             short_input=c.short_basis if c else None, source_device=r.source_device,
@@ -267,24 +272,14 @@ def walk_times():
 
 
 def snapshot() -> dict[Path, str]:
-    """Map versioned summaries to reproducible CSV content."""
+    """Map destinations to reproducible CSV content, using the reviewed ledger."""
     data = rows()
     return {OFFERINGS: csv_text(data), FAMILIES: csv_text(families(data)),
             LIMITS: csv_text(list(limits())), SHORT: csv_text(list(short_windows())), WALK: csv_text(list(walk_times()))}
 
 
-def check() -> None:
-    for path, expected in snapshot().items():
-        saved = path.read_text(encoding="utf-8")
-        if path == SHORT:
-            compare_csv(expected, saved, path.name, derived={
-                "minimum_white_peak_decades", "min_observed_over_model", "max_observed_over_model", "selected_peak_decades",
-            })
-        elif saved != expected:
-            raise ValueError(f"Review stale coverage register {path.name}")
-
-
 if __name__ == "__main__":
     for path, content in snapshot().items():
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="")
         print(path, len(content.splitlines())-1, "rows")

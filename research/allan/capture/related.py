@@ -171,7 +171,7 @@ if __name__ == "__main__":
     if args.sources:
         readings = extract(args.sources)
         if args.write:
-            captures.write(DATA, readings)
+            captures.propose(DATA, readings)
         elif readings != captures.read(DATA):
             raise ValueError("Coordinate register changed")
     OUT.mkdir(exist_ok=True, parents=True)

@@ -234,4 +234,4 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path, required=True)
     result = extract(parser.parse_args().sources)
-    captures.write(HERE / "data/supplement.json", result)
+    captures.propose(HERE / "data/supplement.json", result)

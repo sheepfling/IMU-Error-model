@@ -166,6 +166,7 @@ def _locations(review: ProfileReview, sensor: Sensor | None) -> Iterator[Locatio
     """Locate the selected parameters first, then device-level context, without transferring donor curves."""
     name = review.device
     yield _at("Model", model_file(review))
+    yield _at("Family purpose", manifest().datasets["evidence.families"].file, catalog[name].identity.family)
     yield from _mappings()[name]
     donor = _donor(review)
     if donor and donor != name:
@@ -198,7 +199,9 @@ def _locations(review: ProfileReview, sensor: Sensor | None) -> Iterator[Locatio
         "allan.replication": "Repeat runs",
     }
     sources = {"Conditions": QUALIFICATION / "conditions.json"}
-    sources.update({key: row.file for key, row in datasets.items() if row.file.parent == DATA and row.file.suffix == ".json"})
+    sources.update(
+        {key: row.file for key, row in datasets.items() if row.file.parent == DATA and row.file.suffix == ".json"}
+    )
     for key, path in sources.items():
         for i, panel in enumerate(_panels(path)):
             if name in panel.devices and (not sensor or panel.sensor in (None, sensor)):

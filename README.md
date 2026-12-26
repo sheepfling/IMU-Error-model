@@ -74,12 +74,13 @@ Use `--light` for a quick analytical preview or
 `--full` for longer records. Rerun the command after extending the catalog. See [profile discovery](docs/catalog.md#find-a-runnable-profile)
 and [numerical qualification](examples/imu_profiles/qualification.md).
 
-The [evidence ledger](research/README.md) connects source tables and
-digitized Allan curves to model decisions. From the checkout, run
-`python -m research ADIS16475-1 --sensor accel` to locate the model,
-original readings and variants sharing the same figure. Browse
-[one row per profile](research/evidence/results/ledger.csv) or run
-`python -m research.allan.ledger` for the offline completeness check.
+The [ingestion guide](research/README.md#from-a-family-to-an-offline-page)
+follows a family through source recovery, transcription, SI conversion,
+model comparison and offline publication. Run `python -m research --check`
+to verify the built-in offerings before rendering. For one example, use
+`python -m research ADIS16470 --flow` to see the exact source readings,
+time limits, opt-in comparisons and resolved model. To find shared inputs,
+run `python -m research ADIS16475-1 --sensor accel`.
 
 Before choosing a model for a time interval, check the
 [review by time scale](examples/imu_profiles/scale-review.md) and

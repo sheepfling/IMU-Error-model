@@ -3,7 +3,7 @@
 Open **Device directory → Characterization coverage** in the offline catalog.
 Search and manufacturer filters also narrow the matrix. Select a sensor
 and review evidence, noise, calibration or temperature. Download JSON for
-both channels of the matching hardware. The [CSV](../results/review.csv) includes
+both channels of the matching hardware. The [CSV](../../README.md#curve-and-fit-reports) includes
 the built-in hardware. Extensions use their live term settings and have
 no figure study unless separately reviewed.
 
@@ -65,7 +65,7 @@ for the 21 baselines below. Source IDs refer to the [register](../../evidence/da
 
 ## Calibration and digital output
 
-The matrix joins baseline rows of the [calibration review](../../evidence/results/calibration.jsonl)
+The matrix joins baseline rows of the [calibration review](../../README.md#source-and-decision-tables)
 for 41 devices and links temperature figure identifiers for 15. Shared
 family traces follow the existing temperature studies. Repeatability
 records for 36 devices include operating-condition residuals or bounds
@@ -83,7 +83,7 @@ Run `python -m research.allan.validation.review` after refreshing the
 [figure study](../README.md#reproduction) or changing baselines. Then run
 `python -m scripts.ci catalog`. The generator repeats each stationary
 fit against its saved figure and checks the stored prediction. Simulation
-residuals come from the existing [seeded study](../results/scores.csv).
+residuals come from the existing [seeded study](../../README.md#curve-and-fit-reports).
 
 Errors are RMS log₁₀ ratios of deviation. The original fit reserves odd
 indices for validation. The prefix test fits the first floor(0.75 × n)

@@ -172,7 +172,7 @@ if __name__ == "__main__":
     if args.sources:
         captured = extract(args.sources)
         if args.write:
-            captures.write(PATH, captured)
+            captures.propose(PATH, captured)
         elif captured != captures.read(PATH):
             raise ValueError("Changed source cells or locations")
     for name, part in load().items():

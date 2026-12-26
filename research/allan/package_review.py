@@ -57,6 +57,10 @@ COMPANIONS = (
     "research/__init__.py",
     "research/__main__.py",
     "research/captures.py",
+    "research/benchmarks.py",
+    "research/ingestion.py",
+    "research/reports.py",
+    "research/recovery.py",
     "research/index.py",
     "research/records.py",
     "research/tables.py",
@@ -113,11 +117,11 @@ Open [mechanism coverage](artifacts/catalog-scales/coverage.csv),
 [time register](artifacts/catalog-scales/profiles.csv) in a spreadsheet.
 The [research manifest](research/manifest.json) identifies the source files and readers.
 
-Start with [families](research/evidence/results/family_coverage.csv) to count hardware once.
-Use [profile coverage](research/evidence/results/scale_coverage.csv) to choose a short-term
-input and a separate long-run test. The [decision ledger](research/evidence/results/ledger.csv)
+Start with [families](artifacts/research/evidence/family_coverage.csv) to count hardware once.
+Use [profile coverage](artifacts/research/evidence/scale_coverage.csv) to choose a short-term
+input and a separate long-run test. The [decision ledger](artifacts/research/evidence/ledger.csv)
 and [review guide](research/README.md) explain what each choice can support.
-The [source links](research/evidence/results/sources.csv)
+The [source links](artifacts/research/evidence/sources.csv)
 distinguish pinned captures from unverified leads and archive calendars.
 The [machine-readable ledger](src/imu_error_model/qualification/ledger.json)
 records candidate changes alongside the original fit grids.
@@ -145,7 +149,7 @@ records candidate changes alongside the original fit grids.
    separates HG5700AA01 from a different HG1700 grade and preserves excluded positions.
    See [external models](artifacts/catalog-scales/simulation_inputs.csv) for the separate
    assumptions used in two published simulations.
-   [Short-time comparisons](research/evidence/results/short_windows.csv) keep the observed
+   [Short-time comparisons](artifacts/research/evidence/short_windows.csv) keep the observed
    span and gaps of each trace. See [extra Pulse checks](artifacts/catalog-scales/pulse_short.csv)
    for the individual coordinates. These points share the original figures.
    The [Oxford BMI085 guide markers](artifacts/catalog-scales/bmi085_intercepts.csv)
@@ -166,7 +170,7 @@ records candidate changes alongside the original fit grids.
    before interpreting a match. Check the forecasts that withheld both
    neighbors with [shared](artifacts/catalog-scales/forecast_shared_both.csv) and
    [axis-specific](artifacts/catalog-scales/forecast_both.csv) coefficients.
-   See [walk transitions](research/evidence/results/walk_times.csv) for the four phone and
+   See [walk transitions](artifacts/research/evidence/walk_times.csv) for the four phone and
    LiDAR study profiles with no stationary process to retime.
 
 Averaging time is the width of one Allan window. An elapsed run has a separate
@@ -174,9 +178,9 @@ error budget. None of the hardware entries has a verified elapsed run duration.
 A match at a pair of plotted times does not qualify a duration or a new profile.
 
 The [Analog Devices paths](research/allan/data/adis_paths.json) preserve curve coordinates.
-Run `python research/allan/capture/figure_paths.py` with Python 3.11+, NumPy and Pydantic 2
-to verify the original and endpoint tables offline. The [window readings](research/allan/data/adis_window.csv)
-identify each fit and check point. Join document hashes to the [source links](research/evidence/results/sources.csv).
+Run `python -m research.allan.capture.figure_paths` with Python 3.11+, NumPy and Pydantic 2
+to verify the original and endpoint tables offline. The [window readings](artifacts/catalog-scales/adis_window.csv)
+identify each fit and check point. Join document hashes to the [source links](artifacts/research/evidence/sources.csv).
 
 This is an evidence snapshot. Rebuilding the catalog requires the IMU Error Model repository.
 Original publications remain external. To verify file integrity after extraction,
@@ -404,6 +408,11 @@ def archive(path, paths, *, readme=README):
         with ZipFile(tmp, "w") as z:
             store("README.md", readme.encode())
             if readme == README:
+                from research.reports import registers, csv_report
+
+                store("artifacts/catalog-scales/adis_window.csv", csv_report("adis_window"))
+                for target, content in registers(ledger.load_ledger()).items():
+                    store(target.as_posix(), content.encode())
                 for name in ("coverage", "calibration"):
                     store(f"artifacts/catalog-scales/{name}.csv", csv_export(name))
             for item in sorted(paths):

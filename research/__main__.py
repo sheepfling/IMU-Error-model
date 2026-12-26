@@ -2,12 +2,12 @@
 
 import argparse
 from collections.abc import Sequence
+import json
 import sys
 
 from imu_error_model.qualification import load_ledger
 from .index import Entry, lookup
-from .records import manifest
-from .tables import csv_export
+from .reports import csv_names, csv_report, export
 
 
 def describe(entry: Entry) -> str:
@@ -42,18 +42,57 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("device", nargs="?", help="catalog ID from --list")
+    mode.add_argument(
+        "--check",
+        action="store_true",
+        help="check all families, sources, readings, SI inputs and models before publication",
+    )
     mode.add_argument("--list", action="store_true", help="list device IDs and reviewed profiles")
-    mode.add_argument("--csv", choices=manifest().tables, help="write the complete UTF-8 table to stdout")
+    mode.add_argument(
+        "--export",
+        action="store_true",
+        help="replay the fits and generate the research reports under artifacts/research (requires SciPy)",
+    )
+    mode.add_argument("--csv", choices=csv_names(), help="write the complete UTF-8 table to stdout")
+    parser.add_argument(
+        "--flow", action="store_true", help="emit a complete source-to-model record as JSON, including both sensors"
+    )
     parser.add_argument("--profile", help="reviewed profile ID (default nominal)")
     parser.add_argument("--sensor", choices=("gyro", "accel"), help="filter channel-specific references")
     parser.add_argument(
         "--json", action="store_true", help="write machine-readable locations for the selected offering"
     )
     args = parser.parse_args(argv)
+    if args.flow and (args.sensor or args.json or not args.device):
+        parser.error("use --flow with a device and optional --profile")
+    ####
     if not args.device and (args.profile or args.sensor or args.json):
         parser.error("select a device to use --profile, --sensor or --json")
     ####
-    if args.list:
+    if args.export:
+        paths = export()
+        print(f"Rebuilt {len(paths)} reports under artifacts/research")
+    elif args.check or args.flow:
+        from .ingestion import review
+
+        try:
+            result = review()
+        except (ValueError, KeyError, AssertionError, OSError) as exc:
+            parser.error(f"Research review incomplete. {exc}")
+        ####
+        if args.flow:
+            try:
+                record = result.describe(args.device, args.profile or "nominal")
+            except KeyError as exc:
+                parser.error(f"Unknown device or profile {exc}. See --list for available IDs.")
+            ####
+            sys.stdout.buffer.write((json.dumps(record, ensure_ascii=False, allow_nan=False, indent=2) + "\n").encode())
+        else:
+            print(
+                f"Checked {len(result.documents)} source editions, {result.observations} observations and {len(result.profiles)} models. Physical run duration remains unverified."
+            )
+        ####
+    elif args.list:
         profiles: dict[str, list[str]] = {}
         for row in load_ledger().reviews:
             profiles.setdefault(row.device, []).append(row.profile)
@@ -62,7 +101,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(name, ", ".join(profiles[name]), sep="\t")
         ####
     elif args.csv:
-        sys.stdout.buffer.write(csv_export(args.csv))
+        sys.stdout.buffer.write(csv_report(args.csv))
     else:
         try:
             entry = lookup(args.device, args.profile or "nominal", sensor=args.sensor)

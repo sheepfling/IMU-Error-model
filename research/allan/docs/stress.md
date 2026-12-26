@@ -7,14 +7,14 @@ angle or velocity error grows linearly. Compare both the Allan curve and
 the integrated error when deciding whether an omitted process matters.
 
 See the [study links](../../../examples/imu_profiles/scale-review.md#additional-figure-sources)
-and [source checksums](../../evidence/results/sources.csv) for the exact editions.
-Start with the [two-level register](../../evidence/results/scale_coverage.csv).
+and [source checksums](../../README.md#source-and-decision-tables) for the exact editions.
+Start with the [two-level register](../../README.md#source-and-decision-tables).
 Use `model_coverage` for a particular profile. Review the packaged
 `run_scenario` first. Use `stress_case` explicitly to test an
 additional assumption. The cases here are inactive, have no approved
 hardware duration and cannot pass a strict horizon check. They never
 replace a published coefficient, the selected model or the previous
-[fit decisions](../../evidence/results/ledger.csv).
+[fit decisions](../../README.md#source-and-decision-tables).
 
 The 27 cases cover 25 devices and two further L515 output rates.
 Ten use individual figures, five use the relative shape of a component,
@@ -191,7 +191,7 @@ No fitted time constant or walk drive becomes a hardware specification.
 ## Individual figures
 
 [Source readings](../../README.md) retain the original units.
-[All candidate scores and fitted parameters](../results/stress_checks.json)
+[All candidate scores and fitted parameters](../../README.md#diagnostic-reports)
 use SI units, with angles in radians. The `direct` records identify
 each sensor, axis, source, record length if known, averaging times, error
 allowance, predictions and split. Shared panels count once as evidence.
@@ -408,7 +408,7 @@ distinct and does not assign any of these chip ratios to them.
 Two studies of HG1700 units show a rise in accelerometer Allan
 deviation. Neither identifies a catalog suffix. Use the [original
 curves](../data/related.json), [printed coefficients](../data/coefficients.json) and
-[per-axis comparisons](../results/hg1700_checks.json) together. Each study has
+[per-axis comparisons](../../README.md#diagnostic-reports) together. Each study has
 three accelerometer and three gyro panels. The reconstructions apply
 the terms in each table separately to the same plotted averaging times.
 
@@ -500,7 +500,7 @@ amplitude, timing or bandwidth from that table is transferred.
 
 ## Can changing the bias fit fix the curve?
 
-Read the [whole-trace checks](../../evidence/results/curve_limits.csv) before
+Read the [whole-trace checks](../../README.md#source-and-decision-tables) before
 fitting another coefficient. Each row concerns the continuous expectation
 at the actual printed times. A successful local comparison can coexist
 with a mismatch elsewhere. The register has 540 profile and trace pairs.
@@ -553,7 +553,7 @@ error telescopes to the last boundary minus the first and has variance
 2q². This mechanism is distinct from rounding each reported rate.
 See the [second-difference reference](../../../examples/imu_profiles/scale-review.md#additional-figure-sources).
 
-The [diagnostic](../results/endpoint_checks.json) holds each underlying model
+The [diagnostic](../../README.md#diagnostic-reports) holds each underlying model
 fixed. Fit one nonnegative q using log deviation through 1 s, refit on
 alternating early points and score the remainder. Keep the later readings
 separate. Extend the coordinate sensitivity to allow slopes of magnitude
@@ -581,7 +581,7 @@ independent validation. No q has been added to a profile.
 
 ## Short-time figure check
 
-Use the [short-window register](../../evidence/results/short_windows.csv) to check
+Use the [short-window register](../../README.md#source-and-decision-tables) to check
 the selected profile against each retained trace between 0.1 and 1 s.
 The first and last readings give the actual span. One study can supply many
 traces and multiple profiles can use one trace. Count the readings once
@@ -631,7 +631,7 @@ another trace or the spread lines.
 
 ## Verification and reproduction
 
-The [numerical checks](../results/stress_checks.json) use the native discrete
+The [numerical checks](../../README.md#diagnostic-reports) use the native discrete
 transitions from [the horizon study](../../../examples/qualification/horizon.py).
 For each axis and averaging factor, run 512 trials of 16 adjacent
 windows, seeded with 37419. Reset between scales and reuse the seed
@@ -649,7 +649,7 @@ additive deviation and native prediction differed by at most 0.00065%.
 These 1,458 checks concern numerical behavior only. The extrapolation
 can still differ substantially from another experiment.
 
-Use the [source register](../../evidence/results/sources.csv) to retrieve documents.
+Use the [source register](../../README.md#source-and-decision-tables) to retrieve documents.
 Place the BMI085 PDFs in an ignored directory as `<sha256>.pdf` and
 use `<sha256>.png` for all six Pulse figures and the two IILABS plots.
 For the printed tables place the Hou, Yi and Lethander documents in

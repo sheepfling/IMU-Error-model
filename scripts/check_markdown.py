@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+import json
 import re
 import subprocess
 import sys
@@ -89,6 +91,54 @@ def source_files() -> list[Path]:
     )
 ####
 
+def register_fields(raw: object, prefix: str = "") -> Iterator[tuple[str, str, str]]:
+    """Yield the JSON location, field and text independently of whitespace and member order."""
+    if isinstance(raw, dict):
+        for key, value in raw.items():
+            location = f"{prefix}/{key}"
+            yield location, key, value if isinstance(value, str) else ""
+            if isinstance(value, (dict, list)):
+                yield from register_fields(value, location)
+            ####
+        ####
+    elif isinstance(raw, list):
+        for index, item in enumerate(raw):
+            yield from register_fields(item, f"{prefix}/{index}")
+        ####
+    elif isinstance(raw, str):
+        # Bare strings in arrays have no named-field exemption.
+        yield prefix, "", raw
+    ####
+####
+
+
+def source_text(relative: Path, text: str) -> Iterator[tuple[str, str]]:
+    """Keep citation exceptions local to the specific register field, even for compact JSON."""
+    lidar = relative == Path("research/lidar/data/register.json")
+    if not lidar and relative != Path("research/evidence/data/register.json"):
+        for line_number, line in enumerate(text.splitlines(), start=1):
+            yield str(line_number), line
+        ####
+        return
+    ####
+    for location, key, value in register_fields(json.loads(text)):
+        if lidar:
+            if key in {"url", "archive_url", "revision", "locator", "condition", "source_id", "filename"}:
+                value = re.sub("(?i)manual", "", value)
+            ####
+            if key == "xsens_manual":
+                key = ""
+            ####
+        elif key in {"url", "retrieval_url", "archive_url"} and value.startswith("https://"):
+            value = re.sub("(?i)manual", "", value)
+        elif key in {"title", "condition", "issue"}:
+            value = re.sub(r'(?i)(?<![\w./\\])manual(?=[\s;"]|$)', "", value)
+        ####
+        yield location, key + " " + value
+    ####
+####
+
+
 def check() -> list[str]:
     files = markdown_files()
     errors: list[str] = []
@@ -145,23 +195,9 @@ def check() -> list[str]:
     for relative in source_files():
         path = ROOT / relative
         text = path.read_text(encoding="utf-8")
-        for line_number, line in enumerate(text.splitlines(), start=1):
-            # The research register quotes public guide titles and HTTPS addresses.
-            if relative == Path("research/lidar/data/register.json"):
-                # Keep source titles, filenames and identifiers verbatim in the evidence register.
-                if re.match(r'\s*"(?:url|archive_url|revision|locator|condition|source_id|filename|xsens_manual)":', line):
-                    line = re.sub("(?i)manual", "", line)
-                ####
-            ####
-            if relative == Path("research/evidence/data/register.json"):
-                if re.match(r'\s*"(?:url|retrieval_url|archive_url)": "https://', line):
-                    line = re.sub(r"(?i)manual", "", line)
-                elif re.match(r'\s*"(?:title|condition|issue)": ', line):
-                    line = re.sub(r'(?i)(?<![\w./\\])manual(?=[\s;"])', "", line)
-                ####
-            ####
+        for location, line in source_text(relative, text):
             if FORBIDDEN.search(PUBLIC_GUIDE.sub("", line)):
-                errors.append(f"{relative}:{line_number}: forbidden ignored-source or document reference")
+                errors.append(f"{relative}:{location}: forbidden ignored-source or document reference")
             ####
         ####
     ####

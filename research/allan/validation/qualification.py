@@ -5,6 +5,7 @@ from hashlib import sha256
 
 import numpy as np
 
+from research.allan.capture import figure_paths
 from research import captures
 from imu_error_model import catalog
 from research.allan.capture.component_studies import board_study, component_study
@@ -88,7 +89,7 @@ def printed_edges(figure, axes):
     """Recover the visible ends discarded by the quarter-decade training grid."""
     key = ("sha256", "page", "figure")
     (edge,) = [
-        item for item in json.loads((HERE / "results/adis_edges.json").read_bytes()) if all(item[k] == figure[k] for k in key)
+        item for item in (r.edges for r in figure_paths.grids()) if all(item[k] == figure[k] for k in key)
     ]
     x0, y0, x1, y1 = edge["frame_pt"]
     a, b, c, d = edge["log10_bounds"]
@@ -248,8 +249,8 @@ def include_check_points(figure):
 
 
 def build():
-    raw = (HERE / "results/fits.json").read_text(encoding="utf-8").encode()
-    growth = json.loads((HERE / "results/growth.json").read_bytes())
+    raw = (HERE / "reviewed/fits.json").read_text(encoding="utf-8").encode()
+    growth = json.loads((HERE / "reviewed/growth.json").read_bytes())
     if growth["fits_sha256"] != sha256(raw).hexdigest():
         raise ValueError("Stale growth study")
     index = {}
@@ -319,5 +320,6 @@ def build():
 
 
 if __name__ == "__main__":
-    path = HERE.parents[1] / "src/imu_error_model/qualification/figures.json"
-    path.write_text(json.dumps(build(), ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    from research.records import diagnostic_bytes, proposal
+
+    proposal("figures.json").write_bytes(diagnostic_bytes(build()))

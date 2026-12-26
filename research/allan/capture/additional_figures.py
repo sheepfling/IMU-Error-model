@@ -176,8 +176,8 @@ if __name__ == "__main__":
     parser.add_argument("--oxford", type=Path)
     args = parser.parse_args()
     if args.phone:
-        captures.write(PHONE, phone(args.phone))
+        captures.propose(PHONE, phone(args.phone))
     if args.oxford:
-        captures.write(OXFORD, oxford(args.oxford))
+        captures.propose(OXFORD, oxford(args.oxford))
     for d, studies in additional().items():
         print(d, sum(len(r["samples"]["values"]) for r in studies.values()), "selected readings")

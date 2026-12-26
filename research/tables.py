@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping
 import csv
-from io import StringIO
+from io import BytesIO, StringIO
 from itertools import groupby
 import json
 from pathlib import Path
@@ -146,9 +146,30 @@ def _group(device: str, rows: list[Fields], table: Table) -> DeviceRows:
 
 
 def location(name: str) -> Path:
-    """Resolve a table name to its reviewed device snapshot."""
+    """Resolve a generated table, never a checked-in input."""
     registry = manifest()
-    return registry.datasets[registry.tables[name].dataset].file
+    return registry.exports[registry.tables[name].dataset].file
+####
+
+
+def snapshot(name: str) -> bytes:
+    """Regenerate one JSONL table in memory, independently of any leftover build outputs."""
+    if name == "coverage":
+        from .allan.audit import audit, fields
+
+        return serialize(name, (fields(row) for row in audit()))
+    ####
+    if name == "calibration":
+        from examples.studies.calibration import calibration_records
+
+        return serialize(name, calibration_records())
+    ####
+    if name == "horizons":
+        from .allan.horizons import inventory
+
+        return serialize(name, inventory(reviewed=True))
+    ####
+    raise KeyError(name)
 ####
 
 
@@ -184,7 +205,7 @@ def read_table(name: str, *, device: str | None = None, file: Path | None = None
     table = manifest().tables[name]
     seen: set[str] = set()
     path = file or location(name)
-    with path.open("rb") as stream:
+    with path.open("rb") if file is not None else BytesIO(snapshot(name)) as stream:
         for number, line in enumerate(stream, 1):
             try:
                 block = DeviceRows.model_validate(decode(line))

@@ -13,6 +13,7 @@ import numpy as np
 
 from examples.catalog_explorer import horizon_report, interval_review
 from examples.qualification.horizon import TIMES, timing_study
+from research import benchmarks
 from research.tables import location, serialize
 from imu_error_model import catalog
 from imu_error_model.qualification import figure_comparison, horizon_evidence, profile_scope, repeated_studies
@@ -303,13 +304,17 @@ def summary(agreements):
         )
 
 
-def inventory(*, checks=None, points=None, agreements=None):
+def inventory(*, checks=None, points=None, agreements=None, reviewed=False):
+    """Join current evidence to the small numerical record or a freshly computed full run."""
+    saved = benchmarks.reviewed().horizons if reviewed else None
+    if saved is not None and checks is not None:
+        raise ValueError("Detailed scale checks require a fresh numerical report")
     for row in catalog.offerings():
         device = catalog[row.device]
         seed = 117 if row.requires_seed else None
         profile = device.resolve(row.profile, seed=seed)
-        report = horizon_report(row, profile)
-        if not report or report["draw_seed"] != seed:
+        report = None if saved is not None else horizon_report(row, profile)
+        if saved is None and (not report or report["draw_seed"] != seed):
             raise ValueError(f"Regenerate numerical report for {row.device}/{row.profile}")
         scope = horizon_evidence(row.device, row.profile)
         use = profile_scope(row.device, row.profile, seed=seed)
@@ -322,11 +327,27 @@ def inventory(*, checks=None, points=None, agreements=None):
             axes = compare(fig)
             if bool(axes) != (sensor in scope.figure_ranges_s):
                 raise ValueError("Stale figure evidence")
-            windows = report["windows"][sensor]
             intervals = scope.alternative_intervals_s.get(sensor, [])
-            actual = interval_review(cfg, windows)
-            if set(actual["terms"]) != set(usage.terms):
-                raise ValueError(f"Missing simulated term in {row.device}/{row.profile}/{sensor}")
+            if saved is not None:
+                run=saved[f"{row.device}/{row.profile}"][sensor]
+            else:
+                windows = report["windows"][sensor]
+                actual = interval_review(cfg, windows)
+                if set(actual["terms"]) != set(usage.terms):
+                    raise ValueError(f"Missing simulated term in {row.device}/{row.profile}/{sensor}")
+                run=benchmarks.RunCheck(
+                    native_simulation_s=report["native"]["duration_s"],
+                largest_tested_tau_s=windows[-1]["tau_s"],
+                max_relative_adev_error=max(
+                    (
+                        abs(emp / ref - 1)
+                        for w in windows
+                        for emp, ref in zip(w["rms"][0], w["sigma"][0], strict=True)
+                        if ref
+                    ),
+                    default=None,
+                ),
+                )
             record = dict(
                 vendor=device.identity.manufacturer or device.identity.vendor,
                 device=row.device,
@@ -391,17 +412,7 @@ def inventory(*, checks=None, points=None, agreements=None):
                 provisional=fig.provisional if fig else None,
                 figure_first_s=scope.figure_ranges_s.get(sensor, (None, None))[0],
                 figure_last_s=scope.figure_ranges_s.get(sensor, (None, None))[1],
-                native_simulation_s=report["native"]["duration_s"],
-                largest_tested_tau_s=windows[-1]["tau_s"],
-                max_relative_adev_error=max(
-                    (
-                        abs(emp / ref - 1)
-                        for w in windows
-                        for emp, ref in zip(w["rms"][0], w["sigma"][0], strict=True)
-                        if ref
-                    ),
-                    default=None,
-                ),
+                **run.model_dump(),
                 physical_run_limit_s=scope.physical_run_limit_s,
                 active_screened_intervals_s=scope.screened_intervals_s.get(sensor, []),
                 separate_long_fit_intervals_s=intervals,
@@ -593,6 +604,7 @@ if __name__ == "__main__":
     checks, points, agreements = [], [], []
     data = list(inventory(checks=checks, points=points, agreements=agreements))
     OUT.mkdir(parents=True, exist_ok=True)
+    location("horizons").parent.mkdir(parents=True,exist_ok=True)
     location("horizons").write_bytes(serialize("horizons", data))
     write(data, OUT / "profiles.csv")
     write(checks, OUT / "scales.csv")

@@ -1,10 +1,10 @@
 """Check crop inventory against the model audit without requiring source downloads."""
 
-import json
 from pathlib import Path
 
 import pytest
 
+from research.allan.capture import figure_paths
 from research import captures
 from research.tables import read_table
 
@@ -34,7 +34,7 @@ def test_characterization_sources() -> None:
         assert all(left < x < right and t > 0 for x, t in ticks["x_px_seconds"])
         assert all(top < y < bottom and v > 0 for y, v in ticks["y_px_value"])
     ####
-    for row in json.loads((ROOT / "results/points.json").read_text(encoding="utf-8")):
+    for row in figure_paths.points():
         (clip,) = [c for c in clips if c["source"] == row["sha256"] and c["figure"] == row["figure"]]
         assert clip["frame_pt"] == row["frame_pt"]
         assert clip["page"] == row["page"]

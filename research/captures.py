@@ -13,7 +13,7 @@ from typing import Any, Literal, Self
 
 from pydantic import Field, JsonValue, model_validator
 
-from .records import ROOT, Record, decode, diagnostic_bytes, manifest
+from .records import ROOT, Record, decode, diagnostic_bytes, manifest, proposal
 
 DATA = ROOT / "allan/data"
 Sensor = Literal["gyro", "accel"]
@@ -223,13 +223,19 @@ def capture(name: str, raw: Any) -> CaptureBook:
 ####
 
 
-def book(path: Path) -> CaptureBook:
-    """Validate the source index against the readings before exposing it to a model."""
-    result = CaptureBook.model_validate(decode(path.read_bytes()))
-    if path.stem != result.dataset or result != capture(result.dataset, result.extract()):
-        raise ValueError(f"{path.name}: inconsistent observation index")
+def from_bytes(name: str, data: bytes) -> CaptureBook:
+    """Validate embedded routing fields against the readings before exposing them to a model."""
+    result = CaptureBook.model_validate(decode(data))
+    if name != result.dataset or result != capture(name, result.extract()):
+        raise ValueError(f"{name}.json: inconsistent observation index")
     ####
     return result
+####
+
+
+def book(path: Path) -> CaptureBook:
+    """Read one reviewed observation collection from disk."""
+    return from_bytes(path.stem, path.read_bytes())
 ####
 
 
@@ -253,4 +259,13 @@ def encode(name: str, raw: Any) -> bytes:
 def write(path: Path, raw: Any) -> None:
     """Write a new extraction only at the caller's explicit request."""
     path.write_bytes(encode(path.stem, raw))
+####
+
+
+def propose(target: Path, raw: Any) -> Path:
+    """Write a fresh extraction beside the other proposals. Never change the approved input."""
+    candidate = proposal(target.name)
+    write(candidate, raw)
+    print(f"Proposed {candidate} for review against {target}")
+    return candidate
 ####

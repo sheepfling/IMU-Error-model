@@ -11,16 +11,14 @@ from examples.qualification.horizon import TIMES
 from imu_error_model import catalog
 from imu_error_model.qualification import horizon_evidence, model_coverage, run_scenario, short_noise_case, stress_case
 from research.allan.capture import bmi085_guides, simulation_sources, tabulated
-from research.allan.models import hg1700
 from research.allan.validation import paired
-from research.allan.validation.closeout import FAMILIES, LIMITS, OFFERINGS, SHORT, WALK
+from research.allan.validation.closeout import snapshot
 from research.allan.models.growth import components
 from research.allan.horizons import csv_bytes, timing_rows
 from research.allan.package_review import OUT, check_rows, ledger, read_csv
 from research.allan.capture.pulse_visibility import readings as pulse_readings
-from research.allan.models.run_scenarios import DIAGNOSTICS
-from research.allan.models.stress_cases import AUDIT
-from research.allan.models.window_fit import READINGS
+from research.records import diagnostic_bytes, manifest
+from research.allan.models.window_fit import window_csv
 
 GUIDE = """# Optional error models
 
@@ -116,9 +114,13 @@ def export():
     quick = OUT / "quicklook.csv"
     check_rows(quick, [(r.device, r.profile) for r in reviewed.reviews], "Device", "Profile")
     records = {(r["Device"], r["Profile"]): r for r in read_csv(quick)}
+    reports = ledger.replay_diagnostics()
     files = {"README.md": GUIDE.encode(), "quicklook.csv": quick.read_bytes(),
-             DIAGNOSTICS.name: DIAGNOSTICS.read_bytes(), READINGS.name: READINGS.read_bytes()}
-    for register in (FAMILIES, OFFERINGS, LIMITS, SHORT, WALK, AUDIT, ledger.SOURCES, hg1700.REPORT, tabulated.PATH, simulation_sources.PATH):
+             "sources.csv": ledger.sources(reviewed).encode(), "adis_window.csv": window_csv().encode()}
+    for key in ("allan.family_transfer", "allan.stress_checks", "allan.hg1700_checks"):
+        files[manifest().exports[key].file.name] = diagnostic_bytes(reports[key])
+    files.update({path.name:content.encode() for path,content in snapshot().items()})
+    for register in (tabulated.PATH,simulation_sources.PATH):
         files[register.name] = register.read_bytes()
     files["printed_cells.csv"] = csv_bytes(list(tabulated.cell_rows()))
     files["simulation_inputs.csv"] = csv_bytes(list(simulation_sources.rows()))
@@ -159,7 +161,7 @@ def export():
                      "Bounded comparison available", "Window terms", "Figure at 7200 s", "Figure unit",
                      "Window fit over figure at 7200 s", "Worst time (s)", "Window max error (decades)",
                      "Window sensitive", "Window failures"])
-    for device, review in json.loads(files[DIAGNOSTICS.name])["axis_screen"].items():
+    for device, review in json.loads(files["family_transfer.json"])["axis_screen"].items():
         for sensor, panel in review["panels"].items():
             for axis, row in panel["axes"].items():
                 model = row["models"][row["model"]]

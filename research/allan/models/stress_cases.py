@@ -6,8 +6,6 @@ explicit assumption about slow dynamics changes an integrated error.
 """
 
 from hashlib import sha256
-import json
-from pathlib import Path
 
 import numpy as np
 
@@ -26,7 +24,6 @@ from research.allan.models.run_scenarios import CHANNELS, TARGET, TIMES, flicker
 from research.allan.models.trend_stress import ADIS, DIRECT, stress_channels
 
 DATA = TARGET.with_name("stress_cases.json")
-AUDIT = (Path(__file__).parents[1] / "results/stress_checks.json")
 CLASS = {
     "iam_20680ht": "iam_20680ht", "icm_40609_d": "icm_40609_d",
     "ouster_os0_rev_7_1": "iam_20680ht", "ouster_os1_rev_7_1": "iam_20680ht",
@@ -343,7 +340,11 @@ def build() -> tuple[dict, dict]:
 
 
 if __name__ == "__main__":
+    from research.records import destination
+    AUDIT = destination("allan.stress_checks")
     cases, audit = build()
-    DATA.write_text(json.dumps(cases, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    from research.records import diagnostic_bytes, proposal
+
+    proposal(DATA.name).write_bytes(diagnostic_bytes(cases))
     AUDIT.write_bytes(diagnostic_bytes(audit))
     print(f"{len(cases)} separate stress cases. No change to nominal profiles or qualification.")

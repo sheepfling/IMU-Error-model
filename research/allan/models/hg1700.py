@@ -6,8 +6,6 @@ original drawings. Keep grade-specific coefficients in the ordinary profiles.
 """
 from __future__ import annotations
 
-import json
-from pathlib import Path
 from research import captures
 
 import numpy as np
@@ -21,7 +19,6 @@ from research.allan.models.growth import components
 from research.allan.models.run_scenarios import CHANNELS, check_technology, flicker_settings, freeze, remove_reversion
 
 GRADES = ("hg1700ag58", "hg1700ag59", "hg1700ag60", "hg1700ag61", "hg1700ag71")
-REPORT = (Path(__file__).parents[1] / "results/hg1700_checks.json")
 SCALES = {"°/h": np.deg2rad(1.)/3600, "m/s/h": 1/3600, "m/s²": 1., "rad/s": 1.}
 FACTOR = np.sqrt(2*np.log(2)/np.pi)
 
@@ -165,5 +162,7 @@ def build() -> dict:
 
 
 if __name__ == "__main__":
+    from research.records import destination
+    REPORT = destination("allan.hg1700_checks")
     REPORT.write_bytes(diagnostic_bytes(build()))
     print(REPORT)

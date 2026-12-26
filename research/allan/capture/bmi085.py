@@ -201,4 +201,4 @@ if __name__ == "__main__":
     import sys
 
     output = extract(Path(sys.argv[1]))
-    captures.write(FILE, output)
+    captures.propose(FILE, output)

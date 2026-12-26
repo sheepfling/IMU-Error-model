@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from functools import lru_cache
 from hashlib import sha256
-import json
 from math import hypot
 from pathlib import Path
 
@@ -26,7 +25,7 @@ from research.allan.models.window_fit import LIMIT, verify_windows
 
 ROOT = Path(__file__).resolve().parents[3]
 TARGET = ROOT / "src/imu_error_model/qualification/run_scenarios.json"
-DIAGNOSTICS = (Path(__file__).parents[1] / "results/family_transfer.json")
+AXIS_FITS = Path(__file__).parents[1] / "reviewed/axis_fits.json"
 TIMES = (1, 60, 600, 3600, 7200, 14400, 28800, 43200, 86400)
 
 
@@ -367,6 +366,9 @@ def build() -> tuple[dict, dict]:
 
 if __name__ == "__main__":
     scenarios, diagnostics = build()
-    TARGET.write_text(json.dumps(scenarios, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
-    DIAGNOSTICS.write_bytes(diagnostic_bytes(diagnostics))
+    from research.records import diagnostic_bytes, proposal
+
+    proposal(TARGET.name).write_bytes(diagnostic_bytes(scenarios))
+    from research.records import destination
+    destination("allan.family_transfer").write_bytes(diagnostic_bytes(diagnostics))
     print(f"Generated {len(scenarios)} sensitivity cases")

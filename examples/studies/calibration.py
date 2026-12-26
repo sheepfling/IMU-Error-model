@@ -365,5 +365,6 @@ if __name__ == "__main__":
     ####
     from research.tables import location, serialize
 
+    location("calibration").parent.mkdir(parents=True,exist_ok=True)
     location("calibration").write_bytes(serialize("calibration", calibration_records()))
 ####

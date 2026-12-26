@@ -282,7 +282,7 @@ if __name__ == "__main__":
     if args.images:
         book = extract(args.images).model_dump(mode="json")
         if args.write:
-            captures.write(DATA, ',"score":[')
+            captures.propose(DATA, book)
         elif book != captures.read(DATA):
             raise ValueError("Unexpected source columns or extra readings")
         ####

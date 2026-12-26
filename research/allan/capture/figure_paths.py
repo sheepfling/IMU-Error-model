@@ -3,7 +3,7 @@
 from research import captures
 from collections.abc import Iterator, Sequence
 from itertools import pairwise
-import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal, NamedTuple, Self, TypedDict
 
@@ -223,7 +223,13 @@ def path_bytes(records: Sequence[FigurePath]) -> bytes:
 
 def load_paths(path: Path = PATHS) -> list[FigurePath]:
     """Load one entry per document/page/figure. Shared variant panels occur once."""
-    records = TypeAdapter(list[FigurePath]).validate_python(captures.read(path))
+    return _panels(path.read_bytes())
+####
+
+
+def _panels(source: bytes) -> list[FigurePath]:
+    raw = captures.from_bytes("adis_paths", source).extract()
+    records = TypeAdapter(list[FigurePath]).validate_python(raw)
     if len({(p.sha256, p.page, p.figure) for p in records}) != len(records):
         raise ValueError("Duplicate source figure")
     ####
@@ -231,16 +237,34 @@ def load_paths(path: Path = PATHS) -> list[FigurePath]:
 ####
 
 
+@lru_cache(maxsize=1)
+def _grids(source: bytes) -> tuple[Grids, ...]:
+    """Cache the projections for these exact file contents, never for just a filename."""
+    return tuple(panel.grids() for panel in _panels(source))
+####
+
+
+def grids() -> tuple[Grids, ...]:
+    """Return the original fit grid and the later endpoints as separate projections."""
+    return _grids(PATHS.read_bytes())
+####
+
+
+def points() -> list[dict[str, JsonValue]]:
+    """Return one printed-unit fit input per panel in the reviewed order."""
+    return [row.points for row in grids()]
+####
+
+
 def verify_paths() -> list[FigurePath]:
-    """Refuse a capture which cannot regenerate both existing tables."""
-    records = load_paths()
-    points, edges = zip(*(p.grids() for p in records), strict=True)
-    for name, actual in (("results/points.json", points), ("results/adis_edges.json", edges)):
-        if list(actual) != json.loads((HERE / name).read_bytes()):
-            raise ValueError(f"Coordinates do not reproduce {name}")
+    """Reject empty grids or missing axes before fitting. The ledger also replays the original fit inputs."""
+    panels = load_paths()
+    for panel, result in zip(panels, grids(), strict=True):
+        if not result.points["tau_s"] or result.edges["axis_endpoints_pt"].keys() != panel.strokes.keys():
+            raise ValueError(f"Missing samples for p. {panel.page} figure {panel.figure}")
         ####
     ####
-    return records
+    return panels
 ####
 
 

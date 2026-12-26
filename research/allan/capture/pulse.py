@@ -141,7 +141,7 @@ def extract_independent() -> None:
             im.save(output / ("axes_" + clip["file"]))
         ####
     ####
-    captures.write(HERE / "data/pulse_axes.json", result)
+    captures.propose(HERE / "data/pulse_axes.json", result)
 ####
 
 
@@ -189,7 +189,7 @@ def run() -> None:
             )
         )
     ####
-    captures.write(HERE / "data/pulse_points.json", figures)
+    captures.propose(HERE / "data/pulse_points.json", figures)
 ####
 
 

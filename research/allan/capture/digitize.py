@@ -4,15 +4,12 @@ import argparse
 from hashlib import sha256
 from pathlib import Path
 import json
-if __package__:
-    from research.allan.capture.figure_paths import FigurePath, PATHS, path_bytes
-else:
-    from figure_paths import FigurePath, PATHS, path_bytes
+from research.allan.capture.figure_paths import FigurePath, PATHS, path_bytes, grids
 import pymupdf
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--edges", action="store_true", help="Record visible ends without changing the historical fit grid")
-parser.add_argument("--paths", action="store_true", help="Capture path coordinates after checking both original tables")
+parser.add_argument("--paths", action="store_true", help="Compare original source paths against the recorded capture")
 args = parser.parse_args()
 paths = []
 out = []
@@ -139,14 +136,16 @@ for fig, devs, corner, bounds in [
         g if fig < 10 else u,
     )
 ####
-original = (Path(__file__).parents[1] / "results/points.json")
+reviewed = grids()
+if out != [r.points for r in reviewed] or edges != [r.edges for r in reviewed]:
+    raise ValueError("Source extraction changed. Review the grids and endpoints before accepting new paths.")
+from research.records import destination, diagnostic_bytes, proposal
 if args.paths:
-    if out != json.loads(original.read_bytes()) or edges != json.loads(original.with_name("adis_edges.json").read_bytes()):
-        raise ValueError("Source extraction changed. Check the original grids and endpoints before capturing paths.")
-    PATHS.write_bytes(path_bytes(paths))
-elif args.edges:
-    if json.loads(original.read_bytes()) != out:
-        raise ValueError("Source extraction changed. Check the original grids before extending them.")
-    original.with_name("adis_edges.json").write_text(json.dumps(edges, indent=2) + "\n")
+    target = proposal(PATHS.name)
+    target.write_bytes(path_bytes(paths))
+    if json.loads(target.read_bytes()) != json.loads(PATHS.read_bytes()):
+        raise ValueError("Source strokes changed. Inspect the proposal before replacing the reviewed capture.")
 else:
-    original.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
+    target = destination("allan.adis_edges" if args.edges else "allan.points")
+    target.write_bytes(diagnostic_bytes(edges if args.edges else out))
+print(target)

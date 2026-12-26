@@ -149,7 +149,7 @@ if __name__ == "__main__":
     if args.sources:
         captured = extract(args.sources)
         if args.write:
-            captures.write(PATH, captured)
+            captures.propose(PATH, captured)
         elif captured != captures.read(PATH):
             raise ValueError("Study table or page positions changed")
     print(len(list(rows())), "model inputs or cited timings. No fitted hardware values.")

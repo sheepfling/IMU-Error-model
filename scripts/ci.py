@@ -18,8 +18,12 @@ ROOT = Path(__file__).resolve().parents[1]
 RESEARCH_CHECKS = (
     "research/__main__.py",
     "research/captures.py",
+    "research/benchmarks.py",
     "research/index.py",
+    "research/ingestion.py",
     "research/records.py",
+    "research/reports.py",
+    "research/recovery.py",
     "research/tables.py",
     "research/allan/audit.py",
     "research/allan/capture/figure_paths.py",

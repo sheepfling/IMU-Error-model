@@ -1,9 +1,94 @@
-# IMU evidence ledger
+# IMU evidence and model decisions
 
-Start with the [decision ledger](evidence/results/ledger.csv). Filter by device or
-profile. Each row says what was checked, which input the model uses, and
-why a fit was kept separate, withheld or skipped. [Source retrieval](evidence/results/sources.csv)
-lists the live links and the recovery options for the reviewed tables and curves.
+Start with one hardware identity and one question about its use. The
+[ingestion review](ingestion.py) follows every advertised profile from
+the source to the resolved `ImuConfig`. The website consumes the result.
+An archive, a close fit and a successful simulation answer different questions.
+
+## From a family to an offline page
+
+1. **Research the family.** Write one [short purpose](evidence/data/families.json)
+   for the group. Preserve ordering suffixes, revisions, hardware ranges and
+   the specific conditions of each test. Describe exceptions on the device.
+   Share evidence only when the source names the variants or the configuration
+   is established independently. Leave an unassigned family trace unassigned.
+
+2. **Secure the source.** Keep the canonical live URL, date, edition,
+   locator, digest and dated archive links. [Check the actual file](#retrieve-a-source).
+   Separate a matching file, matching rendered pages, a landing page and an
+   unverified lead. Record a failed recovery with its reason and alternatives.
+   Keep PDFs and images out of Git.
+
+3. **Transcribe the observation.** Preserve the printed value, original
+   unit, axes, statistic and conditions before any conversion. Record a PDF
+   page and coordinates, HTML table and row, or author file and line. For
+   figures keep the frame, scale, original paths or pixels, missing spans and
+   reading limitations. Store the digits even if the model fails the comparison.
+
+4. **Normalize and compare.** The [cell checker](allan/capture/cells.py)
+   reproduces the SI input for each axis and checks the selected configuration.
+   For example, ADIS16470's 0.34 °/√h becomes
+   `0.34 × (π / 180) / 60` rad/s/√Hz. Preserve the printed walk, any
+   separately specified spectral density and stability as different quantities.
+   Keep a donor's identity on borrowed inputs. Record missing evidence as null.
+
+5. **Decide the scope.** Compare the baseline with readings on the
+   available axes and check held-out times for any proposed fit. Record
+   failures, separate studies, assumed processes and limits. Keep a longer
+   [comparison or stress model](#choosing-a-model) separate with its rationale,
+   donor, changed terms and usable comparison times. A falling Allan curve
+   can be consistent with the configured stationary terms. It cannot rule out
+   slower drift. Do not add a random walk solely to create an upturn.
+
+6. **Resolve and publish.** Check a runnable baseline for each variant and
+   expose alternatives only with an explicit basis. Validate a seeded draw
+   separately from the measurement noise seed. Run the checks below before
+   distributing the HTML and its local assets. A new or changed built-in
+   profile needs its own review. A plugin supplies its own documentation
+   and never inherits a built-in decision by matching a name.
+
+```sh
+python -m research --check
+python -m research ADIS16470 --flow
+python -m scripts.ci catalog
+```
+
+The first command is read-only. The catalog command repeats the review
+before writing any charts, including for a standalone build. It uses
+the accepted fits and verifies their inputs offline. Run the full
+[fit replay](#reproduce-the-decision) when changing a model or observation.
+A successful check establishes consistency with the saved research.
+**No physical elapsed run duration is qualified by this review.**
+
+Use `--flow` for a single JSON record. The Python equivalent works offline.
+
+```python
+from research.ingestion import review
+from imu_error_model import ImuConfig
+
+checked = review()
+record = checked.describe("hg1930ca50", "standard")
+config = ImuConfig.model_validate(record["model"]["config"])
+print(record["normalization"]["gyro"][0])
+print(record["comparison"]["horizon"]["physical_run_limit_s"])
+```
+
+Within `sources`, `references` contains the profile's citations. The
+`documents` list gives the role of each pinned edition for this profile.
+`other_device_research` can help locate other studies and carries no
+implication that their data entered this configuration. Source numbers
+stay in `evidence.source_inputs`. The XYZ vectors in `normalization` compare
+the converted original with the selected coefficient. A missing original,
+an ideal zero and a mechanism left out of a simulation have different meanings.
+
+On the device page, **Model revision and research notes** → **Download
+model evidence** gives the same record as `--flow`. The selected
+`model.config` loads directly as an `ImuConfig`. Any alternative in
+`comparison.opt_in` keeps its own loadable profile document, rationale,
+scope and limitations. A seeded profile also carries the original
+`model.parameter_distribution` for replay with `Characterization`.
+Use each document's own sample period. The BMI088 and ICM-20948
+short-window board studies use 100 Hz and the catalog defaults use 200 Hz.
 
 ## Find one IMU
 
@@ -12,6 +97,7 @@ the saved evidence offline and leave both the models and the review untouched.
 
 ```sh
 python -m research --list
+python -m research hg1930ca50 --profile standard --flow
 python -m research ADIS16475-1 --sensor accel
 python -m research intel_realsense_l515
 python -m research livox_avia --profile m3dgr_experimental --json
@@ -39,17 +125,74 @@ The file list includes contextual studies. A crop or study in this list
 does not establish an accepted fit. Use the [review API](#load-a-decision-and-its-curves)
 for the precise fit, the source links and the recorded limitations.
 
+## Generated reports
+
+The [manifest](manifest.json) separates durable datasets from exports.
+Files under `data/` are evidence inputs. Files under `reviewed/` retain
+fit decisions, residuals and selected numerical checks. The installed
+package carries the accepted model documents and qualification records.
+All other views below can be rebuilt in the ignored `artifacts/research/`
+directory. No generated CSV or local PDF is a prerequisite for browsing.
+
+```sh
+# Recheck the fits with the development dependencies and write all 23 reports
+python -m research --export
+
+# Or request just one table on standard output
+python -m research --csv ledger
+python -m research --csv adis_window
+```
+
+### Source and decision tables
+
+Under `evidence/`, use `sources.csv` for original URLs and backup status,
+`ledger.csv` for decisions, `family_coverage.csv` for variant counts and
+`scale_coverage.csv` for individual profiles. The `curve_limits.csv`,
+`short_windows.csv` and `walk_times.csv` tables record whole-trace
+checks, actual short-window comparisons and model crossover times.
+`calibration.jsonl` records calibration evidence by device and channel.
+
+### Curve and fit reports
+
+Under `allan/`, `points.json` and `adis_edges.json` sample the same
+archived ADIS strokes on different grids. `adis_window.csv` identifies
+the 960 fit and check readings in the bounded comparison. The
+`scores.csv`, `growth.csv`, `axis_sensitivity.csv`, `long_profiles.csv`
+and `review.csv` tables cover the original screen, competing processes,
+axis constraints, paired decisions and overall hardware comparison.
+`coverage.jsonl` and `horizons.jsonl` retain model terms and time support.
+
+### Diagnostic reports
+
+Under `allan/`, `family_transfer.json`, `endpoint_checks.json`,
+`hg1700_checks.json` and `stress_checks.json` include the full comparison
+and replay details. `lidar/xsens_guides.json` records the Xsens guide
+comparisons. The [selected checks](allan/reviewed/verification.json) and
+[axis screens](allan/reviewed/axis_fits.json) stay in the repository so
+a rerun can reveal changes in decisions or numerical behavior.
+
 ## Read or export the review tables
 
-Each topic keeps original observations and source records in `data/`,
-reproducible outputs in `results/`, and longer explanations in `docs/`.
 Run the Python modules from the repository root. The [manifest](manifest.json)
 lists the file, its producer or checker, and whether the ledger pins its
 digest. The optional `context_for` lists explicit device links for studies
 without their own catalog keys. It has no effect on parameter selection.
 
-Use JSON for structured studies and CSV for small, flat tables. The three
-wide tables share a [JSON Lines reader](tables.py). Each line records one
+All 18 Allan collections use the same [observation schema](captures.py).
+The common index identifies method, document digest and extent, devices,
+sensor, page, figure and unit. The `observation` object keeps the original
+representation, including the differences between a table cell, a PDF stroke
+and a pixel trace. The loader verifies the index against these observations.
+
+```python
+from research.captures import DATA, book
+
+panels = book(DATA / "adis_paths.json")
+for item in panels.records:
+    print(item.devices, item.sensor, item.page, item.figure, item.unit)
+```
+
+Three wide tables share a [JSON Lines reader](tables.py). Each line records one
 device. `shared` holds identical fields within that device, `channels` holds
 channel-specific fields, and `groups` names profiles with the same remaining
 observations. Every field occurs once in a reconstructed row. Lists, units,
@@ -88,35 +231,38 @@ python -m research --csv calibration > calibration.csv
    `python -m examples.studies.calibration` rewrites calibration. The
    [time register](allan/docs/horizon.md) also requires numerical reports.
    Check shared panels and dependent assemblies. Review model changes
-   separately from changes to transcriptions.
+   separately from changes to transcriptions. Generators for the reviewed
+   fits, scenarios, qualification index and imported register write to
+   `artifacts/research/proposed/`. Inspect each proposal before copying
+   just the accepted file into the corresponding reviewed location.
 
 4. [Reproduce the decision](#reproduce-the-decision) and inspect the
    proposal before replacing a reviewed snapshot. Run
    `python -m research.allan.ledger --refit` and
-   `python -m pytest tests/test_research_records.py tests/test_research_index.py`.
+   `python -m pytest tests/test_ingestion.py tests/test_research_records.py tests/test_research_index.py`.
    A new catalog plugin can supply a model without inheriting a review.
 
 ## Where are the transcriptions?
 
 Keep the numerical evidence in the repository. Retain external PDFs and
-images by URL, archive status and document digest in [sources.csv](evidence/results/sources.csv).
+images by URL, archive status and document digest in [sources.csv](#source-and-decision-tables).
 A recovery link alone does not count as a verified copy.
 
 | Material | Recorded evidence |
 | --- | --- |
-| Analog Devices Allan figures | [Numerical paths](allan/data/adis_paths.json), [original samples](allan/results/points.json), [endpoints](allan/results/adis_edges.json) and [ADIS16475/77 check readings](allan/data/adis_window.csv) |
+| Analog Devices Allan figures | [Numerical paths](allan/data/adis_paths.json), [original samples](#curve-and-fit-reports), [endpoints](#curve-and-fit-reports) and [ADIS16475/77 check readings](#curve-and-fit-reports) |
 | SBG Pulse figures | [Mean readings and pixel coordinates](allan/data/pulse_points.json), [axis assignments](allan/data/pulse_axes.json) and [additional readings](allan/data/supplement.json) |
 | Other device and family figures | [Repeat studies](allan/data/replication.json), [family readings](allan/data/related.json), [BMI088](allan/data/bmi088.json), [ICM-20948](allan/data/icm20948.json) and [MTi-630](lidar/data/xsens_measured_figure_digitized.csv) |
 | Additional readings | [BMI085 wavelet plots](allan/data/bmi085.json), [Oxford accelerometer paths](allan/data/bmi085_oxford.json), [fitted guide coordinates](allan/data/bmi085_guides.json), [Kos iPhone 4 points](allan/data/iphone4_kos.json) |
-| Two levels of coverage | [By group](evidence/results/family_coverage.csv), [by profile](evidence/results/scale_coverage.csv), [extrapolation study](allan/docs/stress.md) and [per-axis diagnostics](allan/results/stress_checks.json) |
-| Bias timing | [Stationary variance test](allan/docs/horizon.md#sensitivity-to-the-assumed-time-scale), [walk transition times](evidence/results/walk_times.csv) and [calculation](allan/docs/horizon.md#when-a-bias-walk-becomes-important) |
-| Readings from 0.1 to 1 s | [All trace comparisons](evidence/results/short_windows.csv), [Pulse column visibility](allan/data/pulse_columns.json) and [interpretation](allan/docs/stress.md#short-time-figure-check) |
-| Limits of the fit | [Whole-trace checks](evidence/results/curve_limits.csv), [Pulse-80 pixels](allan/data/pulse_interleaved.json), [boundary-error trial](allan/results/endpoint_checks.json), [IILABS fit coordinates](lidar/data/xsens_guides.json) and [axis results](lidar/results/xsens_guides.json) |
+| Two levels of coverage | [By group](#source-and-decision-tables), [by profile](#source-and-decision-tables), [extrapolation study](allan/docs/stress.md) and [per-axis diagnostics](#diagnostic-reports) |
+| Bias timing | [Stationary variance test](allan/docs/horizon.md#sensitivity-to-the-assumed-time-scale), [walk transition times](#source-and-decision-tables) and [calculation](allan/docs/horizon.md#when-a-bias-walk-becomes-important) |
+| Readings from 0.1 to 1 s | [All trace comparisons](#source-and-decision-tables), [Pulse column visibility](allan/data/pulse_columns.json) and [interpretation](allan/docs/stress.md#short-time-figure-check) |
+| Limits of the fit | [Whole-trace checks](#source-and-decision-tables), [Pulse-80 pixels](allan/data/pulse_interleaved.json), [boundary-error trial](#diagnostic-reports), [IILABS fit coordinates](lidar/data/xsens_guides.json) and [axis results](#diagnostic-reports) |
 | Temperature calibration | [HG5700AA01 residual markers](evidence/data/yu_2023.json), [study conditions](evidence/README.md#hg5700aa01-at-different-temperatures) and [PDF checks](evidence/ipnt.py) |
-| Printed coefficient tables | [146 source cells](allan/data/coefficients.json), [HG1700 study comparison](allan/results/hg1700_checks.json) and [reproduction](allan/docs/stress.md#hg1700-acceleration-walk) |
+| Printed coefficient tables | [146 source cells](allan/data/coefficients.json), [HG1700 study comparison](#diagnostic-reports) and [reproduction](allan/docs/stress.md#hg1700-acceleration-walk) |
 | External simulation choices | [Values and locations](allan/data/simulation_inputs.json), [HG9900 sensitivity](allan/docs/stress.md#hg9900-correlation-time) and [reader](allan/capture/simulation_sources.py) |
 | Scalar specifications | [Source cells](../src/imu_error_model/qualification/source_cells.json), [research register](evidence/data/register.json), [phones](evidence/data/iphone.json) and [LiDAR](lidar/data/register.json) |
-| Use in the model | [Decisions](evidence/results/ledger.csv), [original fits](allan/results/fits.json), [candidate comparisons](allan/results/growth.json) and [sensitivity diagnostics](allan/results/family_transfer.json) |
+| Use in the model | [Decisions](#source-and-decision-tables), [original fits](allan/reviewed/fits.json), [candidate comparisons](allan/reviewed/growth.json) and [sensitivity diagnostics](#diagnostic-reports) |
 
 Run `python -m research.allan.capture.related` to export flat copies in
 `artifacts/catalog-scales/`. In `printed_cells.csv`, the `reported` flag
@@ -176,8 +322,8 @@ for the remaining restrictions.
 
 ## Choosing a model
 
-Use the [group register](evidence/results/family_coverage.csv) to count hardware once.
-Use the [profile register](evidence/results/scale_coverage.csv) to choose an input and
+Use the [group register](#source-and-decision-tables) to count hardware once.
+Use the [profile register](#source-and-decision-tables) to choose an input and
 a separate long-run comparison. A blank physical limit means unknown.
 The 24 groups include five separate Caterpillar identities. Shared proxy
 coefficients do not establish a hardware family.
@@ -196,6 +342,31 @@ plotted times. Use `case_sources.csv` to find devices that share the same
 gyro and acceleration publications. Keep the separate studies and
 withheld cases in view.
 
+### Seeded model selection
+
+The [catalog](../docs/catalog.md) advertises a parameter distribution
+only on devices with `supports_sampling`. Check the offering's
+`requires_seed` separately from the simulation seed. The eight current
+parameter draws explore assumed uncertainty in machine-control models.
+They do not establish a measured distribution of production units.
+
+```python
+from imu_error_model import catalog
+import numpy as np
+
+device = catalog["trimble_gs520"]
+examples = device.sample(3, seed=28)
+selected = device.resolve("stochastic", seed=117)
+model = device.create("stochastic", seed=117, rng=np.random.default_rng(54))
+```
+
+The first seed produces three repeatable parameter sets. The second
+selects the catalog's example draw. The generator controls measurement
+noise for that draw. Keep typical and standard limits as separate
+conditions unless there is an explicit basis for a sampling distribution.
+
+### Compare a bounded fit with a stress case
+
 ```python
 from imu_error_model.qualification import model_coverage, run_scenario, stress_case
 
@@ -207,7 +378,7 @@ print(case.examples[-1].seconds, case.examples[-1].scenario_gyro_rad)
 ```
 
 Run `python -m research.allan.validation.closeout` to regenerate both coverage CSVs
-and the [whole-trace checks](evidence/results/curve_limits.csv) after a reviewed change. Run `python -m research.allan.ledger --refit`
+and the [whole-trace checks](#source-and-decision-tables) after a reviewed change. Run `python -m research.allan.ledger --refit`
 to check the decisions, diagnostics, registers and sensitivity cases offline.
 
 ## Load a decision and its curves
@@ -284,12 +455,12 @@ if e.figure and e.fit:
 | Stage | Durable inputs and outputs |
 | --- | --- |
 | Published inputs | [Table cells](../src/imu_error_model/qualification/source_cells.json), [operating conditions](../src/imu_error_model/qualification/conditions.json), [original research](evidence/README.md) and [LiDAR studies](lidar/README.md) |
-| Primary figures | [Page, crop and plot coordinates](allan/data/clips.json), [Analog Devices](allan/results/points.json), [Pulse](allan/data/pulse_points.json) and [independent plot checks](allan/data/pulse_checks.json) |
-| Original stationary fit | [Inputs, fitted parameters and simulations](allan/results/fits.json) and [scores](allan/results/scores.csv) |
-| Competing processes | [Candidate coefficients](allan/results/growth.csv), [curves and sensitivity](allan/results/growth.json), [paired decisions by axis](allan/results/long_profiles.csv) and [screening rules](allan/docs/horizon.md) |
-| Secondary checks | [Repeat studies](allan/data/replication.json), [Xsens diagnostics](lidar/results/xsens_screen.csv), [transfer checks](allan/models/transfer.py) and [forward prediction](allan/models/forecast.py) |
+| Primary figures | [Page, crop and plot coordinates](allan/data/clips.json), [Analog Devices](#curve-and-fit-reports), [Pulse](allan/data/pulse_points.json) and [independent plot checks](allan/data/pulse_checks.json) |
+| Original stationary fit | [Inputs, fitted parameters and simulations](allan/reviewed/fits.json) and [scores](#curve-and-fit-reports) |
+| Competing processes | [Candidate coefficients](#curve-and-fit-reports), [curves and sensitivity](allan/reviewed/growth.json), [paired decisions by axis](#curve-and-fit-reports) and [screening rules](allan/docs/horizon.md) |
+| Secondary checks | [Repeat studies](allan/data/replication.json), [Xsens diagnostics](lidar/reviewed/xsens_screen.csv), [transfer checks](allan/models/transfer.py) and [forward prediction](allan/models/forecast.py) |
 | Unassigned studies | [Honeywell plots](allan/data/related.json) and [family reader](../examples/catalog/family_studies.py). Keep the unknown suffix explicit. |
-| Time support | [Per-profile and sensor register](allan/results/horizons.jsonl) and [packaged readings](../src/imu_error_model/qualification/figures.json) |
+| Time support | [Per-profile and sensor register](#curve-and-fit-reports) and [packaged readings](../src/imu_error_model/qualification/figures.json) |
 
 In a checkout, `research.allan.ledger.load_fit_inputs()` loads typed
 `Figure` or `PulseFigure` objects keyed by device and sensor. For family
@@ -318,15 +489,15 @@ python -m research.allan.ledger --propose
 
 When a source, model or review changes, update the underlying evidence first.
 Check the proposed differences, including failed screens, units, axis identity
-and revision. To accept a reviewed change, replace the two files
-`research/evidence/results/{ledger,sources}.csv` and the packaged
-`src/imu_error_model/qualification/ledger.json` with the proposed versions.
+and revision. To accept a reviewed change, replace only the packaged
+`src/imu_error_model/qualification/ledger.json` with the proposed version.
+The two CSVs are for comparing decisions and source links.
 Run the read-only check again. The regular test suite checks this snapshot.
 Recreating the website alone cannot mark a decision complete.
 
 ## Archive coverage
 
-On 26 December 2026 all 91 [source records](evidence/results/sources.csv) had a
+On 26 December 2026 all 91 [source records](#source-and-decision-tables) had a
 SHA-256 digest. The records refer to 86 distinct byte sequences. A URL can point
 to several editions, and different URLs can recover the same bytes.
 The [recovery records](evidence/data/retrieval.json) supplement the existing
@@ -375,7 +546,26 @@ Keep the numerical evidence, source identities and reproduction code in Git.
 Keep downloads, cropped images and review bundles outside Git. The static
 catalog and Python readers work without the binaries.
 
-1. Use the live URL or an `exact_archives` link in [sources.csv](evidence/results/sources.csv).
+Check the ignored cache and any directories of existing downloads by
+digest. Add `--fetch` to recover missing complete files. Use the catalog
+ID from `--list` to restrict retrieval to a device's source register.
+
+```sh
+python -m research.recovery --device ADIS16470
+python -m research.recovery --local /path/to/your/downloads
+python -m research.recovery --device hg5700aa01 --fetch
+```
+
+The [recovery tool](recovery.py) tries byte-matched archives, live
+links and registered alternatives. For a public attachment it can
+follow the registered link from its publisher's page in the same session.
+It saves verified files in `artifacts/source-pdfs`, `source-images`,
+`source-pages` or `source-files` and leaves a different cached edition
+untouched. A missing complete file gives a nonzero exit. The partial Oxford
+capture is excluded. A local match alone does not demonstrate that a
+separate backup is available.
+
+1. Use the live URL or an `exact_archives` link in [sources.csv](#source-and-decision-tables).
    Check `e.figure_source.matches(path)` or the corresponding input source.
    The loader rejects changed bytes and unpinned sources.
 
@@ -393,7 +583,10 @@ catalog and Python readers work without the binaries.
 
 4. For a local collection of PDFs, run
    `python -m research.allan.validation.check_conditions DIRECTORY ...` and
-   `python -m research.allan.capture.cells --sources DIRECTORY ...`. These optional
+   `python -m research.allan.capture.cells --sources DIRECTORY ...`.
+   Use `--html DIRECTORY ...` for original web pages and `--m3dgr FILE`
+   for the pinned author file. The HTML check verifies each literal at its
+   zero-based byte offset. Table and row numbers start at one. These optional
    byte checks require the referenced editions. The portable
    [review bundle builder](allan/package_review.py) includes text and
    numerical results with checksums, and excludes original binaries.

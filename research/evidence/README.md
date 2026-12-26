@@ -1,7 +1,7 @@
 # Supplementary hardware evidence
 
-For the catalog-wide outcome, open the [decision ledger](results/ledger.csv),
-[source links](results/sources.csv) or [loader and completion guide](../README.md).
+For the catalog-wide outcome, open the [decision ledger](../README.md#source-and-decision-tables),
+[source links](../README.md#source-and-decision-tables) or [loader and completion guide](../README.md).
 
 The [register](data/register.json) preserves the 2026-12-25 research package
 independently of runtime profiles. All 1,410 parameter records are retained.
@@ -10,7 +10,9 @@ The package covers 66 identifiers. Of these, 55 match catalog devices
 A null match keeps their 142 records out of the generated device pages.
 
 Regenerate with `python -m research.evidence.ingest /path/to/imu_research_package.zip`
-and rebuild with `python -m scripts.ci catalog`. The importer reads only
+and review `artifacts/research/proposed/register.json` against the accepted
+register. Follow the [review steps](../README.md#correct-or-extend-the-evidence)
+before regenerating the website. The importer reads only
 imu_research_evidence.json. The CSV files repeat subsets of that data.
 The input digest covers the JSON bytes. Each row inherits the device label
 from its group and joins to sources by source_id. The importer verifies
@@ -63,7 +65,7 @@ matrix, digital output checks and the disposition of all 24 figure fits.
 
 ## Calibration review
 
-Run `python -m examples.studies.calibration` to regenerate the [review matrix](results/calibration.jsonl).
+Run `python -m examples.studies.calibration` to regenerate the [review matrix](../README.md#source-and-decision-tables).
 Use the [table reader](../README.md#read-or-export-the-review-tables) or
 `python -m research --csv calibration > calibration.csv` to inspect it.
 The catalog invokes the same Python function at build time. Open **Detailed

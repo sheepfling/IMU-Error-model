@@ -77,9 +77,9 @@ class Record(BaseModel):
 
 
 class Dataset(Record):
-    """One input or result and the Python module that produces or checks it."""
+    """A durable observation or reviewed decision and the module that checks it."""
 
-    path: str = Field(pattern=r"^[a-z_]+/(data|results)/[a-z0-9_]+\.(jsonl?|csv)$")
+    path: str = Field(pattern=r"^[a-z_]+/(data|reviewed)/[a-z0-9_]+\.(jsonl?|csv)$")
     owner: str = Field(pattern=r"^(research|examples)(\.[A-Za-z_][a-z0-9_]*)+$")
     ledger: bool
     context_for: tuple[str, ...] = ()
@@ -87,6 +87,19 @@ class Dataset(Record):
     @property
     def file(self) -> Path:
         return ROOT / self.path
+    ####
+####
+
+
+class Export(Record):
+    """Reproducible output in the ignored build directory. Never a ledger input."""
+
+    path: str = Field(pattern=r"^[a-z_]+/[a-z0-9_]+\.(jsonl?|csv)$")
+    owner: str = Field(pattern=r"^(research|examples)(\.[A-Za-z_][a-z0-9_]*)+$")
+
+    @property
+    def file(self) -> Path:
+        return Path("artifacts/research") / self.path
     ####
 ####
 
@@ -104,8 +117,9 @@ class Table(Record):
 class Manifest(Record):
     """Dataset IDs identify files. Each grouped table name identifies its layout."""
 
-    version: Literal[1]
+    version: Literal[2]
     datasets: dict[str, Dataset]
+    exports: dict[str, Export]
     tables: dict[str, Table]
 
     @model_validator(mode="after")
@@ -114,7 +128,12 @@ class Manifest(Record):
         if len(files) != len(set(files)):
             raise ValueError("Duplicate dataset path")
         ####
-        grouped = {key for key, entry in self.datasets.items() if entry.path.endswith(".jsonl")}
+        if self.datasets.keys() & self.exports.keys() or len({x.path for x in self.exports.values()}) != len(
+            self.exports
+        ):
+            raise ValueError("Duplicate research export")
+        ####
+        grouped = {key for key, entry in self.exports.items() if entry.path.endswith(".jsonl")}
         for name, table in self.tables.items():
             if table.dataset not in grouped:
                 raise ValueError(f"Missing or repeated grouped dataset for {name}")
@@ -143,9 +162,9 @@ class Manifest(Record):
         if declared != found:
             raise ValueError(f"Check research inventory: {sorted(declared ^ found)}")
         ####
-        for entry in self.datasets.values():
+        for entry in (*self.datasets.values(), *self.exports.values()):
             module = ROOT.parent.joinpath(*entry.owner.split(".")).with_suffix(".py")
-            if not module.is_file() or entry.file.is_symlink():
+            if not module.is_file() or (isinstance(entry, Dataset) and entry.file.is_symlink()):
                 raise ValueError(f"Check dataset and owner for {entry.path}")
             ####
         ####
@@ -157,4 +176,23 @@ class Manifest(Record):
 def manifest() -> Manifest:
     """Read the reviewed layout without importing or running any referenced module."""
     return Manifest.model_validate(decode(MANIFEST.read_bytes()))
+####
+
+
+def destination(name: str) -> Path:
+    """Prepare a report location only on explicit export."""
+    path = manifest().exports[name].file
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+####
+
+
+def proposal(name: str) -> Path:
+    """Prepare a proposed replacement while leaving reviewed inputs untouched."""
+    if Path(name).name != name or name in {"", ".", ".."}:
+        raise ValueError("Supply the proposed filename only")
+    ####
+    path = Path("artifacts/research/proposed") / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
 ####

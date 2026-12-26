@@ -239,7 +239,7 @@ if __name__ == "__main__":
     parser.add_argument("--sources", type=Path, required=True)
     args = parser.parse_args()
     data = {"ADIS16470": repetitions(args.sources), "ICM-42688-P": array_study(args.sources)}
-    captures.write(SOURCE, data)
+    captures.propose(SOURCE, data)
     for key, study in read_studies().items():
         for group, panel in study.items():
             print(key, group, sum(len(t[1]) for t in source_traces(panel)))

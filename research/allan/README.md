@@ -6,16 +6,16 @@ The original manufacturer fit below uses a frozen set of 24 devices.
 Use the [decision ledger](../README.md) to follow a specific offering from
 its source to the paired screen, including candidates that were withheld.
 
-The [coverage file](results/coverage.jsonl) records the 161 existing profiles for
+The [coverage file](../README.md#curve-and-fit-reports) records the 161 existing profiles for
 81 physical devices and two reference models. Each profile has separate
-gyro and acceleration rows. The [score table](results/scores.csv) and
-[fit data](results/fits.json) describe additional experimental candidates.
+gyro and acceleration rows. The [score table](../README.md#curve-and-fit-reports) and
+[fit data](reviewed/fits.json) describe additional experimental candidates.
 They do not change the 159 physical-device profiles.
 
 ## Baselines and reference models
 
 Use the [table reader or spreadsheet export](../README.md#read-or-export-the-review-tables)
-to expand [coverage.jsonl](results/coverage.jsonl). Filter by profile `nominal`
+to expand [coverage.jsonl](../README.md#curve-and-fit-reports). Filter by profile `nominal`
 for every device and channel. For each baseline, both channels enable the same
 subset of the five stochastic mechanisms. All 81 physical devices have white noise.
 The following 20 also have turn-on bias and stationary Gauss–Markov drift.
@@ -74,7 +74,7 @@ uses published angle and velocity walks to set white noise.
 
 The hardware-specification audit found reported nonzero stability
 with no dynamic bias in 86 hardware profiles across 51 devices.
-Of these, 45 are baselines. The [scale register](results/horizons.jsonl) also
+Of these, 45 are baselines. The [scale register](../README.md#curve-and-fit-reports) also
 includes two phone-study baselines with reported amplitudes, bringing
 the wider comparison to 88 profiles across 53 devices. Some phone
 readings and unit conventions remain provisional.
@@ -108,7 +108,7 @@ standard deviation is an assumption. Stochastic device draws use seed 117.
 
 ## Figure sources and digitization
 
-[Points and source hashes](results/points.json) record the exact figure, page,
+[Points and source hashes](../README.md#curve-and-fit-reports) record the exact figure, page,
 revision, temperature, device applicability, plot rectangle in PDF points,
 logarithmic bounds, original units and extracted ordinates. The source
 documents are linked in the catalog bibliography and audit. Repeated
@@ -144,12 +144,12 @@ The [path register](data/adis_paths.json) covers eight Analog Devices PDFs,
 27 panels and 77 traces. It retains the selected curve geometry before
 binning. Each record contains the original PDF digest, revision, page,
 figure, associated devices, sensor, units, condition, frame and base-10
-axis limits. Join the digest to [source links](../evidence/results/sources.csv).
+axis limits. Join the digest to [source links](../README.md#source-and-decision-tables).
 
 Run `python -m research.allan.capture.figure_paths` to verify [the 1,485 original
-samples](results/points.json) and [endpoint coordinates](results/adis_edges.json) offline.
+samples](../README.md#curve-and-fit-reports) and [endpoint coordinates](../README.md#curve-and-fit-reports) offline.
 Only re-extraction needs PyMuPDF and the matching PDFs. Use
-`python research/allan/capture/digitize.py --paths` to capture the coordinates
+`python -m research.allan.capture.digitize --paths` to capture the coordinates
 after verifying both previous tables.
 
 ```python
@@ -170,7 +170,7 @@ do not constitute more measurements.
 
 The [loader](capture/figure_paths.py) samples cubic paths at 41 parameter values,
 takes the median ordinate per 0.1 point horizontal bin, then maps to log
-scales. The [additional checks](data/adis_window.csv) distinguish white and
+scales. The [additional checks](../README.md#curve-and-fit-reports) distinguish white and
 slow fits, intermediate readings and the 7,200 s check. These numerical
 traces preserve the drawing's resolution, not the manufacturer's raw
 sensor samples. See [the bounded study](docs/horizon.md#bounded-figure-check).
@@ -298,7 +298,7 @@ can vary by renderer version. Native attachments are copied byte for byte.
   frequency. They cannot identify bias dynamics. No grade-specific Allan
   curves were verified in these sources.
 
-- **Analog Devices** crops use the original frames in [points.json](results/points.json).
+- **Analog Devices** crops use the original frames in [points.json](../README.md#curve-and-fit-reports).
   The figure study above documents interpretation and fitting limits.
 
 ## Reproduction
@@ -308,13 +308,18 @@ installed. The first two commands regenerate readings from hash-matched
 PDFs and images using PyMuPDF and Pillow respectively. Run the clip
 step above first to populate the caches. Inspect the marked points under
 `artifacts/pulse-review`. With committed readings, start at the audit step.
+Each extraction and fit writes a **proposal** under
+`artifacts/research/proposed/`. Each subsequent stage reads the last
+accepted input. Compare a proposal with its original, check the
+coordinates and units and accept only the reviewed changes before
+continuing. See the [ingestion sequence](../README.md#from-a-family-to-an-offline-page).
 
 ```sh
-python research/allan/capture/digitize.py
+python -m research.allan.capture.digitize
 python -m research.allan.capture.pulse
 python -m research.allan.audit
 python -m research.allan.models.fit
-python -m scripts.ci catalog
+python -m research.allan.models.growth
 ```
 
 Device charts display the figure points as diamonds. Under **Error
@@ -324,11 +329,13 @@ or a screened candidate in the existing profile JSON format.
 
 ## Testing long-term growth
 
-Run `python -m research.allan.models.growth` after regenerating fits.json, before building
-the catalog. Only refitting requires SciPy. The catalog checks the input digest.
-The [scores](results/growth.csv) compare 48 channel configurations from 24 devices
+Review [fits.json](reviewed/fits.json) before generating the growth
+proposal. Run `python -m research --export` to repeat the screens and
+rebuild the reports without accepting changes. Refitting requires SciPy.
+The catalog checks the input digests before rendering the results.
+The [scores](../README.md#curve-and-fit-reports) compare 48 channel configurations from 24 devices
 using 33 distinct figures. Shared figures are not independent replications.
-The [study](results/growth.json) contains input references, seeds, candidate configurations,
+The [study](reviewed/growth.json) contains input references, seeds, candidate configurations,
 component deviations and empirical quantiles. The original single-process
 experiment and hardware specifications remain separate.
 
@@ -388,7 +395,7 @@ long-term extrapolation is established.
 ### Joint drift and walk check
 
 The independent walk state now allows both GR and FGR to run directly.
-The [scores](results/growth.csv) include their simulation residuals. Across the
+The [scores](../README.md#curve-and-fit-reports) include their simulation residuals. Across the
 48 channel comparisons, the largest simulation median versus analytical
 RMS log₁₀ error was 0.0175 decades for GR and 0.0148 for FGR. This checks
 the sampler against the configured processes. On held-out manufacturer

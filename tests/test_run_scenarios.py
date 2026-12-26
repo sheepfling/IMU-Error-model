@@ -272,9 +272,9 @@ def test_short_figure_estimates_use_only_five_sampled_points_and_no_transferred_
 def test_figure_reproduction_keeps_all_points_and_the_prediction_veto() -> None:
     import json
     from research.allan.models.growth import components
-    from research.allan.models.run_scenarios import DIAGNOSTICS
+    from research.allan.models.run_scenarios import AXIS_FITS
 
-    screens = json.loads(DIAGNOSTICS.read_bytes())["axis_screen"]
+    screens = json.loads(AXIS_FITS.read_bytes())
     assert {d for d, r in screens.items() if r.get("replay_passes")} == {
         "ADIS16505-1", "ADIS16505-2", "ADIS16505-3", "ADIS16507-1", "sbg_pulse_20",
     }
@@ -334,21 +334,19 @@ def test_two_level_register_keeps_gaps_and_excludes_references() -> None:
 
 def test_numeric_paths_recover_original_figures_without_pdfs() -> None:
     import csv
-    from research.allan.capture.figure_paths import HERE, verify_paths
+    from research.allan.capture.figure_paths import verify_paths
     from research.allan.models.fit import Figure
-    from research.allan.models.window_fit import READINGS
+    from io import StringIO
+    from research.allan.models.window_fit import window_csv
 
     records = verify_paths()
-    with (HERE.parent / "evidence/results/sources.csv").open(encoding="utf-8") as stream:
-        links = {row["sha256"] for row in csv.DictReader(stream) if row["url"]}
-    ####
+    from research.allan.ledger import sources, load_ledger
+    links = {row["sha256"] for row in csv.DictReader(StringIO(sources(load_ledger()))) if row["url"]}
     assert {p.sha256 for p in records} <= links
     assert len(records) == 27 and sum(len(p.strokes) for p in records) == 77
     assert sum(len(stroke) for p in records for strokes in p.strokes.values() for stroke in strokes) == 35167
     assert sum(len(Figure.model_validate(p.grids().points).tau_s) * len(p.strokes) for p in records) == 1485
-    with READINGS.open(encoding="utf-8") as stream:
-        points = list(csv.DictReader(stream))
-    ####
+    points = list(csv.DictReader(StringIO(window_csv())))
     assert len({(r["sha256"], r["figure"], r["axis"], r["tau_s"]) for r in points}) == len(points) == 960
     assert Counter(r["role"] for r in points) == {"slow fit": 360, "white fit": 120, "path check": 456, "2 h check": 24}
     for p in records:
@@ -375,10 +373,10 @@ def test_bounded_fit_keeps_both_prior_rejections_and_respects_the_figure_domain(
     from examples.catalog.allan import predictions
     from imu_error_model import ImuConfig
     from research.allan.models.growth import components
-    from research.allan.models.run_scenarios import DIAGNOSTICS
+    from research.allan.models.run_scenarios import AXIS_FITS
     from research.allan.models.window_fit import verify_windows
 
-    screens = json.loads(DIAGNOSTICS.read_bytes())["axis_screen"]
+    screens = json.loads(AXIS_FITS.read_bytes())
     verify_windows(screens)
     assert {d for d, r in screens.items() if r.get("window_passes")} == {"ADIS16477-2", "ADIS16477-3"}
     for d, row in screens.items():

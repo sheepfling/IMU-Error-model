@@ -11,7 +11,7 @@ from research import captures
 from imu_error_model.qualification import load_ledger
 from research.allan.capture.figure_paths import Polyline, Segment, compact, expand, load_paths, path_bytes
 from research.records import Manifest, decode, diagnostic_bytes, manifest
-from research.tables import DeviceRows, csv_export, location, read_table, serialize
+from research.tables import DeviceRows, csv_export, read_table, serialize, snapshot
 
 
 def test_manifest_accounts_for_every_data_file_and_ledger_input() -> None:
@@ -58,8 +58,9 @@ def test_capture_schema_preserves_native_observations(tmp_path: Path) -> None:
 @pytest.mark.parametrize("name", manifest().tables)
 def test_grouped_records_are_lossless_and_readable_as_a_spreadsheet(name: str) -> None:
     rows = list(read_table(name))
-    assert serialize(name, rows) == location(name).read_bytes().replace(b"\r\n", b"\n")
-    assert len({str(r["device"]) for r in rows}) == len(location(name).read_bytes().splitlines())
+    data=snapshot(name)
+    assert serialize(name, rows) == data
+    assert len({str(r["device"]) for r in rows}) == len(data.splitlines())
     selected = "ADIS16470"
     assert [r for r in rows if r["device"] == selected] == list(read_table(name, device=selected))
     csv_rows = list(csv.DictReader(StringIO(csv_export(name).decode())))

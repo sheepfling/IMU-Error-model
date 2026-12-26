@@ -1,10 +1,11 @@
 """Reconcile hardware baselines and separately test inactive stationary fits."""
 
 import csv
+from io import StringIO
+from research.records import destination
 from research.tables import read_table
 import json
 from collections import Counter
-from pathlib import Path
 
 import numpy as np
 from examples.studies.thermal_study import TARGETS
@@ -62,7 +63,7 @@ def diagnostics(name: str, channel: str, trial: Fit) -> dict:
 
 
 def matrix() -> list[dict]:
-    studies = json.loads((HERE / "results/fits.json").read_text(encoding="utf-8"))
+    studies = json.loads((HERE / "reviewed/fits.json").read_text(encoding="utf-8"))
     register = json.loads((EVIDENCE / "data/register.json").read_text(encoding="utf-8"))
     records = {device: register["devices"][label] for label, device in register["matches"].items() if device}
     checks = Counter(
@@ -135,15 +136,15 @@ def matrix() -> list[dict]:
     return rows
 
 
-def write(path: Path) -> None:
-    rows = matrix()
-    with path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(
-            stream, fieldnames=list(dict.fromkeys(k for row in rows for k in row)), lineterminator="\n"
-        )
-        writer.writeheader()
-        writer.writerows(rows)
+def spreadsheet() -> str:
+    """Generate the hardware comparison without requiring a checked-in CSV."""
+    rows=matrix()
+    stream=StringIO()
+    writer=csv.DictWriter(stream,fieldnames=list(dict.fromkeys(k for row in rows for k in row)),lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return stream.getvalue()
 
 
 if __name__ == "__main__":
-    write(HERE / "results/review.csv")
+    destination("allan.review").write_text(spreadsheet(), encoding="utf-8", newline="")

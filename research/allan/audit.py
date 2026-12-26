@@ -2,10 +2,12 @@
 
 import json
 from pathlib import Path
+from typing import cast
 from examples.catalog.terms import terms
 
 import numpy as np
 from pydantic import BaseModel, JsonValue
+from research.allan.capture import figure_paths
 from research.tables import csv_export, location, serialize
 from imu_error_model import AxisConfig, Catalog, catalog
 from imu_error_model.qualification import profile_scope
@@ -34,9 +36,9 @@ class Coverage(BaseModel):
 
 def audit(index: Catalog = catalog) -> list[Coverage]:
     sheets = {
-        name: "Rev. " + f["revision"]
-        for f in json.loads((HERE / "results/points.json").read_text())
-        for name in f["devices"]
+        name: "Rev. " + str(f["revision"])
+        for f in figure_paths.points()
+        for name in cast(list[str], f["devices"])
     }
     rows = []
     for offering in index.offerings():
@@ -118,6 +120,7 @@ def write(index: Catalog = catalog, output: Path | None = None) -> None:
     """Store the per-device snapshot, or a separate spreadsheet when explicitly requested."""
     rows = audit(index)
     path = output or location("coverage")
+    path.parent.mkdir(parents=True,exist_ok=True)
     records = [fields(row) for row in rows]
     if path.suffix == ".jsonl":
         path.write_bytes(serialize("coverage", records))

@@ -7,6 +7,7 @@ from io import StringIO
 import numpy as np
 import pytest
 
+from research.allan.capture import figure_paths
 from research import captures
 from examples.catalog_explorer import figure_studies
 from imu_error_model import catalog, load_profile_document_stream
@@ -40,7 +41,7 @@ def test_coverage_matches_resolved_catalog() -> None:
 def test_digitized_paths_and_fit_exports() -> None:
     studies = figure_studies()
     sources: list[Figure | PulseFigure] = [
-        Figure.model_validate(f) for f in json.loads((HERE / "results/points.json").read_text())
+        Figure.model_validate(f) for f in figure_paths.points()
     ]
     assert len(sources) == 27
     pulse = [PulseFigure.model_validate(f) for f in captures.read(HERE / "data/pulse_points.json")]
@@ -128,13 +129,11 @@ def test_pulse_pixels_and_fit_sensitivity() -> None:
 
 
 def test_hardware_review_matches_live_models_and_published_figures() -> None:
-    from research.allan.validation.review import matrix
+    from research.allan.validation.review import matrix, spreadsheet
 
     rows = matrix()
     expected = [r for r in audit() if r.kind == "hardware" and r.profile == "nominal"]
-    with (HERE / "results/review.csv").open(encoding="utf-8") as stream:
-        saved = list(csv.DictReader(stream))
-    ####
+    saved = list(csv.DictReader(StringIO(spreadsheet())))
     for row, original, source in zip(rows, saved, expected, strict=True):
         assert (row["device"], row["channel"]) == (source.device, source.channel)
         for field, text in original.items():
@@ -159,7 +158,7 @@ def test_hardware_review_matches_live_models_and_published_figures() -> None:
 
 
 def test_tail_amplitudes_cannot_affect_training() -> None:
-    f = Figure.model_validate(json.loads((HERE / "results/points.json").read_text())[0])
+    f = Figure.model_validate(figure_paths.points()[0])
     axis = catalog[f.devices[0]].resolve().config
     sensor = axis.gyroscope if f.sensor == "gyro" else axis.accelerometer
     split = 3 * len(f.tau_s) // 4

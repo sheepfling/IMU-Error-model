@@ -213,9 +213,8 @@ def validation(original, cfg, results, fig, runs, sensor, screen):
 
 
 def run():
-    source = (HERE / "results/fits.json").read_text(encoding="utf-8").encode()
+    source = (HERE / "reviewed/fits.json").read_text(encoding="utf-8").encode()
     studies = {}
-    scores = []
     for name, study in json.loads(source).items():
         base = catalog[name].resolve()
         axes = {}
@@ -253,9 +252,36 @@ def run():
             rival = simulate_scores(getattr(alternative, attr), figure, stationary_runs, sensor)
             report["stationary_simulation"] = rival
             fits[sensor] = report
-            for_sim = {"FR": report, "FG": rival}
+            report["joint_simulation"] = {}
             for code, (trial, simulation) in joint.items():
-                for_sim[code] = simulate_scores(trial[attr], figure, simulation, sensor)
+                metrics = simulate_scores(trial[attr], figure, simulation, sensor)
+                report["joint_simulation"][code] = {
+                    k: metrics[k] for k in ("simulation_vs_prediction", "simulation_vs_figure")
+                }
+        studies[name] = dict(
+            seed=seed,
+            runs=runs.runs,
+            estimator=runs.estimator,
+            sample_period_s=base.sample_period_s,
+            stationary_config=alternative.model_dump(mode="json"),
+            config=config.model_dump(mode="json"),
+            fits=fits,
+        )
+        print(name, [k for k, v in fits.items() if v["screen"]], flush=True)
+    from research.records import diagnostic_bytes, proposal
+
+    data = dict(fits_sha256=sha256(source).hexdigest(), studies=studies)
+    proposal("growth.json").write_bytes(diagnostic_bytes(data))
+
+
+def score_csv(studies):
+    """Export the slow-process screens with their stored simulation residuals."""
+    from io import StringIO
+
+    scores = []
+    for name, study in studies.items():
+        for sensor, report in study["fits"].items():
+            for_sim = {"FR": report, "FG": report["stationary_simulation"], **report["joint_simulation"]}
             for code, row in report["models"].items():
                 scores.append(
                     dict(
@@ -263,8 +289,8 @@ def run():
                         sensor=sensor,
                         unit=report["unit"],
                         model=code,
-                        min_s=min(figure["tau_s"]),
-                        max_s=max(figure["tau_s"]),
+                        min_s=min(report["tau_s"]),
+                        max_s=max(report["tau_s"]),
                         early_max_s=report["early_max_s"],
                         baseline_log_rms=report["baseline_test"],
                         training_log_rms=row["train"],
@@ -280,24 +306,11 @@ def run():
                         screen=report["screen"] if code == "FR" else None,
                     )
                 )
-        studies[name] = dict(
-            seed=seed,
-            runs=runs.runs,
-            estimator=runs.estimator,
-            sample_period_s=base.sample_period_s,
-            stationary_config=alternative.model_dump(mode="json"),
-            config=config.model_dump(mode="json"),
-            fits=fits,
-        )
-        print(name, [k for k, v in fits.items() if v["screen"]], flush=True)
-    with (HERE / "results/growth.csv").open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(scores[0]), lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(scores)
-    data = dict(fits_sha256=sha256(source).hexdigest(), studies=studies)
-    (HERE / "results/growth.json").write_text(
-        json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
-    )
+    stream = StringIO()
+    writer = csv.DictWriter(stream, fieldnames=list(scores[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(scores)
+    return stream.getvalue()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,218 @@
+"""The publication path from a named offering to its original evidence and executable model."""
+
+from hashlib import sha256
+from io import BytesIO, StringIO
+import json
+from math import radians
+from pathlib import Path
+from urllib.request import Request
+
+import pytest
+
+from examples.catalog_explorer import build_page
+from imu_error_model import Characterization, ImuConfig, catalog, load_profile_document_stream
+from research import captures, ingestion, recovery
+from research.allan import ledger
+from research.allan.capture.cells import web_locations
+from research.reports import csv_report
+
+
+@pytest.fixture(scope="module")
+def reviewed() -> ingestion.Review:
+    return ingestion.review()
+####
+
+
+def test_every_advertised_model_replays_its_review(reviewed: ingestion.Review) -> None:
+    offerings = catalog.offerings()
+    assert len(reviewed.profiles) == len(offerings)
+    assert {o.device for o in offerings if o.profile == "nominal"} == {d.name for d in catalog.devices()}
+    for o in offerings:
+        flow = json.loads(json.dumps(reviewed.describe(o.device, o.profile), allow_nan=False))
+        assert flow["identity"]["purpose"]
+        model = flow["model"]
+        assert model["requires_seed"] == o.requires_seed == (model["draw_seed"] is not None)
+        profile = catalog[o.device].resolve(o.profile, seed=model["draw_seed"])
+        assert ImuConfig.model_validate(model["config"]) == profile.config
+        assert model["config_sha256"] == sha256(profile.config.model_dump_json().encode()).hexdigest()
+        assert model["sample_period_s"] == profile.sample_period_s
+        assert (model["parameter_distribution"] is not None) == o.requires_seed
+        comparison = flow["comparison"]
+        assert comparison["horizon"]["physical_run_limit_s"] is None
+        assert all(c.get("physical_run_limit_s") is None for c in comparison["opt_in"].values())
+        for role, case in comparison["opt_in"].items():
+            other = load_profile_document_stream(StringIO(json.dumps(case["document"])))
+            assert not other.metadata.active
+            if role == "short_noise_case" and o.device in {"bmi088", "icm_20948"}:
+                assert "board_study" in other.metadata.tags
+                assert other.sample_period_s == 0.01 and profile.sample_period_s == 0.005
+            else:
+                assert other.sample_period_s == profile.sample_period_s
+            ####
+        ####
+        if o.profile == "nominal":
+            assert comparison["long_option"] not in {"isolation", "open"}
+        ####
+        for group in flow["normalization"].values():
+            for reading in group:
+                if reading["quantity"] == "Reported stability":
+                    assert reading["selected_si"] is None
+                elif reading["source_si"] is not None:
+                    assert reading["selected_si"] == pytest.approx(reading["source_si"], rel=1e-10, abs=0)
+                ####
+            ####
+        ####
+    ####
+####
+
+
+def test_parameter_draws_preserve_their_assumed_basis(reviewed: ingestion.Review) -> None:
+    draws = {name for (name, _), trace in reviewed.profiles.items() if trace.draw_seed is not None}
+    assert draws == {d.name for d in catalog.devices() if d.supports_sampling}
+    assert len(draws) == 8
+    for name in draws:
+        d = catalog[name]
+        model = reviewed.describe(name, "stochastic")["model"]
+        assert model["draw_basis"] == "assumed"
+        advertised = Characterization.model_validate(model["parameter_distribution"])
+        assert advertised.sample(model["draw_seed"]) == ImuConfig.model_validate(model["config"])
+        pair = d.sample(2, seed=7)
+        assert pair == d.sample(2, seed=7)
+        assert pair[0].config != pair[1].config
+    ####
+####
+
+
+def test_preserve_source_scope_and_missing_values(reviewed: ingestion.Review) -> None:
+    limited = reviewed.describe("intel_realsense_l515")
+    assert limited["evidence"]["input_device"] == "bmi085"
+    assert limited["evidence"]["source_inputs"]["component_proxy"]
+    assert limited["comparison"]["gyro"]["coverage"] == "no_curve"
+    assert limited["comparison"]["horizon"]["physical_run_limit_s"] is None
+    ideal = reviewed.describe("ideal")
+    assert ideal["sources"]["references"] == []
+    zero = ideal["normalization"]["gyro"][0]
+    assert zero["source_si"] is None and zero["selected_si"] == [0, 0, 0]
+    cat = reviewed.describe("cat_3338538")
+    assert cat["comparison"]["decision"] == "proxy"
+    proxy = cat["normalization"]["gyro"][0]
+    assert proxy["source_si"] is None and min(proxy["selected_si"]) > 0
+    study = reviewed.describe("livox_avia", "m3dgr_experimental")
+    digest = study["evidence"]["source_inputs"]["sha256"]
+    original = reviewed.describe("livox_avia")["sources"]
+    assert not any(d["sha256"] == digest for d in original["documents"])
+    assert any(d["sha256"] == digest for d in original["other_device_research"])
+    assert any(d["sha256"] == digest for d in study["sources"]["documents"])
+####
+
+
+def test_normalization_and_figure_scope(reviewed: ingestion.Review) -> None:
+    flow = reviewed.describe("hg1930ca50", "standard")
+    norm = flow["normalization"]
+    assert norm["gyro"][0]["source_si"] == pytest.approx([radians(x) / 60 for x in (0.125, 0.09, 0.09)])
+    assert norm["accel"][0]["source_si"] == pytest.approx([0.3 * 0.3048 / 60] * 3)
+    assert flow["comparison"]["horizon"]["figure_ranges_s"] == {}
+    observed = reviewed.describe("ADIS16470")
+    assert observed["comparison"]["horizon"]["figure_ranges_s"]["gyro"][1] > 3000
+    assert observed["comparison"]["horizon"]["physical_run_limit_s"] is None
+    assert observed["comparison"]["gyro"]["fit"]
+    assert any(s["exact_archives"] for s in observed["sources"]["documents"])
+####
+
+
+def test_stale_input_blocks_catalog_before_chart_generation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    output = tmp_path / "dataset"
+    monkeypatch.setattr(ledger, "digests", lambda: {})
+    with pytest.raises(ValueError, match="source digests"):
+        build_page(dataset_dir=output)
+    ####
+    assert not output.exists()
+####
+
+
+def test_offline_proposal_and_generated_views(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.chdir(tmp_path)
+    source = captures.DATA / "clips.json"
+    prior = source.read_bytes()
+    proposal = captures.propose(source, captures.read(source))
+    assert proposal == Path("artifacts/research/proposed/clips.json")
+    assert captures.book(proposal) == captures.book(source)
+    assert source.read_bytes() == prior
+    report = csv_report("adis_window").splitlines()
+    assert len(report) == 961 and b"tau_s,deviation,role" in report[0]
+####
+
+
+def test_html_locator_pins_original_literal(tmp_path: Path) -> None:
+    html = b"<html><td>0.012</td></html>"
+    loc = {"location": "Table 1, row 1", "offset": 10, "unit": "deg/sqrt(h)"}
+    digest = sha256(html).hexdigest()
+    doc = {"sha256": digest, "title": "Example", "access": "Product table", "web": {"arw": loc}}
+    register = {"sources": {"test": doc}, "rows": [{"source": "test", "arw": ["deg/sqrt(h)", ["0.012"]]}]}
+    file = tmp_path / "example.html"
+    file.write_bytes(html)
+    assert web_locations(register, [tmp_path])[digest, "arw"].offset == 10
+    file.write_bytes(html + b" ")
+    with pytest.raises(ValueError, match="Missing pinned HTML"):
+        web_locations(register, [tmp_path])
+    ####
+    file.write_bytes(html)
+    loc["offset"] = 11
+    with pytest.raises(ValueError, match="Changed arw"):
+        web_locations(register, [tmp_path])
+    ####
+    doc["web"] = {}
+    with pytest.raises(ValueError, match="Incomplete HTML"):
+        web_locations(register)
+    ####
+####
+
+
+def test_recovery_distinguishes_complete_and_partial_sources(reviewed: ingestion.Review) -> None:
+    docs = reviewed.documents
+    plan = recovery.routes(docs)
+    assert len(plan) == 85
+    partial = {
+        r.sha256 for path in captures.DATA.glob("*.json") for r in captures.book(path).records if r.extent == "prefix"
+    }
+    assert {d["sha256"] for d in docs} - plan.keys() == partial
+    assert not set(plan).intersection(partial)
+    assert plan.keys() > recovery.routes(docs, "hg1930ca50").keys()
+    for d in docs:
+        if d["sha256"] in plan:
+            urls = plan[d["sha256"]]
+            assert d["url"] in urls
+            assert not d["rendered_matches"] or d["rendered_matches"] not in urls
+            assert d["search_only"] not in urls
+        ####
+    ####
+####
+
+
+def test_follow_only_registered_attachment_and_require_matching_bytes() -> None:
+    pdf = b"original PDF"
+    url = "https://example.org/paper?edition=3&file=2"
+    landing = "https://example.org/publication"
+    seen = []
+
+    def opener(request: str | Request, timeout: int) -> BytesIO:
+        if isinstance(request, Request):
+            assert request.full_url == url and request.get_header("Referer") == landing
+            return BytesIO(pdf)
+        ####
+        seen.append(request)
+        return BytesIO(
+            b"newer PDF"
+            if request == url
+            else b'<html><a href="https://example.org/paper?edition=3&amp;file=2">Paper</a></html>'
+        )
+    ####
+
+
+    targets = ["https://web.archive.org/save/" + url, url, url, landing]
+    assert recovery.retrieve(sha256(pdf).hexdigest(), targets, "paper", opener=opener) == pdf
+    assert seen == [url, landing]
+    with pytest.raises(ValueError, match="No matching source"):
+        recovery.retrieve("0" * 64, targets, "paper", opener=opener)
+    ####
+####

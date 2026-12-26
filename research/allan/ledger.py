@@ -2,14 +2,17 @@
 
 import argparse
 from collections import Counter
+from collections.abc import Iterator
 import csv
 from hashlib import sha256
 from io import StringIO
+from typing import NamedTuple
 import json
 
 import numpy as np
 from pydantic import TypeAdapter
 
+from research.allan.capture import figure_paths
 from research import captures
 from examples.qualification.horizon import TIMES
 from examples.qualification.source_review import registers
@@ -31,6 +34,7 @@ from imu_error_model.qualification import (
 from research.allan.capture import cells, simulation_sources
 from research.allan.validation import qualification
 from research.allan.models.fit import HERE, Figure, Fit, PulseFigure
+from research import benchmarks
 from research.records import manifest
 from research.allan.models.growth import MODELS, assess, components
 from .long_profiles import FIELDS, screen
@@ -39,7 +43,7 @@ from research.allan.validation.replay import compare
 ROOT = HERE.parents[1]
 RESOURCES = cells.FILE.parent
 LEDGER = RESOURCES / "ledger.json"
-TABLE = HERE.parent / "evidence/results/ledger.csv"
+TABLE = manifest().exports["evidence.ledger"].file
 RECOVERY = HERE.parent / "evidence/data/retrieval.json"
 PROPOSAL = ROOT / "artifacts/catalog-scales/proposed-ledger"
 LINKS = ROOT / "examples/imu_profiles"
@@ -99,7 +103,7 @@ def load_fit_inputs():
     """Validate both source schemas. Preserve the original grid before later checks."""
     sources = captures.read(HERE / "data/clips.json")["sources"]
     figures = TypeAdapter(list[Figure | PulseFigure]).validate_python(
-        read(HERE / "results/points.json") + captures.read(HERE / "data/pulse_points.json")
+        figure_paths.points() + captures.read(HERE / "data/pulse_points.json")
     )
     result = {}
     for f in figures:
@@ -148,8 +152,8 @@ def prediction(axis, times, *, unassigned=False):
 def fit_reviews(*, refit=False):
     """Join the original printed inputs, stationary study, later growth tests and paired decision."""
     original = load_fit_inputs()
-    fits, growth = read(HERE / "results/fits.json"), read(HERE / "results/growth.json")
-    if growth["fits_sha256"] != sha256((HERE / "results/fits.json").read_text(encoding="utf-8").encode()).hexdigest():
+    fits, growth = read(HERE / "reviewed/fits.json"), read(HERE / "reviewed/growth.json")
+    if growth["fits_sha256"] != sha256((HERE / "reviewed/fits.json").read_text(encoding="utf-8").encode()).hexdigest():
         raise ValueError("Stale growth study")
     if set(fits) != set(growth["studies"]) or {(n, s) for n in fits for s in FIELDS} != set(original):
         raise ValueError("Unassigned source figure or missing study")
@@ -238,7 +242,7 @@ def replay_xsens():
     """The independent MTi study used separate axes, three cutoffs and six hypotheses."""
     from research.lidar.xsens import screen as xsens_screen
 
-    path = HERE.parent / "lidar/results/xsens_screen.csv"
+    path = HERE.parent / "lidar/reviewed/xsens_screen.csv"
     with path.open(encoding="utf-8", newline="") as stream:
         for old, new in zip(csv.DictReader(stream), xsens_screen(), strict=True):
             for field, value in new.items():
@@ -251,6 +255,10 @@ def replay_xsens():
 def build(*, refit=False):
     """Derive a proposed ledger. A new device cannot inherit a decision by family name."""
     list(cells.checks(read(cells.FILE)))
+    return _derive(refit=refit)
+
+
+def _derive(*, refit):
     fits = fit_reviews(refit=refit)
     if refit:
         replay_xsens()
@@ -344,6 +352,27 @@ def table(ledger: EvidenceLedger):
 
 
 def sources(ledger: EvidenceLedger):
+    """Create the archival register export without reading any generated files."""
+    return csv_text(source_rows(ledger))
+
+
+def profile_sources(row: ProfileReview) -> Iterator[tuple[str, str, str]]:
+    """Yield the role, live URL and byte digest of each source applicable to this offering."""
+    d, k = row.device, row.profile
+    src = profile_scope(d, k, seed=row.draw_seed).source_inputs
+    if src:
+        yield "component input" if src.component_proxy else "input", src.url, src.sha256
+    for sensor in FIELDS:
+        figure = figure_comparison(d, k, sensor=sensor)
+        if figure:
+            yield "original fit" if getattr(row, sensor).fit else "comparison", figure.url, figure.source_sha256
+    for study in repeated_studies(d, k):
+        yield "separate study", study.url, study.source_sha256
+    for op in horizon_evidence(d, k).conditions:
+        yield "condition", op.url, op.source_sha256
+
+
+def source_rows(ledger: EvidenceLedger) -> list[dict]:
     """One row per source and digest. Conditions and unassigned family studies stay distinct."""
     from examples.catalog.family_studies import calibration_record, family_data, related_coefficients
 
@@ -356,17 +385,8 @@ def sources(ledger: EvidenceLedger):
         item[1].add(name)
 
     for r in ledger.reviews:
-        src = profile_scope(r.device, r.profile, seed=r.draw_seed).source_inputs
-        if src:
-            add("component input" if src.component_proxy else "input", r.device, src.url, src.sha256)
-        for sensor in FIELDS:
-            f = figure_comparison(r.device, r.profile, sensor=sensor)
-            if f:
-                add("original fit" if getattr(r, sensor).fit else "comparison", r.device, f.url, f.source_sha256)
-        for t in repeated_studies(r.device, r.profile):
-            add("separate study", r.device, t.url, t.source_sha256)
-        for op in horizon_evidence(r.device, r.profile).conditions:
-            add("condition", r.device, op.url, op.source_sha256)
+        for role, url, digest in profile_sources(r):
+            add(role, r.device, url, digest)
     for entry in simulation_sources.DOCUMENTS.values():
         for identity in entry["identities"]:
             add("external simulation", identity, entry["url"], entry["sha256"])
@@ -409,7 +429,7 @@ def sources(ledger: EvidenceLedger):
                 archived_landing_pages=" | ".join(receipt.get("archived_landing_pages", {})),
             )
         )
-    return csv_text(rows)
+    return rows
 
 
 def serialize(ledger):
@@ -449,32 +469,77 @@ def verify(expected, saved):
         raise ValueError("Stale archive register")
 
 
-def check(*, refit=False):
+class CheckedInputs(NamedTuple):
+    """Inputs used in this replay, including source dispositions and per-axis conversions."""
+
+    ledger: EvidenceLedger
+    documents: list[dict]
+    observations: int
+    readings: list[dict]
+    web: dict[tuple[str, str], cells.WebLocation]
+
+
+def checked_inputs(*, refit: bool = False) -> CheckedInputs:
+    """Check source custody, observations, SI inputs and model decisions in dependency order."""
     manifest().check_files()
-    expected = build(refit=refit)
-    verify(expected, load_ledger(LEDGER))
-    for path, regenerate in ((TABLE, table), (SOURCES, sources)):
-        if path.read_text(encoding="utf-8") != regenerate(expected):
-            raise ValueError(f"Stale {path.name}")
+    saved = load_ledger(LEDGER)
+    compare(digests(), saved.inputs, "source digests")
+    documents = source_rows(saved)
+    registered = {row["sha256"] for row in documents}
+    observations = 0
+    for path in sorted(captures.DATA.glob("*.json")):
+        for row in captures.book(path).records:
+            if row.sha256 not in registered or any(name not in catalog for name in row.devices):
+                raise ValueError(f"Unlinked observation in {path.name} at {row.key}")
+            observations += 1
+
+    register = read(cells.FILE)
+    web = cells.web_locations(register)
+    readings = list(cells.checks(register))
+    expected = _derive(refit=refit)
+    verify(expected, saved)
+    review = benchmarks.reviewed()
+    scopes = {f"{r.device}/{r.profile}" for r in expected.reviews}
+    if set(review.horizons) != scopes or any(set(row) != {"gyro", "accel"} for row in review.horizons.values()):
+        raise ValueError("Missing or stale numerical checks")
     compare(qualification.build(), read(RESOURCES / "figures.json"), "figure index")
     from research.allan.capture import bmi085_guides
-    from research.allan.validation import closeout
-    closeout.check()
-    list(bmi085_guides.coefficients())
-    if refit:
-        from research.allan.models import endpoint, hg1700, run_scenarios, stress_cases
-        from research.lidar import xsens_curves
 
-        cases, fits = run_scenarios.build()
-        compare(cases, read(run_scenarios.TARGET), "run scenarios")
-        compare(json.loads(json.dumps(fits, allow_nan=False)), read(run_scenarios.DIAGNOSTICS), "family fits")
-        cases, checks = stress_cases.build()
-        compare(cases, read(stress_cases.DATA), "stress cases")
-        compare(json.loads(json.dumps(checks, allow_nan=False)), read(stress_cases.AUDIT), "stress checks")
-        compare(json.loads(json.dumps(endpoint.build(), allow_nan=False)), read(endpoint.RESULT), "endpoint checks")
-        compare(json.loads(json.dumps(hg1700.build(), allow_nan=False)), read(hg1700.REPORT), "HG1700 transfer")
-        compare(json.loads(json.dumps(xsens_curves.build(), allow_nan=False)), read(xsens_curves.REPORT), "IILABS guides")
-    return expected
+    list(bmi085_guides.coefficients())
+    return CheckedInputs(saved, documents, observations, readings, web)
+
+
+def replay_diagnostics() -> dict[str, dict]:
+    """Return regenerated reports by manifest ID only after comparing their reviewed results."""
+    from research.allan.models import endpoint, hg1700, run_scenarios, stress_cases
+    from research.lidar import xsens_curves
+
+    def native(value):
+        return json.loads(json.dumps(value, allow_nan=False))
+
+    saved = benchmarks.reviewed()
+    cases, fits = run_scenarios.build()
+    compare(cases, read(run_scenarios.TARGET), "run scenarios")
+    compare(native(fits["axis_screen"]), read(run_scenarios.AXIS_FITS), "axis fits")
+    cases, checks = stress_cases.build()
+    compare(cases, read(stress_cases.DATA), "stress cases")
+    compare(native(benchmarks.sensitivity_samples(checks)), saved.sensitivity, "stress checks")
+    ends, grades, guides = endpoint.build(), hg1700.build(), xsens_curves.build()
+    compare(native(benchmarks.diagnostics(ends, grades, guides)), saved.diagnostics, "additional screens")
+    return {
+        "allan.family_transfer": fits,
+        "allan.stress_checks": checks,
+        "allan.endpoint_checks": ends,
+        "allan.hg1700_checks": grades,
+        "lidar.xsens_guides_results": guides,
+    }
+
+
+def check(*, refit=False):
+    verified = checked_inputs(refit=refit)
+    if refit:
+        replay_diagnostics()
+    return verified.ledger
 
 
 def summary(ledger):

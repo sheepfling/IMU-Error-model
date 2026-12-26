@@ -1,7 +1,7 @@
 """Screen Xsens slow-process hypotheses against independent digitized figures."""
 
 import csv
-from pathlib import Path
+from research.records import proposal
 
 import numpy as np
 
@@ -37,7 +37,7 @@ def screen():
 
 if __name__ == "__main__":
     rows = list(screen())
-    with (Path(__file__).parent / "results/xsens_screen.csv").open("w", encoding="utf-8", newline="") as stream:
+    with proposal("xsens_screen.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)

@@ -62,7 +62,7 @@ The [scale review](../../examples/imu_profiles/scale-review.md) compares publish
 and ICM-20948 board tests with the standalone component profiles. The
 studies use different carrier boards and rates. No board trace qualifies
 a Livox or Ouster assembly. The later checks of TDK ICM-40609-D Rev. 1.2 and IAM-20680HT Rev. 1.0
-use [archived PDFs](../evidence/results/sources.csv). The selected IAM density
+use [archived PDFs](../README.md#source-and-decision-tables). The selected IAM density
 uses Rev. 1.1, pp. 9–10 in the same register.
 The figures agree in both revisions. The accelerometer table labels its
 row as power spectral density but prints µg/√Hz. We use the printed units.
@@ -88,7 +88,7 @@ establish usable raw noise densities for these twelve products.
 
 ## Xsens MTi-630 consistency check
 
-The [archived MTi 600-series datasheet](../evidence/results/sources.csv)
+The [archived MTi 600-series datasheet](../README.md#source-and-decision-tables)
 (MT1603P, Rev. 2020.B, p. 13, Tables 6–7) agrees with the February 2025
 MTi-630 leaflet on gyro and accelerometer noise densities (0.007 °/s/√Hz
 and 60 µg/√Hz), bias stability (8 °/h and 10 µg X/Y, 15 µg Z) and
@@ -121,7 +121,7 @@ temperature or sensor differences.
 ### The aggregate fit and the axis readings
 
 The [original image coordinates](data/xsens_guides.json) keep the gray fit
-separate from all six colored traces. See [all comparisons](results/xsens_guides.json)
+separate from all six colored traces. See [all comparisons](../README.md#diagnostic-reports)
 for the 789 original digitizations. Their tick mappings reproduce the
 supplied times and levels to within 10⁻¹² relative error. Joining the
 gray pixels in log coordinates at those same times gives the following
@@ -166,7 +166,7 @@ from the original hash-named PNGs.
 ### Per-axis alternatives
 
 Run `python -m research.lidar.xsens` to regenerate the
-[axis screening results](results/xsens_screen.csv). Each fit fixes the
+[axis screening results](reviewed/xsens_screen.csv). Each fit fixes the
 catalog white term W. The existing positive log-residual solver tests
 finite-band flicker F (16 components, assumed 1–10,000 s), stationary
 Gauss–Markov G, random walk R and the pairs FR and GR independently on
@@ -188,7 +188,7 @@ A [separate comparison](../allan/docs/stress.md#individual-figures) permits a
 different white input on each axis. The gyro and accelerometer X errors
 still exceed 0.15 decades at some points. The extrapolation is runnable
 only as an explicit sensitivity exercise. Both source plots now have
-byte-identical [archived copies](../evidence/results/sources.csv).
+byte-identical [archived copies](../README.md#source-and-decision-tables).
 
 The Livox M3DGR coefficient tables provide no corresponding empirical
 time grid. The 1,452 analytical checks verify coefficient interpretation.

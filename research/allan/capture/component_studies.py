@@ -291,8 +291,8 @@ if __name__ == "__main__":
             uci=jao(source_drawings(args.sources / "uci.pdf", UCI)),
         )
         board = huang(source_drawings(args.sources / "huang.pdf", HUANG))
-        captures.write(HUANG_PATH, board)
-        captures.write(COORDS, raw)
+        captures.propose(HUANG_PATH, board)
+        captures.propose(COORDS, raw)
     rows = list(secondary_rows())
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", newline="") as handle:

@@ -10,7 +10,7 @@ import numpy as np
 
 from examples.qualification.horizon import RUNS, WINDOWS, studies, window
 from imu_error_model import catalog
-from research.allan.models.growth import HERE, UNITS, candidate, components, flicker, observations, solve
+from research.allan.models.growth import UNITS, candidate, components, flicker, observations, solve
 
 DEVICES = ("ADIS16500", "ADIS16501", "ADIS16507-2", "ADIS16507-3")
 HORIZON = 7200
@@ -108,15 +108,20 @@ def results(name):
                 yield row
 
 
-if __name__ == "__main__":
+def score_csv() -> str:
+    from io import StringIO
+
     rows = [row for name in DEVICES for row in results(name)]
-    with (HERE / "results/axis_sensitivity.csv").open("w", newline="", encoding="utf-8") as stream:
+    with StringIO() as stream:
         writer = csv.DictWriter(
             stream, fieldnames=list(dict.fromkeys(k for row in rows for k in row)), lineterminator="\n"
         )
         writer.writeheader()
         writer.writerows(rows)
-    for name in DEVICES:
-        for split in ("last_quarter", "from_lower_neighbor"):
-            scores = [row["held_out_log_rms"] for row in rows if row["device"] == name and row["split"] == split]
-            print(name, split, np.array(scores).reshape(3, 3).round(3))
+        return stream.getvalue()
+
+
+if __name__ == "__main__":
+    from research.records import destination
+
+    destination("allan.axis_sensitivity").write_text(score_csv(), encoding="utf-8", newline="")

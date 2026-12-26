@@ -30,6 +30,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 ####
 
+from research import ingestion
 from examples.catalog.allan import predictions
 from examples.catalog.cases import readings as option_readings
 from examples.studies.bias_study import bias_studies
@@ -214,7 +215,7 @@ def long_duration_studies() -> dict:
     ####
     data = json.loads(path.read_bytes())
     research = Path(__file__).resolve().parents[1] / "research/allan"
-    for source in (research / "long_profiles.py", research / "results/growth.json", (Path(__file__).parent / "qualification/horizon.py")):
+    for source in (research / "long_profiles.py", research / "reviewed/growth.json", (Path(__file__).parent / "qualification/horizon.py")):
         if data.get("versions", {}).get(source.name) != hashlib.sha256(source.read_bytes()).hexdigest():
             return {}
         ####
@@ -378,7 +379,7 @@ def figure_review(row: ProfileOffering, index: Catalog = catalog, *, usage: Prof
 
 def _review_file(name: str) -> dict:
     """Read one offline review keyed by section after checking its evidence ledger hash."""
-    relative = "research/allan/results/" + name
+    relative = "research/allan/reviewed/" + name
     raw = (Path(__file__).resolve().parents[1] / relative).read_bytes().replace(b"\r\n", b"\n")
     if hashlib.sha256(raw).hexdigest() != load_ledger().inputs[relative]:
         raise ValueError(f"Stale review {relative}")
@@ -428,16 +429,18 @@ def _stress_figure(row: ProfileOffering, index: Catalog, review: dict) -> dict:
 
 def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0, dataset_dir: Path | None = None) -> list[Entry]:
     validate_catalog(index, website=True)
+    reviewed = ingestion.review()
     checks, public = registers()
-    axis_reviews = _review_file("family_transfer.json")["axis_screen"]
-    stress_review = _review_file("stress_checks.json")
+    axis_reviews = _review_file("axis_fits.json")
+    stress_review = _review_file("verification.json")["sensitivity"]
     if dataset_dir:
         dataset_dir.mkdir(parents=True, exist_ok=True)
     ####
     result = []
     for row in index.offerings():
         device = index[row.device]
-        seed = 117 if row.requires_seed else None
+        builtin = row.device in catalog and device == catalog[row.device]
+        seed = reviewed.profiles[row.device, row.profile].draw_seed if builtin else (117 if row.requires_seed else None)
         profile = device.resolve(row.profile, seed=seed)
         config = profile.config
         document = ProfileDocument(
@@ -490,6 +493,9 @@ def entries(output: Path = OUTPUT, *, index: Catalog = catalog, samples: int = 0
         evidence["source_whole_windows"] = {str(t): scope.whole_windows(t) for t in REVIEW_TIMES}
         usage = profile_scope(row.device, row.profile, seed=seed, index=index)
         evidence["usage"] = asdict(usage)
+        if builtin:
+            evidence["ingestion"] = reviewed.describe(row.device, row.profile)
+        ####
         if row.profile == "nominal" and row.device in axis_reviews and device == catalog[row.device]:
             review = axis_reviews[row.device]
             evidence["axis_review"] = review
@@ -761,7 +767,7 @@ def local_pdfs(directory: Path) -> list[str]:
 
 def figure_studies() -> dict:
     """Convert independent research overlays to chart units without changing the profile."""
-    path = Path(__file__).resolve().parents[1] / "research/allan/results/fits.json"
+    path = Path(__file__).resolve().parents[1] / "research/allan/reviewed/fits.json"
     source = path.read_text(encoding="utf-8").encode()
     studies = json.loads(source)
     growth = json.loads(path.with_name("growth.json").read_bytes())
@@ -812,10 +818,10 @@ def figure_studies() -> dict:
 
 def coverage_matrix(rows: list[Entry]) -> dict:
     """Use live profile terms even for extensions with no figure review."""
-    path = Path(__file__).resolve().parents[1] / "research/allan/results/review.csv"
-    with path.open(encoding="utf-8") as stream:
-        checks = {(row["device"], row["channel"]): row for row in csv.DictReader(stream)}
-    ####
+    from io import StringIO
+    from research.allan.validation.review import spreadsheet
+
+    checks = {(row["device"], row["channel"]): row for row in csv.DictReader(StringIO(spreadsheet()))}
     result = {}
     for entry in rows:
         if entry.identity.kind != DeviceKind.HARDWARE or entry.offering.profile != "nominal":
@@ -943,7 +949,7 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
             for name, profiles in calibration_checks().items()
         },
         "datasetDir": dataset_dir.name if dataset_dir else None,
-        "local": local_pdfs(Path("artifacts/source-pdfs")) if dataset_dir else [],
+        "local": local_pdfs(dataset_dir.parent / "source-pdfs") if dataset_dir else [],
         "devices": [pack_device(device) for device in device_records(rows, index)],
         "assemblies": [spec.model_dump() for spec in ASSEMBLIES],
         "gs520": GS520Sheet().model_dump(),
@@ -998,14 +1004,16 @@ if __name__ == "__main__":
         selected = selected.with_plugins(*args.plugin)
         if args.validate:
             validate_catalog(selected, website=True)
+            ingestion.review()
             print(f"Validated {len(selected)} devices and references, {len(selected.offerings())} profiles")
             raise SystemExit(0)
         ####
     except (TypeError, ValueError, ImportError) as error:
         parser.error(str(error))
     ####
-    path.parent.mkdir(parents=True, exist_ok=True)
     directory = path.with_name("catalog-data") if args.samples and not args.standalone else None
-    path.write_text(build_page(index=selected, samples=args.samples, dataset_dir=directory), encoding="utf-8")
+    page = build_page(index=selected, samples=args.samples, dataset_dir=directory)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(page, encoding="utf-8")
     print(path.resolve())
 ####

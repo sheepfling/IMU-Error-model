@@ -1,10 +1,10 @@
 # What each IMU model can support
 
 The [evidence ledger](../../research/README.md) explains how to reproduce
-the [decision for each profile](../../research/evidence/results/ledger.csv), inspect the
+the [decision for each profile](../../research/README.md#source-and-decision-tables), inspect the
 original figure and check an archived source.
 
-Reviewed 26 December 2026. The [profile register](../../research/allan/results/horizons.jsonl) contains
+Reviewed 26 December 2026. The [profile register](../../research/README.md#curve-and-fit-reports) contains
 one row per sensor for 159 hardware profiles on 81 devices, plus the
 ideal and human references. It identifies the input being reproduced,
 configured mechanisms, limitations, evidence, and experimental alternatives.
@@ -279,7 +279,7 @@ For ADIS16500, ADIS16501, ADIS16507-2 and ADIS16507-3, the experimental
 acceleration fit remains eligible to about 5,623 s. In each case the
 10,000 s reading needed to bracket two hours is sensitive to the allowance.
 
-The original fits use a frozen grid. Additional [Analog Devices endpoints](../../research/allan/results/adis_edges.json),
+The original fits use a frozen grid. Additional [Analog Devices endpoints](../../research/README.md#curve-and-fit-reports),
 [Pulse axes](../../research/allan/data/pulse_axes.json) and [Pulse checks](../../research/allan/data/pulse_checks.json) stay
 out of that calibration. At five extra Pulse-80 gyro times around 64–401 s,
 all 15 XYZ comparisons fall within tolerance. This is another part of the
@@ -376,9 +376,9 @@ its published specifications or the strict eligibility intervals.
 
 ## Completing the two-level review
 
-The [profile register](../../research/evidence/results/scale_coverage.csv) separates
+The [profile register](../../research/README.md#source-and-decision-tables) separates
 the short input, agreement at 1 s, comparison with a figure, slow model
-choice and elapsed-time qualification. The [group register](../../research/evidence/results/family_coverage.csv)
+choice and elapsed-time qualification. The [group register](../../research/README.md#source-and-decision-tables)
 counts nominal identities once per hardware group. Empty limits are unknown.
 Consult the [extrapolation study](../../research/allan/docs/stress.md) for
 additional iPhone 4 and BMI085 readings, retrospective fits, and cases
@@ -474,10 +474,10 @@ publications and images.
 | `agreement.csv`, `readings.csv` | Local decisions and original primary measurements, units, axis, figure, limitations, source hash and model ratios |
 | `family_readings.csv`, `family_coefficients.csv` | Unsuffixed Honeywell studies, with printed and SI values kept outside qualification |
 | `printed_cells.csv` | Published tokens, units, printed ± entries, cell and table coordinates. Empty values carry a separate flag. |
-| [short_windows.csv](../../research/evidence/results/short_windows.csv) | Readings at 0.1 to 1 s by profile and trace. Blank endpoints indicate no readings in this interval. |
+| [short_windows.csv](../../research/README.md#source-and-decision-tables) | Readings at 0.1 to 1 s by profile and trace. Blank endpoints indicate no readings in this interval. |
 | `case_checks.csv`, `case_traces.csv` | Matched readings for selected profiles and optional cases. Keep provisional readings and separate studies apart from two-sensor checks. |
 | `bias_timing.csv` | Same stationary variance tested at two assumed correlation times. Compare the effect on Allan deviation with the effect on the integrated error. |
-| [walk_times.csv](../../research/evidence/results/walk_times.csv) | First native sample counts at which bias walk matches or exceeds white variance in the four study profiles. See [interpretation](../../research/allan/docs/horizon.md#when-a-bias-walk-becomes-important). |
+| [walk_times.csv](../../research/README.md#source-and-decision-tables) | First native sample counts at which bias walk matches or exceeds white variance in the four study profiles. See [interpretation](../../research/allan/docs/horizon.md#when-a-bias-walk-becomes-important). |
 | `bmi085_intercepts.csv`, `bmi085_replay.csv` | Six Oxford guide coefficients and two reconstructions against the same recorded paths. See [reading the Oxford guides](../../research/allan/docs/stress.md#reading-the-oxford-guides). |
 | `pulse_short.csv` | Extra Pulse samples with coordinates, source keys, axis, time, printed units and SI values. See [visibility](../../research/allan/data/pulse_columns.json) for rejected columns. |
 | `simulation_inputs.csv` | Published simulation settings and cited choices. Original footnotes distinguish borrowed values. |

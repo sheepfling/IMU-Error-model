@@ -2241,13 +2241,6 @@
       "archive_url": "https://web.archive.org/web/20261225210259/https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf",
       "archive_replay_verified": true
     },
-    "niu2015": {
-      "url": "https://doi.org/10.3390/educsci5010026",
-      "title": "Niu et al. (2015), Education Sciences 5, 26",
-      "revision": "2015 journal version",
-      "source_sha256": null,
-      "archive_url": "https://web.archive.org/web/20261225210252/https://www.mdpi.com/2227-7102/5/1/26",
-      "archive_replay_verified": true
-    }
+    "niu2015": {"url":"https://doi.org/10.3390/educsci5010026","title":"Niu et al. (2015), Education Sciences 5, 26","revision":"2015 journal version","source_sha256":null,"archive_url":"https://web.archive.org/web/20261225210252/https://www.mdpi.com/2227-7102/5/1/26","archive_replay_verified":true}
   }
 }

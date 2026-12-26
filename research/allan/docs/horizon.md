@@ -104,7 +104,7 @@ No elapsed time follows directly from an Allan averaging time.
 
 ### HG1930 family fit
 
-The [diagnostics](../results/family_transfer.json) retain FFI 2014/01970 figure
+The [diagnostics](../../README.md#diagnostic-reports) retain FFI 2014/01970 figure
 locations, hashes, original point indices and all fit results. Figures
 3.143 and 3.156 do not identify a catalog grade. The gyro text conflicts
 with the figure. Use the plotted readings for this sensitivity case.
@@ -156,8 +156,8 @@ once using its nominal profile, irrespective of website display order.
   white-input exercises. The 17 include the additional L515 rates.
   The two non-hardware controls are counted separately.
 
-The [family register](../../evidence/results/family_coverage.csv) aggregates the
-[profile rows](../../evidence/results/scale_coverage.csv) using the catalog's
+The [family register](../../README.md#source-and-decision-tables) aggregates the
+[profile rows](../../README.md#source-and-decision-tables) using the catalog's
 hardware groups. A day option means a calculation is available.
 Look at the independent duration column for elapsed-time evidence.
 
@@ -221,7 +221,7 @@ variances before clipping and quantization.
 
 The other four devices offer a separate study profile that combines
 white input and random-walk bias. It has no assumed time of return
-toward a mean. The [walk comparison](../../evidence/results/walk_times.csv)
+toward a mean. The [walk comparison](../../README.md#source-and-decision-tables)
 reports the first native sample count where modeled walk variance
 reaches at least the white contribution on each axis. No
 measurement curve or fit domain is implied by that transition.
@@ -255,7 +255,7 @@ through a day is a sensitivity exercise in all four cases.
 ### Short manufacturer figure fits
 
 ADIS16475 Rev. D, p. 10 and ADIS16477 Rev. E, p. 11
-([retrieval links](../../evidence/results/sources.csv), [figure coordinates](../results/points.json))
+([retrieval links](../../README.md#source-and-decision-tables), [figure coordinates](../../README.md#curve-and-fit-reports))
 show variant gyros in Figures 8–10 and one shared accelerometer panel in
 Figure 11 at 25 °C. Reuse the original five quarter-decade readings per
 axis at 0.1–1 s. Estimate the geometric mean of deviation times the square
@@ -304,14 +304,14 @@ prefix fit and in the full refit. This screens for a rising trend only.
 - **BMI088** fails. Its gyro axes do not even agree on the direction
   of the tail. No paired long case transfers to Livox Horizon.
 
-The [diagnostics](../results/family_transfer.json) preserve point indices, splits,
+The [diagnostics](../../README.md#diagnostic-reports) preserve point indices, splits,
 errors and slopes. Selection on those same splits gives no independent
 validation. Neither test establishes a continuous time interval.
 
 ### Separate axis fits for previously withheld profiles
 
 The [screen](../models/axis_transfer.py) revisits all 14 withheld pairs without
-changing the original decisions. The [axis results](../results/family_transfer.json)
+changing the original decisions. The [axis results](../../README.md#diagnostic-reports)
 under `axis_screen` preserve both training splits, individual time grids,
 source hashes, plot conditions and rejected fits. Treat all results as
 retrospective sensitivity checks. Multiple drawings may show one test.
@@ -400,7 +400,7 @@ the simulated and discrete model deviations on the nine comparison
 scales was 1.52% or less. The latter tests numerical implementation,
 independently of agreement with a source.
 
-The per-axis `replay` entries in [the diagnostics](../results/family_transfer.json)
+The per-axis `replay` entries in [the diagnostics](../../README.md#diagnostic-reports)
 keep both candidates, splits, residuals and exact time spans. The plotted
 overlay defaults to the available span per axis. A source span can
 contain gaps. Tables projecting accumulated errors through 24 hours
@@ -426,7 +426,7 @@ It does not qualify two hours of accumulated angle or velocity error.
 2. Check the [recorded path](../data/adis_paths.json) at all bin centers inside
    the window, at intermediate eighth decades and at 7,200 s. Read that
    final point from the digitized line in log coordinates. No 7,200 s
-   ordinate enters the amplitude fit. The [960 readings](../data/adis_window.csv)
+   ordinate enters the amplitude fit. The [960 readings](../../README.md#curve-and-fit-reports)
    include 480 calibration and 480 check points on 24 distinct traces.
    The two accelerometer panels are each shared by three variants.
 
@@ -445,7 +445,7 @@ It does not qualify two hours of accumulated angle or velocity error.
 
 Use `python -m research.allan.models.window_fit` to recreate the CSV and
 `python -m research.allan.ledger --refit` to verify the archived inputs
-and results. The [per-axis records](../results/family_transfer.json) retain both
+and results. The [per-axis records](../../README.md#diagnostic-reports) retain both
 candidate amplitudes, peak locations, endpoint ratios and decisions.
 The bounded overlays and exported comparisons stop at 7,200 s.
 
@@ -487,7 +487,7 @@ together using the [catalog API](../../../docs/catalog.md#compare-a-longer-run).
 
 ## Catalog evidence limits
 
-The [profile register](../results/horizons.jsonl) covers all 159 hardware profiles
+The [profile register](../../README.md#curve-and-fit-reports) covers all 159 hardware profiles
 and both references, with separate gyroscope and acceleration rows.
 Run `python -m research.allan.horizons` after generating the numerical
 reports. It refuses a missing or stale report. The directory's **Time
@@ -705,7 +705,7 @@ ensemble statistics, source hashes and baseline comparison under
 `long_fit`. The earlier stationary fit remains a separate experiment.
 Only the ten accepted alternatives have downloadable configurations.
 
-The [axis review](../results/long_profiles.csv) covers the 24 built-in devices
+The [axis review](../../README.md#curve-and-fit-reports) covers the 24 built-in devices
 in the original figure fit. The measured comparison now also includes
 other studies, extended endpoints and additional axes. The generator reuses the alternating-point
 solutions in [the growth study](../models/growth.py). It replaces baseline
@@ -778,11 +778,11 @@ a different error process has been identified.
 ## Axis-specific gyro flicker
 
 Run `python -m research.allan.models.axis_sensitivity` with SciPy to regenerate
-the [axis sensitivity results](../results/axis_sensitivity.csv). The four source
+the [axis sensitivity results](../../README.md#curve-and-fit-reports). The four source
 figures report X, Y and Z separately after ten hours of settling at
 25 °C. The two pairs of nearly identical traces provide limited
 independent evidence. The source hashes identify the digitizations in
-[the figure study](../results/fits.json).
+[the figure study](../reviewed/fits.json).
 
 The experiment holds the published-walk white coefficients and the
 16-component flicker bank (1–10,000 s) fixed. F denotes the flicker

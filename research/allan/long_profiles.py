@@ -135,8 +135,10 @@ def run(item):
     return name, dict(document=doc.model_dump(mode="json"), scores=scores, native=native, runs=RUNS, blocks=WINDOWS)
 
 
-def write_review(results):
-    with (HERE / "results/long_profiles.csv").open("w", newline="") as stream:
+def score_csv(results) -> str:
+    from io import StringIO
+
+    with StringIO() as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(
             "device sensor axis profile model baseline_test fit_test prefix_tail baseline_late fit_late first_late_s last_late_s source_end_s figure_ratio fit_ratio decision".split()
@@ -173,30 +175,37 @@ def write_review(results):
                     )
 
 
-def main():
-    from concurrent.futures import ProcessPoolExecutor
+        return stream.getvalue()
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    raw = (HERE / "results/fits.json").read_text().encode()
-    growth = (HERE / "results/growth.json").read_bytes()
+
+def review_candidates():
+    """Review the candidate documents once, without requiring native simulation reports."""
+    raw = (HERE / "reviewed/fits.json").read_text().encode()
+    growth = (HERE / "reviewed/growth.json").read_bytes()
     data = json.loads(growth)
     if data["fits_sha256"] != sha256(raw).hexdigest():
         raise ValueError("Stale growth study")
-    jobs = []
     results = {}
     for name, study in json.loads(raw).items():
         doc, scores = prepare(name, study, data["studies"][name])
-        if doc:
-            jobs.append((name, doc, scores))
-        else:
-            results[name] = dict(document=None, scores=scores)
+        results[name] = dict(document=doc, scores=scores)
+    return results
+
+
+def main():
+    from concurrent.futures import ProcessPoolExecutor
+    from research.records import destination
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    results = review_candidates()
+    jobs = [(name, r["document"], r["scores"]) for name, r in results.items() if r["document"]]
     print("Testing", [j[0] for j in jobs], flush=True)
     with ProcessPoolExecutor(max_workers=5) as pool:
         results.update(pool.map(run, jobs))
-    write_review(results)
+    destination("allan.long_profiles").write_text(score_csv(results), encoding="utf-8", newline="")
     versions = {
         p.name: sha256(p.read_bytes()).hexdigest()
-        for p in (Path(__file__), Path(horizon.__file__), HERE / "results/growth.json")
+        for p in (Path(__file__), Path(horizon.__file__), HERE / "reviewed/growth.json")
     }
     (OUT / "report.json").write_text(json.dumps(dict(versions=versions, results=results), allow_nan=False))
 

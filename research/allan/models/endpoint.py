@@ -23,7 +23,6 @@ from research.allan.models.growth import components
 
 HERE = Path(__file__).parents[1]
 EXTRA = HERE / "data/pulse_interleaved.json"
-RESULT = HERE / "results/endpoint_checks.json"
 PULSE = "sbg_pulse_80"
 HASH = "2ab93177beee08e52948476a371f084db8da4f2f722bb6de6c5660c42e9785ec"
 
@@ -220,10 +219,12 @@ def build() -> dict:
 
 
 if __name__ == "__main__":
+    from research.records import destination, diagnostic_bytes
+    RESULT = destination("allan.endpoint_checks")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--images", type=Path, help="Re-read original PNG from a digest-named file")
     args = parser.parse_args()
     if args.images:
-        captures.write(EXTRA, extract(args.images))
-    RESULT.write_text(json.dumps(build(), indent=2, ensure_ascii=False, allow_nan=False) + "\n")
+        captures.propose(EXTRA, extract(args.images))
+    RESULT.write_bytes(diagnostic_bytes(build()))
     print(RESULT)

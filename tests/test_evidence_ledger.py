@@ -3,7 +3,7 @@
 from collections import Counter
 import csv
 from hashlib import sha256
-from io import BytesIO
+from io import BytesIO, StringIO
 import json
 from pathlib import Path
 
@@ -76,9 +76,7 @@ def test_frozen_review_matches_current_inputs_and_candidates() -> None:
         "reference": 2,
     }
     assert sum(1 for r in loaded.reviews if r.source_device) == 127
-    with ledger.SOURCES.open(encoding="utf-8", newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    ####
+    rows = list(csv.DictReader(StringIO(ledger.sources(load_ledger()))))
     assert all(r["search_only"].startswith("https://web.archive.org/web/*/") for r in rows)
     assert len(rows) == 91 and all(r["sha256"] for r in rows)
     assert sum(bool(r["exact_archives"]) for r in rows) == 85
@@ -99,9 +97,7 @@ def test_frozen_review_matches_current_inputs_and_candidates() -> None:
 
 
 def test_publication_pages_and_family_tables_are_separate_from_measurement_files(tmp_path: Path, monkeypatch) -> None:
-    with ledger.SOURCES.open(encoding="utf-8", newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    ####
+    rows = list(csv.DictReader(StringIO(ledger.sources(load_ledger()))))
     pages = {r["devices_or_editions"]: r for r in rows if r["archived_landing_pages"]}
     assert set(pages) == {"hg1930", "icm_20948", "bmi085"}
     assert "20250324034351" in pages["bmi085"]["archived_landing_pages"]

@@ -16,12 +16,13 @@ from pathlib import Path
 import re
 
 import numpy as np
+from pydantic import Field
 
 from imu_error_model import catalog
 from imu_error_model.qualification import figure_comparison, profile_scope
-from research.allan.horizons import HERE, OUT, write
+from research.records import ROOT, Record
 
-FILE = HERE.parents[1] / "src/imu_error_model/qualification/source_cells.json"
+FILE = ROOT.parent / "src/imu_error_model/qualification/source_cells.json"
 
 
 def numbers(page):
@@ -76,6 +77,49 @@ def records(register):
                     raise ValueError(f"Duplicate table assignment for {key}")
                 result[key] = row
     return result
+
+
+class WebLocation(Record):
+    """One number in the pinned HTML. The byte offset is zero-based, tables and rows are one-based."""
+
+    location: str = Field(min_length=1)
+    offset: int = Field(ge=0, strict=True)
+    unit: str = Field(min_length=1)
+
+
+def web_locations(register: dict, directories: list[Path] | None = None) -> dict[tuple[str, str], WebLocation]:
+    """Index HTML locations by (source digest, field), optionally replaying every literal against the archive."""
+    pages = {}
+    if directories is not None:
+        for directory in directories:
+            for path in directory.glob("*.html"):
+                pages[sha256(path.read_bytes()).hexdigest()] = path
+    found = {}
+    for row in register["rows"]:
+        doc = register["sources"][row["source"]]
+        if doc["access"] != "Product table":
+            continue
+        digest = doc["sha256"]
+        locations = doc.get("web", {})
+        if locations.keys() != SI.keys() & row.keys():
+            raise ValueError(f"Incomplete HTML locators for {doc['title']}")
+        if directories is not None and digest not in pages:
+            raise ValueError(f"Missing pinned HTML for {doc['title']} ({digest})")
+        data = pages[digest].read_bytes() if directories is not None else None
+        for field, detail in locations.items():
+            locator = WebLocation.model_validate(detail)
+            if (digest, field) in found and found[digest, field] != locator:
+                raise ValueError(f"Ambiguous HTML location for {field} in {doc['title']}")
+            found[digest, field] = locator
+            if data is not None:
+                _, (token,) = row[field]
+                start = locator.offset
+                end = start + len(token)
+                if (data[start:end] != token.encode("ascii") or
+                        data[start - 1:start] not in (b">", b" ", b"\\n") or
+                        data[end:end + 1] not in (b"<", b" ", b"\\n")):
+                    raise ValueError(f"Changed {field} at {locator.location} in {doc['title']}")
+    return found
 
 
 def verify(register, directories):
@@ -267,14 +311,19 @@ def minimum_checks() -> Iterator[dict]:
 
 
 def main():
+    from research.allan.horizons import OUT, write
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources", type=Path, nargs="+")
+    parser.add_argument("--html", type=Path, nargs="+", help="directories of digest-matched archived HTML pages")
     parser.add_argument("--m3dgr", type=Path)
     args = parser.parse_args()
     register = json.loads(FILE.read_bytes())
     data = list(checks(register))
     if args.sources:
         verify(register, args.sources)
+    if args.html:
+        print(len(web_locations(register, args.html)), "archived HTML numbers verified")
     if args.m3dgr:
         author_file(register, args.m3dgr)
     OUT.mkdir(exist_ok=True, parents=True)

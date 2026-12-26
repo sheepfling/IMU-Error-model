@@ -128,7 +128,7 @@ if __name__ == "__main__":
     if args.pdf:
         result = extract(args.pdf)
         if args.write:
-            captures.write(GUIDES, result)
+            captures.propose(GUIDES, result)
         elif result != captures.read(GUIDES):
             raise ValueError("Guide markers differ from retained coordinates")
     print(len(list(coefficients())), "fitted markers,", len(list(comparison())), "response comparisons")

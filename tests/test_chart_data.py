@@ -1,6 +1,7 @@
 """Check exported chart data against independent calls into the scientific API."""
 
 import base64
+from copy import copy
 import gzip
 from zlib import crc32
 
@@ -20,9 +21,11 @@ from imu_error_model.analysis import analyze_rates
 )
 def test_exported_curves(monkeypatch, tmp_path, device, method) -> None:
     offering = next(o for o in catalog.offerings() if o.device == device and o.profile == method)
-    monkeypatch.setattr(catalog, "offerings", lambda: (offering,))
+    # Limit the renderer only. Keep the full published catalog available for the ingestion review.
+    selection = copy(catalog)
+    monkeypatch.setattr(selection, "offerings", lambda: (offering,))
     path = tmp_path / "catalog-data"
-    (item,) = entries(samples=256, dataset_dir=path)
+    (item,) = entries(index=selection, samples=256, dataset_dir=path)
     blob = (path / "0.js").read_text().split('"')[1]
     data = ChartData.model_validate_json(gzip.decompress(base64.b64decode(blob)))
     assert not item.chart_blob

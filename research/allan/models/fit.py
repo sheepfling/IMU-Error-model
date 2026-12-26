@@ -4,9 +4,9 @@ from pathlib import Path
 from typing import NamedTuple
 import csv
 from zlib import crc32
-import json
 import numpy as np
 from pydantic import BaseModel, ConfigDict
+from research.allan.capture import figure_paths
 from research import captures
 from research.allan.capture.pulse_records import PulseFigure as PulseFigure
 from examples.catalog.allan import density_covariance, ensemble, predictions
@@ -36,8 +36,6 @@ class Figure(BaseModel):
 ####
 
 
-
-
 class Fit(BaseModel):
     figure: Figure | PulseFigure
     process: str
@@ -57,8 +55,6 @@ class Fit(BaseModel):
     simulation_tau_s: list[float] = []
     median: dict[str, list[float]] = {}
 ####
-
-
 
 
 class Candidate(NamedTuple):
@@ -81,8 +77,6 @@ def rms(ratio: np.ndarray | list[float]) -> float:
 ####
 
 
-
-
 def reference(axis: AxisConfig, tau: np.ndarray) -> np.ndarray:
     result = density_covariance(axis).diagonal()[:, None] / tau
     for time, std in zip(*flicker_component_parameters(axis), strict=True):
@@ -97,8 +91,6 @@ def reference(axis: AxisConfig, tau: np.ndarray) -> np.ndarray:
     ####
     return result
 ####
-
-
 
 
 def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None, span: float = 1.0) -> FittedAxis:
@@ -183,10 +175,8 @@ def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None,
 ####
 
 
-
-
 def run() -> None:
-    figures: list[Figure | PulseFigure] = [Figure.model_validate(f) for f in json.loads((HERE / "results/points.json").read_text())]
+    figures: list[Figure | PulseFigure] = [Figure.model_validate(f) for f in figure_paths.points()]
     figures.extend(PulseFigure.model_validate(f) for f in captures.read(HERE / "data/pulse_points.json"))
     results = {}
     for name in sorted({n for f in figures for n in f.devices}):
@@ -278,7 +268,17 @@ def run() -> None:
             document=document.model_dump(mode="json") if all(v.accepted for v in fits.values()) else None,
         )
     ####
-    with (HERE / "results/scores.csv").open("w", newline="") as stream:
+    from research.records import diagnostic_bytes, proposal
+
+    proposal("fits.json").write_bytes(diagnostic_bytes(results))
+####
+
+
+def score_csv(results: dict) -> str:
+    """Export the exact stationary screen from a reviewed or proposed fit."""
+    from io import StringIO
+
+    with StringIO() as stream:
         writer = csv.writer(stream, lineterminator="\n")
         writer.writerow(
             [
@@ -325,11 +325,9 @@ def run() -> None:
                 )
             ####
         ####
+        return stream.getvalue()
     ####
-    (HERE / "results/fits.json").write_text(json.dumps(results, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
 ####
-
-
 
 
 if __name__ == "__main__":

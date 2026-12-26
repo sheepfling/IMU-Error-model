@@ -19,7 +19,6 @@ from imu_error_model.qualification import AxisTrace
 
 HERE = Path(__file__).parent
 FILES = HERE / "data/xsens_guides.json"
-REPORT = HERE / "results/xsens_guides.json"
 READINGS = HERE / "data/xsens_measured_figure_digitized.csv"
 # left, top, right, bottom tick centers and top decade, checked against the tick labels.
 FRAMES = {"gyroscope": (121, 15, 1050, 654, -1), "accelerometer": (125, 15, 1066, 646, -2)}
@@ -211,10 +210,12 @@ def build() -> dict:
 
 
 if __name__ == "__main__":
+    from research.records import destination, diagnostic_bytes, proposal
+    REPORT = destination("lidar.xsens_guides_results")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--images", type=Path)
     args = parser.parse_args()
     if args.images:
-        FILES.write_text(json.dumps(extract(args.images), separators=(",", ":"), ensure_ascii=False)+"\n")
-    REPORT.write_text(json.dumps(build(), indent=2, ensure_ascii=False, allow_nan=False)+"\n")
+        proposal(FILES.name).write_bytes(diagnostic_bytes(extract(args.images)))
+    REPORT.write_bytes(diagnostic_bytes(build()))
     print(REPORT)

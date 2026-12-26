@@ -1,5 +1,7 @@
 """The website must keep averaging times, recordings and elapsed projections distinct."""
 
+from copy import copy
+
 import numpy as np
 
 from examples.catalog.experiments import analysis_examples, stochastic_reference
@@ -62,10 +64,11 @@ def test_projection_uses_profile_grid_and_respects_study_limits(monkeypatch, tmp
         "trimble_gs520",
     }
     offerings = tuple(o for o in catalog.offerings() if o.device in names and o.profile == "nominal")
-    monkeypatch.setattr(catalog, "offerings", lambda: offerings)
+    selection = copy(catalog)
+    monkeypatch.setattr(selection, "offerings", lambda: offerings)
     # A clean checkout has no optional numerical reports.
     monkeypatch.chdir(tmp_path)
-    data = {item.offering.device: item.horizon for item in entries()}
+    data = {item.offering.device: item.horizon for item in entries(index=selection)}
     assert set(data) == names
     for device, h in data.items():
         assert h["physical_run_limit_s"] is None

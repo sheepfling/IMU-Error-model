@@ -15,6 +15,12 @@ from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+RESEARCH_CHECKS = (
+    "research/allan/fit.py",
+    "research/allan/pulse.py",
+    "research/allan/pulse_records.py",
+    "research/allan/pulse_visibility.py",
+)
 
 def run(*args: str) -> None:
     command = [sys.executable, *args]
@@ -100,8 +106,8 @@ def coverage() -> None:
 ####
 
 def lint() -> None:
-    run("-m", "ruff", "check", "src", "tests", "scripts", "examples")
-    run("scripts/check_scope_markers.py", "src", "scripts", "tests", "examples")
+    run("-m", "ruff", "check", "src", "tests", "scripts", "examples", *RESEARCH_CHECKS)
+    run("scripts/check_scope_markers.py", "src", "scripts", "tests", "examples", *RESEARCH_CHECKS)
 ####
 
 def format_sources() -> None:
@@ -113,7 +119,7 @@ def markdown() -> None:
 ####
 
 def typecheck() -> None:
-    run("-m", "pyright", "src", "examples")
+    run("-m", "pyright", "src", "examples", *RESEARCH_CHECKS)
     run("-m", "pyright", "-p", "pyright-testsconfig.json")
 ####
 

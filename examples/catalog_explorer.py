@@ -898,7 +898,7 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
         ####
     ####
     payload = json.dumps({
-        "biasStudies": bias_studies(),
+        "biasStudies": [study.export() for study in bias_studies()],
         "thermalStudies": thermal_studies(traces),
         "traces": traces,
         "ffiRuns": runs,

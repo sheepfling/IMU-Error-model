@@ -282,6 +282,12 @@ def test_short_pulse_readings_are_replayable_without_inventing_a_hidden_axis() -
     assert len({(r["sha256"], r["axis"], r["x_px"]) for r in records}) == 65
     assert all(.1 <= r["averaging_s"] <= 1 and r["deviation_si"] > 0 for r in records)
     panels = book["panels"]
+    for source in pulse_visibility.figures():
+        span = pulse_visibility.limits(source.figure.log_ticks, source.clip.frame_px)
+        panel = panels[source.figure.sha256]
+        assert span.first == panel["first_x_px"] and span.last == panel["last_x_px"]
+        assert sorted(source.reserved) == panel["previous_x_px"]
+    ####
     assert len(panels) == 6 and sum(len(a["score"]) for p in panels.values() for a in p["axes"].values()) == 5457
     for digest, panel in panels.items():
         for label, data in panel["axes"].items():
@@ -294,6 +300,19 @@ def test_short_pulse_readings_are_replayable_without_inventing_a_hidden_axis() -
                 assert any(r["sha256"] == digest and r["axis"] == label and r["x_px"] == x for r in records)
             ####
         ####
+    ####
+####
+
+
+def test_pulse_reading_rejects_changed_provenance(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    book = json.loads(pulse_visibility.DATA.read_bytes())
+    first = next(iter(book["panels"].values()))
+    first["devices"] = ["unreviewed_variant"]
+    modified = tmp_path / "columns.json"
+    modified.write_text(json.dumps(book))
+    monkeypatch.setattr(pulse_visibility, "DATA", modified)
+    with pytest.raises(ValueError, match="Changed Pulse references"):
+        list(pulse_visibility.readings())
     ####
 ####
 

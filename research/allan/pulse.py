@@ -3,26 +3,40 @@
 from hashlib import sha256
 import json
 from pathlib import Path
+from collections.abc import Sequence
+from typing import NamedTuple
 
 import numpy as np
 from PIL import Image, ImageDraw
+
+from .pulse_records import Clip, JointReading, Pixel
 
 HERE = Path(__file__).parent
 COLORS = ((198, 12, 48), (22, 133, 123), (30, 115, 190))
 
 
-def calibrate(pixel, ticks):
+def calibrate(pixel: float, ticks: Sequence[Sequence[float]]) -> float:
     (a, low), (b, high) = ticks
     return low * (high / low) ** ((pixel - a) / (b - a))
+####
 
 
-def trace(mask, x):
+class Continuity(NamedTuple):
+    """Number of supported columns in the window and mean ordinate in the cropped image."""
+
+    score: int
+    center: float
+####
+
+
+def trace(mask: np.ndarray, x: int) -> Continuity:
     """Score line continuity across 25 columns to reject dotted spread traces."""
     ys = np.flatnonzero(mask[:, x])
     best = (0, 0.0)
     for run in np.split(ys, np.flatnonzero(np.diff(ys) > 1) + 1):
         if len(run) < 2:
             continue
+        ####
         center = float(run.mean())
         start = max(0, int(center) - 32)
         j, i = np.where(mask[start : int(center) + 33, x - 12 : x + 13])
@@ -30,10 +44,13 @@ def trace(mask, x):
         i = i - 12
         score = max(len(set(i[abs(j - s * i) < 2.6])) for s in np.arange(-1.5, 2.6, 0.2))
         best = max(best, (score, center))
-    return best
+    ####
+    return Continuity(*best)
+####
 
 
-def sample(rgb, frame):
+def sample(rgb: np.ndarray, frame: Sequence[int]) -> list[JointReading]:
+    """Select jointly readable X, Y and Z ordinates at each supported column."""
     left, top, right, bottom = frame
     masks = [np.abs(rgb[top + 2 : bottom - 2, :right].astype(np.int16) - color).max(axis=2) < 40 for color in COLORS]
     points = []
@@ -41,18 +58,23 @@ def sample(rgb, frame):
         options = []
         for x in range(max(left + 12, target - 28), min(right - 12, target + 29), 2):
             scores, ys = zip(*(trace(mask, x) for mask in masks), strict=True)
-            options.append(((min(scores), sum(scores), -abs(x - target)), [x, *[y + top + 2 for y in ys]]))
+            point = JointReading(x, *(y + top + 2 for y in ys))
+            options.append(((min(scores), sum(scores), -abs(x - target)), point))
+        ####
         score, point = max(options)
         if score[0] >= 21:
             points.append(point)
+        ####
+    ####
     return points
+####
 
 
-def independent_samples(rgb, clip, joint):
-    """Recover solid strokes obscured on another axis, separately from training points."""
-    left, top, right, bottom = clip["frame_px"]
-    ticks = clip["log_ticks"]["x_px_seconds"]
-    xs = [point[0] for point in joint]
+def independent_samples(rgb: np.ndarray, clip: Clip, joint: list[JointReading]) -> dict[str, list[Pixel]]:
+    """Map each readable axis to extra source pixels in gaps of the joint training grid."""
+    left, top, right, bottom = clip.frame_px
+    ticks = clip.log_ticks.x_px_seconds
+    xs = [point.column for point in joint]
     first = max(left + 13, 200)
     intervals = [(first - 35, xs[0])] if xs[0] - first > 100 else []
     intervals.extend((a, b) for a, b in zip(xs, xs[1:]) if calibrate(b, ticks) / calibrate(a, ticks) > 10**0.5)
@@ -67,15 +89,23 @@ def independent_samples(rgb, clip, joint):
                     score, y = trace(mask, x)
                     if score >= 24:
                         choices.append((score, -abs(x - target), x, y + top + 2))
+                    ####
+                ####
                 if choices:
                     _, _, x, y = max(choices)
-                    readings.append([x, y])
+                    readings.append(Pixel(x, y))
+                ####
+            ####
+        ####
         if readings:
             result[label] = readings
+        ####
+    ####
     return result
+####
 
 
-def extract_independent():
+def extract_independent() -> None:
     """Leave the original fit inputs unchanged. Source coordinates in pixels from the upper left."""
     manifest = json.loads((HERE / "clips.json").read_text())
     original = json.loads((HERE / "pulse_points.json").read_text())
@@ -86,27 +116,36 @@ def extract_independent():
     for clip in manifest["clips"]:
         if "log_ticks" not in clip:
             continue
+        ####
         key = clip["source"]
         path = Path("artifacts/source-images") / (key + ".png")
         if sha256(path.read_bytes()).hexdigest() != key:
             raise ValueError("Pulse source changed")
+        ####
         im = Image.open(path).convert("RGB")
         figure = next(f for f in original if f["sha256"] == key)
         if clip["log_ticks"] != figure["log_ticks"]:
             raise ValueError("Check the original plot calibration")
+        ####
         extra = checks["pixels"] if checks["sha256"] == key else []
-        points = independent_samples(np.asarray(im), clip, sorted(figure["pixels"] + extra))
+        joint = [JointReading(*p) for p in sorted(figure["pixels"] + extra)]
+        points = independent_samples(np.asarray(im), Clip.model_validate(clip), joint)
         if points:
             result[key] = points
             draw = ImageDraw.Draw(im)
             for data in points.values():
                 for x, y in data:
                     draw.ellipse((x - 6, y - 6, x + 6, y + 6), outline="black", width=2)
+                ####
+            ####
             im.save(output / ("axes_" + clip["file"]))
+        ####
+    ####
     (HERE / "pulse_axes.json").write_text(json.dumps(result, indent=2, allow_nan=False) + "\n")
+####
 
 
-def run():
+def run() -> None:
     manifest = json.loads((HERE / "clips.json").read_text())
     output = Path("artifacts/pulse-review")
     output.mkdir(parents=True, exist_ok=True)
@@ -114,10 +153,12 @@ def run():
     for c in manifest["clips"]:
         if "log_ticks" not in c:
             continue
+        ####
         key = c["source"]
         path = Path("artifacts/source-images") / (key + ".png")
         if sha256(path.read_bytes()).hexdigest() != key:
             raise ValueError(f"Unexpected source for {c['file']}")
+        ####
         im = Image.open(path).convert("RGB")
         points = sample(np.asarray(im), c["frame_px"])
         draw = ImageDraw.Draw(im)
@@ -125,6 +166,8 @@ def run():
             for y, color in zip(ys, COLORS, strict=True):
                 draw.ellipse((x - 7, y - 7, x + 7, y + 7), outline="white", width=4)
                 draw.ellipse((x - 6, y - 6, x + 6, y + 6), outline=color, width=2)
+            ####
+        ####
         im.save(output / c["file"])
         ticks = c["log_ticks"]
         source = manifest["sources"][key]
@@ -145,7 +188,9 @@ def run():
                 },
             )
         )
+    ####
     (HERE / "pulse_points.json").write_text(json.dumps(figures, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
+####
 
 
 if __name__ == "__main__":
@@ -157,3 +202,5 @@ if __name__ == "__main__":
         extract_independent()
     else:
         run()
+    ####
+####

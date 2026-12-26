@@ -1,11 +1,13 @@
 """Constrained candidates from printed figures. Run python -m research.allan.fit."""
 
 from pathlib import Path
+from typing import NamedTuple
 import csv
 from zlib import crc32
 import json
 import numpy as np
 from pydantic import BaseModel, ConfigDict
+from .pulse_records import PulseFigure as PulseFigure
 from examples.catalog_allan import density_covariance, ensemble, predictions
 from examples.catalog_experiments import ou_variance
 from imu_error_model import AxisConfig, ImuConfig, catalog
@@ -14,23 +16,6 @@ from imu_error_model.processes import flicker_component_parameters
 
 HERE = Path(__file__).parent
 UNITS = {"°/h": np.pi / 648000, "µg": 9.80665e-6, "µm/s²": 1e-6}
-
-
-class PulseFigure(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    devices: list[str]
-    sensor: str
-    sha256: str
-    tau_s: list[float]
-    values: dict[str, list[float]]
-
-    condition: str
-    unit: str
-
-    image_url: str
-    edition: str
-    log_ticks: dict
-    pixels: list[tuple[int, float, float, float]]
 
 
 class Figure(BaseModel):
@@ -47,9 +32,9 @@ class Figure(BaseModel):
     log10_bounds: tuple[float, float, float, float]
     tau_s: list[float]
     values: dict[str, list[float]]
-
-
 ####
+
+
 
 
 class Fit(BaseModel):
@@ -70,20 +55,34 @@ class Fit(BaseModel):
     analytical: dict[str, list[float]]
     simulation_tau_s: list[float] = []
     median: dict[str, list[float]] = {}
-
-
 ####
 
 
-def rms(ratio):
+
+
+class Candidate(NamedTuple):
+    loss: float
+    correlation_s: float | None
+    sigma_si: float
+    deviation: np.ndarray
+####
+
+
+class FittedAxis(NamedTuple):
+    config: AxisConfig
+    diagnostics: Fit
+####
+
+
+def rms(ratio: np.ndarray | list[float]) -> float:
     """Log RMS in decades. Equal weights across axes and log-time samples."""
     return float(np.mean(np.log10(ratio) ** 2) ** 0.5)
-
-
 ####
 
 
-def reference(axis, tau):
+
+
+def reference(axis: AxisConfig, tau: np.ndarray) -> np.ndarray:
     result = density_covariance(axis).diagonal()[:, None] / tau
     for time, std in zip(*flicker_component_parameters(axis), strict=True):
         result += ou_variance(tau, time, std[:, None] if np.ndim(std) else std)
@@ -96,12 +95,12 @@ def reference(axis, tau):
         result += v * (ou_variance(tau, axis.bias_correlation_time, 1.0) if axis.bias_correlation_time else tau / 3)
     ####
     return result
-
-
 ####
 
 
-def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None, span: float = 1.0):
+
+
+def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None, span: float = 1.0) -> FittedAxis:
     """Use alternating samples by default or hold out a contiguous tail for sensitivity checks."""
     tau = np.array(f.tau_s)
     # No claim of axis-specific behavior for unlabeled ADIS16470 traces.
@@ -115,6 +114,7 @@ def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None,
     times = np.geomspace(lower, upper, 25)
     if span > 1:
         times = np.concatenate((times, np.geomspace(upper, upper * span, 25)[1:]))
+    ####
     valid = ~train
     # Preserve published walk. Compare single additional stationary components.
     # Broad band is a fixed hypothesis, not an estimate of sensor bandwidth.
@@ -125,16 +125,19 @@ def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None,
         flicker_components=16,
     )
     flicker = sum(ou_variance(tau, t, s) for t, s in zip(*flicker_component_parameters(bank), strict=True))
-    best = None
+    best: Candidate | None = None
     for time in [None, *times]:
         shape = flicker if time is None else ou_variance(tau, time, 1.0)
         levels = np.geomspace(y[:, train].min() / 10, 10 * np.median(y[:, train][:, -3:]), 201)
         trials = white + levels[:, None, None] ** 2 * shape
         loss = np.mean(np.log10(trials[:, :, train] / y[:, train] ** 2) ** 2, axis=(1, 2))
         i = np.argmin(loss)
-        if best is None or loss[i] < best[0]:
-            best = loss[i], time, levels[i], np.sqrt(trials[i])
+        if best is None or loss[i] < best.loss:
+            best = Candidate(loss[i], time, levels[i], np.sqrt(trials[i]))
         ####
+    ####
+    if best is None:
+        raise ValueError("No candidate coefficient grid")
     ####
     _, time, level, pred = best
     score = rms(pred[:, valid] / y[:, valid])
@@ -143,21 +146,24 @@ def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None,
     # Screen on held-out points. Reject large residuals or marginal improvements.
     boundary = time in (lower, upper * span)
     accept = not boundary and score < 0.15 and score < 0.8 * min(noise, base)
-    fitted = AxisConfig(
+    calibration = dict(
         white_noise_density=axis.white_noise_density,
         noise_covariance=axis.noise_covariance,
         measurement_range=axis.measurement_range,
         apply_clipping=False,
-        **(
-            dict(bias_std=level, bias_correlation_time=time)
-            if time
-            else bank.model_dump(
-                include={"flicker_min_correlation_time", "flicker_max_correlation_time", "flicker_components"}
-            )
-            | dict(flicker_bias_std=level)
-        ),
     )
-    return fitted, Fit(
+    if time:
+        calibration.update(bias_std=level, bias_correlation_time=time)
+    else:
+        calibration.update(
+            flicker_min_correlation_time=bank.flicker_min_correlation_time,
+            flicker_max_correlation_time=bank.flicker_max_correlation_time,
+            flicker_components=bank.flicker_components,
+            flicker_bias_std=level,
+        )
+    ####
+    fitted = AxisConfig.model_validate(calibration)
+    diagnostics = Fit(
         figure=f,
         process="Gauss–Markov" if time else "Finite-band flicker",
         sigma_si=level,
@@ -172,13 +178,14 @@ def fit(axis: AxisConfig, f: Figure | PulseFigure, *, prefix: int | None = None,
         accepted=accept,
         analytical={a: v.tolist() for a, v in zip("XYZ", pred / UNITS[f.unit], strict=True)},
     )
-
-
+    return FittedAxis(fitted, diagnostics)
 ####
 
 
-def run():
-    figures = [Figure.model_validate(f) for f in json.loads((HERE / "points.json").read_text())]
+
+
+def run() -> None:
+    figures: list[Figure | PulseFigure] = [Figure.model_validate(f) for f in json.loads((HERE / "points.json").read_text())]
     figures.extend(PulseFigure.model_validate(f) for f in json.loads((HERE / "pulse_points.json").read_text()))
     results = {}
     for name in sorted({n for f in figures for n in f.devices}):
@@ -221,6 +228,7 @@ def run():
                     estimated = np.exp(np.interp(np.log(observed[use]), np.log(runs.tau), np.log(median)))
                     validation.extend(estimated / np.asarray(f.values[a])[use])
                     continue
+                ####
                 # Evaluate the printed curve at empirical times only inside its support.
                 validation.extend(
                     median[ix]
@@ -318,9 +326,9 @@ def run():
         ####
     ####
     (HERE / "fits.json").write_text(json.dumps(results, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
-
-
 ####
+
+
 
 
 if __name__ == "__main__":

@@ -100,7 +100,7 @@ def test_pulse_pixels_and_fit_sensitivity() -> None:
     for data in json.loads((HERE / "pulse_points.json").read_text()):
         f = PulseFigure.model_validate(data)
         clip = clips[f.sha256]
-        assert clip["log_ticks"] == f.log_ticks
+        assert clip["log_ticks"] == f.log_ticks.model_dump(mode="json")
         assert clip["devices"] == f.devices
         assert clip["sensor"] == f.sensor and clip["unit"] == f.unit
         x, y, z, w = np.asarray(f.pixels).T
@@ -110,10 +110,10 @@ def test_pulse_pixels_and_fit_sensitivity() -> None:
         for dx, dy in [(0, 0), (-2, -2), (-2, 2), (2, -2), (2, 2)]:
             trial = f.model_copy(deep=True)
             for coords, ticks, values in [
-                (x + dx, "x_px_seconds", trial.tau_s),
-                *[(v + dy, "y_px_value", trial.values[a]) for a, v in zip("XYZ", (y, z, w), strict=True)],
+                (x + dx, f.log_ticks.x_px_seconds, trial.tau_s),
+                *[(v + dy, f.log_ticks.y_px_value, trial.values[a]) for a, v in zip("XYZ", (y, z, w), strict=True)],
             ]:
-                (p0, v0), (p1, v1) = f.log_ticks[ticks]
+                (p0, v0), (p1, v1) = ticks
                 recovered = 10 ** np.polyval(np.polyfit([p0, p1], np.log10([v0, v1]), 1), coords)
                 if dx == dy == 0:
                     np.testing.assert_allclose(values, recovered)

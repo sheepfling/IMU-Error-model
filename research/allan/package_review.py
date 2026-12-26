@@ -312,6 +312,7 @@ def files():
         "figure_paths.py",
         "window_fit.py",
         "pulse.py",
+        "pulse_records.py",
         "pulse_visibility.py",
         "endpoint.py",
         "tabulated.py",

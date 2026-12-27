@@ -13,6 +13,7 @@ from .contracts import ModelQualification
 from .ingestion import Review
 from .intake import FamilyResearch, Register
 from .records import ROOT
+from .run_review import audit
 from .stages import checkpoint, digitization
 
 OUTPUT = ROOT.parent / "artifacts/catalog-review/model-evidence.zip"
@@ -40,6 +41,28 @@ Only model.config is active. A parameter draw uses the recorded draw seed, separ
 from the simulator's realization seed. Alternatives under comparison.opt_in are
 inactive. Check their conditions and evidence before using them. An Allan averaging
 time does not establish physical accuracy over a run of that duration.
+
+run-use.csv gives a disposition for every profile. Noise isolation rows point
+to a separate same-device profile. No profile is replaced automatically.
+Dynamic coverage means time-dependent bias terms on all six axes in one
+configuration. Check the separate six_axis_close columns for local agreement
+at the requested averaging time. Each listed role passed on all six named
+axes of the primary figures, excluding provisional or edge-sensitive readings.
+Blank means no such pass. It may reflect missing data. Shared figures and fits
+to those same readings supply no independent verification.
+
+run-windows.csv reports analytical additive errors before clipping and rounding
+at 1 s, 2 h and 24 h where applicable. Integral sigma is one standard deviation
+over elapsed time. Allan deviation uses a separate averaging time of equal
+length. A constant startup offset contributes only to the integral. These are
+predictions at the recorded seed for parameter draws. Alternatives are opt-in
+sensitivity studies. A stress case supplies no performance bound.
+figure_check compares the model in that row to the primary figure using the
+continuous additive equations. Ratios follow the same order as reading times at
+primary named-axis readings or both neighbors, separate from the native-grid
+prediction. Blank means no such check. Inspect provisional and edge flags.
+Follow device and profile through index.csv for conditions, sources, alternate
+studies and limitations. Empty physical duration fields mean unverified.
 
 intake.lock records accepted dependencies and limitations. stages.json groups the reviewed inputs by intake stage. sources.json lists all
 editions, including unassigned studies and exceptions. Check the archive status
@@ -133,6 +156,9 @@ def write_bundle(checked: Review, destination: Path = OUTPUT) -> Path:
             for name, register in sorted(checked.registers.items()):
                 _put(archive, f"registers/{name}.json", json_bytes(register.model_dump(mode="json")))
             ####
+            runs = audit(checked)
+            _put(archive, "run-use.csv", csv_text(runs.decisions).encode())
+            _put(archive, "run-windows.csv", csv_text(runs.projections).encode())
             _models(archive, checked)
         ####
         pending.replace(destination)

@@ -168,7 +168,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(
                 f"Models · {len(result.profiles)} checked · {sum(row.draw_seed is not None for row in hardware)} seeded parameter draws"
             )
-            print("No elapsed hardware duration is qualified by this review.")
+            from collections import Counter
+            from .run_review import audit
+
+            runs = audit(result)
+            counts = Counter(r["long_use"] for r in runs.decisions)
+            print("Run use · " + " · ".join(f"{n} {use}" for use, n in sorted(counts.items())))
+            for r in runs.decisions:
+                if r["long_use"] == "incomplete dynamics":
+                    print(f"{r['device']}/{r['profile']} · missing time-dependent bias · {r['missing_dynamic_axes']}")
+                ####
+            ####
+            limits = sum(r["physical_run_limit_s"] is not None for r in runs.decisions if r["decision"] != "reference")
+            print(f"Physical run duration qualified · {limits} of {len(hardware)} hardware profiles")
         ####
     elif args.list:
         profiles: dict[str, list[str]] = {}

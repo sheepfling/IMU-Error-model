@@ -193,3 +193,34 @@ byte-identical [archived copies](../README.md#source-and-decision-tables).
 The Livox M3DGR coefficient tables provide no corresponding empirical
 time grid. The 1,452 analytical checks verify coefficient interpretation.
 The separate IILABS recording cannot establish M3DGR fit coverage.
+
+### Acceleration X sensitivity
+
+The MTi-630 stress case retains white noise alone on accelerometer X.
+A different fit can reproduce the late rise on this axis by reducing
+the effective white input as it adds bias walk. The [diagnostic](xsens_sensitivity.py)
+uses the 143 retained IILABS readings. For each candidate maximum
+log deviation error, transform the allowed intervals by squaring and
+multiplying by τ. Test whether a line with intercept N² and slope K²
+against τ²/3 intersects all intervals. Both coefficients must be
+nonnegative. Bisect to find the smallest feasible maximum error.
+
+The complete trace yields N ≈ 0.002152 (m/s²)/√Hz and K ≈ 2.980 × 10⁻⁶
+(m/s²)/√s, with peak error 0.1163 decades. Alternating points give a
+held-out RMS of 0.0730 decades. Fitting only the first 65%, 75% or 85%
+selects zero bias walk each time. The final observations control whether
+the model grows at long averaging times. This test cannot establish the
+physical cause or validate extrapolation beyond the drawing.
+
+The [research archive](../README.md#reviewed-evidence-bundle) includes
+`sensitivity/xsens-accel-x.json` with the source hash, readings, training
+indices and results. Its companion `xsens-accel-x-profile.json` is an
+inactive ProfileDocument for replay. It changes only the X acceleration
+white covariance and bias walk in the existing stress configuration.
+Reproduce both in Python with `research.lidar.xsens_sensitivity.diagnostic()`.
+
+Under the native-grid additive calculation, the two-hour velocity-error
+standard deviation changes from 0.216 to 1.067 m/s. At 24 hours it changes
+from 0.749 to 43.69 m/s. These are conditional projections. Neither
+represents a measured limit. Keep this experiment separate from published
+profiles pending an independent time series with known output filtering.

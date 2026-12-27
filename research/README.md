@@ -513,10 +513,56 @@ references**, with 322 sensor reviews. A decision is counted once per offering.
 
 **The physical run horizon remains unqualified for every hardware profile.**
 The check requires no new recordings. A two-hour averaging window, a two-hour
-recording and two hours of operation pose different questions. Only the two
-experimental Pulse-80 variants pass the current two-channel comparison at
+recording and two hours of operation pose different questions. Among the ten experimental fits, only the two
+Pulse-80 variants pass the current two-channel comparison at
 7,200 s. They share the same figures. See the [time-scale review](../examples/imu_profiles/scale-review.md)
 for the remaining restrictions.
+
+### Which configuration can I use for a longer run?
+
+Run `python -m research --check` for the catalog totals and
+`python -m research --bundle` for the two CSV files below. Each review
+recomputes the native-grid additive projections for every saved run and
+stress example. Both the original and alternative integrated standard
+deviations must agree with the stored XYZ values to relative tolerance
+10⁻⁹, with no absolute tolerance. A mismatched noise covariance declaration,
+sample period, duration grid or configuration digest stops publication.
+
+**Start with run-use.csv.** Look up the device and profile together. The
+short basis, donor, conditions, archive counts, parameter draw seed and
+one-second check describe the selected profile. The longer-run decision
+asks whether a single configuration includes time-varying bias on all
+six axes when evaluated at 24 hours. Drift, bias walk and finite flicker
+count. Constant startup offsets affect accumulation but cancel in Allan
+differences. The decision measures model contents, never physical accuracy.
+
+| Use | Offerings | Interpretation |
+| --- | ---: | --- |
+| Configured dynamics | 49 | Slow terms are active. Check for assumptions, component transfers and borrowed inputs. |
+| Opt-in sensitivity only | 77 | A separate configuration covers all axes. Read its warning and examine any white-noise change before comparing. |
+| Noise isolation only | 32 | Follow the separate same-device nominal profile for longer-run choices. Its coefficients may differ. |
+| Incomplete dynamics | 1 | MTi-630 acceleration X stays white-only in the existing stress case. See the [separate sensitivity experiment](lidar/README.md#acceleration-x-sensitivity). |
+| Reference only | 2 | Software or educational reference, with no physical duration claim. |
+
+**Then inspect run-windows.csv.** Filter by the same identity, profile,
+role and axis. The 4,794 rows separate native-grid additive Allan deviation
+from accumulated angle or velocity standard deviation at 1 second, 2 hours
+and 24 hours. The two bounded cases stop at 2 hours. Elapsed time and
+averaging time are separate questions even at the same numerical value.
+Neither is the recording length. The integration assumes stationary input
+at reference temperature, before clipping and quantization. This calculation
+omits navigation feedback and deterministic error accumulation.
+
+The source ratios use the existing continuous additive comparison at the
+exact reading or both adjacent readings. Gaps stay open. Each six-axis
+agreement requires six named, non-provisional, locally close axes without
+sensitive endpoints. Blank cells can mean missing coverage. Check the
+individual rows and the separate repeated studies before interpreting a
+match. At 7,200 seconds, no configured offering passes this check. Seven
+run scenarios (four replays, one component and two experimental cases)
+and six figure stress cases do. At 86,400 seconds no role passes. These
+are retrospective comparisons including shared and training figures.
+They cannot qualify a two-hour or day-long physical run.
 
 ### Can a change of time units reconcile the HG4930 study?
 

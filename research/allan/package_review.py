@@ -65,6 +65,8 @@ COMPANIONS = (
     "research/intake.lock",
     "research/contracts.py",
     "research/bundle.py",
+    "research/run_review.py",
+    "research/lidar/xsens_sensitivity.py",
     "research/units.py",
     "research/reports.py",
     "research/recovery.py",
@@ -420,11 +422,15 @@ def archive(path, paths, *, readme=README):
             store("README.md", readme.encode())
             if readme == README:
                 from research.allan.validation.remaining import report
+                from research.lidar.xsens_sensitivity import diagnostic
                 from research.reports import registers, csv_report
 
                 store("artifacts/catalog-scales/remaining.json", (report() + "\n").encode())
 
                 store("artifacts/catalog-scales/adis_window.csv", csv_report("adis_window"))
+                study, trial = diagnostic()
+                store("sensitivity/xsens-accel-x.json", json.dumps(study, allow_nan=False, indent=2).encode())
+                store("sensitivity/xsens-accel-x-profile.json", trial.model_dump_json(indent=2).encode())
                 for target, content in registers(ledger.load_ledger()).items():
                     store(target.as_posix(), content.encode())
                 for name in ("coverage", "calibration"):

@@ -84,3 +84,25 @@ def test_xsens_trial_stays_separate() -> None:
     assert record["velocity_error_x"][-1]["trial_sigma_m_s"] == pytest.approx(43.69, abs=0.01)
     assert stress_case(DEVICE) == case
 ####
+
+
+def test_run_integral_roundoff() -> None:
+    from research.run_review import _inspect
+
+    record = review().profiles["ADIS16477-1", "nominal"].model_copy(deep=True)
+    case = stress_case("ADIS16477-1")
+    assert case
+    sample = case.examples[-1]
+
+    def perturb(change: float) -> None:
+        values = tuple(x * (1 + change) for x in sample.scenario_accel_m_s)
+        modified = sample.model_copy(update={"scenario_accel_m_s": values})
+        record.comparison.opt_in["stress_case"] = case.model_copy(update={"examples": (*case.examples[:-1], modified)})
+        _inspect(record, [])
+    ####
+
+    perturb(1.2e-9)
+    with pytest.raises(ValueError, match="scenario_accel_m_s"):
+        perturb(1e-6)
+    ####
+####

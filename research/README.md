@@ -524,8 +524,10 @@ Run `python -m research --check` for the catalog totals and
 `python -m research --bundle` for the two CSV files below. Each review
 recomputes the native-grid additive projections for every saved run and
 stress example. Both the original and alternative integrated standard
-deviations must agree with the stored XYZ values to relative tolerance
-10⁻⁹, with no absolute tolerance. A mismatched noise covariance declaration,
+deviations must agree with the stored XYZ values under the existing
+[native-grid roundoff budget](allan/validation/replay.py), with zero absolute
+tolerance. The relative tolerance accounts for sample interval and
+stationary correlation time separately for each configuration. A mismatched noise covariance declaration,
 sample period, duration grid or configuration digest stops publication.
 
 **Start with run-use.csv.** Look up the device and profile together. The

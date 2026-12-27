@@ -15,6 +15,7 @@ from examples.qualification.horizon import density_covariance
 from imu_error_model.qualification import RunScenario, StressCase, figure_comparison
 from imu_error_model.qualification.scenarios import RunComparison
 from research.allan.validation.closeout import rows
+from research.allan.validation.replay import integral_rtol
 from research.contracts import ModelQualification
 
 if TYPE_CHECKING:
@@ -90,9 +91,14 @@ def _inspect(record: ModelQualification, output: list[dict]) -> dict[str, list[s
                 ####
                 if case:
                     sample = samples[seconds]
-                    baseline = native_window(getattr(record.model.config, field), dt, count)
-                    np.testing.assert_allclose(baseline["sigma"][1], getattr(sample, attr), rtol=1e-9, atol=0)
-                    np.testing.assert_allclose(sigma[1], getattr(sample, "scenario_" + attr), rtol=1e-9, atol=0)
+                    original = getattr(record.model.config, field)
+                    baseline = native_window(original, dt, count)
+                    for config, values, key in ((original, baseline["sigma"][1], attr), (axis, sigma[1], "scenario_" + attr)):
+                        tolerance = integral_rtol(config, dt, sample.seconds)
+                        if not np.allclose(values, getattr(sample, key), rtol=tolerance, atol=0):
+                            raise ValueError(f"{record.identity.device}/{role} changed {key} at {sample.seconds} s")
+                        ####
+                    ####
                 ####
                 if seconds not in (1, 7200, 86400):
                     continue

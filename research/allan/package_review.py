@@ -73,6 +73,7 @@ COMPANIONS = (
     "research/tables.py",
     "research/allan/package_review.py",
     "research/allan/validation/paired.py",
+    "research/allan/validation/remaining.py",
     "research/evidence/docs/bias.md",
     "research/evidence/docs/thermal.md",
     "src/imu_error_model/data/example_profiles/catalog.json",
@@ -418,7 +419,10 @@ def archive(path, paths, *, readme=README):
         with ZipFile(tmp, "w") as z:
             store("README.md", readme.encode())
             if readme == README:
+                from research.allan.validation.remaining import report
                 from research.reports import registers, csv_report
+
+                store("artifacts/catalog-scales/remaining.json", (report() + "\n").encode())
 
                 store("artifacts/catalog-scales/adis_window.csv", csv_report("adis_window"))
                 for target, content in registers(ledger.load_ledger()).items():

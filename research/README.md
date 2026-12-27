@@ -518,6 +518,75 @@ experimental Pulse-80 variants pass the current two-channel comparison at
 7,200 s. They share the same figures. See the [time-scale review](../examples/imu_profiles/scale-review.md)
 for the remaining restrictions.
 
+### Can a change of time units reconcile the HG4930 study?
+
+Assume the printed coordinate x corresponds to τ = c x seconds, with a
+single positive conversion c. Apply the uninflated N and K from Luong
+Table 6.3 conditionally to each axis. At a digitized deviation y, each
+independent variance contribution must fit within y². White noise requires
+c ≥ N²/(x y²). Bias walk requires c ≤ 3 y²/(x K²). Additional independent
+positive contributions cannot repair an empty intersection.
+
+| Trace | Largest lower limit (µs per unit) | Smallest upper limit (µs per unit) |
+| --- | ---: | ---: |
+| Gyro X | 79.23 | 13.11 |
+| Gyro Y | 62.64 | 25.87 |
+| Gyro Z | 47.68 | 101.53 |
+| Acceleration X | 186.12 | 80.00 |
+| Acceleration Y | 231.45 | 66.71 |
+| Acceleration Z | 80.70 | 49.88 |
+
+Five traces exclude an exact match even if allowed separate conversions.
+Gyro Z passes this necessary test alone. If every point can differ by d
+decades in deviation, each bound relaxes by a factor of 10^(2d). For
+gyro X, at least one discrepancy must therefore reach log10(79.23/13.11)/4
+or about 0.195 decades. This is a lower bound on the **peak** discrepancy
+at the retained centers. It is distinct from the RMS tests below.
+
+The table does not assign N and K to individual axes. These tests concern
+expected deviations, while the figure contains finite estimates with
+unknown uncertainty. Retain the points in printed coordinates. Reopen
+time calibration with an identified stream, unit and coefficient mapping.
+For HG5700AA01 the [temperature contrasts](evidence/README.md#what-the-bias-residuals-can-test)
+exceed the opposed two-pixel shifts on all six axes. Both configurations
+omit deterministic thermal bias. Testing the assumed 300 s gyro and
+250 s acceleration correlations still requires time-ordered residuals.
+
+### Recheck withheld fits
+
+Run the offline diagnostic from the repository root after intake acceptance.
+
+```sh
+python -m research.allan.validation.remaining > remaining.json
+```
+
+The review ZIP includes the same output at `artifacts/catalog-scales/remaining.json`.
+The JSON preserves the limiting HG4930 points, HG5700AA01 contrasts and
+the source, thresholds, coefficients and errors for every withheld case.
+Use the saved growth fits for white alone (W) or white plus combinations
+of finite flicker (F), Gauss–Markov bias (G) and bias walk (R). All eight
+keep the selected white input. Each channel uses its own digitized grid.
+
+- `passes` applies the existing alternating-point, final-quarter and
+  per-axis late-window checks. The last quarter uses a separate fit to
+  the first three quarters. The late check uses available readings from
+  300 to 7,200 seconds. These checks overlap and reuse the same source.
+
+- `improves_simple` applies the additional FR selection rule retrospectively
+  to other combinations. Alternating log RMS must fall below 80% of the
+  best W, F, G or R result and below 0.15 decades. Final-quarter log RMS
+  must be no worse than the best simple result and at most 0.15 decades.
+  This diagnostic leaves the original selection rule unchanged.
+
+Of 14 withheld devices, 12 lack a passing combination on at least one
+channel even before the additional comparison. ADIS16577-2 and -3 share
+one accelerometer plot (Rev. 0, p. 13, Figure 23 at 25 °C). GR reduces
+final-quarter RMS from 0.359 for F to 0.018 decades. Its alternating RMS
+of 0.0516 misses the 0.0497 threshold set by G. FR and FGR also miss
+that threshold. Keep both cases withheld. The shared drawing supplies
+one comparison, and selecting among eight candidates on that drawing
+cannot provide independent validation.
+
 ## Choosing a model
 
 Use the [group register](#source-and-decision-tables) to count hardware once.

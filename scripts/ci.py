@@ -27,6 +27,7 @@ RESEARCH_CHECKS = (
     "research/contracts.py",
     "research/bundle.py",
     "research/run_review.py",
+    "research/long_runs.py",
     "research/units.py",
     "research/records.py",
     "research/reports.py",

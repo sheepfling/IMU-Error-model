@@ -66,6 +66,7 @@ COMPANIONS = (
     "research/contracts.py",
     "research/bundle.py",
     "research/run_review.py",
+    "research/long_runs.py",
     "research/lidar/xsens_sensitivity.py",
     "research/units.py",
     "research/reports.py",

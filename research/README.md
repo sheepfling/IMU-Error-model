@@ -566,6 +566,28 @@ and six figure stress cases do. At 86,400 seconds no role passes. These
 are retrospective comparisons including shared and training figures.
 They cannot qualify a two-hour or day-long physical run.
 
+### Four-device study from 2 to 24 hours
+
+Run `python -m research.long_runs` to create
+`artifacts/catalog-review/long-runs.zip`. Extract the archive and open
+`README.md` for comparisons at 2, 4, 8, 12 and 24 hours. Each linked
+configuration loads with `imu_error_model.load_profile_document`. Use
+the evidence file alongside it. The archive covers HG9900, HG1700AG58,
+Pulse-40 V2 and Caterpillar 596-7347, including their existing opt-in
+scenarios. These are extrapolations throughout the requested window.
+
+The [generator](long_runs.py) checks the analytical additive results
+against 512 seeded paths per channel and duration. It aggregates the
+native discrete transitions with persistent bias state across 16 adjacent
+windows. The Allan calculation uses all 16 windows. Accumulation uses
+only the first. The comparison excludes clipping, quantization, motion,
+temperature variation and navigation feedback.
+
+Use `windows.csv` to inspect each contribution to accumulated variance.
+Removing startup variance also removes any initial drift that the
+persistence case moved to startup. This diagnostic isolates the model
+terms. It cannot predict residuals after a real calibration.
+
 ### Can a change of time units reconcile the HG4930 study?
 
 Assume the printed coordinate x corresponds to τ = c x seconds, with a

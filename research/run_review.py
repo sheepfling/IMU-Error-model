@@ -62,7 +62,9 @@ def _examples(record: ModelQualification, case: RunScenario) -> dict[int, RunCom
 ####
 
 
-def _inspect(record: ModelQualification, output: list[dict]) -> dict[str, list[str]]:
+def _inspect(
+    record: ModelQualification, output: list[dict], *, windows: tuple[int, ...] = (1, 7200, 86400)
+) -> dict[str, list[str]]:
     """Map each day-long option to axes lacking time-varying bias. A turn-on offset cannot fill a gap."""
     dt = record.model.sample_period_s
     gaps: dict[str, list[str]] = {}
@@ -82,7 +84,7 @@ def _inspect(record: ModelQualification, output: list[dict]) -> dict[str, list[s
         ####
         for sensor, field, attr in CHANNELS:
             axis = getattr(case.document if case else record.model.config, field)
-            for seconds in samples if case else (1, 7200, 86400):
+            for seconds in samples if case else windows:
                 count = round(seconds / dt)
                 block = native_window(axis, dt, count)
                 sigma = np.asarray(block["sigma"])
@@ -100,7 +102,7 @@ def _inspect(record: ModelQualification, output: list[dict]) -> dict[str, list[s
                         ####
                     ####
                 ####
-                if seconds not in (1, 7200, 86400):
+                if seconds not in windows:
                     continue
                 ####
                 for i, label in enumerate("XYZ"):

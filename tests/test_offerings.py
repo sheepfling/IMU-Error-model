@@ -1,12 +1,14 @@
 """Check the same profile selection and export path available to an installed caller."""
 
+from html.parser import HTMLParser
 from io import StringIO
 
 import numpy as np
 import pytest
 
 from examples.catalog_explorer import entries
-from imu_error_model import PerformanceCondition, ProfileOffering, catalog, load_profile_document_stream
+from imu_error_model import load_profile_document_stream
+from imu_catalog import PerformanceCondition, ProfileOffering, catalog
 
 
 def test_hg9900_published_statistics_remain_distinct() -> None:
@@ -23,12 +25,21 @@ def test_hg9900_published_statistics_remain_distinct() -> None:
 
 def test_discovery_filters_profiles_independently_of_device_defaults() -> None:
     rows = catalog.offerings()
-    assert len(rows) == 161
-    assert [(r.device, r.profile) for r in rows] == [(d.name, p) for d in catalog.devices() for p in d.profiles]
+    inventory = {(d.name, p) for d in catalog.devices() for p in d.profiles}
+    assert {(r.device, r.profile) for r in rows} == inventory and len(rows) == len(inventory)
     assert all(ProfileOffering.model_validate_json(row.model_dump_json()) == row for row in rows)
-    assert len(catalog.offerings(white_noise_only=True)) == 110
-    assert len(catalog.offerings(requires_seed=True)) == 8
-    assert len(catalog.offerings(manufacturer="Honeywell", condition=PerformanceCondition.TEN_YEAR)) == 9
+    white = catalog.offerings(white_noise_only=True)
+    stochastic = catalog.offerings(requires_seed=True)
+    assert white and set(r.device for r in white) <= set(catalog)
+    assert {(r.device, r.profile) for r in white} == {(r.device, r.profile) for r in rows if r.white_noise_only}
+    assert stochastic and {(r.device, r.profile) for r in stochastic} == {
+        (r.device, r.profile) for r in rows if r.requires_seed
+    }
+    long_life = catalog.offerings(manufacturer="Honeywell", condition=PerformanceCondition.TEN_YEAR)
+    assert long_life and set((r.device, r.profile) for r in long_life) == {
+        (r.device, r.profile) for r in catalog.offerings(manufacturer="Honeywell")
+        if r.condition == PerformanceCondition.TEN_YEAR
+    }
     assert catalog.offerings(profile="random_walk", active=True) == ()
     adis, = catalog.offerings(manufacturer="ADI", part_number="ADIS16470AMLZ", white_noise_only=True)
     assert adis.profile == "random_walk" and adis.caveats and adis.sources[0].snapshot_time
@@ -138,10 +149,33 @@ def test_catalog_reading_guide_matches_paper() -> None:
     for name in ("imu_error_model.tex", "imu_style.tex", "imu_error_model_references.bib"):
         digest.update((root / "docs" / name).read_bytes().replace(b"\r\n", b"\n"))
     ####
-    guide = (root / "examples/catalog/web/paper.html").read_text(encoding="utf-8")
+    guide = (root / "website/paper.html").read_text(encoding="utf-8")
     assert digest.hexdigest() in guide, "Recompile the paper and run python scripts/catalog_paper.py"
-    assert '<math display="block"' in guide and 'id="ref-allan1966"' in guide
-    assert 'data-equations="3.7"' in guide and 'id="scale-factor-and-radial-nonlinearity"' in guide
+    class PaperIndex(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.anchors: dict[str, str | None] = {}
+            self.block_math = False
+        ####
+
+        def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+            attributes = dict(attrs)
+            if anchor := attributes.get("id"):
+                self.anchors[anchor] = attributes.get("data-equations")
+            ####
+            if tag == "math" and attributes.get("display") == "block":
+                self.block_math = True
+            ####
+        ####
+    ####
+
+    paper = PaperIndex()
+    paper.feed(guide)
+    assert paper.block_math
+    assert {"ref-allan1966", "a-gyroscope-example-at-1-khz", "tab:stress-example"} <= paper.anchors.keys()
+    assert paper.anchors["scale-factor-and-radial-nonlinearity"] == "3.7"
+    assert paper.anchors["drift-without-recovery"] == "6.14–6.15"
+    assert paper.anchors["what-the-simulation-dots-verify"] == "6.16"
 ####
 
 

@@ -22,10 +22,15 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Select the distribution matching the release tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: python scripts/release_project.py "$RELEASE_TAG" >> "$GITHUB_ENV"
+
       - name: Build distributions
         run: |
           python -m pip install --upgrade build
-          python -m build
+          python -m build "$PROJECT" --outdir dist
 
       - name: Publish distribution
         uses: pypa/gh-action-pypi-publish@release/v1

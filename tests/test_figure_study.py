@@ -10,7 +10,8 @@ import pytest
 from research.allan.capture import figure_paths
 from research import captures
 from examples.catalog_explorer import figure_studies
-from imu_error_model import catalog, load_profile_document_stream
+from imu_error_model import load_profile_document_stream
+from imu_catalog import catalog
 from research.allan.audit import HERE, audit, fields
 from research.tables import read_table
 from research.allan.models.fit import Figure, PulseFigure, fit

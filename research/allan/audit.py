@@ -9,8 +9,9 @@ import numpy as np
 from pydantic import BaseModel, JsonValue
 from research.allan.capture import figure_paths
 from research.tables import csv_export, location, serialize
-from imu_error_model import AxisConfig, Catalog, catalog
-from imu_error_model.qualification import profile_scope
+from imu_error_model import AxisConfig
+from imu_catalog import Catalog, catalog
+from imu_catalog.qualification import profile_scope
 
 HERE = Path(__file__).parent
 
@@ -137,7 +138,7 @@ def write(index: Catalog = catalog, output: Path | None = None) -> None:
 
 if __name__ == "__main__":
     import argparse
-    from imu_error_model.plugins import validate_catalog
+    from imu_catalog.plugins import validate_catalog
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--include", action="append", type=Path, default=[])

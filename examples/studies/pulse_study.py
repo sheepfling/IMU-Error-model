@@ -1,7 +1,7 @@
 """Compare the five SBG profiles with their white-noise Allan targets."""
 
 from examples.studies.adis_study import check_walks
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 
 if __name__ == "__main__":

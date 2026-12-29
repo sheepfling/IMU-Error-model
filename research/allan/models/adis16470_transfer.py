@@ -15,9 +15,10 @@ import re
 import numpy as np
 
 from examples.qualification.horizon import RUNS, WINDOWS, window
-from imu_error_model import AxisConfig, catalog
-from imu_error_model.qualification import repeated_studies
-from imu_error_model.qualification.comparison import LOG_TOLERANCE
+from imu_error_model import AxisConfig
+from imu_catalog import catalog
+from imu_catalog.qualification import repeated_studies
+from imu_catalog.qualification.comparison import LOG_TOLERANCE
 from research.allan.capture import tabulated
 from research.allan.models.growth import components
 from research.allan.horizons import OUT, write

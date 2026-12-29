@@ -1,6 +1,8 @@
 """Collect the offline scale review. No source binaries or unrelated prior runs are copied."""
 
+from collections.abc import Iterator
 import csv
+from dataclasses import asdict
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -12,8 +14,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from examples.catalog_explorer import horizon_report
 from examples.qualification.horizon import TIMES
-from imu_error_model import catalog
-from imu_error_model.qualification import load_ledger
+from imu_catalog import catalog
+from imu_catalog.qualification import EvidenceLedger, load_ledger
 from research.allan.capture import bmi085_guides
 from research.allan import ledger
 from research.allan.validation import paired
@@ -36,10 +38,21 @@ COMPANIONS = (
     "examples/catalog_explorer.py",
     "examples/catalog/cases.py",
     "examples/catalog/allan.py",
+    "examples/catalog/classification.py",
+    "examples/catalog/data.py",
     "examples/catalog/experiments.py",
+    "examples/catalog/field_studies.py",
+    "examples/catalog/projection.py",
+    "examples/catalog/recommendations.py",
+    "examples/catalog/terms.py",
     "examples/catalog_plugin/pyproject.toml",
     "examples/catalog_plugin/lab_imu/__init__.py",
-    "examples/catalog_plugin/lab_imu/noiseless.py",
+    "examples/model_plugin/lab_model.py",
+    "examples/model_plugin/pyproject.toml",
+    "docs/plugins.md",
+    "packages/imu-catalog/tests/test_registry_characterization.py",
+    "packages/imu-error-model/README.md",
+    "packages/imu-catalog/README.md",
     "examples/catalog_plugin/lab_imu/catalog.yaml",
     "examples/catalog_plugin/lab_imu/diffusion.yaml",
     "examples/catalog_plugin/lab_imu/white.yaml",
@@ -51,7 +64,9 @@ COMPANIONS = (
     "examples/imu_profiles/trimble.md",
     "examples/noiseless_model.py",
     "examples/qualification/qualify_catalog.py",
+    "examples/qualification/source_review.py",
     "examples/studies/calibration.py",
+    "examples/studies/cat_specs.py",
     "examples/studies/thermal_study.py",
     "examples/studies/bias_study.py",
     "research/__init__.py",
@@ -62,15 +77,34 @@ COMPANIONS = (
     "research/intake.py",
     "research/stages.py",
     "research/acceptance.py",
+    "research/archives.py",
     "research/intake.lock",
     "research/contracts.py",
     "research/bundle.py",
+    "research/run_export.py",
     "research/run_review.py",
+    "research/characterization.py",
+    "research/allan/models/long_window.py",
+    "research/allan/models/peak.py",
+    "research/allan/validation/family_transfer.py",
+    "research/allan/validation/tails.py",
+    "research/allan/validation/turns.py",
+    "research/allan/validation/bmi088.py",
+    "research/allan/validation/continuation.py",
+    "research/allan/validation/honeywell.py",
+    "research/allan/validation/secondary.py",
+    "research/allan/models/sparse_figures.py",
+    "research/allan/models/adis_paths.py",
+    "examples/catalog/replay.py",
+    "tests/test_catalog_characterization.py",
+    "tests/test_catalog_projection.py",
+    "tests/test_reviewed_fits.py",
     "research/long_runs.py",
     "research/lidar/xsens_sensitivity.py",
     "research/units.py",
     "research/reports.py",
     "research/recovery.py",
+    "research/software.py",
     "research/index.py",
     "research/records.py",
     "research/tables.py",
@@ -79,11 +113,23 @@ COMPANIONS = (
     "research/allan/validation/remaining.py",
     "research/evidence/docs/bias.md",
     "research/evidence/docs/thermal.md",
-    "src/imu_error_model/data/example_profiles/catalog.json",
-    "src/imu_error_model/data/example_profiles/presentation.json",
-    "src/imu_error_model/interfaces.py",
-    "src/imu_error_model/measurement_v1.json",
+    "research/allan/docs/agreement.md",
+    "research/allan/docs/independent.md",
+    "research/allan/docs/prediction.md",
+    "packages/imu-catalog/src/imu_catalog/data/example_profiles/catalog.json",
+    "packages/imu-catalog/src/imu_catalog/data/example_profiles/presentation.json",
+    "packages/imu-error-model/src/imu_error_model/interfaces.py",
+    "packages/imu-catalog/src/imu_catalog/qualification/analytical.py",
+    "packages/imu-catalog/src/imu_catalog/qualification/classes.py",
+    "packages/imu-catalog/src/imu_catalog/qualification/comparison.py",
+    "packages/imu-catalog/src/imu_catalog/qualification/engineering.py",
+    "packages/imu-catalog/src/imu_catalog/qualification/growth.py",
+    "packages/imu-catalog/src/imu_catalog/qualification/guide.py",
+    "packages/imu-catalog/src/imu_catalog/qualification/transitions.py",
+    "packages/imu-catalog/src/imu_catalog/qualification/walk.py",
+    "packages/imu-error-model/src/imu_error_model/measurement_v1.json",
     "tests/test_ingestion.py",
+    "tests/test_archive_register.py",
     "tests/test_numerical_qualification.py",
     "tests/test_time_support.py",
 )
@@ -135,7 +181,11 @@ input and a separate long-run test. The [decision ledger](artifacts/research/evi
 and [review guide](research/README.md) explain what each choice can support.
 The [source links](artifacts/research/evidence/sources.csv)
 distinguish pinned captures from unverified leads and archive calendars.
-The [machine-readable ledger](src/imu_error_model/qualification/ledger.json)
+The [archive register](artifacts/research/evidence/archive_register.csv) includes
+supporting citations and separate editions of reused URLs. Use the
+[open requests](artifacts/research/evidence/archive_needed.csv) to find missing
+copies and see which file or source still needs verification.
+The [machine-readable ledger](packages/imu-catalog/src/imu_catalog/qualification/ledger.json)
 records candidate changes alongside the original fit grids.
 
 1. Open [quicklook.csv](artifacts/catalog-scales/quicklook.csv) in a spreadsheet.
@@ -222,8 +272,8 @@ def reviewed_models() -> set[Path]:
     return {model_file(r).relative_to(ledger.ROOT) for r in load_ledger().reviews}
 
 
-def files():
-    registry = manifest()
+def files() -> Iterator[Path]:
+    """Yield the checked generated results and the inputs needed to review them."""
     reviewed = ledger.check()
     offerings = catalog.offerings()
     pairs = [(r.device, r.profile) for r in offerings]
@@ -303,6 +353,12 @@ def files():
             yield OUT / "sensitivity" / "{device}-{profile}-{averaging_s}.native.json".format(**row)
     yield Path("artifacts/qualification/results.csv")
     yield Path("artifacts/horizon/summary.csv")
+    yield from source_files(reviewed)
+
+
+def source_files(reviewed: EvidenceLedger) -> Iterator[Path]:
+    """Yield the declared source paths, independently of any generated simulation files."""
+    registry = manifest()
     yield GUIDE
     yield from map(Path, COMPANIONS)
     yield from sorted(reviewed_models())
@@ -317,14 +373,14 @@ def files():
         yield dataset.file.relative_to(ledger.ROOT)
     for name in reviewed.inputs:
         if not name.startswith("research/"):
-            yield Path(name) if "/" in name else Path("src/imu_error_model/qualification") / name
-    yield Path("src/imu_error_model/qualification/ledger.py")
-    yield Path("src/imu_error_model/qualification/scenarios.py")
-    yield Path("src/imu_error_model/qualification/coverage.py")
+            yield Path(name) if "/" in name else Path("packages/imu-catalog/src/imu_catalog/qualification") / name
+    yield Path("packages/imu-catalog/src/imu_catalog/qualification/ledger.py")
+    yield Path("packages/imu-catalog/src/imu_catalog/qualification/scenarios.py")
+    yield Path("packages/imu-catalog/src/imu_catalog/qualification/coverage.py")
     yield Path("research/allan/models/run_scenarios.py")
     yield Path("research/README.md")
     yield Path("research/evidence/README.md")
-    yield Path("src/imu_error_model/qualification/usage.py")
+    yield Path("packages/imu-catalog/src/imu_catalog/qualification/usage.py")
     yield Path("research/evidence/ipnt.py")
     yield Path("research/evidence/luong.py")
     yield Path("research/evidence/trace.py")
@@ -339,10 +395,19 @@ def files():
     yield Path("LICENSE")
     for name in (
         "docs/horizon.md",
+        "docs/sparse.md",
         "docs/stress.md",
         "README.md",
         "audit.py",
         "models/axis_sensitivity.py",
+        "models/agreement.py",
+        "models/board_fit.py",
+        "models/reviewed.py",
+        "models/scenario_channels.py",
+        "models/solver.py",
+        "validation/events.py",
+        "validation/field.py",
+        "validation/tail_results.py",
         "validation/review.py",
         "ledger.py",
         "models/fit.py",
@@ -354,6 +419,10 @@ def files():
         "capture/figure_paths.py",
         "models/window_fit.py",
         "capture/pulse.py",
+        "capture/ffi_records.py",
+        "capture/field_records.py",
+        "capture/field_units.py",
+        "capture/independent.py",
         "capture/pulse_records.py",
         "capture/pulse_visibility.py",
         "models/endpoint.py",
@@ -422,7 +491,9 @@ def archive(path, paths, *, readme=README):
         with ZipFile(tmp, "w") as z:
             store("README.md", readme.encode())
             if readme == README:
+                from research.archives import inventory
                 from research.allan.validation.remaining import report
+                from research.ingestion import review
                 from research.lidar.xsens_sensitivity import diagnostic
                 from research.reports import registers, csv_report
 
@@ -430,10 +501,13 @@ def archive(path, paths, *, readme=README):
 
                 store("artifacts/catalog-scales/adis_window.csv", csv_report("adis_window"))
                 study, trial = diagnostic()
-                store("sensitivity/xsens-accel-x.json", json.dumps(study, allow_nan=False, indent=2).encode())
+                store("sensitivity/xsens-accel-x.json", json.dumps(asdict(study), allow_nan=False, indent=2).encode())
                 store("sensitivity/xsens-accel-x-profile.json", trial.model_dump_json(indent=2).encode())
                 for target, content in registers(ledger.load_ledger()).items():
                     store(target.as_posix(), content.encode())
+                links = inventory(review())
+                for table, pending in (("archive_register", False), ("archive_needed", True)):
+                    store(f"artifacts/research/evidence/{table}.csv", links.csv(pending=pending))
                 for name in ("coverage", "calibration"):
                     store(f"artifacts/catalog-scales/{name}.csv", csv_export(name))
             for item in sorted(paths):

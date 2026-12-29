@@ -13,7 +13,8 @@ The export records the realized values and source references.
 
 ```python
 from numpy.random import default_rng
-from imu_error_model import ImuModel, profile_families, profile_scenario, scenario_parameters
+from imu_error_model import ImuModel
+from imu_catalog import profile_families, profile_scenario, scenario_parameters
 
 print(profile_families()["trimble_earthworks"])
 print(scenario_parameters("trimble_earthworks")["gyro_bias"])
@@ -58,7 +59,7 @@ time constant or drift. Zero thermal and alignment coefficients omit these effec
 
 ## Scenario controls
 
-The [catalog](../../src/imu_error_model/data/example_profiles/catalog.json)
+The [catalog](../../packages/imu-catalog/src/imu_catalog/data/example_profiles/catalog.json)
 stores typed display units, distributions and exploration bounds. Unit types supply the SI factors. The three presets use whole
 columns. The sample option draws each row independently from a triangular
 distribution with the nominal mode and the two endpoints. This deliberately

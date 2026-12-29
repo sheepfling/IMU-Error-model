@@ -1,21 +1,21 @@
 # Discover and compare IMU estimates
 
-Install the checkout with `python -m pip install -e .`. Catalog entries
+Install the checkout with `python -m pip install -e packages/imu-error-model -e packages/imu-catalog`. Catalog entries
 are indexed when first used. Importing the package and measuring an IMU
 require no catalog lookup.
 
 The measurement contract lives in `imu_error_model.interfaces` and its
 standard implementation in `imu_error_model.model`. The
-`imu_error_model.catalogs` package groups device discovery, specifications
-and presentation. Use `from imu_error_model import catalog` for the
+`imu_catalog.catalogs` package groups device discovery, specifications
+and presentation. Use `from imu_catalog import catalog` for the
 ready-to-query index. The plural package name keeps that object distinct
 from its implementation. The [provider](#install-a-trusted-provider) and
-[measurement factory](#install-a-measurement-model) entry points in
-`imu_error_model.plugins` are both opt-in.
+[measurement factory](#install-a-measurement-model) entry points are opt-in. The catalog owns
+`imu_catalog.plugins` and the simulator owns `imu_error_model.plugins`.
 
 ```python
 from numpy.random import default_rng
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 print(catalog.families())
 print([d.name for d in catalog.search(vendor="Trimble", grade="industrial")])
@@ -42,9 +42,11 @@ the hardware suffix selects the gyro range. The catalog uses ±125, ±500 and
 ±2000 °/s for -1, -2 and -3 respectively. ADIS16475 uses ±8 g and ADIS16477
 uses ±40 g. Pick the suffix that matches the unit being simulated.
 
-Open **Error characterization** on a device page to see simulations of that
-device. **Baseline** means the packaged configuration (`nominal` in Python).
-The errors it includes vary by device.
+Choose a profile under **Error model** on the device page. See
+**Characterization** for the resulting curves. **Baseline** means the packaged configuration (`nominal` in Python).
+The errors it includes vary by device. On supported ADIS pages the
+catalog opens a reviewed 25 °C figure fit. Select **Baseline** to recover
+the original specification model. The Python default stays the same.
 
 | ADIS16470 profile | Gyro density (°/s/√Hz) | Accel density (µg/√Hz) | What the comparison tests |
 |---|---:|---:|---|
@@ -112,14 +114,14 @@ the device configuration unchanged.
 In the checkout, `python -m research hg1930ca50 --profile standard --flow`
 shows the printed roll and pitch/yaw coefficients, their SI conversions,
 the selected model and the separate family-based comparison. On a device
-page, choose an axis in **Model coverage**, open **Source and conversion**
+page, choose an axis under **Error model**, open **Characterization limits and source conversion**
 and compare the printed readings with the SI inputs. **Compare assumptions**
 leads to the optional cases when available. A comparison never switches the
 active profile. The [ingestion guide](../research/README.md#from-a-family-to-an-offline-page)
 describes the review required to publish a built-in model.
 
 ```python
-from imu_error_model.qualification import load_evidence, load_ledger
+from imu_catalog.qualification import load_evidence, load_ledger
 
 print(load_ledger().review("ADIS16475-1").reason)
 evidence = load_evidence("ADIS16470", sensor="gyro")
@@ -140,7 +142,7 @@ Use the optional resolver before simulation. Existing `Device.resolve`
 and `Device.create` calls retain their original behavior.
 
 ```python
-from imu_error_model.qualification import horizon_evidence, resolve_for_horizon
+from imu_catalog.qualification import horizon_evidence, resolve_for_horizon
 
 scope = horizon_evidence("iphone_xr", "bias_walk")
 print(scope.source_record_s, scope.screened_intervals_s, scope.physical_run_limit_s)
@@ -172,7 +174,7 @@ experimental gyro fit loses its original interval under this check.
 Inspect a profile before selecting a run duration.
 
 ```python
-from imu_error_model.qualification import figure_comparison, profile_scope, repeated_studies
+from imu_catalog.qualification import figure_comparison, profile_scope, repeated_studies
 
 scope = profile_scope("hg1930ca50", "standard")
 print(scope.gyro.terms, scope.gyro.density_si, scope.restriction)
@@ -211,6 +213,152 @@ raises `ValueError`. Research mode returns the same `issues` silently.
 Keep the result with the simulation. Exporting only the configuration
 does not enforce the checks.
 
+### Choose a model and check its limits
+
+Start with `model_guide` for a reviewed hardware profile. It returns
+the original runnable configuration and the recorded parameter draw.
+Every one of the 81 nominal devices also has a separate six-axis
+growth test. Fifteen Honeywell conditions also have their own tests.
+Use these to see whether a result depends on an assumption about slow
+drift. Keep the selected model and the alternative together.
+
+```python
+from math import degrees
+from imu_catalog.qualification import model_guide
+
+guide = model_guide("sbg_pulse_40")
+config = guide.selected.config
+print(guide.instrument, guide.coverage.short_basis)
+print(guide.coverage.gyro_terms, guide.coverage.physical_run_limit_s)
+if guide.extended:
+    comparison_config = guide.extended.config
+    print(guide.extended.source, guide.extended.warning)
+    for startup in (None, 0.0):
+        run = guide.project(3600, gyro_startup_rad_s=startup)
+        if run.extended:
+            print(degrees(run.selected.angle_rad[0]), degrees(run.extended.angle_rad[0]))
+```
+
+Pulse-40 V1 illustrates why both rows matter. The first uses one-year
+repeatability as a proxy for startup standard deviation. Both one-hour
+results are about 250°. The second assumes the independent turn-on offset
+is known. The same two models then give **0.324° and 2.40°** of unwrapped
+angle standard deviation. The larger value tests continuing drift.
+It supplies no upper bound. Neither computation measures startup accuracy.
+
+Use `angle_rad` and `velocity_m_s` for the three axes. The calculation
+rounds to the nearest native sample between one sample and 24 h. The
+growth test is available within its example range. An alternate profile
+without its own six-axis comparison returns `extended=None`. Look up
+the nominal profile separately. Use the full evidence check for
+additional cases and to enforce a physical-duration requirement.
+
+On the device page, open **Export → Individual studies, scenarios and
+calculations** and choose **Download model pair** where a comparison exists. Both configurations
+use the selected sample period. The file keeps each configuration's role,
+source links, assumptions and the distinction between an Allan interval and
+a physical run limit. For all profiles, including those with no comparison,
+use the [Python export](../research/README.md#load-the-two-configurations).
+The [archive work list](../research/README.md#archive-work-list) tracks missing
+copies independently of scientific qualification.
+
+For source agreement, ask a different question. On Pulse-80 use
+`model_guide("sbg_pulse_80").agreement("gyro")["X"]` and repeat with
+`agreement("gyro", extended=True)`. At the last eligible reading,
+τ ≈ 13,290 s, the source deviation is 27.2 times the white-only model
+and 0.991 times the experimental gyro fit used by the growth test.
+That fit uses the same source. It cannot validate a 13,290 s flight.
+The added hypothetical walk on this variant affects acceleration only.
+
+`brackets_s` gives consecutive matching **primary Allan readings**.
+The final ratio `observed_over_model` can fall outside those brackets.
+An empty mapping means the primary figure is missing or provisional.
+An empty bracket list means no matching interval was established.
+Check `guide.gyro.repeats` or `guide.accel.repeats` for separate studies.
+The [prediction review](../research/allan/docs/prediction.md) explains
+when withheld data contradict a plausible-looking model.
+
+The [independent recording checks](../research/allan/docs/independent.md)
+show why the axis matters. At the last averaging time in a 100 Hz CPT7
+recording, the HG4930 family model predicts too much gyro noise on X
+and too little on Y. The recording does not identify the ordering suffix.
+
+### Compare long runs before choosing a model
+
+For an error budget, run the selected configuration alongside each applicable
+sensitivity case. Keep the same truth, correction policy and sample interval.
+Use ensembles of runs. A single seed does not determine the spread.
+
+```python
+from math import degrees
+from imu_catalog.qualification import resolve_for_horizon
+
+run = resolve_for_horizon("hg4930ca51", duration_s=86400, mode="research")
+print(run.issues)
+baseline = run.profile.config
+for case in run.duration_cases:
+    alternative = case.config
+    print(case.label, case.source, case.warning)
+    pair = case.comparison_at(86400)
+    if pair:
+        print(pair.seconds, degrees(pair.gyro_rad[0]), degrees(pair.scenario_gyro_rad[0]))
+```
+
+Both numbers are unwrapped X angle standard deviations before clipping and
+quantization. The HG4930CA51 example gives 0.196° from white noise alone
+and 85.18° using the bias walk from a family study with unresolved grade.
+With stationary bias scaled to the grade, the
+[separate diagnostic](../research/README.md#honeywell-study-checks)
+gives 1.04°. The wide spread shows how much a 24-hour prediction
+depends on the choice of bias dynamics. None of the three values
+establishes a bound on physical accuracy. Some scenarios change the white
+coefficient too. A dominant startup offset can hide slow drift differences
+in the total. Check the [Allan residuals](../research/allan/docs/agreement.md)
+separately.
+
+`duration_cases` contains only alternatives for this profile inside their
+example ranges. An empty tuple means there is no applicable alternative.
+`comparison_at` returns a stored pair only on the corresponding native sample
+grid. Between examples it returns `None`. The actual seconds may differ
+slightly from the requested time due to sample rounding. Use the case's
+`document` to retain provenance. Neither the baseline nor strict qualification
+changes when an alternative exists.
+
+### Separate initial calibration from evolving drift
+
+Use `check.engineering_runs()` on the result of a duration check to obtain
+runnable comparisons followed by the unchanged selected control. Each
+entry has a role, an ImuConfig, and the originating case if applicable.
+A study uses reported parameters or a fit screened on both sensors at
+2 h Allan averaging time. A proxy transfers the HG4930 family diffusion
+estimate with unidentified grade. Sensitivity cases explore weaker
+assumptions. The ordering carries no hardware accuracy ranking. If no
+alternative applies the result contains just the control.
+
+```python
+check = resolve_for_horizon("sbg_pulse_40", duration_s=86400, mode="research")
+print(check.issues)
+for run in check.engineering_runs(gyro_startup_rad_s=0.0):
+    print(run.role, run.config.gyroscope)
+```
+
+The zero here isolates an exactly known independent gyro turn-on offset.
+The accelerometer retains the selected startup spread. Supply a measured
+scalar or XYZ residual standard deviation through `gyro_startup_rad_s` or
+`accel_startup_m_s2` when available. This assumes the offset is independent
+of the remaining stochastic state. A finite calibration using noisy samples
+can violate that assumption. The intervention preserves the initial drift
+draw even in cases where it was combined with the startup term. An adjusted
+run's configuration is in `run.config`. Its parent case and saved examples
+still describe the original assumptions.
+
+The catalog's accumulated-error disclosure evaluates this same isolation.
+With the Pulse-40 V1 gyro startup draw removed, the 24 h modeled angle
+spread changes from roughly 6,000° to 1.65° under stationary drift and
+from 6,006° to 267° under the hypothetical unbounded walk. Neither value
+estimates actual calibration quality. The second deliberately removes
+mean reversion while keeping the initial drift and one-step innovations.
+
 ### Check both levels of evidence
 
 The directory's **Time horizon evidence** table separates the short input,
@@ -218,7 +366,7 @@ a fixed 1 s Allan check and the longer-run choice. The sensor columns
 follow the selected averaging time. Use the same review in Python.
 
 ```python
-from imu_error_model.qualification import model_coverage
+from imu_catalog.qualification import model_coverage
 
 review = model_coverage("ADIS16507-1")
 print(review.short_basis, review.short_check, review.close_xyz_s)
@@ -264,7 +412,7 @@ on each axis. Use the original 200 Hz profile for the datasheet input
 comparison. These studies do not identify the installed LiDAR response.
 
 ```python
-from imu_error_model.qualification import short_noise_case
+from imu_catalog.qualification import short_noise_case
 
 board = short_noise_case("bmi088")
 if board is not None:
@@ -283,8 +431,9 @@ assumptions. Neither extends the evidence interval. Use both runs to check wheth
 engineering conclusion depends on the assumption.
 
 ```python
-from imu_error_model import ImuConfig, catalog
-from imu_error_model.qualification import run_scenario
+from imu_error_model import ImuConfig
+from imu_catalog import catalog
+from imu_catalog.qualification import run_scenario
 
 baseline = catalog["hg4930ca51"].resolve()
 case = run_scenario("hg4930ca51")
@@ -332,16 +481,16 @@ evidence of that behavior.
 
 ### Compare an extrapolation
 
-On a supported device open **Extrapolation** under the error model.
-The first table compares accumulated angle or velocity uncertainty at
-the selected axis. Enable **Overlay stress test and simulation** to see
-how that assumption changes the Allan curve. For direct reconstructions
-the default view stops at the last calibration sample. **Chart options**
-can reveal the continuation. The dots test the simulation against its
+On supported devices, open **Compare alternative assumptions** under
+**Error accumulation** to compare estimates for the selected axis and
+duration. For the corresponding Allan curve, choose the stress scenario
+under **Allan chart options**. For direct reconstructions the default
+view stops at the last calibration sample. Select **Show projections
+beyond source figures** to see the continuation. The dots test the simulation against its
 equations. Only the diamonds come from published figures.
 
 ```python
-from imu_error_model.qualification import stress_case
+from imu_catalog.qualification import stress_case
 
 case = stress_case("ADIS16475-1")
 if case:
@@ -364,6 +513,67 @@ A separate `run_scenario` can exist on the same device. For instance,
 ADIS16477-2 retains its bounded comparison through 7,200 s. Turning on
 an extrapolation cannot extend that comparison or change the default
 model. See the [methods and residuals](../research/allan/docs/stress.md).
+
+### Test continued drift
+
+Each of the 81 physical devices has a separate runnable six-axis growth
+comparison under its nominal profile. On 28 devices, `walk_case(device)`
+from `imu_catalog.qualification` tests an extra walk on the axes named
+in its label. Its contribution equals the parent comparison’s Allan
+variance at two hours by construction. Use it to test sensitivity to
+omitted drift. It cannot establish when a physical sensor starts drifting.
+See the [intake check](../research/README.md#stage-four--check-long-run-coverage).
+
+For 21 Honeywell nominal profiles and 15 further conditions, use
+[continued bias growth](../research/allan/docs/stress.md#honeywell-growth-comparisons).
+Choose `full_temperature` on HG1120, `standard` on HG1930 or `ten_year`
+on HG4930 where available. Each comparison retains that profile’s own
+short-term inputs.
+In the offline catalog, open **Allan chart options** for the hypothetical
+overlay or **Compare alternative assumptions** for accumulated error.
+Choose the accelerometer on HG1700 to compare the Hou and Yi studies.
+
+```python
+from imu_catalog.qualification import model_guide
+
+guide = model_guide("hg1930ca50", "standard")
+trial = guide.extended
+if trial is not None:
+    print(trial.warning, trial.comparison_at(86400))
+    config = trial.config
+```
+
+The same alternatives appear in duration-based `engineering_runs()`.
+Iterate over the returned runs by role. Several sensitivity cases can
+share the same role. The control remains last. Neither the direction
+of a modeled Allan curve nor a sensitivity result establishes hardware
+accuracy.
+
+### Reproduce a published curve
+
+For a figure comparison, use the
+[characterization archive](../research/README.md#what-the-two-hour-figure-fits-can-predict).
+Run `python -m research.characterization` from a checkout with the research
+dependencies installed. Open `artifacts/research/characterization/README.md`
+and follow the device link. Each row distinguishes the fit using all
+the readings from a forecast using earlier data. The 100 Hz board studies
+use a different sample interval from the corresponding chip profiles.
+
+From the extracted archive, load a comparison with the usual profile reader.
+
+```python
+from imu_error_model import load_profile_document
+
+two_hours = load_profile_document("models/ADIS16475-1.json")
+four_hours = load_profile_document("four_hour/ADIS16475-1.json")
+print(two_hours.sample_period_s, four_hours.config.gyroscope)
+```
+
+Both documents describe a 25 °C figure. The
+[four-hour check](../research/README.md#checking-later-readings)
+uses readings farther along the same plotted line. Use `honeywell.md`
+to compare elapsed-time scenarios instead. Fitting Allan deviation alone
+cannot identify the constant startup offset that accumulates during a run.
 
 ### Inspect the evidence
 
@@ -390,7 +600,7 @@ when the same stationary variance acts over 1 h or 12 h. Those are
 assumed correlation times. The table reports Allan deviation and
 accumulated angle or velocity uncertainty separately.
 
-For the phone and Livox study profiles with white noise and a bias walk,
+For the phone, BMI088 board and Livox profiles with white noise and a bias walk,
 `profile_scope("iphone_xr", "bias_walk").gyro.walk_crossings` gives the
 first modeled crossing on each axis. Read `allan_s` as averaging time
 and `integral_s` as time since initialization. An empty tuple means the
@@ -402,6 +612,40 @@ Use the [time-scale review](../examples/imu_profiles/scale-review.md) for the
 source conditions, per-family recommendations and transfer tests.
 The [numerical review](../research/allan/docs/horizon.md) covers simulation
 checks through 24 hours.
+
+### Why a curve can keep falling
+
+An Allan deviation chart measures the difference between adjacent averages.
+White noise averages down even as the spread of the accumulated angle grows.
+A stationary bias can produce a shoulder, then average down too. A bias walk
+can eventually dominate white noise and make the curve rise. A minimum in
+that prediction describes the selected processes. It does not identify a
+safe integration time.
+
+For **Bosch BMI088**, the device page opens on **Board study · 100 Hz**.
+Choose **Compare chip and board study** to see the effect of the model
+choice at the same averaging times. Python keeps the original component
+control as its default.
+
+```python
+from imu_catalog import catalog
+
+chip = catalog["bmi088"].resolve("nominal")
+board = catalog["bmi088"].resolve("huang_experimental")
+print(chip.sample_period_s, board.sample_period_s)  # 0.005, 0.01
+```
+
+On gyro X the [board model](../research/lidar/README.md#bmi088-board-study)
+reaches its minimum near 314 s. The lowest digitized reading occurs near
+799 s. The 200 Hz chip control contains no bias walk. Neither choice
+establishes the behavior of a BMI088 installed in a LiDAR.
+
+On **HG4930BA51**, choose **Compare family proxy** to see the effect of
+borrowing bias dynamics from an ungraded HG4930 study. On **HG9900**,
+**Compare drift scenario** removes the assumed return toward the mean.
+Both overlays leave the selected configuration intact. Use
+`model_guide("hg9900").extended` from `imu_catalog.qualification`
+to inspect the alternative separately.
 
 ## Integrated perception sensors
 
@@ -419,7 +663,7 @@ M3DGR fit** shows the two noise sources side by side.
 
 ```python
 from numpy.random import default_rng
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 for device in catalog.search(tag="integrated_perception"):
     print(device.name, device.profiles, device.identity.relationships)
@@ -442,7 +686,8 @@ print(fast.sample_period_s)
 
 Use `catalog.search(tag="imu_component")` for the five chips and
 `catalog.search(tag="lidar_research")` for all 14 runnable devices.
-The chip examples assume 200 Hz. The Livox fits replace all six proxy
+The chip controls assume 200 Hz. The BMI088 board study uses 100 Hz.
+The Livox fits replace all six proxy
 densities and add six independent bias diffusion coefficients. Choose
 the model's sample period when stepping the simulator. No profile here
 applies a clipping limit, thermal model or startup distribution.
@@ -457,6 +702,11 @@ for the per-mode campaign, unit checks and unresolved ordering details.
 
 ## Review hardware sources
 
+Run `python -m examples.qualification.source_review` to build the archive
+work list. Open `artifacts/source-review.html#archive-needed` locally.
+Filter by model, part number or URL. The source details retain partial copies,
+other editions and study pages that still need a matching document.
+
 Run `python -m research.evidence.source_coverage` from the checkout.
 The offline audit writes `artifacts/device-source-review.csv` and
 `artifacts/source-coverage.csv`. The first groups direct datasheet
@@ -468,7 +718,7 @@ response dates come from the stored registers. The audit rehashes
 available local copies without requesting remote URLs.
 
 ```python
-from imu_error_model import DeviceKind, catalog
+from imu_catalog import DeviceKind, catalog
 
 for device in catalog.search(kind=DeviceKind.HARDWARE):
     for source in device.documentation:
@@ -489,7 +739,7 @@ to find the study. The installed IMU and configured API limits remain uncertain.
 
 ```python
 from numpy.random import default_rng
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 for phone in catalog.search(manufacturer="Apple", family="iphone"):
     print(phone.name, phone.profiles)
@@ -543,10 +793,8 @@ other hardware modes or internal bandwidth.
 
 ```python
 from numpy.random import default_rng
-from imu_error_model import (
-    AngularRateNoise, AngularRateNoiseUnit, GyroscopeOverrides,
-    ImuModel, ImuOverrides, catalog,
-)
+from imu_error_model import ImuModel
+from imu_catalog import AngularRateNoise, AngularRateNoiseUnit, GyroscopeOverrides, ImuOverrides, catalog
 
 device = catalog["trimble_gs520"]
 estimate = device.default_characterization
@@ -609,13 +857,13 @@ baseline convention and is separate from the stationary bias estimate.
 
 ### Experimental thermal profiles
 
-For ADIS16475/77 and ADIS16500/01/05/07 open **Detailed specifications →
+For ADIS16475/77 and ADIS16500/01/05/07 open **Validation and limitations →
 Sensitivity error versus temperature**. Export one fitted profile or run
 `python -m examples.studies.thermal_study` to generate the complete study ZIP.
 The [thermal study](../research/evidence/docs/thermal.md) covers the supported
 temperature interval, model comparison and limits on sweep direction.
 
-Open **Detailed specifications → Bias error versus temperature** for signed
+Open **Validation and limitations → Bias error versus temperature** for signed
 mean traces and linear or quadratic fits relative to 25 °C. Dashed lines
 show linear fits and dotted lines show screened quadratic alternatives. The [bias study](../research/evidence/docs/bias.md)
 explains which fits support experimental exports. Run
@@ -663,7 +911,7 @@ with the desired measurement generator. Reusing `rng` advances its state.
 
 ## One chip, three estimates
 
-The [ADIS16470 profile](../src/imu_error_model/data/example_profiles/hardware_estimates/ADIS16470.yaml)
+The [ADIS16470 profile](../packages/imu-catalog/src/imu_catalog/data/example_profiles/hardware_estimates/ADIS16470.yaml)
 links to the manufacturer's specification. Page 3 lists both random walks
 and noise densities over 10–40 Hz. The default retains the existing Allan
 calibration. The optional `band_density` estimate substitutes the quoted
@@ -707,8 +955,8 @@ compare the profiles and export either configuration as JSON. A plain
 `--include` to combine packages. You can also pass a manifest filename.
 
 ```python
-from imu_error_model import catalog
-from imu_error_model.plugins import validate_catalog
+from imu_catalog import catalog
+from imu_catalog.plugins import validate_catalog
 
 local = catalog.with_package("examples/catalog_plugin/lab_imu")
 validate_catalog(local, website=True)
@@ -745,7 +993,7 @@ profile documents. Remove the example Python file for a data-only package.
    the complete manifest schema, including product and evidence fields.
 
 ```sh
-python -m imu_error_model.plugins schema
+python -m imu_catalog.plugins schema
 ```
 
 ### How device pages are assembled
@@ -755,7 +1003,7 @@ model name, family and profile identifiers already supplied by the device.
 A new IMU appears in search, comparison and the directory without any
 presentation overrides.
 
-The built-in [presentation register](../src/imu_error_model/data/example_profiles/presentation.json)
+The built-in [presentation register](../packages/imu-catalog/src/imu_catalog/data/example_profiles/presentation.json)
 lists the exact devices reviewed for each group of notes, display labels
 or figure links. A note can apply to a specific profile. Figure page
 numbers apply only to the cited edition. The builder skips a figure when
@@ -775,14 +1023,14 @@ factory returning a provider with a `devices()` method. The group name
 selects version 1 of this contract.
 
 ```toml
-[project.entry-points."imu_error_model.providers.v1"]
+[project.entry-points."imu_catalog.providers.v1"]
 lab = "lab_imu:provider"
 ```
 
 ```sh
 python -m pip install ./examples/catalog_plugin
-python -m imu_error_model.plugins list
-python -m imu_error_model.plugins validate lab --website
+python -m imu_catalog.plugins list
+python -m imu_catalog.plugins validate lab --website
 python -m scripts.ci catalog --plugin lab
 ```
 
@@ -825,11 +1073,12 @@ or implement `ImuProfileProviderProtocol.devices()`. Each device holds
 named estimates with a `LoadedProfile` for the standard `ImuModel`.
 No YAML file or filesystem lookup is required by this interface.
 The same provider can be passed directly to `catalog.with_provider` or
-returned from an installed `imu_error_model.providers.v1` factory.
+returned from an installed `imu_catalog.providers.v1` factory.
 
 ```python
-from imu_error_model import Device, Estimate, LoadedProfile, catalog, load_noiseless_profile
-from imu_error_model.plugins import ProfileProvider, validate_catalog
+from imu_error_model import LoadedProfile
+from imu_catalog import Device, Estimate, catalog, load_noiseless_profile
+from imu_catalog.plugins import ProfileProvider, validate_catalog
 
 
 def profiles(loaded: LoadedProfile) -> ProfileProvider:
@@ -853,18 +1102,18 @@ Use the second entry point for a model with its own state, integration
 or configuration. The factory supplies a fresh
 [measurement contract](measurement-v1.md) implementation. It needs no
 catalog identity, `ImuConfig` or source metadata. The
-[example package](../examples/catalog_plugin/pyproject.toml) registers
-both contracts.
+[measurement example](../examples/model_plugin/pyproject.toml) works
+with just the simulator installed.
 
 ```toml
 [project.entry-points."imu_error_model.models.v1"]
-lab_ideal = "lab_imu.noiseless:NoiselessModel"
+lab_ideal = "lab_model:NoiselessModel"
 ```
 
 ```sh
-python -m pip install ./examples/catalog_plugin
-python -m imu_error_model.plugins list --models
-python -m imu_error_model.plugins validate --model lab_ideal
+python -m pip install ./examples/model_plugin
+python -m imu_error_model.plugins list
+python -m imu_error_model.plugins validate lab_ideal
 ```
 
 ```python
@@ -910,7 +1159,7 @@ unit, SI multiplier, low/mode/high anchors, evidence, description and
 presentation scale. Sampling uses independent triangular draws in display
 units. A `both.` field shares a single draw across channels. Controls must
 match the nominal value and produce valid configurations at both endpoints.
-See the [catalog declarations](../src/imu_error_model/data/example_profiles/catalog.json)
+See the [catalog declarations](../packages/imu-catalog/src/imu_catalog/data/example_profiles/catalog.json)
 and [offline explorer](../examples/catalog_explorer.py) for a working example.
 
 ## Browse manufacturers and part numbers
@@ -920,7 +1169,7 @@ Each manufacturer exposes families, each family lists device identities,
 and each identity has a stable name for retrieving the runnable device.
 
 ```python
-from imu_error_model import DeviceKind, SensorTechnology, catalog
+from imu_catalog import DeviceKind, SensorTechnology, catalog
 
 for name in catalog.manufacturers():
     for family in catalog.manufacturer(name).families:
@@ -952,7 +1201,7 @@ Use the canonical company name or an advertised alias for the issuer.
 Some products have only a model name. Check each part's `variant` and
 `evidence` before applying an estimate to specific hardware.
 
-The [catalog manifest](../src/imu_error_model/data/example_profiles/catalog.json)
+The [catalog manifest](../packages/imu-catalog/src/imu_catalog/data/example_profiles/catalog.json)
 records part sources and distinguishes reported hardware integration from
 reuse of numerical estimates. Providers can supply a typed `Product` on
 each `Device` and advertise a tuple of `Company` records through the
@@ -982,7 +1231,7 @@ The same typed rows are available on `device.offerings`. No device is
 sampled during discovery.
 
 ```python
-from imu_error_model import PerformanceCondition, catalog
+from imu_catalog import PerformanceCondition, catalog
 
 rows = catalog.offerings(manufacturer="Honeywell", white_noise_only=True,
                          condition=PerformanceCondition.FULL_TEMPERATURE)
@@ -1017,7 +1266,7 @@ Keep `artifacts/catalog-data/` beside the HTML. Each generated script carries
 one compressed dataset. The browser loads it on demand when a chart enters
 view, including when opened directly from disk. The landing page uses
 precomputed summaries. Apache ECharts 6.0.0 is bundled with its license and
-notice from `examples/catalog/web/vendor/`. To generate a larger, self-contained file
+notice from `website/vendor/`. To generate a larger, self-contained file
 instead, run `python examples/catalog_explorer.py --plots --standalone`.
 The analytical `--light` build always embeds its datasets.
 
@@ -1037,23 +1286,47 @@ URL and makes no claim of identical content.
 
 ### Inspect a device
 
-Under **Model coverage**, choose a profile, sensor and axis. These
+Select a device name to open its overview. In the directory or a
+manufacturer table, select its profile count to go straight to **Error
+model**. Use **On this page** to jump between sections. Section links
+include the selected profile and channel.
+
+Beside the device title, **Model configuration** leads to the selected
+parameters. **View profile JSON** shows the exact input in SI units,
+with a copy action. **Use in Python** gives an example for that profile.
+**Sources and archives** leads to the original documents and their
+available dated captures. The numbers beside **Profile sources** link
+to the documents cited by the selected configuration.
+
+**Hardware specifications** lists source
+values, including selectable ranges when available. **Error model**
+identifies the configured rate, clipping and model inputs separately.
+Select an evidence label to see its basis or a numbered citation to
+jump to **References**.
+
+Use **Export** beside the device name to save the selected profile,
+parameters and provenance, or the available study files. **Selected
+profile · JSON** saves the same configuration as **View profile JSON**.
+The offline ZIP
+includes the selected model, plot arrays and supporting data. It excludes
+original documents. Each figure keeps its own export menu.
+
+Under **Error model**, choose a profile, sensor and axis. These
 selections apply to the Allan plot, accumulated error and assumptions.
 The summary names the noise source, turn-on offset and changing bias
 processes. A missing process contributes nothing to the calculation.
 Its physical magnitude may still be unknown.
 
-The time rows answer four different questions. Where timing evidence
-exists, the marks show individual times on the same logarithmic scale.
+The time rows in **Validation and limitations** answer four different questions.
 
 | Row | Interpretation |
 |---|---|
-| Allan samples · τ | Averaging times read from the source curve. Check the axis, gaps and test conditions. |
-| Recording length | Duration of the underlying experiment when reported. A separate study keeps its own duration. |
-| Elapsed projection · T | Time since the modeled run started, at the selected output rate. |
-| Physical run validation | Independent evidence for elapsed prediction accuracy. No hardware profile currently has such a limit. |
+| Source Allan interval · τ | Averaging times read from the source curve. Check the axis, gaps and test conditions. |
+| Recording duration | Duration of the underlying experiment when reported. A separate study keeps its own duration. |
+| Model projection · T | Time since the modeled run started, at the selected output rate. |
+| Physical duration validated | Independent evidence for elapsed prediction accuracy. No hardware profile currently has such a limit. |
 
-**Accumulated error** shows the per-axis standard deviation of the
+**Error accumulation** shows the per-axis standard deviation of the
 uncorrected angle or velocity change. Python evaluates the first integral
 on the native sample grid with the same moments as `examples/qualification/horizon.py`.
 Independent additive variances sum, including the persistent turn-on
@@ -1068,16 +1341,15 @@ limit nor a probability bound. For instance, the RealSense L515 uses
 BMI085 component noise. A separate study of the component cannot
 validate the assembly. The gyro X projection at 1 h is 0.84° with the
 selected white noise and about 6.26° under the hypothetical component
-trend. Use **All values and downloads** for full-precision JSON or CSV,
+trend. Use **Export → Individual studies, scenarios and calculations** for full-precision projection JSON or CSV,
 including the selected profile, supplied alternatives and their
 limitations. A missing physical duration remains null in JSON and blank
 in CSV. No scenario is continued beyond its available elapsed examples.
 
-Under **Model assumptions**, review source conditions, individual
-averaging times and optional numerical reports. **More plots** opens the
-spectral and time-domain results in simulated builds. Expand
-**Simulation settings and qualification** under the plots for adjustments,
-numerical results and SI settings. Seeded draws have precomputed summaries. Custom sliders
+**Characterization** includes spectral and time-domain plots in simulated
+builds. Under **Validation and limitations**, review source conditions,
+individual averaging times and numerical reports. **Evidence and
+reproducibility** groups simulation settings, SI values and adjustments. Seeded draws have precomputed summaries. Custom sliders
 export a separate configuration for evaluation in Python. Plots use the selected saved profile.
 
 For profiles with adjustable controls, simulated builds include 256 seeded
@@ -1091,10 +1363,58 @@ intervals describe sampling error under the chosen model only.
 | `python -m scripts.ci catalog --light` | Analytical white noise, nonlinear response and group comparisons |
 | `python -m scripts.ci catalog` | Also simulate 2,048 samples per profile. Explicit `--plots` selects this default. |
 | `python -m scripts.ci catalog --full` | Simulate 16,384 samples per profile |
+| `python -m scripts.ci catalog --figure-runs 256` | Also check each primary digitized curve with 256 independent additive simulations per scale |
+
+Open **Allan chart options → Show long simulations** to see the generated
+points. Plotted builds include this check for ICM-20948 by default. Use
+`--figure-runs N` with at least 128 paths for the full set. The generator
+rounds each source averaging time to a native sample count. At each scale
+it generates 16 consecutive window averages per path using the exact
+discrete additive state transitions. Each dot represents mean Allan variance
+or its square root. These simulations exclude clipping and quantization.
+They check the numerical implementation. They cannot establish physical
+agreement or replace a continuous measured record.
+
+Use **View digitized readings** beside the figure link for the underlying
+point comparisons. **Export** includes the readings CSV and, for generated
+ensembles, the comparison JSON with seeds, factors and exact discrete
+expectations. The [ICM-20948 board study](../research/allan/docs/horizon.md#icm-20948-board-fit)
+shows why an experimental fit can track a rising curve while remaining
+unsuitable as a default chip model.
+
+For ADIS16470 and supported ADIS16475 and ADIS16477 variants, select
+**Compare experimental 25 °C figure fits** on a baseline device or
+comparison page. Dotted curves use a separate fitted configuration
+within the indicated averaging interval. Use **Export** on the device
+page to download its inactive JSON profile. The [fit checks](../research/allan/docs/horizon.md#adis1647x-figure-comparisons-at-25-c)
+explain why a close match to a datasheet can still fail on a later
+interval or an independent recording.
 
 The catalog compares baseline X-axis walk across multi-device families.
 Select a family or manufacturer to compare individual devices.
-Search matches part numbers, aliases, families, tags and device names.
+On family pages, **Hardware variants** shows common settings once above
+the table when their values and evidence agree. Numbered links lead to
+the documents for each variant. **Evidence and limitations** separates
+family studies from measurements of a specific grade. Use **Export** for
+the displayed profiles, full-precision noise values for each axis and
+available research files. **Compare all variants** opens families of up
+to four devices together.
+Open **Directory** to search by part number, alias, family, tag or device
+name. Sort by the unrounded X-axis angular or velocity random walk and
+configured rate. **Hardware columns** adds available range and ADC fields.
+On phones, use **Sort by** above the compact rows. **Filter by model,
+evidence or noise** limits the displayed profiles. Noise limits are
+inclusive, in °/√h for ARW and m/s/√h for VRW. The experimental study
+filter selects profiles whose noise comes from a study or assembly fit.
+Source Allan readings require a matching digitized trace.
+
+**Select for comparison** keeps your picks when you change filters.
+The comparison uses the profile shown beside each device, including
+the M3DGR fit for Livox Avia and MID-360 and the 100 Hz BMI088 board study.
+The separate characterization
+coverage review describes baselines and the time horizon review includes
+all available profiles of matching devices.
+
 Family bars start at zero and scale independently for angular and velocity
 random walk. The preview groups analytical predictions only when their
 component curves, time grids and totals match. **Figure data** lists
@@ -1104,10 +1424,23 @@ the individual profiles and the averaging times for each series. Use
 Use **Add device** on **Compare** to choose up to four profiles, including
 different profiles of one sensor. **Show differences only** compares raw
 values, units, evidence classifications and distribution bounds. A dash
-indicates a missing value. The URL retains the selection, filter, sensor
-and axis. For example, open
-`#/compare/ADIS16470~nominal/ADIS16470~band_density?diff=1&view=Accel+Z`.
+indicates a missing value. Use **Copy link** on a figure or the accumulated
+error section to reopen it with the selected profiles, sensor, axis, elapsed
+time, chart options and series visibility. For example, open
+`#/compare/ADIS16470~nominal/ADIS16475-1~nominal?elapsed=86400&section=accumulation`
+for a 24-hour comparison. Zoom and pan remain local. A file link refers
+to the catalog on the current computer. To use the same view in another
+copy, append the part starting with `#` to its address.
 Select an evidence marker to inspect the source or calculation.
+
+Use **On this page** to jump between the aligned columns, Allan plot,
+accumulation results, spectra, validation and numbered references.
+**Additional specifications and source values** expands the table in place.
+The filter leaves the error mechanisms visible. For example, an uncertain
+startup offset contributes to accumulated angle but cancels from Allan
+deviation. Check which terms each profile includes before interpreting a
+smaller prediction. **Export** packages the selected profiles, evidence,
+plot arrays and projections together. Use the figure menu for one chart.
 
 Hover for a crosshair and numerical values. Toggle a channel or reference
 in the legend. Use Ctrl + wheel, pinch, or **Zoom in** in the chart menu,
@@ -1163,7 +1496,7 @@ Use **Toggle experimental fit** to overlay a separate stationary model.
 The [long-term study](../research/allan/README.md#testing-long-term-growth)
 also compares flicker plus wandering bias against stationary drift.
 Magenta shows the walk candidate and simulation median inside figure support
-on baselines passing the study screen. Use **Error contributions and reference data**
+on baselines passing the study screen. Use **Allan chart options**
 for the stationary alternative and candidate components. **Download figure study**
 includes both configurations, scores and simulation quantiles.
 Downloads of experimental profiles are separate from catalog exports.
@@ -1171,11 +1504,12 @@ The homepage shows digitized manufacturer figures for ADIS16470,
 Pulse-40 V2 and Pulse-80. ADIS16470 has no identified axis. The
 SBG points use X. Pulse-80 shares its figure with the OEM variant.
 Diamonds are approximate readings and the connecting lines guide the
-eye. Test conditions differ. **Compare these sensors** opens the
+eye. Test conditions differ. **Figure data and sources** links to the
+original figures and available reviewed copies. **Compare these sensors** opens the
 corresponding models alongside the readings.
 
 On device and comparison charts with matched figures, later model
-projections are hidden initially. Use **Chart options → Show projections
+projections are hidden initially. Use **Allan chart options → Show projections
 beyond source figures** for the full grid. Without a matching figure the
 entire model is unverified. The visible span alone gives no assurance
 of agreement. Source points earlier than the first digitized reading
@@ -1192,14 +1526,15 @@ The resolver never silently substitutes a fit.
 
 The default shows X-axis gyroscope Allan deviation. **All axes** keeps
 separate simulations and consolidates identical predictions within each
-profile. **Chart options** switches to Allan variance in squared units
-or isolates the record simulated at the configured rate. **Simulation
-details** lists the sampling and averaging limits.
+profile. **Allan chart options** switches to Allan variance in squared
+units. **Native-rate simulation** shows the record simulated at the
+configured rate. **Simulation details** lists the sampling and averaging
+limits.
 
 - **Diamonds** show digitized source readings where available. Unnamed
   axes remain unnamed. The chart leaves gaps in the readings. Fainter
   dashes identify model values outside a matched trace or inside a gap.
-  Enable later projections in **Chart options**. A prediction without a
+  Enable later projections in **Allan chart options**. A prediction without a
   source curve is entirely model-based.
 
 - **Dashed** gives the continuous-time additive expectation from sections
@@ -1208,13 +1543,59 @@ details** lists the sampling and averaging limits.
   square root is taken after summation. The flicker total already includes
   its individual components. Constant startup error cancels.
 
-**Error contributions, fits and simulations** exposes optional checks.
+Below the legend, **Allan chart options** groups the display mode,
+individual contributions, simulation statistics and available comparisons.
+Switching between deviation and variance preserves the visible series.
+These settings affect the Allan chart alone.
+
+Under **Error accumulation**, choose **Time since startup** to see the
+predicted spread of angle or velocity errors after an uncorrected run.
+One standard deviation (1σ) describes variation across runs. The error
+on any particular run can be larger. Open **Compare alternative assumptions**
+to see how different assumptions change the estimate for that same duration.
+Selecting multiple cases compares them separately with the profile.
+The 2 h averaging point in a bias random walk test stays fixed even
+when you change elapsed time.
+
 A solid line shows one seeded measurement record including configured
-output processing. Cluster starts advance by one native sample. Dots
+output processing. Cluster starts advance by one native sample. The optional multiscale dots
 give the median of 21 independent additive simulations at each block
-scale. The 10th and 90th percentiles describe finite-record scatter.
+scale. Select the **i** beside **Simulation** for a worked example
+using the current channel and units. With 21 results in ascending order,
+the dot marks the 11th. The bar spans the 3rd to the 19th (P10–P90).
+A taller bar means the simulated results vary more at that averaging time.
 Agreement with the prediction checks the implementation. Physical
 validation requires separate measurements.
+
+### How the catalog checks a prediction
+
+A model can reproduce the first few seconds of an Allan curve and miss
+the trend at longer averaging times. Select **How this model is checked**
+below the plot to see how the catalog compares a prediction with published
+readings. On the device page, **Characterization limits and source conversion**
+identifies the readings available for the selected profile and axis.
+The [ADIS1647x study](../research/allan/docs/horizon.md#adis1647x-figure-comparisons-at-25-c)
+illustrates how the catalog [selects a fitted profile](../examples/catalog/recommendations.py)
+and where the evidence ends.
+
+To see why the long-term trend matters, open the **ICM-42688-P** baseline
+and select the X-axis gyroscope. Under **Allan chart options**, choose
+**Allan variance** and **Let bias keep drifting**. The two curves nearly
+coincide at one second. At one hour, the random walk predicts about
+55 times the baseline variance. Select **Why the drift curves separate**
+for the [bias assumptions](../research/allan/docs/stress.md#persistence)
+and the worked example in [Chapter 6](imu_error_model.tex).
+
+The **Stress simulation** points check the calculation for the alternative
+model. At each averaging time the [block simulator](../examples/qualification/horizon.py)
+generates 16 adjacent block means per run. The [case generator](../research/allan/models/stress_cases.py)
+averages the resulting Allan variances across 512 runs. Switching to
+deviation takes the square root of that average. The
+[verification study](../research/allan/docs/stress.md#verification-and-reproduction)
+explains why this agreement alone cannot establish which model better
+describes the physical sensor.
+
+### Analytical and simulated averaging times
 
 The analytical grid starts at the native period and reaches 86,400 s
 for the current catalog. Points through 36,000 s keep their original
@@ -1287,7 +1668,7 @@ Run `python examples/qualification/qualify_catalog.py` before building the brows
 to include per-profile numerical evidence. The browser builder checks
 the device, profile, period and resolved configuration before embedding
 a run. Expand **Simulation settings and qualification** to inspect the
-summary and download its JSON. Missing or incompatible results are
+summary. Its JSON is available from **Export**. Missing or incompatible results are
 marked unavailable. Share the generated folder or use the standalone build.
 
 The browser displays and exports seed 117 for a
@@ -1312,8 +1693,9 @@ downloads a photo. The image represents the family as a whole.
 The methodology guide contains selected passages from
 [the mathematical specification](imu_error_model.tex). The catalog renders
 the equations as native MathML. The paper describes non-overlapping Allan
-estimates in section 6.1. The catalog requests overlapping estimates from
-the same Python analysis API. The number of contributing pairs differs.
+estimates in section 6.1. The native record uses overlapping estimates
+from the same Python analysis API. The separate stress ensemble uses
+the block estimator described in section 6.8.
 
 A normal `python -m scripts.ci catalog` build uses the checked-in guide.
 To include the PDF, run `python scripts/build_docs.py` first. The builder
@@ -1326,6 +1708,6 @@ After changing the paper, style file or bibliography, rebuild the PDFs,
 then run `python scripts/catalog_paper.py` with Pandoc 3 on PATH. This reads
 the LaTeX syntax tree, resolves equation numbers from the compiled auxiliary
 file and renders citations from the paper bibliography. Review and commit
-`examples/catalog/web/paper.html` with the source changes. A test checks the
+`website/paper.html` with the source changes. A test checks the
 source digest. The PDF contains the complete derivations, figures, tables
 and references.

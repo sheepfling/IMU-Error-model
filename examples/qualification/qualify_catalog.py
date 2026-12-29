@@ -8,7 +8,8 @@ from zlib import crc32
 import numpy as np
 from pydantic import BaseModel
 
-from imu_error_model import AxisConfig, ImuConfig, ImuModel, catalog
+from imu_error_model import AxisConfig, ImuConfig, ImuModel
+from imu_catalog import catalog
 from imu_error_model.analysis import allan_deviation
 from imu_error_model.processes import flicker_component_parameters
 
@@ -303,6 +304,8 @@ def summary(results: list[Run], path: Path) -> None:
                 condition = "Eight-hour static phone study"
             elif name == "iphone_xr":
                 condition = "Four-hour static phone study"
+            elif profile == "huang_experimental":
+                condition = "Huang et al., Table III. 12 h stationary board study at 100 Hz"
             elif name.startswith("sbg_"):
                 condition = (
                     "Constant temperature Allan"
@@ -320,7 +323,7 @@ def summary(results: list[Run], path: Path) -> None:
             elif name == "hg9900":
                 condition = "300 Hz configuration, product-page walks"
             ####
-            study = device.identity.family == "iphone" or profile == "m3dgr_experimental"
+            study = device.identity.family == "iphone" or profile in ("m3dgr_experimental", "huang_experimental")
             documents = device.sources(profile) if study else device.documentation
             public = source or next(iter(documents), None)
             if name.startswith("hg1700") and profile == "random_walk":

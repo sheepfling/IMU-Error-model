@@ -11,15 +11,17 @@ from typing import TypedDict
 
 import numpy as np
 
-from examples.catalog_explorer import horizon_report, interval_review
+from examples.catalog_explorer import horizon_report
+from examples.catalog.projection import interval_review, review_windows
 from examples.qualification.horizon import TIMES, timing_study
 from research import benchmarks
 from research.tables import location, serialize
-from imu_error_model import catalog
-from imu_error_model.qualification import figure_comparison, horizon_evidence, profile_scope, repeated_studies
-from imu_error_model.qualification.comparison import passes
+from imu_catalog import catalog
+from imu_catalog.qualification import figure_comparison, horizon_evidence, profile_scope, repeated_studies
+from imu_catalog.qualification.comparison import passes
 from research.allan.validation.inputs import reconcile
-from research.allan.models.run_scenarios import CHANNELS, projection
+from research.allan.models.run_scenarios import CHANNELS
+from imu_catalog.qualification.transitions import native_moments
 
 
 HERE = Path(__file__).parent
@@ -332,7 +334,14 @@ def inventory(*, checks=None, points=None, agreements=None, reviewed=False):
                 run=saved[f"{row.device}/{row.profile}"][sensor]
             else:
                 windows = report["windows"][sensor]
-                actual = interval_review(cfg, windows)
+                dt = profile.sample_period_s
+                moments = review_windows(cfg, dt)
+                for requested, window in zip(moments, windows, strict=True):
+                    expected = moments[requested]
+                    if requested != window["requested_s"] or expected.native_samples != window["native_samples"]:
+                        raise ValueError("Saved window uses a different time grid")
+                    np.testing.assert_allclose(expected.sigma, window["sigma"][:2], rtol=1e-12, atol=0)
+                actual = interval_review(cfg, dt, moments, hardware=device.identity.kind == "hardware")
                 if set(actual["terms"]) != set(usage.terms):
                     raise ValueError(f"Missing simulated term in {row.device}/{row.profile}/{sensor}")
                 run=benchmarks.RunCheck(
@@ -538,7 +547,7 @@ class TimingRow(TypedDict):
 
 def timing_rows() -> Iterator[TimingRow]:
     """Reallocate stationary variance at fixed time scales, separately for each selected or optional model."""
-    from imu_error_model.qualification import load_ledger, run_scenario, stress_case
+    from imu_catalog.qualification import load_ledger, run_scenario, stress_case
 
     for review in load_ledger().reviews:
         if review.decision == "reference":
@@ -558,7 +567,7 @@ def timing_rows() -> Iterator[TimingRow]:
                     n = round(requested / dt)
                     if limits and not limits[0] <= n*dt <= limits[1]:
                         continue
-                    ref = projection(axis, dt, n)
+                    ref = native_moments(axis, dt, n)
                     for test in timing_study(axis, dt, ref):
                         for i, label in enumerate("XYZ"):
                             if test["stationary_rms_si"][i] <= 0:
@@ -567,11 +576,11 @@ def timing_rows() -> Iterator[TimingRow]:
                                 device=d, profile=k, basis=kind, sensor=sensor, axis=label,
                                 rate_unit="rad/s" if sensor == "gyro" else "m/s²",
                                 integral_unit="rad" if sensor == "gyro" else "m/s",
-                                nominal_seconds=requested, seconds=ref["tau_s"], sample_period_s=dt, samples=n,
+                                nominal_seconds=requested, seconds=ref.tau_s, sample_period_s=dt, samples=n,
                                 stationary_rms=test["stationary_rms_si"][i], test_correlation_s=test["correlation_s"],
-                                basis_deviation=ref["sigma"][0][i], test_deviation=test["allan_si"][i],
+                                basis_deviation=float(ref.allan_deviation[i]), test_deviation=test["allan_si"][i],
                                 deviation_ratio=test["allan_ratio"][i],
-                                basis_integral_sd=ref["sigma"][1][i], test_integral_sd=test["integral_si"][i],
+                                basis_integral_sd=float(ref.integral_sigma[i]), test_integral_sd=test["integral_si"][i],
                                 integral_sd_ratio=test["integral_ratio"][i], scope="Timing sensitivity only",
                             )
 

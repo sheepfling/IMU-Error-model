@@ -13,88 +13,13 @@ import numpy as np
 
 from examples.catalog.allan import ensemble
 from examples.catalog.cases import components as components
-from examples.catalog.experiments import ou_variance
-from imu_error_model import AxisConfig, ImuConfig, catalog
-from imu_error_model.processes import flicker_component_parameters
+from imu_error_model import AxisConfig, ImuConfig
+from imu_catalog import catalog
+from research.allan.models.solver import bank as bank, flicker as flicker, solve
 from research.allan.models.fit import HERE, UNITS, rms
 
 # For the original study white is fixed. Only the transfer study refits N.
 MODELS = ("W", "F", "G", "R", "FR", "FG", "GR", "FGR")
-
-
-def bank(level, upper=10000.0):
-    return AxisConfig(
-        flicker_bias_std=level,
-        flicker_min_correlation_time=1.0,
-        flicker_max_correlation_time=upper,
-        flicker_components=16,
-    )
-
-
-def flicker(tau, upper=10000.0):
-    return sum(ou_variance(tau, t, s) for t, s in zip(*flicker_component_parameters(bank(1.0, upper)), strict=True))
-
-
-def solve(tau, white, y, training, code, upper=10000.0):
-    """Positive amplitudes in source units. Profile GM time on a logarithmic grid.
-
-    Training on a prefix may omit validation ordinates entirely. Optional N
-    estimates an effective white amplitude and replaces the fixed input.
-    """
-    from scipy.optimize import least_squares
-
-    code = "" if code == "W" else code
-    selected = tau[training]
-    target = y[:, training]
-    if "N" in code and np.any(white):
-        raise ValueError("Cannot fit a second white coefficient over a fixed white input")
-    scale = np.median(target[:, -3:])
-    shapes = {"F": flicker(tau, upper), "R": tau / 3, "N": 1 / tau}
-    grid = np.geomspace(max(1.0, selected[0]), 10 * selected[-1], 25) if "G" in code else [None]
-    best = None
-    for time in grid:
-        if time is not None:
-            shapes["G"] = ou_variance(tau, time, 1.0)
-        kernels = np.array([shapes[k] for k in code]).reshape(len(code), len(tau))
-        # Scale each variance kernel to unit peak in the training window.
-        if code:
-            normal = scale / np.sqrt(kernels[:, training].max(axis=1))
-            if "N" in code:
-                # Fit N on the scale of the earliest observations. Using the
-                # late-time scale here could unintentionally clip white noise.
-                normal[code.index("N")] = np.median(target[:, :3] * np.sqrt(selected[:3]))
-            basis = kernels[:, training] * normal[:, None] ** 2
-
-            def objective(x):
-                parts = np.exp(2 * x[:, None]) * basis
-                total = white[:, training] + parts.sum(axis=0)
-                return np.log(total / target**2).ravel() / 2
-
-            def jac(x):
-                parts = np.exp(2 * x[:, None]) * basis
-                total = white[:, training] + parts.sum(axis=0)
-                return (parts[:, None, :] / total).reshape(len(code), -1).T
-
-            fit = least_squares(objective, np.full(len(code), -0.5), jac=jac, bounds=(-16.0, np.log(10.0)))
-            if not fit.success:
-                raise RuntimeError(fit.message)
-            amps = normal * np.exp(fit.x)
-        else:
-            amps = np.empty(0)
-        pred = np.sqrt(white + (amps**2 @ kernels))
-        loss = rms(pred[:, training] / target)
-        if best is None or loss < best["train"]:
-            best = dict(
-                train=loss,
-                test=rms(pred[:, ~training] / y[:, ~training]) if np.any(~training) else None,
-                amplitudes=dict(zip(code, amps, strict=True)),
-                time=time,
-                edge=bool(time is not None and time in (grid[0], grid[-1])),
-                prediction=pred,
-            )
-    if best is None:
-        raise ValueError("Empty correlation grid")
-    return best
 
 
 def observations(figure):
@@ -117,7 +42,11 @@ def investigate(axis, figure):
     for code in MODELS:
         full = solve(tau, white, y, train, code)
         cut = solve(tau, white, y, early, code)
-        results[code] = dict(**full, tail=cut["test"], early_amplitudes=cut["amplitudes"], early_time=cut["time"])
+        results[code] = dict(
+            train=full.train, test=full.test, amplitudes=full.amplitudes, time=full.time,
+            edge=full.edge, prediction=full.prediction, tail=cut.test,
+            early_amplitudes=cut.amplitudes, early_time=cut.time,
+        )
     return results
 
 
@@ -205,7 +134,7 @@ def validation(original, cfg, results, fig, runs, sensor, screen):
         candidate=predicted.tolist(),
         stationary_alternative=results["FG"]["prediction"].tolist(),
         screen=bool(screen and results["FR"]["test"] < 0.8 * score and median_error < 0.06),
-        shorter_band=dict(test=alt["test"], amplitudes=alt["amplitudes"]),
+        shorter_band=dict(test=alt.test, amplitudes=alt.amplitudes),
         early_max_s=tau[int(0.75 * len(tau)) - 1],
         models={k: {key: val for key, val in row.items() if key != "prediction"} for k, row in results.items()},
         **simulation,

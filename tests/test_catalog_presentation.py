@@ -7,11 +7,31 @@ from shutil import copytree
 import pytest
 
 from examples.catalog_explorer import citations, device_records, entries, family_photos, registers, research_links
-from imu_error_model import Catalog, catalog
-from imu_error_model.plugins import load_package
+from imu_catalog import Catalog, catalog
+from imu_catalog.plugins import load_package
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_stale_fit_report_is_excluded_with_recovery_instructions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from examples.catalog_explorer import long_duration_studies
+
+    monkeypatch.chdir(tmp_path)
+    long_duration_studies.cache_clear()
+    report = tmp_path / "artifacts/long-profiles/report.json"
+    report.parent.mkdir(parents=True)
+    report.write_text(json.dumps({"versions": {}, "results": {"ADIS16470": {}}}))
+    try:
+        with pytest.warns(UserWarning, match="python -m research.allan.long_profiles"):
+            assert long_duration_studies() == {}
+        ####
+    finally:
+        long_duration_studies.cache_clear()
+    ####
+####
 
 
 def test_unverified_brochure_never_supplies_a_photo(tmp_path: Path) -> None:

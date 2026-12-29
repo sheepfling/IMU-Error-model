@@ -1,0 +1,2259 @@
+{
+  "ADIS16470": {
+    "panels": {
+      "gyro": {
+        "sha256": "9dfd66104949ab8a8ec69612d2adde25ee9a8d1293e3331db0bffafa22d93523",
+        "page": 10,
+        "figure": 8,
+        "axes": {
+          "unspecified": {
+            "code": "FR",
+            "train_l4": 0.009093582571796583,
+            "amplitudes_si": {
+              "F": 3.734236192848488e-05,
+              "R": 1.2965466602292955e-06
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.009106641408347455,
+              "amplitudes_si": {
+                "F": 3.6629984443957137e-05,
+                "G": 3.229651794484628e-05
+              }
+            },
+            "prefix_correlation_s": 450.0,
+            "training_bins": 179,
+            "checked_bins": 433,
+            "white_si": 9.890199094634536e-05,
+            "endpoint_si": 5.464067623548652e-05,
+            "withheld_rms": 0.09875363294204507,
+            "withheld_from_s": 900.0,
+            "interleaved_rms": 0.007857734918460884,
+            "late_rms": 0.007576318274448596,
+            "nominal_late_rms": 0.16599048352996695,
+            "worst_s": 0.10896893646781088,
+            "max_error": 0.036716557137539366,
+            "allowance": 0.03760235599635495,
+            "sensitive": false,
+            "endpoint_ratio": 1.0468515641251648,
+            "failures": [],
+            "beyond_max_error": 0.020260229661390586
+          }
+        },
+        "correlation_s": null
+      },
+      "accel": {
+        "sha256": "9dfd66104949ab8a8ec69612d2adde25ee9a8d1293e3331db0bffafa22d93523",
+        "page": 10,
+        "figure": 11,
+        "axes": {
+          "unspecified": {
+            "code": "FG",
+            "train_l4": 0.02040093870498464,
+            "amplitudes_si": {
+              "F": 7.443411220417427e-05,
+              "G": 0.00012691487556885524
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.018075871080006564,
+              "amplitudes_si": {
+                "F": 6.06094728009547e-05,
+                "G": 0.00013026489267162024
+              }
+            },
+            "prefix_correlation_s": 209.6819030441171,
+            "training_bins": 106,
+            "checked_bins": 304,
+            "white_si": 0.0006166666666666666,
+            "endpoint_si": 0.0001042862720864418,
+            "withheld_rms": 0.11680633358512418,
+            "withheld_from_s": 900.0,
+            "interleaved_rms": 0.018887104942255827,
+            "late_rms": 0.01658402570280225,
+            "nominal_late_rms": 0.18475397222845516,
+            "worst_s": 0.5013024498738624,
+            "max_error": 0.043805565030995766,
+            "allowance": 0.03752922529321691,
+            "sensitive": false,
+            "endpoint_ratio": 0.9371486794379578,
+            "failures": [],
+            "beyond_max_error": 0.029837639556110684
+          }
+        },
+        "correlation_s": 705.2830424535001
+      }
+    },
+    "interval_s": [
+      0.1,
+      3600
+    ],
+    "path_passes": true,
+    "independent": {
+      "runs_X": {
+        "title": "Lethander & Taylor (2023), Figure 10, p. 17",
+        "url": "https://navi.ion.org/content/navi/70/3/navi.563.full.pdf#page=17",
+        "sha256": "10210fd8f0d0b79e5fc0dbf04e22e0b59c60d02c6e939462644e3f2a99525b0b",
+        "condition": "One stationary unit, 20 runs of five hours each. Lines identify runs only within this panel. The paper plots variance. Comparisons use its square root.",
+        "sensor": "gyro",
+        "axis": "X",
+        "traces": 20,
+        "median_rms": 0.4733215211862827
+      },
+      "runs_Y": {
+        "title": "Lethander & Taylor (2023), Figure 10, p. 17",
+        "url": "https://navi.ion.org/content/navi/70/3/navi.563.full.pdf#page=17",
+        "sha256": "10210fd8f0d0b79e5fc0dbf04e22e0b59c60d02c6e939462644e3f2a99525b0b",
+        "condition": "One stationary unit, 20 runs of five hours each. Lines identify runs only within this panel. The paper plots variance. Comparisons use its square root.",
+        "sensor": "gyro",
+        "axis": "Y",
+        "traces": 20,
+        "median_rms": 0.19861235002157746
+      },
+      "runs_Z": {
+        "title": "Lethander & Taylor (2023), Figure 10, p. 17",
+        "url": "https://navi.ion.org/content/navi/70/3/navi.563.full.pdf#page=17",
+        "sha256": "10210fd8f0d0b79e5fc0dbf04e22e0b59c60d02c6e939462644e3f2a99525b0b",
+        "condition": "One stationary unit, 20 runs of five hours each. Lines identify runs only within this panel. The paper plots variance. Comparisons use its square root.",
+        "sensor": "gyro",
+        "axis": "Z",
+        "traces": 20,
+        "median_rms": 0.28784551407374215
+      },
+      "devices_X": {
+        "title": "Lethander & Taylor (2023), Figure 11, p. 18",
+        "url": "https://navi.ion.org/content/navi/70/3/navi.563.full.pdf#page=18",
+        "sha256": "10210fd8f0d0b79e5fc0dbf04e22e0b59c60d02c6e939462644e3f2a99525b0b",
+        "condition": "Twelve different units, X gyro only. Record lengths are not identified for this panel. The paper plots variance. Comparisons use its square root.",
+        "sensor": "gyro",
+        "axis": "X",
+        "traces": 12,
+        "median_rms": 0.3550752930219325
+      }
+    },
+    "document": {
+      "schema_version": 1,
+      "model_name": "ADIS16470 \u00b7 25 \u00b0C Allan comparison only \u00b7 0.1\u20133600 s",
+      "sample_period_s": 0.0005,
+      "metadata": {
+        "family": "adis1647x",
+        "vendor": "Analog Devices",
+        "grade": "Experimental 25 \u00b0C Allan fit",
+        "revision": "ADIS16470 \u00b7 path fit v1",
+        "source_date": "2026-02-23",
+        "sources": [
+          {
+            "role": "datasheet",
+            "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf",
+            "date": "2026-02-23",
+            "archive_urls": [
+              "https://web.archive.org/web/20250917104040/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf",
+              "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf",
+              "https://archive.is/?run=1&url=https%3A%2F%2Fwww.analog.com%2Fmedia%2Fen%2Ftechnical-documentation%2Fdata-sheets%2Fadis16470.pdf"
+            ]
+          }
+        ],
+        "tags": [
+          "path_fit",
+          "unqualified_run"
+        ],
+        "active": false
+      },
+      "accelerometer": {
+        "white_noise_density": 0.0006166666666666666,
+        "turn_on_bias_std": 0.0392266,
+        "bias_std": [
+          0.00012691487556885524,
+          0.00012691487556885524,
+          0.00012691487556885524
+        ],
+        "bias_random_walk_density": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bias_correlation_time": 705.2830424535001,
+        "flicker_bias_std": [
+          7.443411220417427e-05,
+          7.443411220417427e-05,
+          7.443411220417427e-05
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.001,
+        "nonlinear_factor": 0.015,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 392.26599999999996,
+        "thermal_bias_coefficient": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": null,
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1048576.0
+      },
+      "gyroscope": {
+        "white_noise_density": 9.890199094634536e-05,
+        "turn_on_bias_std": 0.003490658503988659,
+        "bias_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bias_random_walk_density": [
+          1.2965466602292955e-06,
+          1.2965466602292955e-06,
+          1.2965466602292955e-06
+        ],
+        "bias_correlation_time": null,
+        "flicker_bias_std": [
+          3.734236192848488e-05,
+          3.734236192848488e-05,
+          3.734236192848488e-05
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.0025,
+        "nonlinear_factor": 0.0025,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 34.906585039886586,
+        "thermal_bias_coefficient": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": null,
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1048576.0
+      }
+    }
+  },
+  "ADIS16475-1": {
+    "panels": {
+      "gyro": {
+        "sha256": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+        "page": 10,
+        "figure": 8,
+        "axes": {
+          "Z": {
+            "code": "FR",
+            "train_l4": 0.026606682495460807,
+            "amplitudes_si": {
+              "F": 8.408343957335822e-06,
+              "R": 1.9491910378768892e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.018018689293731887,
+              "amplitudes_si": {
+                "F": 7.872207037499065e-06,
+                "G": 8.554530998137748e-06
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 149,
+            "checked_bins": 359,
+            "white_si": 4.287056025853066e-05,
+            "endpoint_si": 1.200368729731922e-05,
+            "withheld_rms": 0.0926138009865973,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.019129237927378254,
+            "late_rms": 0.021947108708395453,
+            "nominal_late_rms": 0.973183812263478,
+            "worst_s": 6310.528338419816,
+            "max_error": 0.06564453826263708,
+            "allowance": 0.050009485196074226,
+            "sensitive": false,
+            "endpoint_ratio": 1.0138034655244315,
+            "failures": [],
+            "beyond_max_error": 0.09010743562554752
+          },
+          "X": {
+            "code": "FG",
+            "train_l4": 0.05210024016129925,
+            "amplitudes_si": {
+              "F": 5.100318013256238e-06,
+              "G": 1.6887443407002663e-05
+            },
+            "prefix": {
+              "code": "FR",
+              "train_l4": 0.018225243293973403,
+              "amplitudes_si": {
+                "F": 6.0703123633308004e-06,
+                "R": 3.6778153849536233e-07
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 151,
+            "checked_bins": 366,
+            "white_si": 3.740798718785732e-05,
+            "endpoint_si": 1.1264011999858348e-05,
+            "withheld_rms": 0.1414778340080796,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.040622179447877736,
+            "late_rms": 0.05437957820533045,
+            "nominal_late_rms": 0.9864907235245479,
+            "worst_s": 5142.963546018971,
+            "max_error": 0.1371453408917637,
+            "allowance": 0.050009485196074226,
+            "sensitive": true,
+            "endpoint_ratio": 0.9232356026944796,
+            "failures": [],
+            "beyond_max_error": 0.09646884676971401
+          },
+          "Y": {
+            "code": "FR",
+            "train_l4": 0.025885118602442372,
+            "amplitudes_si": {
+              "F": 5.50045143775737e-06,
+              "R": 3.7094200146805475e-07
+            },
+            "prefix": {
+              "code": "FR",
+              "train_l4": 0.012679158416819455,
+              "amplitudes_si": {
+                "F": 5.959133758863654e-06,
+                "R": 3.0840601415741815e-07
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 147,
+            "checked_bins": 359,
+            "white_si": 3.230032049691197e-05,
+            "endpoint_si": 1.9958309249922526e-05,
+            "withheld_rms": 0.07475805484799421,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.019521384936273395,
+            "late_rms": 0.026401433570980917,
+            "nominal_late_rms": 1.0090501513229841,
+            "worst_s": 5814.666504984622,
+            "max_error": 0.05688046210763381,
+            "allowance": 0.050009485196074226,
+            "sensitive": false,
+            "endpoint_ratio": 0.9435403251082638,
+            "failures": [],
+            "beyond_max_error": 0.060410908569822036
+          }
+        },
+        "correlation_s": 1670.7025724854025
+      },
+      "accel": {
+        "sha256": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+        "page": 10,
+        "figure": 11,
+        "axes": {
+          "X": {
+            "code": "FG",
+            "train_l4": 0.030341253561173426,
+            "amplitudes_si": {
+              "F": 3.1125985458800606e-05,
+              "G": 5.342765238110052e-05
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.012793905536588584,
+              "amplitudes_si": {
+                "F": 3.041861100602769e-05,
+                "G": 4.0776547554578587e-05
+              }
+            },
+            "prefix_correlation_s": 384.55830575661054,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 0.00016063596742643647,
+            "endpoint_si": 4.852271252749884e-05,
+            "withheld_rms": 0.12685930573210466,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.0200485758436325,
+            "late_rms": 0.030858800531075,
+            "nominal_late_rms": 0.9301143737919304,
+            "worst_s": 5988.021731531275,
+            "max_error": 0.0804213386238055,
+            "allowance": 0.05000220876222912,
+            "sensitive": false,
+            "endpoint_ratio": 0.83759728509054,
+            "failures": [],
+            "beyond_max_error": 0.2982033883057851
+          },
+          "Y": {
+            "code": "FR",
+            "train_l4": 0.031943157945197705,
+            "amplitudes_si": {
+              "F": 2.5507213077298998e-05,
+              "R": 6.197903636437404e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.01367191810351804,
+              "amplitudes_si": {
+                "F": 1.9435023489014952e-05,
+                "G": 3.7433505111038166e-05
+              }
+            },
+            "prefix_correlation_s": 384.55830575661054,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 0.00013118355135583604,
+            "endpoint_si": 4.16905474330975e-05,
+            "withheld_rms": 0.1549709589581365,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.028666669754738455,
+            "late_rms": 0.02926732431443624,
+            "nominal_late_rms": 0.8104396102322696,
+            "worst_s": 2723.972485015199,
+            "max_error": 0.05781847676170843,
+            "allowance": 0.05000220876222912,
+            "sensitive": false,
+            "endpoint_ratio": 0.9120096167586031,
+            "failures": [],
+            "beyond_max_error": 0.17908691415743982
+          },
+          "Z": {
+            "code": "FG",
+            "train_l4": 0.044323284145523605,
+            "amplitudes_si": {
+              "F": 2.8135592897392034e-05,
+              "G": 7.304184703112385e-05
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.03012292376146839,
+              "amplitudes_si": {
+                "F": 1.7047385917988644e-05,
+                "G": 7.168575688261443e-05
+              }
+            },
+            "prefix_correlation_s": 384.55830575661054,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 0.00012805034661336908,
+            "endpoint_si": 5.5566182075868674e-05,
+            "withheld_rms": 0.18273370948114687,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.03968115566965411,
+            "late_rms": 0.04241794277142678,
+            "nominal_late_rms": 0.9894793308717197,
+            "worst_s": 2723.972485015199,
+            "max_error": 0.09324256072840488,
+            "allowance": 0.05000220876222912,
+            "sensitive": false,
+            "endpoint_ratio": 0.8567130989942395,
+            "failures": [],
+            "beyond_max_error": 0.2903848495932969
+          }
+        },
+        "correlation_s": 1670.7025724854025
+      }
+    },
+    "interval_s": [
+      0.1,
+      7200
+    ],
+    "path_passes": true,
+    "independent": {},
+    "document": {
+      "schema_version": 1,
+      "model_name": "ADIS16475-1 \u00b7 25 \u00b0C Allan comparison only \u00b7 0.1\u20137200 s",
+      "sample_period_s": 0.0005,
+      "metadata": {
+        "family": "adis1647x",
+        "vendor": "Analog Devices",
+        "grade": "Experimental 25 \u00b0C Allan fit",
+        "revision": "ADIS16475-1 \u00b7 path fit v1",
+        "source_date": "2026-12-24",
+        "sources": [
+          {
+            "role": "datasheet",
+            "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+            "date": "2026-12-24",
+            "archive_urls": [
+              "https://web.archive.org/web/20261027101820/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+              "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf"
+            ]
+          }
+        ],
+        "tags": [
+          "path_fit",
+          "unqualified_run"
+        ],
+        "active": false
+      },
+      "accelerometer": {
+        "white_noise_density": 0.0,
+        "turn_on_bias_std": 0.0,
+        "bias_std": [
+          5.342765238110052e-05,
+          0.0,
+          7.304184703112385e-05
+        ],
+        "bias_random_walk_density": [
+          0.0,
+          6.197903636437404e-07,
+          0.0
+        ],
+        "bias_correlation_time": 1670.7025724854025,
+        "flicker_bias_std": [
+          3.1125985458800606e-05,
+          2.5507213077298998e-05,
+          2.8135592897392034e-05
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.0,
+        "nonlinear_factor": 0.0,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 78.4532,
+        "thermal_bias_coefficient": 0.0,
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": 0.0,
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": [
+          [
+            2.5803914031027157e-08,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.720912414632927e-08,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.639689126780396e-08
+          ]
+        ],
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1.0
+      },
+      "gyroscope": {
+        "white_noise_density": 0.0,
+        "turn_on_bias_std": 0.0,
+        "bias_std": [
+          1.6887443407002663e-05,
+          0.0,
+          0.0
+        ],
+        "bias_random_walk_density": [
+          0.0,
+          3.7094200146805475e-07,
+          1.9491910378768892e-07
+        ],
+        "bias_correlation_time": 1670.7025724854025,
+        "flicker_bias_std": [
+          5.100318013256238e-06,
+          5.50045143775737e-06,
+          8.408343957335822e-06
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.0,
+        "nonlinear_factor": 0.0,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 2.181661564992912,
+        "thermal_bias_coefficient": 0.0,
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": 0.0,
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": [
+          [
+            1.3993575054468975e-09,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0433107042032314e-09,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.8378849368803081e-09
+          ]
+        ],
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1.0
+      }
+    }
+  },
+  "ADIS16475-2": {
+    "panels": {
+      "gyro": {
+        "sha256": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+        "page": 10,
+        "figure": 9,
+        "axes": {
+          "X": {
+            "code": "FR",
+            "train_l4": 0.024387759563420194,
+            "amplitudes_si": {
+              "F": 8.95368489328823e-06,
+              "R": 1.567490578235474e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.015562915639334247,
+              "amplitudes_si": {
+                "F": 8.847382025812369e-06,
+                "G": 6.396313693942503e-06
+              }
+            },
+            "prefix_correlation_s": 588.3047468624993,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 3.9545334975417327e-05,
+            "endpoint_si": 1.187043519688534e-05,
+            "withheld_rms": 0.08040598359589475,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.019791863088785947,
+            "late_rms": 0.023637285927460307,
+            "nominal_late_rms": 0.9622742027966885,
+            "worst_s": 3608.3430382363426,
+            "max_error": 0.06165603772726933,
+            "allowance": 0.050000221408880996,
+            "sensitive": false,
+            "endpoint_ratio": 0.9359203790178185,
+            "failures": [],
+            "beyond_max_error": 0.049333243075031834
+          },
+          "Y": {
+            "code": "FR",
+            "train_l4": 0.04330153759387693,
+            "amplitudes_si": {
+              "F": 7.25815736219574e-06,
+              "R": 3.5606743034446557e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.018481033074375982,
+              "amplitudes_si": {
+                "F": 7.862051450932111e-06,
+                "G": 7.094469959991623e-06
+              }
+            },
+            "prefix_correlation_s": 588.3047468624993,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 2.912598213555043e-05,
+            "endpoint_si": 2.2356099712766406e-05,
+            "withheld_rms": 0.28047625541514604,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.03342883390494314,
+            "late_rms": 0.04621582431628399,
+            "nominal_late_rms": 1.0355142486170736,
+            "worst_s": 6464.1947995108985,
+            "max_error": 0.0951133358068647,
+            "allowance": 0.050000221408880996,
+            "sensitive": false,
+            "endpoint_ratio": 0.8327739785801436,
+            "failures": [],
+            "beyond_max_error": 0.15525386413210093
+          },
+          "Z": {
+            "code": "FR",
+            "train_l4": 0.020843486445983928,
+            "amplitudes_si": {
+              "F": 1.0213235219885728e-05,
+              "R": 1.9741527477617172e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.014787590219163788,
+              "amplitudes_si": {
+                "F": 9.70256360627713e-06,
+                "G": 9.499534569699978e-06
+              }
+            },
+            "prefix_correlation_s": 588.3047468624993,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 3.993092560283419e-05,
+            "endpoint_si": 1.3928727507176122e-05,
+            "withheld_rms": 0.08276494609066558,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.018296255917801256,
+            "late_rms": 0.01822932035546304,
+            "nominal_late_rms": 1.0288791250815688,
+            "worst_s": 3428.441248764192,
+            "max_error": 0.05982270245385617,
+            "allowance": 0.050000221408880996,
+            "sensitive": false,
+            "endpoint_ratio": 0.9560831006515973,
+            "failures": [],
+            "beyond_max_error": 0.12843511517634204
+          }
+        },
+        "correlation_s": null
+      },
+      "accel": {
+        "sha256": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+        "page": 10,
+        "figure": 11,
+        "axes": {
+          "X": {
+            "code": "FG",
+            "train_l4": 0.030341253561173426,
+            "amplitudes_si": {
+              "F": 3.1125985458800606e-05,
+              "G": 5.342765238110052e-05
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.012793905536588584,
+              "amplitudes_si": {
+                "F": 3.041861100602769e-05,
+                "G": 4.0776547554578587e-05
+              }
+            },
+            "prefix_correlation_s": 384.55830575661054,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 0.00016063596742643647,
+            "endpoint_si": 4.852271252749884e-05,
+            "withheld_rms": 0.12685930573210466,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.0200485758436325,
+            "late_rms": 0.030858800531075,
+            "nominal_late_rms": 0.9301143737919304,
+            "worst_s": 5988.021731531275,
+            "max_error": 0.0804213386238055,
+            "allowance": 0.05000220876222912,
+            "sensitive": false,
+            "endpoint_ratio": 0.83759728509054,
+            "failures": [],
+            "beyond_max_error": 0.2982033883057851
+          },
+          "Y": {
+            "code": "FR",
+            "train_l4": 0.031943157945197705,
+            "amplitudes_si": {
+              "F": 2.5507213077298998e-05,
+              "R": 6.197903636437404e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.01367191810351804,
+              "amplitudes_si": {
+                "F": 1.9435023489014952e-05,
+                "G": 3.7433505111038166e-05
+              }
+            },
+            "prefix_correlation_s": 384.55830575661054,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 0.00013118355135583604,
+            "endpoint_si": 4.16905474330975e-05,
+            "withheld_rms": 0.1549709589581365,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.028666669754738455,
+            "late_rms": 0.02926732431443624,
+            "nominal_late_rms": 0.8104396102322696,
+            "worst_s": 2723.972485015199,
+            "max_error": 0.05781847676170843,
+            "allowance": 0.05000220876222912,
+            "sensitive": false,
+            "endpoint_ratio": 0.9120096167586031,
+            "failures": [],
+            "beyond_max_error": 0.17908691415743982
+          },
+          "Z": {
+            "code": "FG",
+            "train_l4": 0.044323284145523605,
+            "amplitudes_si": {
+              "F": 2.8135592897392034e-05,
+              "G": 7.304184703112385e-05
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.03012292376146839,
+              "amplitudes_si": {
+                "F": 1.7047385917988644e-05,
+                "G": 7.168575688261443e-05
+              }
+            },
+            "prefix_correlation_s": 384.55830575661054,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 0.00012805034661336908,
+            "endpoint_si": 5.5566182075868674e-05,
+            "withheld_rms": 0.18273370948114687,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.03968115566965411,
+            "late_rms": 0.04241794277142678,
+            "nominal_late_rms": 0.9894793308717197,
+            "worst_s": 2723.972485015199,
+            "max_error": 0.09324256072840488,
+            "allowance": 0.05000220876222912,
+            "sensitive": false,
+            "endpoint_ratio": 0.8567130989942395,
+            "failures": [],
+            "beyond_max_error": 0.2903848495932969
+          }
+        },
+        "correlation_s": 1670.7025724854025
+      }
+    },
+    "interval_s": [
+      0.1,
+      7200
+    ],
+    "path_passes": true,
+    "independent": {},
+    "document": {
+      "schema_version": 1,
+      "model_name": "ADIS16475-2 \u00b7 25 \u00b0C Allan comparison only \u00b7 0.1\u20137200 s",
+      "sample_period_s": 0.0005,
+      "metadata": {
+        "family": "adis1647x",
+        "vendor": "Analog Devices",
+        "grade": "Experimental 25 \u00b0C Allan fit",
+        "revision": "ADIS16475-2 \u00b7 path fit v1",
+        "source_date": "2026-12-24",
+        "sources": [
+          {
+            "role": "datasheet",
+            "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+            "date": "2026-12-24",
+            "archive_urls": [
+              "https://web.archive.org/web/20261027101820/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+              "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf"
+            ]
+          }
+        ],
+        "tags": [
+          "path_fit",
+          "unqualified_run"
+        ],
+        "active": false
+      },
+      "accelerometer": {
+        "white_noise_density": 0.0,
+        "turn_on_bias_std": 0.0,
+        "bias_std": [
+          5.342765238110052e-05,
+          0.0,
+          7.304184703112385e-05
+        ],
+        "bias_random_walk_density": [
+          0.0,
+          6.197903636437404e-07,
+          0.0
+        ],
+        "bias_correlation_time": 1670.7025724854025,
+        "flicker_bias_std": [
+          3.1125985458800606e-05,
+          2.5507213077298998e-05,
+          2.8135592897392034e-05
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.0,
+        "nonlinear_factor": 0.0,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 78.4532,
+        "thermal_bias_coefficient": 0.0,
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": 0.0,
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": [
+          [
+            2.5803914031027157e-08,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.720912414632927e-08,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.639689126780396e-08
+          ]
+        ],
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1.0
+      },
+      "gyroscope": {
+        "white_noise_density": 0.0,
+        "turn_on_bias_std": 0.0,
+        "bias_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bias_random_walk_density": [
+          1.567490578235474e-07,
+          3.5606743034446557e-07,
+          1.9741527477617172e-07
+        ],
+        "bias_correlation_time": null,
+        "flicker_bias_std": [
+          8.95368489328823e-06,
+          7.25815736219574e-06,
+          1.0213235219885728e-05
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.0,
+        "nonlinear_factor": 0.0,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 8.726646259971648,
+        "thermal_bias_coefficient": 0.0,
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": 0.0,
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": [
+          [
+            1.563833518317965e-09,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            8.483228353604028e-10,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.594478819499079e-09
+          ]
+        ],
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1.0
+      }
+    }
+  },
+  "ADIS16475-3": {
+    "panels": {
+      "gyro": {
+        "sha256": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+        "page": 10,
+        "figure": 10,
+        "axes": {
+          "X": {
+            "code": "FR",
+            "train_l4": 0.015768785300802553,
+            "amplitudes_si": {
+              "F": 3.425815125482801e-05,
+              "R": 9.037519917603518e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.010238158097483541,
+              "amplitudes_si": {
+                "F": 3.257911132717188e-05,
+                "G": 3.655012362669212e-05
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 7.181135310989181e-05,
+            "endpoint_si": 4.867963110842865e-05,
+            "withheld_rms": 0.11318393770403769,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.012139867074109682,
+            "late_rms": 0.016248626675105085,
+            "nominal_late_rms": 1.2850023369281833,
+            "worst_s": 7200.0,
+            "max_error": 0.043957762898062074,
+            "allowance": 0.05000811251590008,
+            "sensitive": false,
+            "endpoint_ratio": 1.1065161650446023,
+            "failures": [],
+            "beyond_max_error": 0.13528606443724966
+          },
+          "Y": {
+            "code": "FR",
+            "train_l4": 0.020687445061830893,
+            "amplitudes_si": {
+              "F": 2.080397892234809e-05,
+              "R": 7.612451320337921e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.020012947106222926,
+              "amplitudes_si": {
+                "F": 2.0770318089373905e-05,
+                "G": 2.2538741297705366e-05
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 5.6144349192557685e-05,
+            "endpoint_si": 4.445553929660685e-05,
+            "withheld_rms": 0.18428687912723865,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.014608917627520255,
+            "late_rms": 0.02047183137569836,
+            "nominal_late_rms": 1.1249805570025255,
+            "worst_s": 5164.378294341397,
+            "max_error": 0.0515887920293909,
+            "allowance": 0.05000811251590008,
+            "sensitive": false,
+            "endpoint_ratio": 0.9377876109233271,
+            "failures": [],
+            "beyond_max_error": 0.049590703590498025
+          },
+          "Z": {
+            "code": "FR",
+            "train_l4": 0.015648613168955276,
+            "amplitudes_si": {
+              "F": 3.310531087963998e-05,
+              "R": 1.0888663637836248e-06
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.01752452561253112,
+              "amplitudes_si": {
+                "F": 3.298513319815558e-05,
+                "G": 3.4673189202532444e-05
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 7.6693514496739e-05,
+            "endpoint_si": 6.261274507013557e-05,
+            "withheld_rms": 0.15263338426873108,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.012014503624933745,
+            "late_rms": 0.01536758294442692,
+            "nominal_late_rms": 1.2985470900321312,
+            "worst_s": 6467.698545851884,
+            "max_error": 0.04131190660197415,
+            "allowance": 0.05000811251590008,
+            "sensitive": false,
+            "endpoint_ratio": 0.9747079517213992,
+            "failures": [],
+            "beyond_max_error": 0.010882674756942688
+          }
+        },
+        "correlation_s": null
+      },
+      "accel": {
+        "sha256": "784f80772ebcbcec41aaa73003f9d339345d4a90806c45cceacfe0204411d825",
+        "page": 10,
+        "figure": 11,
+        "axes": {
+          "X": {
+            "code": "FG",
+            "train_l4": 0.030341253561173426,
+            "amplitudes_si": {
+              "F": 3.1125985458800606e-05,
+              "G": 5.342765238110052e-05
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.012793905536588584,
+              "amplitudes_si": {
+                "F": 3.041861100602769e-05,
+                "G": 4.0776547554578587e-05
+              }
+            },
+            "prefix_correlation_s": 384.55830575661054,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 0.00016063596742643647,
+            "endpoint_si": 4.852271252749884e-05,
+            "withheld_rms": 0.12685930573210466,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.0200485758436325,
+            "late_rms": 0.030858800531075,
+            "nominal_late_rms": 0.9301143737919304,
+            "worst_s": 5988.021731531275,
+            "max_error": 0.0804213386238055,
+            "allowance": 0.05000220876222912,
+            "sensitive": false,
+            "endpoint_ratio": 0.83759728509054,
+            "failures": [],
+            "beyond_max_error": 0.2982033883057851
+          },
+          "Y": {
+            "code": "FR",
+            "train_l4": 0.031943157945197705,
+            "amplitudes_si": {
+              "F": 2.5507213077298998e-05,
+              "R": 6.197903636437404e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.01367191810351804,
+              "amplitudes_si": {
+                "F": 1.9435023489014952e-05,
+                "G": 3.7433505111038166e-05
+              }
+            },
+            "prefix_correlation_s": 384.55830575661054,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 0.00013118355135583604,
+            "endpoint_si": 4.16905474330975e-05,
+            "withheld_rms": 0.1549709589581365,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.028666669754738455,
+            "late_rms": 0.02926732431443624,
+            "nominal_late_rms": 0.8104396102322696,
+            "worst_s": 2723.972485015199,
+            "max_error": 0.05781847676170843,
+            "allowance": 0.05000220876222912,
+            "sensitive": false,
+            "endpoint_ratio": 0.9120096167586031,
+            "failures": [],
+            "beyond_max_error": 0.17908691415743982
+          },
+          "Z": {
+            "code": "FG",
+            "train_l4": 0.044323284145523605,
+            "amplitudes_si": {
+              "F": 2.8135592897392034e-05,
+              "G": 7.304184703112385e-05
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.03012292376146839,
+              "amplitudes_si": {
+                "F": 1.7047385917988644e-05,
+                "G": 7.168575688261443e-05
+              }
+            },
+            "prefix_correlation_s": 384.55830575661054,
+            "training_bins": 174,
+            "checked_bins": 422,
+            "white_si": 0.00012805034661336908,
+            "endpoint_si": 5.5566182075868674e-05,
+            "withheld_rms": 0.18273370948114687,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.03968115566965411,
+            "late_rms": 0.04241794277142678,
+            "nominal_late_rms": 0.9894793308717197,
+            "worst_s": 2723.972485015199,
+            "max_error": 0.09324256072840488,
+            "allowance": 0.05000220876222912,
+            "sensitive": false,
+            "endpoint_ratio": 0.8567130989942395,
+            "failures": [],
+            "beyond_max_error": 0.2903848495932969
+          }
+        },
+        "correlation_s": 1670.7025724854025
+      }
+    },
+    "interval_s": [
+      0.1,
+      7200
+    ],
+    "path_passes": true,
+    "independent": {},
+    "document": {
+      "schema_version": 1,
+      "model_name": "ADIS16475-3 \u00b7 25 \u00b0C Allan comparison only \u00b7 0.1\u20137200 s",
+      "sample_period_s": 0.0005,
+      "metadata": {
+        "family": "adis1647x",
+        "vendor": "Analog Devices",
+        "grade": "Experimental 25 \u00b0C Allan fit",
+        "revision": "ADIS16475-3 \u00b7 path fit v1",
+        "source_date": "2026-12-24",
+        "sources": [
+          {
+            "role": "datasheet",
+            "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+            "date": "2026-12-24",
+            "archive_urls": [
+              "https://web.archive.org/web/20261027101820/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf",
+              "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf"
+            ]
+          }
+        ],
+        "tags": [
+          "path_fit",
+          "unqualified_run"
+        ],
+        "active": false
+      },
+      "accelerometer": {
+        "white_noise_density": 0.0,
+        "turn_on_bias_std": 0.0,
+        "bias_std": [
+          5.342765238110052e-05,
+          0.0,
+          7.304184703112385e-05
+        ],
+        "bias_random_walk_density": [
+          0.0,
+          6.197903636437404e-07,
+          0.0
+        ],
+        "bias_correlation_time": 1670.7025724854025,
+        "flicker_bias_std": [
+          3.1125985458800606e-05,
+          2.5507213077298998e-05,
+          2.8135592897392034e-05
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.0,
+        "nonlinear_factor": 0.0,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 78.4532,
+        "thermal_bias_coefficient": 0.0,
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": 0.0,
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": [
+          [
+            2.5803914031027157e-08,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.720912414632927e-08,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.639689126780396e-08
+          ]
+        ],
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1.0
+      },
+      "gyroscope": {
+        "white_noise_density": 0.0,
+        "turn_on_bias_std": 0.0,
+        "bias_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bias_random_walk_density": [
+          9.037519917603518e-07,
+          7.612451320337921e-07,
+          1.0888663637836248e-06
+        ],
+        "bias_correlation_time": null,
+        "flicker_bias_std": [
+          3.425815125482801e-05,
+          2.080397892234809e-05,
+          3.310531087963998e-05
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.0,
+        "nonlinear_factor": 0.0,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 34.90658503988659,
+        "thermal_bias_coefficient": 0.0,
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": 0.0,
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": [
+          [
+            5.156870435473568e-09,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            3.152187946255853e-09,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            5.881895165861516e-09
+          ]
+        ],
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1.0
+      }
+    }
+  },
+  "ADIS16477-1": {
+    "panels": {
+      "gyro": {
+        "sha256": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+        "page": 11,
+        "figure": 8,
+        "axes": {
+          "Z": {
+            "code": "FR",
+            "train_l4": 0.026845447361742075,
+            "amplitudes_si": {
+              "F": 8.355665772401218e-06,
+              "R": 1.9014134352713145e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.01818420479538668,
+              "amplitudes_si": {
+                "F": 7.869485092976271e-06,
+                "G": 8.204331130089707e-06
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 317,
+            "checked_bins": 743,
+            "white_si": 4.2395412783545236e-05,
+            "endpoint_si": 1.1815755757711863e-05,
+            "withheld_rms": 0.09133284397768728,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.020148430919274568,
+            "late_rms": 0.02338614965711178,
+            "nominal_late_rms": 0.9687405638227611,
+            "worst_s": 2804.9558432903823,
+            "max_error": 0.0699015259556687,
+            "allowance": 0.0508360998454708,
+            "sensitive": false,
+            "endpoint_ratio": 1.0119373691033822,
+            "failures": [],
+            "beyond_max_error": 0.09263180908238199
+          },
+          "X": {
+            "code": "FG",
+            "train_l4": 0.057209314783649545,
+            "amplitudes_si": {
+              "F": 5.469362690959956e-06,
+              "G": 1.68344402812784e-05
+            },
+            "prefix": {
+              "code": "FR",
+              "train_l4": 0.01997141434597694,
+              "amplitudes_si": {
+                "F": 6.037082944919891e-06,
+                "R": 3.699149978455061e-07
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 325,
+            "checked_bins": 759,
+            "white_si": 3.733260066344218e-05,
+            "endpoint_si": 1.1027595985262255e-05,
+            "withheld_rms": 0.14093477278675962,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.037419006659432034,
+            "late_rms": 0.0532201571996759,
+            "nominal_late_rms": 0.9945381153596584,
+            "worst_s": 5182.426285298563,
+            "max_error": 0.15937330532016478,
+            "allowance": 0.0508360998454708,
+            "sensitive": true,
+            "endpoint_ratio": 0.9985609130680038,
+            "failures": [
+              "path residual"
+            ],
+            "beyond_max_error": 0.08944590902856601
+          },
+          "Y": {
+            "code": "FR",
+            "train_l4": 0.02601742294462822,
+            "amplitudes_si": {
+              "F": 5.481056127259248e-06,
+              "R": 3.6932314055050417e-07
+            },
+            "prefix": {
+              "code": "FR",
+              "train_l4": 0.013374526540833985,
+              "amplitudes_si": {
+                "F": 5.926078655147436e-06,
+                "R": 3.094812844899413e-07
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 319,
+            "checked_bins": 739,
+            "white_si": 3.205702595971475e-05,
+            "endpoint_si": 2.0088001847232407e-05,
+            "withheld_rms": 0.07284849559393092,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.020066941484024693,
+            "late_rms": 0.026790405798763996,
+            "nominal_late_rms": 0.9895936261587128,
+            "worst_s": 5632.267191402434,
+            "max_error": 0.059976136011758004,
+            "allowance": 0.0508360998454708,
+            "sensitive": false,
+            "endpoint_ratio": 0.933409936948728,
+            "failures": [],
+            "beyond_max_error": 0.06321306268144276
+          }
+        },
+        "correlation_s": 2157.9113260376503
+      },
+      "accel": {
+        "sha256": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+        "page": 11,
+        "figure": 11,
+        "axes": {
+          "X": {
+            "code": "FR",
+            "train_l4": 0.029537565788037966,
+            "amplitudes_si": {
+              "F": 9.797514583103488e-05,
+              "R": 4.769836646504241e-06
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.016800235541206986,
+              "amplitudes_si": {
+                "F": 9.73770240720898e-05,
+                "G": 0.00013584370640753562
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 319,
+            "checked_bins": 740,
+            "white_si": 0.00047700201808855374,
+            "endpoint_si": 0.00028456888691543364,
+            "withheld_rms": 0.26706000927400697,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.02181960360672824,
+            "late_rms": 0.030710981401460016,
+            "nominal_late_rms": 1.0202291221349755,
+            "worst_s": 1611.2933135044304,
+            "max_error": 0.07646377415946426,
+            "allowance": 0.05068794705155533,
+            "sensitive": false,
+            "endpoint_ratio": 0.8773044383755861,
+            "failures": [],
+            "beyond_max_error": 0.05620727617498988
+          },
+          "Y": {
+            "code": "FG",
+            "train_l4": 0.03856786870201337,
+            "amplitudes_si": {
+              "F": 0.00011254842444267021,
+              "G": 0.0001742436266638937
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.03545233179253982,
+              "amplitudes_si": {
+                "F": 0.0001029336901545486,
+                "G": 0.0001539444672046262
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 319,
+            "checked_bins": 740,
+            "white_si": 0.0005852973887104211,
+            "endpoint_si": 0.00016252625064300363,
+            "withheld_rms": 0.09983218537062624,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.03364505247575733,
+            "late_rms": 0.02571265045000393,
+            "nominal_late_rms": 0.9675223418668979,
+            "worst_s": 6470.29919383057,
+            "max_error": 0.06704051090770309,
+            "allowance": 0.05068794705155533,
+            "sensitive": false,
+            "endpoint_ratio": 0.8830985840603583,
+            "failures": [],
+            "beyond_max_error": 0.06338486372533948
+          },
+          "Z": {
+            "code": "FG",
+            "train_l4": 0.022477394981950345,
+            "amplitudes_si": {
+              "F": 0.00010523970935530984,
+              "G": 8.79600469141972e-05
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.013125082461703845,
+              "amplitudes_si": {
+                "F": 9.878912804166151e-05,
+                "G": 9.19316174434315e-05
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 319,
+            "checked_bins": 740,
+            "white_si": 0.0005228933208685533,
+            "endpoint_si": 0.00010090728875017404,
+            "withheld_rms": 0.053827339361520773,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.013656346040984337,
+            "late_rms": 0.020441384161760365,
+            "nominal_late_rms": 0.8730770513330193,
+            "worst_s": 5480.6849758460485,
+            "max_error": 0.06747152872275375,
+            "allowance": 0.05068794705155533,
+            "sensitive": false,
+            "endpoint_ratio": 1.0656798273171102,
+            "failures": [],
+            "beyond_max_error": 0.040976875764894824
+          }
+        },
+        "correlation_s": 2157.9113260376503
+      }
+    },
+    "interval_s": [
+      0.1,
+      7200
+    ],
+    "path_passes": false,
+    "independent": {},
+    "document": null
+  },
+  "ADIS16477-2": {
+    "panels": {
+      "gyro": {
+        "sha256": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+        "page": 11,
+        "figure": 9,
+        "axes": {
+          "X": {
+            "code": "FR",
+            "train_l4": 0.02525148778838772,
+            "amplitudes_si": {
+              "F": 8.90416668578056e-06,
+              "R": 1.5523104921821807e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.015433008078378718,
+              "amplitudes_si": {
+                "F": 8.748520445571284e-06,
+                "G": 6.443959338617605e-06
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 307,
+            "checked_bins": 713,
+            "white_si": 3.9445368830104146e-05,
+            "endpoint_si": 1.185064117446354e-05,
+            "withheld_rms": 0.081821715688638,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.02022613621449276,
+            "late_rms": 0.0239997186891591,
+            "nominal_late_rms": 0.9576438258286727,
+            "worst_s": 2422.110981502587,
+            "max_error": 0.06397711707398655,
+            "allowance": 0.05047698054466489,
+            "sensitive": false,
+            "endpoint_ratio": 0.9304454312972482,
+            "failures": [],
+            "beyond_max_error": 0.061357745784260655
+          },
+          "Y": {
+            "code": "FR",
+            "train_l4": 0.04382088245541571,
+            "amplitudes_si": {
+              "F": 7.2156087854116716e-06,
+              "R": 3.5206419098576683e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.018667525225397337,
+              "amplitudes_si": {
+                "F": 7.814635880927657e-06,
+                "G": 6.7922829731064095e-06
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 307,
+            "checked_bins": 713,
+            "white_si": 2.9035844789602265e-05,
+            "endpoint_si": 2.2281073665313394e-05,
+            "withheld_rms": 0.2827034326843391,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.033223525699387364,
+            "late_rms": 0.0456628882009908,
+            "nominal_late_rms": 1.0296259373098189,
+            "worst_s": 6530.267321711756,
+            "max_error": 0.09979812039936604,
+            "allowance": 0.05047698054466489,
+            "sensitive": true,
+            "endpoint_ratio": 0.8267350087340958,
+            "failures": [],
+            "beyond_max_error": 0.1617728034234119
+          },
+          "Z": {
+            "code": "FR",
+            "train_l4": 0.021645669085368687,
+            "amplitudes_si": {
+              "F": 1.0138719905801439e-05,
+              "R": 1.9516786922971189e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.013232530517580218,
+              "amplitudes_si": {
+                "F": 9.478141868266141e-06,
+                "G": 9.922923949296045e-06
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 307,
+            "checked_bins": 713,
+            "white_si": 3.9850095691632366e-05,
+            "endpoint_si": 1.3919255575700287e-05,
+            "withheld_rms": 0.08830474555664873,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.01922176837882514,
+            "late_rms": 0.01904923253345301,
+            "nominal_late_rms": 1.0250546412807406,
+            "worst_s": 3406.119301555401,
+            "max_error": 0.05879913357497621,
+            "allowance": 0.05047698054466489,
+            "sensitive": false,
+            "endpoint_ratio": 0.9476988449499665,
+            "failures": [],
+            "beyond_max_error": 0.12937016189183173
+          }
+        },
+        "correlation_s": null
+      },
+      "accel": {
+        "sha256": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+        "page": 11,
+        "figure": 11,
+        "axes": {
+          "X": {
+            "code": "FR",
+            "train_l4": 0.029537565788037966,
+            "amplitudes_si": {
+              "F": 9.797514583103488e-05,
+              "R": 4.769836646504241e-06
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.016800235541206986,
+              "amplitudes_si": {
+                "F": 9.73770240720898e-05,
+                "G": 0.00013584370640753562
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 319,
+            "checked_bins": 740,
+            "white_si": 0.00047700201808855374,
+            "endpoint_si": 0.00028456888691543364,
+            "withheld_rms": 0.26706000927400697,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.02181960360672824,
+            "late_rms": 0.030710981401460016,
+            "nominal_late_rms": 1.0202291221349755,
+            "worst_s": 1611.2933135044304,
+            "max_error": 0.07646377415946426,
+            "allowance": 0.05068794705155533,
+            "sensitive": false,
+            "endpoint_ratio": 0.8773044383755861,
+            "failures": [],
+            "beyond_max_error": 0.05620727617498988
+          },
+          "Y": {
+            "code": "FG",
+            "train_l4": 0.03856786870201337,
+            "amplitudes_si": {
+              "F": 0.00011254842444267021,
+              "G": 0.0001742436266638937
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.03545233179253982,
+              "amplitudes_si": {
+                "F": 0.0001029336901545486,
+                "G": 0.0001539444672046262
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 319,
+            "checked_bins": 740,
+            "white_si": 0.0005852973887104211,
+            "endpoint_si": 0.00016252625064300363,
+            "withheld_rms": 0.09983218537062624,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.03364505247575733,
+            "late_rms": 0.02571265045000393,
+            "nominal_late_rms": 0.9675223418668979,
+            "worst_s": 6470.29919383057,
+            "max_error": 0.06704051090770309,
+            "allowance": 0.05068794705155533,
+            "sensitive": false,
+            "endpoint_ratio": 0.8830985840603583,
+            "failures": [],
+            "beyond_max_error": 0.06338486372533948
+          },
+          "Z": {
+            "code": "FG",
+            "train_l4": 0.022477394981950345,
+            "amplitudes_si": {
+              "F": 0.00010523970935530984,
+              "G": 8.79600469141972e-05
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.013125082461703845,
+              "amplitudes_si": {
+                "F": 9.878912804166151e-05,
+                "G": 9.19316174434315e-05
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 319,
+            "checked_bins": 740,
+            "white_si": 0.0005228933208685533,
+            "endpoint_si": 0.00010090728875017404,
+            "withheld_rms": 0.053827339361520773,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.013656346040984337,
+            "late_rms": 0.020441384161760365,
+            "nominal_late_rms": 0.8730770513330193,
+            "worst_s": 5480.6849758460485,
+            "max_error": 0.06747152872275375,
+            "allowance": 0.05068794705155533,
+            "sensitive": false,
+            "endpoint_ratio": 1.0656798273171102,
+            "failures": [],
+            "beyond_max_error": 0.040976875764894824
+          }
+        },
+        "correlation_s": 2157.9113260376503
+      }
+    },
+    "interval_s": [
+      0.1,
+      7200
+    ],
+    "path_passes": true,
+    "independent": {},
+    "document": {
+      "schema_version": 1,
+      "model_name": "ADIS16477-2 \u00b7 25 \u00b0C Allan comparison only \u00b7 0.1\u20137200 s",
+      "sample_period_s": 0.0005,
+      "metadata": {
+        "family": "adis1647x",
+        "vendor": "Analog Devices",
+        "grade": "Experimental 25 \u00b0C Allan fit",
+        "revision": "ADIS16477-2 \u00b7 path fit v1",
+        "source_date": "2026-12-24",
+        "sources": [
+          {
+            "role": "datasheet",
+            "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
+            "date": "2026-12-24",
+            "archive_urls": [
+              "https://web.archive.org/web/20240416050624/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
+              "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf"
+            ]
+          }
+        ],
+        "tags": [
+          "path_fit",
+          "unqualified_run"
+        ],
+        "active": false
+      },
+      "accelerometer": {
+        "white_noise_density": 0.0,
+        "turn_on_bias_std": 0.0,
+        "bias_std": [
+          0.0,
+          0.0001742436266638937,
+          8.79600469141972e-05
+        ],
+        "bias_random_walk_density": [
+          4.769836646504241e-06,
+          0.0,
+          0.0
+        ],
+        "bias_correlation_time": 2157.9113260376503,
+        "flicker_bias_std": [
+          9.797514583103488e-05,
+          0.00011254842444267021,
+          0.00010523970935530984
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.0,
+        "nonlinear_factor": 0.0,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 392.26599999999996,
+        "thermal_bias_coefficient": 0.0,
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": 0.0,
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": [
+          [
+            2.2753092526055294e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            3.4257303323123774e-07,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.734174250089438e-07
+          ]
+        ],
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1.0
+      },
+      "gyroscope": {
+        "white_noise_density": 0.0,
+        "turn_on_bias_std": 0.0,
+        "bias_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bias_random_walk_density": [
+          1.5523104921821807e-07,
+          3.5206419098576683e-07,
+          1.9516786922971189e-07
+        ],
+        "bias_correlation_time": null,
+        "flicker_bias_std": [
+          8.90416668578056e-06,
+          7.2156087854116716e-06,
+          1.0138719905801439e-05
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.0,
+        "nonlinear_factor": 0.0,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 8.726646259971648,
+        "thermal_bias_coefficient": 0.0,
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": 0.0,
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": [
+          [
+            1.5559371221429517e-09,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            8.43080282645873e-10,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.5880301266322565e-09
+          ]
+        ],
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1.0
+      }
+    }
+  },
+  "ADIS16477-3": {
+    "panels": {
+      "gyro": {
+        "sha256": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+        "page": 11,
+        "figure": 10,
+        "axes": {
+          "X": {
+            "code": "FR",
+            "train_l4": 0.01632432572389076,
+            "amplitudes_si": {
+              "F": 3.416859892802819e-05,
+              "R": 9.085722854538698e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.0122620631054817,
+              "amplitudes_si": {
+                "F": 3.2416924010232595e-05,
+                "G": 3.640385440182532e-05
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 320,
+            "checked_bins": 741,
+            "white_si": 7.151066375221522e-05,
+            "endpoint_si": 4.8859354271614365e-05,
+            "withheld_rms": 0.11402790294920317,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.011623514301058693,
+            "late_rms": 0.016064333906712917,
+            "nominal_late_rms": 1.2833084475815904,
+            "worst_s": 6336.526406169828,
+            "max_error": 0.044414179444782896,
+            "allowance": 0.05070591056444862,
+            "sensitive": false,
+            "endpoint_ratio": 1.1054909987539792,
+            "failures": [],
+            "beyond_max_error": 0.14335330054077663
+          },
+          "Y": {
+            "code": "FR",
+            "train_l4": 0.022156573025604323,
+            "amplitudes_si": {
+              "F": 2.0758218627369203e-05,
+              "R": 7.585893587864869e-07
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.020342676542379992,
+              "amplitudes_si": {
+                "F": 2.0782722528520302e-05,
+                "G": 2.1755351345201818e-05
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 320,
+            "checked_bins": 741,
+            "white_si": 5.6152926896899234e-05,
+            "endpoint_si": 4.425934685343692e-05,
+            "withheld_rms": 0.1850350874030561,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.014871211977256776,
+            "late_rms": 0.021352535430589566,
+            "nominal_late_rms": 1.1217487901866212,
+            "worst_s": 5148.816529392269,
+            "max_error": 0.051058446555420835,
+            "allowance": 0.05070591056444862,
+            "sensitive": false,
+            "endpoint_ratio": 0.9389017414171918,
+            "failures": [],
+            "beyond_max_error": 0.0653274487465767
+          },
+          "Z": {
+            "code": "FR",
+            "train_l4": 0.016301491726456317,
+            "amplitudes_si": {
+              "F": 3.296017951501694e-05,
+              "R": 1.081862529141553e-06
+            },
+            "prefix": {
+              "code": "FR",
+              "train_l4": 0.012096139228853978,
+              "amplitudes_si": {
+                "F": 3.345643418355152e-05,
+                "R": 1.0090376672584566e-06
+              }
+            },
+            "prefix_correlation_s": 900.0,
+            "training_bins": 320,
+            "checked_bins": 741,
+            "white_si": 7.661711331804619e-05,
+            "endpoint_si": 6.268384185124617e-05,
+            "withheld_rms": 0.02309424030409841,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.012032419005315821,
+            "late_rms": 0.015810861919176165,
+            "nominal_late_rms": 1.2957038746407181,
+            "worst_s": 6469.42425255075,
+            "max_error": 0.03914079258928083,
+            "allowance": 0.05070591056444862,
+            "sensitive": false,
+            "endpoint_ratio": 0.9678117548941321,
+            "failures": [],
+            "beyond_max_error": 0.012236022815369205
+          }
+        },
+        "correlation_s": null
+      },
+      "accel": {
+        "sha256": "3e81c8ef6c6a03bde7ed3e75b90b07d39205ffeb35ec2389350073752afaa4c9",
+        "page": 11,
+        "figure": 11,
+        "axes": {
+          "X": {
+            "code": "FR",
+            "train_l4": 0.029537565788037966,
+            "amplitudes_si": {
+              "F": 9.797514583103488e-05,
+              "R": 4.769836646504241e-06
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.016800235541206986,
+              "amplitudes_si": {
+                "F": 9.73770240720898e-05,
+                "G": 0.00013584370640753562
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 319,
+            "checked_bins": 740,
+            "white_si": 0.00047700201808855374,
+            "endpoint_si": 0.00028456888691543364,
+            "withheld_rms": 0.26706000927400697,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.02181960360672824,
+            "late_rms": 0.030710981401460016,
+            "nominal_late_rms": 1.0202291221349755,
+            "worst_s": 1611.2933135044304,
+            "max_error": 0.07646377415946426,
+            "allowance": 0.05068794705155533,
+            "sensitive": false,
+            "endpoint_ratio": 0.8773044383755861,
+            "failures": [],
+            "beyond_max_error": 0.05620727617498988
+          },
+          "Y": {
+            "code": "FG",
+            "train_l4": 0.03856786870201337,
+            "amplitudes_si": {
+              "F": 0.00011254842444267021,
+              "G": 0.0001742436266638937
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.03545233179253982,
+              "amplitudes_si": {
+                "F": 0.0001029336901545486,
+                "G": 0.0001539444672046262
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 319,
+            "checked_bins": 740,
+            "white_si": 0.0005852973887104211,
+            "endpoint_si": 0.00016252625064300363,
+            "withheld_rms": 0.09983218537062624,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.03364505247575733,
+            "late_rms": 0.02571265045000393,
+            "nominal_late_rms": 0.9675223418668979,
+            "worst_s": 6470.29919383057,
+            "max_error": 0.06704051090770309,
+            "allowance": 0.05068794705155533,
+            "sensitive": false,
+            "endpoint_ratio": 0.8830985840603583,
+            "failures": [],
+            "beyond_max_error": 0.06338486372533948
+          },
+          "Z": {
+            "code": "FG",
+            "train_l4": 0.022477394981950345,
+            "amplitudes_si": {
+              "F": 0.00010523970935530984,
+              "G": 8.79600469141972e-05
+            },
+            "prefix": {
+              "code": "FG",
+              "train_l4": 0.013125082461703845,
+              "amplitudes_si": {
+                "F": 9.878912804166151e-05,
+                "G": 9.19316174434315e-05
+              }
+            },
+            "prefix_correlation_s": 475.64427540128594,
+            "training_bins": 319,
+            "checked_bins": 740,
+            "white_si": 0.0005228933208685533,
+            "endpoint_si": 0.00010090728875017404,
+            "withheld_rms": 0.053827339361520773,
+            "withheld_from_s": 1800.0,
+            "interleaved_rms": 0.013656346040984337,
+            "late_rms": 0.020441384161760365,
+            "nominal_late_rms": 0.8730770513330193,
+            "worst_s": 5480.6849758460485,
+            "max_error": 0.06747152872275375,
+            "allowance": 0.05068794705155533,
+            "sensitive": false,
+            "endpoint_ratio": 1.0656798273171102,
+            "failures": [],
+            "beyond_max_error": 0.040976875764894824
+          }
+        },
+        "correlation_s": 2157.9113260376503
+      }
+    },
+    "interval_s": [
+      0.1,
+      7200
+    ],
+    "path_passes": true,
+    "independent": {},
+    "document": {
+      "schema_version": 1,
+      "model_name": "ADIS16477-3 \u00b7 25 \u00b0C Allan comparison only \u00b7 0.1\u20137200 s",
+      "sample_period_s": 0.0005,
+      "metadata": {
+        "family": "adis1647x",
+        "vendor": "Analog Devices",
+        "grade": "Experimental 25 \u00b0C Allan fit",
+        "revision": "ADIS16477-3 \u00b7 path fit v1",
+        "source_date": "2026-12-24",
+        "sources": [
+          {
+            "role": "datasheet",
+            "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
+            "date": "2026-12-24",
+            "archive_urls": [
+              "https://web.archive.org/web/20240416050624/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf",
+              "https://web.archive.org/web/*/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf"
+            ]
+          }
+        ],
+        "tags": [
+          "path_fit",
+          "unqualified_run"
+        ],
+        "active": false
+      },
+      "accelerometer": {
+        "white_noise_density": 0.0,
+        "turn_on_bias_std": 0.0,
+        "bias_std": [
+          0.0,
+          0.0001742436266638937,
+          8.79600469141972e-05
+        ],
+        "bias_random_walk_density": [
+          4.769836646504241e-06,
+          0.0,
+          0.0
+        ],
+        "bias_correlation_time": 2157.9113260376503,
+        "flicker_bias_std": [
+          9.797514583103488e-05,
+          0.00011254842444267021,
+          0.00010523970935530984
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.0,
+        "nonlinear_factor": 0.0,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 392.26599999999996,
+        "thermal_bias_coefficient": 0.0,
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": 0.0,
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": [
+          [
+            2.2753092526055294e-07,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            3.4257303323123774e-07,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            2.734174250089438e-07
+          ]
+        ],
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1.0
+      },
+      "gyroscope": {
+        "white_noise_density": 0.0,
+        "turn_on_bias_std": 0.0,
+        "bias_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "bias_random_walk_density": [
+          9.085722854538698e-07,
+          7.585893587864869e-07,
+          1.081862529141553e-06
+        ],
+        "bias_correlation_time": null,
+        "flicker_bias_std": [
+          3.416859892802819e-05,
+          2.0758218627369203e-05,
+          3.296017951501694e-05
+        ],
+        "flicker_min_correlation_time": 1.0,
+        "flicker_max_correlation_time": 10000.0,
+        "flicker_components": 16,
+        "scale_factor": 0.0,
+        "nonlinear_factor": 0.0,
+        "misalignment_std": 0.0,
+        "misalignment_covariance": null,
+        "measurement_range": 34.90658503988659,
+        "thermal_bias_coefficient": 0.0,
+        "thermal_noise_coefficient": 0.0,
+        "thermal_scale_factor_coefficient": 0.0,
+        "reference_temperature_celsius": 25.0,
+        "noise_covariance": [
+          [
+            5.113775030282387e-09,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            3.1531511990885094e-09,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            5.870182053190331e-09
+          ]
+        ],
+        "quantization_step": null,
+        "apply_clipping": false,
+        "output_scale": 1.0
+      }
+    }
+  }
+}

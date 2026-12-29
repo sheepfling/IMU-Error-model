@@ -10,7 +10,8 @@ from research import captures
 from research.allan.capture.pulse_records import PulseFigure as PulseFigure
 from examples.catalog.allan import density_covariance, ensemble, predictions
 from examples.catalog.experiments import ou_variance
-from imu_error_model import AxisConfig, ImuConfig, catalog
+from imu_error_model import AxisConfig, ImuConfig
+from imu_catalog import catalog
 from imu_error_model.config import ProfileDocument, ProfileSource
 from imu_error_model.processes import flicker_component_parameters
 

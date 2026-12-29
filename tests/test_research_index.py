@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from imu_error_model import catalog
-from imu_error_model.qualification import load_ledger
+from imu_catalog import catalog
+from imu_catalog.qualification import load_ledger
 from research.__main__ import main
 from research.allan.package_review import reviewed_models
 from research.index import Entry, lookup

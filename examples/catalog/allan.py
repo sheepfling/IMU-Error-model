@@ -7,8 +7,9 @@ import numpy as np
 
 from imu_error_model.analysis import allan_variance
 from imu_error_model.config import AxisConfig, ImuConfig
+from imu_catalog.qualification.transitions import density_covariance
 from imu_error_model.processes import flicker_component_parameters, gauss_markov_parameters
-from imu_error_model.quantities import Specification
+from imu_catalog.quantities import Specification
 
 from examples.catalog.experiments import ou_variance
 
@@ -30,7 +31,7 @@ IMPLEMENTATION = sha256(
         for p in [
             Path(__file__),
             Path(__file__).with_name("experiments.py"),
-            *sorted((ROOT / "src/imu_error_model").glob("*.py")),
+            *sorted((ROOT / "packages").glob("*/src/*/**/*.py")),
         ]
     )
 ).hexdigest()
@@ -72,18 +73,20 @@ class Prediction(Specification):
     values: dict[str, list[float]]
     components: dict[str, dict[str, list[float]]]
     landmarks: dict[str, list[Landmark]]
+
+    def minima(self) -> dict[str, list[float]]:
+        """Map channels to interior minima in seconds. Endpoints carry no evidence of a turn."""
+        return {
+            key: [point.seconds for point in marks if point.label == "Local minimum"]
+            for key, marks in self.landmarks.items()
+        }
+    ####
 ####
 
 
 
 
-def density_covariance(axis: AxisConfig) -> np.ndarray:
-    return (
-        np.asarray(axis.noise_covariance)
-        if axis.noise_covariance is not None
-        else np.eye(3) * axis.white_noise_density**2
-    )
-####
+
 
 
 
@@ -138,8 +141,23 @@ def landmarks(tau: np.ndarray, terms: dict[str, np.ndarray], total: np.ndarray) 
             result.append(Landmark(label="Gauss–Markov peak", seconds=tau[i]))
         ####
     ####
-    for i in np.flatnonzero((total[1:-1] < total[:-2]) & (total[1:-1] < total[2:])) + 1:
-        result.append(Landmark(label="Local minimum", seconds=tau[i]))
+    if set(terms) == {"White model", "Rate random walk"}:
+        # W/τ + Rτ has its minimum where the two variances cross. This also
+        # resolves a turn between the first (or last) two grid samples.
+        time = tau[0] * np.sqrt(terms["White model"][0] / terms["Rate random walk"][0])
+        if tau[0] < time < tau[-1]:
+            result.append(Landmark(label="Local minimum", seconds=time))
+        ####
+    else:
+        for i in np.flatnonzero((total[1:-1] < total[:-2]) & (total[1:-1] < total[2:])) + 1:
+            # Interpolate the vertex locally in log space, including where
+            # the spacing changes. Neither the model nor plotted samples change.
+            x = np.log(tau[i - 1:i + 2] / tau[i])
+            y = np.log(total[i - 1:i + 2] / total[i])
+            left, right = y[0] / x[0], y[2] / x[2]
+            vertex = (x[0] * right - x[2] * left) / (2 * (right - left))
+            result.append(Landmark(label="Local minimum", seconds=tau[i] * np.exp(vertex)))
+        ####
     ####
     return result
 ####

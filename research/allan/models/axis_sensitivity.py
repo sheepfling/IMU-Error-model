@@ -9,7 +9,7 @@ from zlib import crc32
 import numpy as np
 
 from examples.qualification.horizon import RUNS, WINDOWS, studies, window
-from imu_error_model import catalog
+from imu_catalog import catalog
 from research.allan.models.growth import UNITS, candidate, components, flicker, observations, solve
 
 DEVICES = ("ADIS16500", "ADIS16501", "ADIS16507-2", "ADIS16507-3")
@@ -46,7 +46,7 @@ def fit_axes(t, white, measured, train, model):
         f, r = np.repeat(fit.x[0], 3), fit.x[1:]
     elif model in ("axis_F", "axis_F_axis_R"):
         code = "F" if model == "axis_F" else "FR"
-        amps = [solve(t, white[i : i + 1], measured[i : i + 1], train, code)["amplitudes"] for i in range(3)]
+        amps = [solve(t, white[i : i + 1], measured[i : i + 1], train, code).amplitudes for i in range(3)]
         f = np.array([a["F"] for a in amps])
         r = np.array([a.get("R", 0.0) for a in amps])
     else:

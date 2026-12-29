@@ -10,8 +10,8 @@ import numpy as np
 
 from examples.catalog.family_studies import grade_calibration, hg4930_figure, related_coefficients
 from examples.qualification.horizon import support
-from imu_error_model import catalog
-from imu_error_model.qualification import run_scenario
+from imu_catalog import catalog
+from imu_catalog.qualification import run_scenario
 from research import ingestion
 from research.allan.long_profiles import FIELDS, review_candidates
 from research.allan.models.fit import HERE, UNITS

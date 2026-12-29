@@ -4,11 +4,26 @@ from copy import copy
 
 import numpy as np
 
+from examples.catalog.classification import parameter_basis, vocabulary
 from examples.catalog.experiments import analysis_examples, stochastic_reference
 from examples.catalog_explorer import entries
-from examples.catalog.projection import ELAPSED_S, accumulation_example, integral_variance, native_window
+from examples.catalog.projection import ELAPSED_S, accumulation_example, integral_variance
+from imu_catalog.qualification.transitions import native_moments, native_window
 from examples.qualification.horizon import window
-from imu_error_model import AxisConfig, catalog
+from imu_error_model import AxisConfig
+from imu_catalog import catalog
+from imu_catalog.qualification import stress_case
+
+
+def test_basis_follows_configuration_before_evidence() -> None:
+    assert parameter_basis("white", "disabled · zero", "component_proxy") == "off"
+    assert parameter_basis("white", "derived", "component_proxy") == "proxy"
+    assert parameter_basis("white", "assumed", "density") == "assumed"
+    assert parameter_basis("white", "derived", "study_noise") == "source"
+    assert parameter_basis("rate_random_walk", "assumed", "assembly_fit") == "fit"
+    assert parameter_basis("turn_on", "estimate", "assembly_fit") == "estimate"
+    assert parameter_basis("scale", "unreviewed", "walk") == "unknown"
+####
 
 
 def test_native_first_integrals_and_paper_example() -> None:
@@ -43,7 +58,7 @@ def test_native_first_integrals_and_paper_example() -> None:
 def test_white_and_startup_spread_follow_distinct_time_laws() -> None:
     cfg = AxisConfig(white_noise_density=0.002, turn_on_bias_std=(0.0, 0.1, 0.3))
     for seconds in (1, 10, 3600, 86400):
-        by_term = integral_variance(native_window(cfg, 1 / 2000, seconds * 2000))
+        by_term = integral_variance(native_moments(cfg, 1 / 2000, seconds * 2000))
         assert set(by_term) == {"white", "startup"}
         np.testing.assert_allclose(by_term["white"], seconds * 0.002**2, rtol=1e-12)
         np.testing.assert_allclose(by_term["startup"], np.square(np.array([0.0, 0.1, 0.3]) * seconds))
@@ -70,7 +85,22 @@ def test_projection_uses_profile_grid_and_respects_study_limits(monkeypatch, tmp
     monkeypatch.chdir(tmp_path)
     data = {item.offering.device: item.horizon for item in entries(index=selection)}
     assert set(data) == names
+    assert data["ideal"]["parameter_basis"]["gyro"]["white"] == "off"
+    assert data["intel_realsense_l515"]["parameter_basis"]["gyro"]["white"] == "proxy"
+    assert data["ADIS16470"]["parameter_basis"]["gyro"]["gauss_markov"] == "estimate"
+    assert data["ADIS16470"]["parameter_basis"]["gyro"]["flicker"] == "assumed"
+    guide = vocabulary()
     for device, h in data.items():
+        assert h["usage"]["noise_input"] in guide["provenance"]["values"]
+        for sensor, basis in h["parameter_basis"].items():
+            assert all(term in basis for field in guide.values() for term in field.get("terms", []))
+            assert set(basis.values()) <= guide["basis"]["values"].keys()
+            for term, raw in h["process_evidence"][sensor].items():
+                if raw.startswith("disabled"):
+                    assert basis[term] == "off"
+                ####
+            ####
+        ####
         assert h["physical_run_limit_s"] is None
         assert h["native_s"] is None and h["numerical_tau_s"] == []
         assert h["interval_review"]["gyro"]["cases"]["3600"]["elapsed_s"] == 3600
@@ -109,8 +139,13 @@ def test_projection_uses_profile_grid_and_respects_study_limits(monkeypatch, tmp
     assert assembly["source_record_s"] is None and not assembly["comparison"]
     assert not assembly["repeats"] and assembly["coverage"]["source_device"] == "bmi085"
     hour = next(row["gyro"] for row in assembly["accumulation"] if row["requested_s"] == 3600)
-    np.testing.assert_allclose(np.rad2deg(hour["sigma_si"]), 0.84)
-    np.testing.assert_allclose(np.rad2deg(hour["alternatives_si"]["stress_case"][0]), 6.263917445107685)
+    component = catalog["intel_realsense_l515"].resolve().config.gyroscope
+    stress = stress_case("intel_realsense_l515")
+    assert stress
+    dt = stress.document.sample_period_s
+    expected = native_moments(stress.config.gyroscope, dt, round(3600 / dt))
+    np.testing.assert_allclose(hour["sigma_si"], component.white_noise_density * np.sqrt(3600), rtol=1e-12)
+    np.testing.assert_allclose(hour["alternatives_si"]["stress_case"], expected.integral_sigma, rtol=1e-12)
     assert "scenario" not in data["ADIS16477-2"]["accumulation"][-1]["gyro"]["alternatives_si"]
     for trace in data["bmi085"]["repeats"]:
         assert trace["sensor"] == "accel" and trace["record_s"] == 10800

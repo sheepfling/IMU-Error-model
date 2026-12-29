@@ -10,14 +10,14 @@ from importlib.resources import files
 import json
 from pathlib import Path
 
-from imu_error_model import catalog
-from imu_error_model.qualification import operating_conditions
+from imu_catalog import catalog
+from imu_catalog.qualification import operating_conditions
 
 
 def verify(directories: list[Path]) -> None:
     import pymupdf
 
-    documents = json.loads(files("imu_error_model.qualification").joinpath("conditions.json").read_bytes())
+    documents = json.loads(files("imu_catalog.qualification").joinpath("conditions.json").read_bytes())
     sources = {item["sha256"]: item for item in documents if item["sha256"]}
     indexed = [item for item in documents if item.get("access") == "indexed_text"]
     if len(indexed) + len(sources) != len(documents):

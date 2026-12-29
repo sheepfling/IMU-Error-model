@@ -12,6 +12,7 @@ from imu_error_model import AxisCalibration, AxisConfig, ImuConfig, ImuModel
 from imu_error_model.analysis import analyze_rates
 from imu_error_model.distortions import apply_distortions, clip, quantize
 from imu_error_model.processes import flicker_component_parameters, white_noise
+from imu_catalog.qualification.analytical import ou_variance as ou_variance
 from imu_error_model.thermal import LinearThermalModel, ThermalState
 
 
@@ -298,14 +299,6 @@ def growth(case: str, factor: int, duration: int) -> Example:
         plots=plots,
         paper="7.2–7.3",
     )
-####
-
-
-def ou_variance(tau: np.ndarray, time: float, sigma: float) -> np.ndarray:
-    """Eq. 6, OU block difference. Series avoids cancellation near zero."""
-    x = tau / time
-    d = -np.expm1(-x)
-    return sigma**2 * np.where(x < 0.001, x * (2 / 3 + x * (-0.5 + x * 7 / 30)), (2 * (x - d) - d * d) / x**2)
 ####
 
 

@@ -2,7 +2,8 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from imu_error_model import DeviceKind, ProfileSource, SourceRole, catalog
+from imu_error_model import ProfileSource, SourceRole
+from imu_catalog import DeviceKind, catalog
 
 
 def test_capture_requires_exact_instant_and_resource() -> None:

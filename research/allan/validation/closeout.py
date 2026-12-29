@@ -13,13 +13,13 @@ from typing import TypedDict
 
 import numpy as np
 
-from imu_error_model import catalog
-from imu_error_model.qualification import (
+from imu_catalog import catalog
+from imu_catalog.qualification import (
     ModelCoverage, RunScenario, StressCase,
     figure_comparison, horizon_evidence, load_ledger, model_coverage, profile_scope, repeated_studies,
     run_scenario, short_noise_case, stress_case,
 )
-from imu_error_model.qualification.comparison import LOG_TOLERANCE, close_in_time
+from imu_catalog.qualification.comparison import LOG_TOLERANCE, close_in_time
 from research.allan.models.growth import components
 from research.allan.ledger import csv_text
 from research.records import LongOption, manifest
@@ -37,15 +37,21 @@ def long_option(coverage: ModelCoverage | None, scenario: RunScenario | None, st
     """Describe the available comparison without upgrading it to physical validation."""
     if not coverage:
         return "reference"
+    ####
     if scenario and scenario.allan_window_s:
         return "bounded_and_stress" if stress else "bounded_only"
+    ####
     if scenario:
         return "comparison"
+    ####
     if coverage.long_basis == "Isolated white input":
         return "isolation"
+    ####
     if coverage.long_basis == "Configured bias dynamics":
         return "configured"
+    ####
     return "stress_only" if stress else "open"
+####
 
 
 def rows():
@@ -78,7 +84,9 @@ def rows():
             restriction=c.limitation if c else r.reason,
             extra_stress_warning=stress.warning if stress and choice != "stress_only" else None,
         ))
+    ####
     return result
+####
 
 
 def families(records):
@@ -87,16 +95,20 @@ def families(records):
     for r in records:
         if r["decision"] != "reference":
             groups[r["manufacturer"], r["family"]].append(r)
+        ####
+    ####
     result = []
     for (maker, family), members in sorted(groups.items()):
         nominal = [r for r in members if r["profile"] == "nominal"]
         if len(nominal) != len({r["device"] for r in members}):
             raise ValueError("Need one nominal profile per device")
+        ####
         inputs = sum(r["source_device"] == r["device"] for r in nominal)
         proxy = sum(r["short_input"] == "Component proxy" for r in nominal)
         assumptions = sum(r["short_input"] in {"Engineering assumptions", "GS520 assumptions"} for r in nominal)
         if inputs + proxy + assumptions != len(nominal):
             raise ValueError(f"Unclassified short input in {family}")
+        ####
         result.append(dict(
             manufacturer=maker, family=family, hardware=len(nominal), profiles=len(members),
             own_input=inputs, component_input=proxy, assumed_input=assumptions,
@@ -111,7 +123,9 @@ def families(records):
             open_profiles=sum(r["long_option"] in ("open", "bounded_only") for r in members),
             isolated_white_profiles=sum(r["long_option"] == "isolation" for r in members),
         ))
+    ####
     return result
+####
 
 
 def panels(device, profile):
@@ -121,31 +135,67 @@ def panels(device, profile):
         if panel:
             for axis, trace in panel.axes.items():
                 yield panel, "provisional" if panel.provisional else "primary", axis, axis, trace
+            ####
+        ####
+    ####
     for panel in repeated_studies(device, profile):
         for label, trace in panel.traces.items():
             yield panel, panel.group, panel.axis, label, trace
+        ####
+    ####
+####
 
 
-def limits():
-    """Record one diagnostic per profile and observed curve, including duplicates of shared panels."""
+class TraceLimit(TypedDict):
+    """CSV columns for one trace. Unavailable limits and their supporting times stay empty."""
+
+    device: str
+    profile: str
+    sensor: str
+    axis: str
+    study: str
+    trace: str
+    source_sha256: str
+    title: str
+    first_s: float
+    last_s: float
+    points: int
+    white_si: float | None
+    min_shape_error_decades: float
+    pair_start_s: float | None
+    pair_end_s: float | None
+    min_white_error_decades: float | None
+    white_time_s: float | None
+    conflict: str | None
+####
+
+
+def limits() -> Iterator[TraceLimit]:
+    """Yield CSV rows per profile and observed curve, including duplicates of shared panels."""
     for review in load_ledger().reviews:
         d, k = review.device, review.profile
         scope = None
         for panel, group, axis, label, trace in panels(d, k):
             if scope is None:
                 scope = profile_scope(d, k)
+            ####
             n = getattr(scope, panel.sensor).white_input_si(axis)
             check = trace.additive_limits(n)
             pair = check.shape_pair_s or (None, None)
-            yield dict(
+            yield TraceLimit(
                 device=d, profile=k, sensor=panel.sensor, axis=axis, study=group, trace=label,
                 source_sha256=panel.source_sha256, title=panel.title,
                 first_s=trace.tau_s[0], last_s=trace.tau_s[-1], points=len(trace.tau_s),
                 white_si=n, min_shape_error_decades=round(check.shape_error_decades, 9),
                 pair_start_s=pair[0], pair_end_s=pair[1],
-                min_white_error_decades=None if n is None else round(check.white_error_decades, 9),
+                min_white_error_decades=(
+                    None if check.white_error_decades is None else round(check.white_error_decades, 9)
+                ),
                 white_time_s=check.white_time_s, conflict=check.conflict,
             )
+        ####
+    ####
+####
 
 
 class ShortTrace(TypedDict):
@@ -170,6 +220,7 @@ class ShortTrace(TypedDict):
     max_observed_over_model: float | None
     selected_peak_decades: float | None
     selected_check: str
+####
 
 
 def short_windows() -> Iterator[ShortTrace]:
@@ -177,6 +228,7 @@ def short_windows() -> Iterator[ShortTrace]:
     extra = defaultdict(list)
     for r in pulse_readings():
         extra[r["sha256"], r["axis"]].append((r["averaging_s"], r["deviation_si"]))
+    ####
     for review in load_ledger().reviews:
         d, k = review.device, review.profile
         base = None
@@ -189,14 +241,17 @@ def short_windows() -> Iterator[ShortTrace]:
                 # Predict at the new abscissas. Never interpolate or extend an observation.
                 if base is None:
                     base = catalog[d].resolve(k).config
+                ####
                 cfg = base.gyroscope if panel.sensor == "gyro" else base.accelerometer
                 t = np.array([v[0] for v in supplements])
                 values = np.sqrt(sum(components(cfg, t).values()))["XYZ".index(axis)]
                 predicted.extend(values.tolist())
                 points.extend(supplements)
+            ####
             times = sorted(t for t, _ in points)
             if len(times) != len(set(times)):
                 raise ValueError("Duplicate short reading")
+            ####
             gaps = sum(not close_in_time(a, b) for a, b in zip(times, times[1:]))
             # White rate noise predicts y sqrt(t) = constant. Half the log spread
             # is the least possible maximum absolute residual over all constants.
@@ -223,6 +278,7 @@ def short_windows() -> Iterator[ShortTrace]:
                 result = "gap"
             else:
                 result = "close samples"
+            ####
             yield ShortTrace(
                 device=d, profile=k, sensor=panel.sensor, axis=axis, study=group, trace=label,
                 source_sha256=panel.source_sha256, registered_points=len(indices), extra_points=len(supplements),
@@ -233,6 +289,9 @@ def short_windows() -> Iterator[ShortTrace]:
                 max_observed_over_model=10**max(ratios) if ratios else None,
                 selected_peak_decades=peak, selected_check=result,
             )
+        ####
+    ####
+####
 
 
 def walk_times():
@@ -241,11 +300,13 @@ def walk_times():
         d, k = review.device, review.profile
         if review.decision == "reference":
             continue
+        ####
         scope = profile_scope(d, k, seed=review.draw_seed)
         for sensor in ("gyro", "accel"):
             channel = getattr(scope, sensor)
             if not channel.walk_crossings:
                 continue
+            ####
             h = horizon_evidence(d, k)
             panel = figure_comparison(d, k, sensor=sensor)
             source = scope.source_inputs
@@ -262,13 +323,17 @@ def walk_times():
                     walk_per_sqrt_s=cross.drive_si, allan_samples=n, averaging_s=cross.allan_s,
                     integral_samples=m, elapsed_s=cross.integral_s, record_s=h.source_record_s,
                     nearest_figure_check=local.status if local else None,
-                    provisional=panel.provisional if trace else None,
+                    provisional=panel.provisional if panel and trace else None,
                     nearby_s=json.dumps(local.times_s) if local else None,
                     nearby_observed_over_model=json.dumps(local.observed_over_model) if local else None,
                     source=source.title if source else None, url=source.url if source else None,
                     sha256=source.sha256 if source else None,
                     condition=source.condition if source else None, restriction=scope.restriction,
                 )
+            ####
+        ####
+    ####
+####
 
 
 def snapshot() -> dict[Path, str]:
@@ -276,6 +341,7 @@ def snapshot() -> dict[Path, str]:
     data = rows()
     return {OFFERINGS: csv_text(data), FAMILIES: csv_text(families(data)),
             LIMITS: csv_text(list(limits())), SHORT: csv_text(list(short_windows())), WALK: csv_text(list(walk_times()))}
+####
 
 
 if __name__ == "__main__":
@@ -283,3 +349,5 @@ if __name__ == "__main__":
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="")
         print(path, len(content.splitlines())-1, "rows")
+    ####
+####

@@ -5,11 +5,25 @@ The package receives truth orientation and truth velocity excluding gravity;
 it returns imperfect accelerometer `delta_v` and gyroscope `delta_theta` over
 each sample interval.
 
-Install the package with:
+## Choose a package
 
-```bash
-python -m pip install imu-error-model
+| Package | Use it for | Import |
+| --- | --- | --- |
+| [imu-error-model](packages/imu-error-model/README.md) | Simulation, noise analysis, measurement plugins and 15 bundled examples | `imu_error_model` |
+| [imu-catalog](packages/imu-catalog/README.md) | Searching hardware, selecting profiles, inspecting evidence and registering providers | `imu_catalog` |
+
+Install the simulator alone from this checkout with
+`python -m pip install -e packages/imu-error-model`. For the catalog,
+install both local projects together.
+
+```sh
+python -m pip install -e packages/imu-error-model -e packages/imu-catalog
 ```
+
+The catalog builds on the simulator. Use `device.resolve().config`
+to pass a catalog configuration directly to `ImuModel`. Research, the paper
+and the offline site build live alongside the packages. The repository
+root coordinates development and has no installable project of its own.
 
 The canonical measurement frame is the body frame at the beginning of the
 interval. The orientation input is `R_world_from_body`, a proper 3x3 rotation
@@ -17,9 +31,6 @@ matrix. The model does not calculate gravity, dynamics, reconstruction, or
 state estimation.
 
 ## First measurement
-
-From this checkout install with `python -m pip install -e .` to use the
-new SI decoder and contract checks. These additions are absent in 0.1.3.
 
 For a stationary, level sensor in a Z-up world, the input velocity
 excludes gravity. Integrate the upward specific force for 10 ms.
@@ -49,10 +60,14 @@ estimator integration and checking an alternative implementation.
 ## Explore sensor families
 
 The [device catalog](docs/catalog.md) supports search, comparison and
-third-party profile providers. From this checkout try the following.
+third-party profile providers. For researched estimates use
+`from imu_catalog import catalog` and select a device and profile.
+The simulator's `load_example_profile` continues to load its original
+examples. A shared part number can have different parameters in the two
+collections. Installing the catalog leaves existing simulations unchanged.
 
 ```python
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 print(catalog.manufacturers())
 print([f.name for f in catalog.manufacturer("Honeywell").families])
@@ -64,12 +79,32 @@ print(noise.unit, noise.distribution, noise.evidence.kind)
 model = device.create("nominal", gyro_noise=0.015)
 ```
 
-Run `python -m scripts.ci catalog` and open `artifacts/catalog.html`
+With the development dependencies installed, run
+`python -m scripts.ci catalog` and open `artifacts/catalog.html`
 to search by part number, compare profiles and download a runnable JSON
 profile. Keep the generated `artifacts/catalog-data/` folder beside the HTML
-for offline charts. Browse a manufacturer or family to compare baseline noise.
+for offline charts. Browse a manufacturer or family to compare selected noise models.
 Each device page includes specifications, plots and dated references.
 Choose **Compare** to overlay up to four profiles on shared axes.
+
+**Which model is selected?** On supported devices, **Recommended ·
+25 °C fit** reproduces the manufacturer's Allan curves. The catalog uses
+that same configuration for the analytical prediction, simulated samples,
+accumulated error and profile JSON. Select **Specification-based** for
+the original inputs. Extended scenarios are separate sensitivity tests.
+A fit interval describes Allan averaging time. Physical accuracy over an
+elapsed run remains unverified.
+
+Use the exported JSON in Python to run the selected configuration.
+The package's original `resolve("nominal")` call remains reproducible.
+
+```python
+from imu_error_model import load_profile_document
+
+selected = load_profile_document("ADIS16475-1-figure_fit.json")
+config = selected.config
+```
+
 Use `--light` for a quick analytical preview or
 `--full` for longer records. Rerun the command after extending the catalog. See [profile discovery](docs/catalog.md#find-a-runnable-profile)
 and [numerical qualification](examples/imu_profiles/qualification.md).
@@ -83,6 +118,10 @@ time limits, opt-in comparisons and resolved model. To find shared inputs,
 run `python -m research ADIS16475-1 --sensor accel`. To save all reviewed
 models, original readings, curves and schemas in one [offline bundle](research/README.md#reviewed-evidence-bundle),
 run `python -m research --bundle`.
+Use `python -m research sbg_pulse_40 --pair` to export one model with its
+optional long-run comparison and original sources. The
+[archive work list](research/README.md#archive-work-list) identifies missing
+or partial backups by edition.
 
 Before choosing a model for a time interval, check the
 [review by time scale](examples/imu_profiles/scale-review.md) and
@@ -90,6 +129,11 @@ Before choosing a model for a time interval, check the
 A match at a particular averaging time does not validate accumulated
 error over a run of that length. Direct creation and parameter overrides
 do not enforce these checks.
+
+Use the [model guide](docs/catalog.md#choose-a-model-and-check-its-limits)
+to compare the selected configuration with a slow-drift sensitivity
+and isolate startup uncertainty. The [prediction review](research/allan/docs/prediction.md)
+checks both underprediction and overprediction on withheld Allan readings.
 
 [Extend the catalog](docs/catalog.md#extend-the-catalog) with local YAML or JSON
 packages and explicitly selected Python plugins. Try the data-only example
@@ -106,7 +150,7 @@ The numerical API uses NumPy. Install the optional plotting extra from
 this checkout to visualize recorded or simulated data.
 
 ```bash
-python -m pip install -e ".[plot]"
+python -m pip install -e "packages/imu-error-model[plot]"
 python examples/rate_analysis.py
 ```
 
@@ -159,11 +203,13 @@ share samples and cannot be counted as independent observations.
 
 ## Extension contract
 
+See the [plugin guide](docs/plugins.md) for a runnable example of each contract.
+
 Choose the extension point by what the provider supplies.
 
 | Input | Contract | Use |
 |---|---|---|
-| Validated profiles for the standard `ImuModel` | [`imu_error_model.providers.v1`](docs/catalog.md#install-a-trusted-provider) | Discover devices, generate plots, export configurations |
+| Validated profiles for the standard `ImuModel` | [`imu_catalog.providers.v1`](docs/catalog.md#install-a-trusted-provider) | Discover devices, generate plots, export configurations |
 | An independent measurement implementation | [`imu_error_model.models.v1`](docs/catalog.md#install-a-measurement-model) | Create a stateful model that consumes truth and reports IMU increments |
 
 Neither entry point is required to use `ImuModel` directly.
@@ -391,7 +437,7 @@ uncertainty envelope, not fresh independent noise for every sample. The six-dime
 Install the development tools and run the same task runner used by GitHub:
 
 ```bash
-python3 -m pip install -e ".[dev]"
+python3 -m pip install -e "packages/imu-error-model[dev]" -e "packages/imu-catalog[dev]"
 python3 scripts/ci.py test
 python3 scripts/ci.py coverage
 python3 scripts/ci.py lint
@@ -414,15 +460,13 @@ The helper assumes the development dependencies and a local LaTeX installation
 (`latexmk` or `pdflatex`) are available. Outputs are written under
 `docs/artifacts/`.
 
-Release versions are derived from Git tags by `setuptools-scm`. A release tag
-such as `v0.1.3` supplies the package version; untagged development builds get
-an automatically derived development version.
+Each package declares its own version in its `pyproject.toml`. A published
+release selects a single distribution by matching the exact version with
+`v<version>` for the simulator or `imu-catalog-v<version>` for the catalog.
+Release a compatible simulator before releasing a catalog that requires it.
 
-`scripts/ci.py package` builds a wheel in a temporary directory, verifies that
-all committed package data is present in the wheel, installs it into an isolated
-target without the source tree on `PYTHONPATH`, and runs the packaged-profile
-pytest suite, including the packaged-profile smoke test. `scripts/ci.py all`
-includes this check after the regular distribution build.
+`scripts/ci.py package` builds both wheels and the two plugin examples,
+checks their resources and runs installation checks outside the source paths.
 `scripts/ci.py all` runs Ruff linting, Pyright type checking, Markdown checks,
 regression tests, coverage, catalog generation, distribution builds, and the isolated wheel smoke
 test.
@@ -450,7 +494,7 @@ To regenerate the standard Allan-deviation analysis set, install the development
 dependencies and run:
 
 ```bash
-python3 -m pip install -e ".[dev]"
+python3 -m pip install -e "packages/imu-error-model[dev]" -e "packages/imu-catalog[dev]"
 python3 scripts/ci.py allan
 ```
 
@@ -511,7 +555,7 @@ For datasheet-oriented noise characterization, generate Allan-deviation data
 and charts across the same estimate profiles:
 
 ```bash
-python3 -m pip install -e ".[dev]"
+python3 -m pip install -e "packages/imu-error-model[dev]" -e "packages/imu-catalog[dev]"
 python3 scripts/ci.py allan
 ```
 

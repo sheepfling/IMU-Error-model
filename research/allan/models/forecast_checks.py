@@ -13,9 +13,10 @@ import numpy as np
 
 from examples.qualification.horizon import window, RUNS, WINDOWS
 from examples.qualification.horizon_native import continuous, fingerprint
-from imu_error_model import AxisConfig, ImuConfig, catalog
-from imu_error_model.qualification import figure_comparison
-from imu_error_model.qualification.comparison import LOG_TOLERANCE
+from imu_error_model import AxisConfig, ImuConfig
+from imu_catalog import catalog
+from imu_catalog.qualification import figure_comparison
+from imu_catalog.qualification.comparison import LOG_TOLERANCE
 from research.allan.models.forecast import audit, combined
 from research.allan.models.growth import components, solve
 from research.allan.horizons import OUT, write
@@ -44,9 +45,9 @@ def reconstruct(name, profile, requested, lag, upper):
                 train &= ~np.isin(tau, trace.supplemental_s)
             white = components(cfg, tau)["W"][j : j + 1]
             solution = solve(tau, white, obs, train, "FR", upper=upper)
-            flicker.append(solution["amplitudes"]["F"])
-            diffusion.append(solution["amplitudes"]["R"])
-            prediction = solution["prediction"][0]
+            flicker.append(solution.amplitudes["F"])
+            diffusion.append(solution.amplitudes["R"])
+            prediction = solution.prediction[0]
             delta = np.log10(prediction / obs[0])
             local_mask = np.isin(tau, local.times_s)
             upto = tau <= local.times_s[-1]

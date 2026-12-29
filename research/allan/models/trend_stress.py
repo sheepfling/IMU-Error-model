@@ -7,9 +7,9 @@ fitting window since all the samples share one printed curve.
 
 import numpy as np
 
-from imu_error_model.qualification import figure_comparison, horizon_evidence, repeated_studies
+from imu_catalog.qualification import figure_comparison, horizon_evidence, repeated_studies
 
-from research.allan.models.growth import solve
+from research.allan.models.solver import solve
 
 
 ADIS = tuple(f"ADIS1647{part}-{suffix}" for part in (5, 7) for suffix in (1, 2, 3))
@@ -94,12 +94,12 @@ def investigate(device: str, sensor: str, axis: str, *, allow_shoulder: bool = T
     for code in ("W", "F", "R", "FR", "FG"):
         fit = solve(t, w, y[None, :], train, code)
         split = solve(t, w, y[None, :], prefix, code)
-        output = estimates[code] = fit["prediction"][0]
+        output = estimates[code] = fit.prediction[0]
         candidate[code] = dict(
-            calibration_rms=fit["train"], all_observations=error_stats(output[use]/y[use]),
-            late_slope=slope(output), time_s=fit["time"], grid_edge=fit["edge"], amplitudes=fit["amplitudes"],
-            prefix=dict(amplitudes=split["amplitudes"], time_s=split["time"],
-                        last_quarter=error_stats((split["prediction"][0]/y)[train & ~prefix])),
+            calibration_rms=fit.train, all_observations=error_stats(output[use]/y[use]),
+            late_slope=slope(output), time_s=fit.time, grid_edge=fit.edge, amplitudes=fit.amplitudes,
+            prefix=dict(amplitudes=split.amplitudes, time_s=split.time,
+                        last_quarter=error_stats((split.prediction[0]/y)[train & ~prefix])),
         )
     allowance = trace.reading_allowance_decades
     change = np.log10(y[late[-1]] / y[late[0]])

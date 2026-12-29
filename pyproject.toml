@@ -1,54 +1,11 @@
-[build-system]
-requires = ["setuptools>=68", "setuptools-scm[simple]>=8"]
-build-backend = "setuptools.build_meta"
-
-[project]
-name = "imu-error-model"
-dynamic = ["version"]
-description = "Composable stochastic and parametric error models for synthetic IMU increments"
-readme = "README.md"
-license = "MIT"
-requires-python = ">=3.11"
-dependencies = [
-    "numpy>=1.26",
-    "pydantic>=2.5",
-    "PyYAML>=6"
-]
-keywords = ["imu", "inertial", "sensor", "noise", "simulation", "allan-variance"]
-classifiers = [
-    "Development Status :: 3 - Alpha",
-    "Intended Audience :: Science/Research",
-    "Intended Audience :: Developers",
-    "Operating System :: OS Independent",
-    "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.11",
-    "Programming Language :: Python :: 3.12",
-    "Topic :: Scientific/Engineering",
-]
-
-[project.optional-dependencies]
-plot = ["matplotlib>=3.8"]
-dev = [
-    "build>=1.2",
-    "coverage[toml]>=7",
-    "matplotlib>=3.8",
-    "pyright>=1.1.390",
-    "pytest>=8",
-    "ruff>=0.6",
-    "scipy>=1.11",
-    "setuptools>=68",
-    "setuptools-scm>=8",
-    "types-PyYAML",
-    "wheel>=0.44",
-]
-
+# Workspace configuration. Each distribution has its own build metadata.
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["src"]
+testpaths = ["packages/imu-error-model/tests", "packages/imu-catalog/tests", "tests"]
+pythonpath = ["packages/imu-error-model/src", "packages/imu-catalog/src"]
 
 [tool.coverage.run]
 branch = true
-source = ["imu_error_model"]
+source = ["imu_error_model", "imu_catalog"]
 
 [tool.coverage.report]
 exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:"]
@@ -62,15 +19,8 @@ select = ["E", "F"]
 ignore = ["E501", "E702"]
 
 [tool.pyright]
-include = ["src", "tests", "examples"]
+extraPaths = ["packages/imu-error-model/src", "packages/imu-catalog/src"]
+include = ["packages/imu-error-model/src", "packages/imu-catalog/src", "examples"]
 exclude = ["build", "dist", ".venv"]
 pythonVersion = "3.11"
 typeCheckingMode = "basic"
-
-[tool.setuptools.packages.find]
-where = ["src"]
-
-[tool.setuptools.package-data]
-"imu_error_model.qualification" = ["figures.json", "conditions.json", "source_cells.json", "ledger.json", "run_scenarios.json", "stress_cases.json"]
-"imu_error_model" = ["py.typed", "measurement_v1.json"]
-"imu_error_model.data.example_profiles" = ["catalog.json", "presentation.json", "baselines/*.yaml", "research/*.yaml", "hardware_estimates/*.yaml"]

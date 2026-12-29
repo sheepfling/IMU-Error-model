@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from imu_error_model import ImuProfileProviderProtocol
-from imu_error_model.plugins import load_package
+from imu_catalog import ImuProfileProviderProtocol
+from imu_catalog.plugins import load_package
 
 
 def provider() -> ImuProfileProviderProtocol:

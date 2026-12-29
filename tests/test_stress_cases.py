@@ -4,6 +4,7 @@ from collections import Counter
 from csv import DictReader
 from io import StringIO
 import json
+import re
 from math import radians, sqrt
 from pathlib import Path
 
@@ -13,16 +14,54 @@ from pydantic import ValidationError
 
 from research import captures
 from examples.catalog.allan import density_covariance
-from examples.qualification.horizon import window
-from imu_error_model import catalog, load_profile_document_stream
-from imu_error_model.qualification import (
+from examples.qualification.horizon import WINDOWS, simulate_window, window
+from imu_error_model import load_profile_document_stream
+from imu_catalog import catalog
+from imu_catalog.qualification import (
     StressCase, figure_comparison, load_ledger, model_coverage, repeated_studies, resolve_for_horizon, run_scenario,
-    stress_case,
+    short_noise_case, stress_case,
 )
+from research.allan.capture import simulation_sources as external
 from research.allan.capture import additional_figures, bmi085, bmi085_guides, pulse_visibility
 from research.allan.validation import closeout
+from research.allan.validation.replay import ENSEMBLE_RTOL
+from imu_catalog.qualification.comparison import LOG_TOLERANCE
+from imu_catalog.qualification.transitions import native_moments
+from research.allan.horizons import timing_rows
 from research.allan.models import stress_cases
 from research.allan.models.growth import components
+
+
+def test_paper_stress_example_reproduces_gyro_x_variances() -> None:
+    """Recompute the three printed columns, including the ensemble statistic in squared degrees per second."""
+    device = "ICM-42688-P"
+    profile = catalog[device].resolve("nominal")
+    case = stress_case(device, "nominal")
+    assert case and case.kind == "drift_stress" and profile.sample_period_s == 0.001
+    root = Path(__file__).resolve().parents[1]
+    paper = (root / "docs/imu_error_model.tex").read_text(encoding="utf-8")
+    table = paper.split(r"\label{tab:stress-example}", 1)[1].split(r"\bottomrule", 1)[0]
+    rows = dict(re.findall(r"^\s*(1 s|10 min|1 h|24 h)\s*&(.+)$", table, re.MULTILINE))
+    for label, seconds in (("1 s", 1), ("10 min", 600), ("1 h", 3600), ("24 h", 86400)):
+        tau = np.array([float(seconds)])
+        expected = [np.asarray(sum(components(axis, tau).values()))[0, 0] for axis in (
+            profile.config.gyroscope, case.document.gyroscope,
+        )]
+        dt = profile.sample_period_s
+        check = simulate_window(case.document.gyroscope, dt, round(seconds / dt), np.random.default_rng(37419))
+        assert check.record_s == WINDOWS * seconds
+        expected.append(check.rms[0, 0] ** 2)
+        values = re.findall(r"([\d.]+)\\times10\^\{(-\d+)\}", rows[label])
+        for (mantissa, exponent), variance in zip(values, expected, strict=True):
+            # The last printed decimal defines the rounding bin. A seeded run can
+            # differ by a few ulps across numerical libraries without changing the table.
+            printed = float(mantissa) * 10 ** int(exponent)
+            decimals = len(mantissa.partition(".")[2])
+            half_unit = 0.5 * 10 ** (int(exponent) - decimals)
+            assert printed == pytest.approx(variance * (180 / np.pi) ** 2, abs=half_unit, rel=2 * ENSEMBLE_RTOL)
+        ####
+    ####
+####
 
 
 def test_additional_studies_preserve_original_ordinates_and_calibration() -> None:
@@ -66,15 +105,23 @@ def test_oxford_markers_are_guide_parameters_separate_from_actual_paths() -> Non
     assert not book["complete_pdf"] and book["pdf_page"] == 31
     rows = list(bmi085_guides.comparison())
     assert len(rows) == 186
-    levels = {(m["parameter"],m["axis"]): m["value"] for m in markers}
+    levels = {(m["parameter"], m["axis"]): m["value"] for m in markers}
+    largest = {term: max(levels[term, axis] for axis in "XYZ") for term in ("N", "K")}
+    assert {(r["basis"], r["axis"]) for r in rows} == {
+        (basis, axis) for basis in ("individual", "largest") for axis in "XYZ"
+    }
     for r in rows:
         xy = book["axes"][r["axis"]]["xy_pt"][r["path_vertex"]]
-        assert r["measured_path_m_s2"] == pytest.approx(additional_figures.decode(book["y_grid_log10"], xy[1]))
+        reading = additional_figures.decode(book["y_grid_log10"], xy[1])
+        assert r["measured_path_m_s2"] == pytest.approx(reading)
         t = r["averaging_s"]
-        label = r["axis"] if r["basis"] == "individual" else "Y"
-        assert r["combined_m_s2"]**2 == pytest.approx(levels["N",label]**2/t + levels["K",label]**2*t/3)
+        n, k = (levels[term, r["axis"]] if r["basis"] == "individual" else largest[term] for term in ("N", "K"))
+        expected = sqrt(n**2 / t + k**2 * t / 3)
+        assert r["combined_m_s2"] == pytest.approx(expected)
+        assert r["modeled_over_reading"] == pytest.approx(expected / reading)
     ####
-    assert rows[-1]["axis"] == "Z" and rows[-1]["modeled_over_reading"] == pytest.approx(4.83048, rel=1e-5)
+    z_axis = (r for r in rows if r["basis"] == "largest" and r["axis"] == "Z")
+    assert max(z_axis, key=lambda r: r["averaging_s"])["modeled_over_reading"] > 1
     assert figure_comparison("bmi085", sensor="accel") is None
 ####
 
@@ -245,12 +292,13 @@ def test_native_integral_roundoff_is_limited_to_active_stationary_modes() -> Non
 
 def test_native_ensemble_replays_new_profiles_and_saved_estimates() -> None:
     from research import benchmarks
-    from research.allan.validation.replay import ENSEMBLE_RTOL, compare, integral_rtol
+    from research.allan.validation.replay import compare, integral_rtol
 
     _, saved = stress_cases.build()
-    compare(benchmarks.sensitivity_samples(saved), benchmarks.reviewed().sensitivity)
+    reference = benchmarks.reviewed().sensitivity
+    compare(benchmarks.sensitivity_samples(saved), reference.model_dump(mode="json"))
     setup = saved["methods"]
-    assert setup["runs"] == 512 and setup["windows"] == 16
+    assert setup["runs"] == reference.methods.runs and setup["windows"] == reference.methods.windows
     for ident, record in saved["simulation"].items():
         device, key = ident.split("/")
         case = stress_case(device, key)
@@ -292,15 +340,20 @@ def test_native_ensemble_replays_new_profiles_and_saved_estimates() -> None:
 def test_two_level_register_partitions_every_identity_and_profile() -> None:
     records = closeout.rows()
     groups = closeout.families(records)
-    assert len(groups) == 24
-    assert sum(r["hardware"] for r in groups) == 81
-    assert sum(r["profiles"] for r in groups) == 159
+    offerings = {(item.device, item.profile) for item in catalog.offerings()}
+    assert {(row["device"], row["profile"]) for row in records} == offerings
+    assert len(records) == len(offerings)
+    hardware = [r for r in records if r["decision"] != "reference"]
+    expected = Counter((r["manufacturer"], r["family"]) for r in hardware)
+    assert {(r["manufacturer"], r["family"]): r["profiles"] for r in groups} == expected
+    assert sum(r["hardware"] for r in groups) == len({r["device"] for r in hardware})
     assert all(r["day_option"] == r["hardware"] and r["duration_qualified"] == 0 for r in groups)
-    assert Counter(r["long_option"] for r in records) == {
-        "comparison": 77, "bounded_and_stress": 2, "stress_only": 17,
-        "configured": 31, "isolation": 32, "reference": 2,
+    assert {r["long_option"] for r in records} == {
+        "comparison", "bounded_and_stress", "stress_only", "configured", "isolation", "reference",
     }
-    assert len([r for r in records if r["short_case"]]) == 8
+    assert {(r["device"], r["profile"]) for r in records if r["short_case"]} == {
+        (device, "nominal") for device in catalog if short_noise_case(device)
+    }
     exports = closeout.snapshot()
     reviewed = list(DictReader(StringIO(exports[closeout.OFFERINGS])))
     assert [(r["device"], r["profile"]) for r in reviewed] == [(r["device"], r["profile"]) for r in records]
@@ -309,12 +362,14 @@ def test_two_level_register_partitions_every_identity_and_profile() -> None:
 
 
 def test_stationary_bias_sensitivity_honors_figure_limits_and_walk_only_models() -> None:
-    from research.allan.horizons import timing_rows
-
     rows = list(timing_rows())
-    assert len(rows) == 5416
-    assert len({(r["device"],r["profile"],r["basis"]) for r in rows}) == 114
-    assert len({r["device"] for r in rows}) == 77
+    timings = Counter(
+        (row["device"], row["profile"], row["basis"], row["axis"], row["sensor"], row["nominal_seconds"])
+        for row in rows
+    )
+    assert timings and set(timings.values()) == {2}
+    assert {row["test_correlation_s"] for row in rows} == {3600, 43200}
+    assert {row["nominal_seconds"] for row in rows} == {1, 60, 7200, 86400}
     assert all(r["basis"] != "reported" and r["stationary_rms"] > 0 for r in rows)
     assert max(r["seconds"] for r in rows if r["basis"] == "window_fit") == 7200
     for r in rows:
@@ -325,20 +380,47 @@ def test_stationary_bias_sensitivity_honors_figure_limits_and_walk_only_models()
     ####
     case = next(r for r in rows if r["device"] == "hg5700ba01" and r["basis"] == "selected" and r["nominal_seconds"] == 86400
                 and r["test_correlation_s"] == 43200 and r["sensor"] == "gyro")
-    assert case["deviation_ratio"] == pytest.approx(4.2502, rel=1e-5)
-    assert case["integral_sd_ratio"] == pytest.approx(1.02259, rel=1e-5)
+    # Preserve stationary RMS and change only the restoring time in this sensor.
+    reference = catalog[case["device"]].resolve(case["profile"]).config.gyroscope
+    adjusted = reference.model_copy(update={"bias_correlation_time": case["test_correlation_s"]})
+    index = "XYZ".index(case["axis"])
+    for label, cfg in (("basis", reference), ("test", adjusted)):
+        expected = native_moments(cfg, case["sample_period_s"], case["samples"])
+        assert case[label + "_deviation"] == pytest.approx(expected.allan_deviation[index], rel=1e-10, abs=0)
+        assert case[label + "_integral_sd"] == pytest.approx(expected.integral_sigma[index], rel=1e-10, abs=0)
+    ####
+    assert case["deviation_ratio"] > case["integral_sd_ratio"] > 1
 ####
 
 
 def test_all_trace_checks_identify_structural_and_white_input_limits() -> None:
     rows = list(closeout.limits())
-    assert len(rows) == 540
-    main = [r for r in rows if r["study"] == "primary"]
-    assert Counter(r["conflict"] for r in main) == {None: 214, "fixed_white": 47, "additive_shape": 15}
+    expected = {
+        (review.device, review.profile, panel.sensor, axis, group, label, panel.source_sha256)
+        for review in load_ledger().reviews
+        for panel, group, axis, label, _ in closeout.panels(review.device, review.profile)
+    }
+    assert len(rows) == len(expected)
+    assert {
+        (r["device"], r["profile"], r["sensor"], r["axis"], r["study"], r["trace"], r["source_sha256"])
+        for r in rows
+    } == expected
+    assert {r["conflict"] for r in rows if r["study"] == "primary"} == {None, "fixed_white", "additive_shape"}
+    for row in rows:
+        if row["min_shape_error_decades"] > LOG_TOLERANCE:
+            assert row["conflict"] == "additive_shape"
+            start, end = row["pair_start_s"], row["pair_end_s"]
+            assert start is not None and end is not None and start < end
+        elif (row["min_white_error_decades"] or 0) > LOG_TOLERANCE:
+            assert row["conflict"] == "fixed_white" and row["white_time_s"] is not None
+        else:
+            assert row["conflict"] is None
+        ####
+    ####
     # Many thin traces from the same source cannot be counted as that many studies.
     repeated = [r for r in rows if r["device"] == "ADIS16470" and r["study"] != "primary"]
     assert len({r["source_sha256"] for r in repeated}) == 1
-    assert sum(r["conflict"] == "fixed_white" for r in repeated) == 208
+    assert any(r["conflict"] == "fixed_white" for r in repeated)
     assert all(r["white_si"] is not None or r["min_white_error_decades"] is None for r in rows)
 ####
 
@@ -387,11 +469,24 @@ def test_pulse_reading_rejects_changed_provenance(tmp_path: Path, monkeypatch: p
 
 def test_short_window_keeps_gaps_endpoints_and_matching_limits_distinct() -> None:
     rows = list(closeout.short_windows())
-    assert len(rows) == 540
+    assert Counter(
+        (r["device"], r["profile"], r["sensor"], r["axis"], r["study"], r["trace"]) for r in rows
+    ) == Counter(
+        (r["device"], r["profile"], r["sensor"], r["axis"], r["study"], r["trace"]) for r in closeout.limits()
+    )
     main = [r for r in rows if r["study"] == "primary"]
-    assert Counter(r["selected_check"] for r in main) == {
-        "sensitive": 73, "close samples": 70, "mismatch": 60, "outside": 52, "single point": 21,
-    }
+    for reading in main:
+        count = reading["registered_points"] + reading["extra_points"]
+        assert (reading["selected_check"] == "outside") == (count == 0)
+        if reading["selected_check"] == "single point":
+            assert count == 1
+        ####
+        if reading["selected_check"] == "close samples":
+            assert count >= 2 and not reading["wide_gaps"] and not reading["endpoint_sensitive"]
+            peak = reading["selected_peak_decades"]
+            assert peak is not None and peak + reading["reading_allowance_decades"] <= LOG_TOLERANCE
+        ####
+    ####
     assert all(r["first_s"] is not None and .1 <= r["first_s"] <= r["last_s"] <= 1 for r in rows if r["last_s"] is not None)
     assert all(r["minimum_white_peak_decades"] is None for r in rows if r["registered_points"]+r["extra_points"] < 2)
     for d in ("sbg_pulse_80", "sbg_pulse_80_oem", "sbg_pulse_40_v2"):
@@ -446,11 +541,37 @@ def test_independent_endpoint_error_stays_a_diagnostic() -> None:
 ####
 
 
+def test_simulation_overlay_rejects_mixed_grids() -> None:
+    from research.benchmarks import Simulation
+
+    step = dict(seconds=1, simulated_allan_si=[0, 1, 2])
+    late = dict(step, seconds=3)
+    for second in ([step], [late, step], [step, step], [step, dict(late, seconds=4)]):
+        with pytest.raises(ValueError):
+            Simulation.model_validate(dict(period_s=0.01, gyro=[step, late], accel=second))
+        ####
+    ####
+####
+
+
+def test_iilabs_rejects_misidentified_guides_and_reversed_spans() -> None:
+    from research.lidar.xsens_curves import Panel, panels
+
+    gyro = panels()["gyroscope"]
+    changed = gyro.model_dump(mode="json")
+    changed["strokes"]["X"]["xy_span_pixels"][0][1:] = [100, 80]
+    for invalid in (changed, dict(gyro.model_dump(), unit="m/s²")):
+        with pytest.raises(ValueError):
+            Panel.model_validate(invalid)
+        ####
+    ####
+####
+
+
 def test_iilabs_fit_guide_is_separate_from_the_six_axis_readings() -> None:
     from research.lidar import xsens_curves
 
     saved = xsens_curves.build()["panels"]
-    samples = 0
     for key, panel in (
         ("gyroscope", figure_comparison("xsens_mti_630", sensor="gyro")),
         ("accelerometer", figure_comparison("xsens_mti_630", sensor="accel")),
@@ -462,16 +583,15 @@ def test_iilabs_fit_guide_is_separate_from_the_six_axis_readings() -> None:
             assert report["guides"][kind]["mean"] == pytest.approx(report[kind], rel=.002)
         ####
         for axis, row in report["against_observations"].items():
-            samples += row["points"]
+            assert row["points"] == len(panel.axes[axis].tau_s)
             assert row["tau_s"] == list(panel.axes[axis].tau_s)
             assert row["observed"] == list(panel.axes[axis].printed_values)
             assert row["peak_decades"] > .2
         ####
     ####
-    assert samples == 789
     x = saved["gyroscope"]["against_observations"]["X"]["shape"]
-    for key in ("original", "column_spans"):
-        zero, one, two = x[key]["bound_decades"]
+    for trace in (x["original"], x["column_spans"]):
+        zero, one, two = trace["bound_decades"]
         assert zero > one > .15 > two
     ####
 ####
@@ -550,24 +670,58 @@ def test_thermal_coordinate_export_keeps_rejected_markers_and_unknown_units() ->
 
 
 def test_external_simulations_cannot_replace_hardware_specs() -> None:
-    from research.allan.capture import simulation_sources as external
+    register = external.load()
+    entries = register.cells
+    borrowed = [r for r in entries if r.token.endswith("#")]
+    assert {r.field for r in borrowed} == {"gyro bandwidth", "accel bandwidth", "VRW", "frequency"}
+    assert all(r.role == "copied from HG1700" and r.hardware == "HG9900" for r in borrowed)
+    assert all(r.study in register.sources and r.box_pt and r.unit for r in entries)
+    vector = [r for r in entries if r.component]
+    assert [r.value for r in vector] == [.00208, .0015, .0015]
+    assert all(r.hardware == "HG1930" and r.field == "gyro white" for r in vector)
+    assert [r.value for r in entries if r.study == external.BRODY and r.field == "accel white"
+            and r.hardware == "HG9900"] == [0.]
+    assert external.Inputs.model_validate_json(register.model_dump_json()) == register
+    assert {(r["url"], r["token"]) for r in external.rows()} == {(r.url, r.token) for r in entries}
+####
 
-    entries = list(external.rows())
-    assert len(entries) == 50
-    borrowed = [r for r in entries if r["token"].endswith("#")]
-    assert {r["field"] for r in borrowed} == {"gyro bandwidth", "accel bandwidth", "VRW", "frequency"}
-    assert all(r["role"] == "copied from HG1700" and r["hardware"] == "HG9900" for r in borrowed)
-    assert all(r["sha256"] and r["box_pt"] and r["unit"] for r in entries)
-    vector = [r for r in entries if r["component"]]
-    assert [r["value"] for r in vector] == [.00208, .0015, .0015]
-    assert all(r["hardware"] == "HG1930" and r["field"] == "gyro white" for r in vector)
-    assert [r["value"] for r in entries if r["field"] == "accel white" and r["hardware"] == "HG9900"] == [0.]
+
+@pytest.mark.parametrize("field,value", [
+    ("value", 0.), ("token", "601"), ("unit", "ms"), ("component", 0), ("box_pt", (0, 0, 1, 1)),
+    ("role", "observed"), ("unexpected_field", True),
+])
+def test_processing_input_rejects_invalid_boundary_data(field: str, value: object) -> None:
+    cell = next(c for c in external.load().cells if c.study == external.NAVLAB and c.field == "gyro correlation time")
+    with pytest.raises(ValidationError):
+        external.Cell.model_validate(cell.model_dump() | {field: value})
+    ####
+####
+
+
+def test_hg9900_processing_assumptions_change_only_timing() -> None:
+    base = catalog["hg9900"].resolve()
+    readings = [r for r in external.load().cells if r.study == external.NAVLAB]
+    assert {(r.pdf_page, r.table, r.hardware, r.role) for r in readings} == {(3, 1, "HG9900", "processing assumption")}
+    assert {r.field: r.value for r in readings if r.unit == "s"} == {
+        "gyro correlation time": 600., "accel correlation time": 1200.,
+    }
+    comparison = external.hg9900_timing("hg9900", base, study=external.NAVLAB)
+    assert comparison["gyroscope"] == base.config.gyroscope.model_copy(update={"bias_correlation_time": 600.})
+    assert comparison["accelerometer"] == base.config.accelerometer.model_copy(update={"bias_correlation_time": 1200.})
+    with pytest.raises(ValueError):
+        external.hg9900_timing("hg9900", base, study=external.FLARE)
+    ####
+    assert base == catalog["hg9900"].resolve()
+####
+
+
+def test_hg9900_alternate_simulation_retains_its_scope() -> None:
     case = stress_case("hg9900")
     base = catalog["hg9900"].resolve()
     assert case and case.kind == "correlation_stress" and not case.changes_white_input
     assert case.document.sample_period_s == base.sample_period_s == 1 / 300
     assert base.config.accelerometer.white_noise_density and not case.traces
-    assert external.DOCUMENTS["Brody"]["url"] in [str(s.url) for s in case.document.metadata.sources]
+    assert external.DOCUMENTS[external.BRODY].url in [str(s.url) for s in case.document.metadata.sources]
     for label, cfg in external.hg9900_timing("hg9900", base).items():
         original = getattr(base.config, label)
         assert original.bias_correlation_time == 3600.

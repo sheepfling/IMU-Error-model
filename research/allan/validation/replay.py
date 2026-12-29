@@ -5,7 +5,8 @@ from io import StringIO
 from math import isclose, isfinite, sqrt
 from sys import float_info
 
-from imu_error_model import AxisConfig, catalog
+from imu_error_model import AxisConfig
+from imu_catalog import catalog
 
 # Drawing from a nearly singular aggregate covariance takes square roots
 # of its eigenvalues. O(eps) differences in a vanishing mode can contribute

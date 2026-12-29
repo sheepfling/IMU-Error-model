@@ -3,18 +3,19 @@
 from collections import defaultdict
 from dataclasses import dataclass
 
+from pydantic import JsonValue
+
 from examples.studies.calibration import CalibrationRow, qualification
-from imu_error_model import DeviceKind, catalog
-from imu_error_model.qualification import (
+from imu_catalog import DeviceKind, catalog
+from imu_catalog.qualification import (
     EvidenceLedger,
     ProfileReview,
     horizon_evidence,
     model_coverage,
     profile_scope,
-    run_scenario,
     short_noise_case,
-    stress_case,
 )
+from imu_catalog.qualification.engineering import run_options
 from .allan import ledger
 from .allan.validation import closeout
 from .contracts import (
@@ -27,6 +28,7 @@ from .contracts import (
     ModelQualification,
     ParameterStudy,
     Sources,
+    VarianceConversion,
 )
 from .index import Sensor, lookup
 from .intake import FamilyResearch, Register, families, registers
@@ -40,13 +42,19 @@ class Review:
     """A fully checked build. Keys are exact (device, profile) IDs, never display names."""
 
     evidence: EvidenceLedger
-    documents: list[dict]
+    editions: tuple[Edition, ...]
     observations: int
     families: dict[str, FamilyResearch]
     registers: dict[str, Register]
     profiles: dict[Key, ModelQualification]
 
-    def describe(self, device: str, profile: str = "nominal") -> dict:
+    @property
+    def documents(self) -> list[dict[str, JsonValue]]:
+        """Export assigned editions in the archive register's field order."""
+        return [edition.model_dump(mode="json") for edition in self.editions]
+    ####
+
+    def describe(self, device: str, profile: str = "nominal") -> dict[str, JsonValue]:
         """Return the same record used by the offline site, CLI and bulk export."""
         row = self.evidence.review(device, profile)
         return self.profiles[row.device, row.profile].model_dump(mode="json")
@@ -106,17 +114,17 @@ def _normalize(checked: ledger.CheckedInputs) -> dict[Key, dict[Sensor, tuple[Co
     for row in checked.readings:
         field = row["input_type"]
         group = result[row["device"], row["profile"]][row["sensor"]]
-        group.append(
-            Conversion(
-                quantity=row["quantity"],
-                field=field,
-                multiplier=SI[field][row["interpreted_unit"]] if field else None,
-                unit=row["si_unit"],
-                source_si=row["source_xyz_si"],
-                web=checked.web.get((row["sha256"], field)),
-                selected_si=None if row["quantity"] == "Reported stability" else row["catalog_xyz_si"],
-            )
+        values = dict(
+            quantity=row["quantity"], field=field, unit=row["si_unit"], source_si=row["source_xyz_si"],
+            web=checked.web.get((row["sha256"], field)),
+            selected_si=None if row["quantity"] == "Reported stability" else row["catalog_xyz_si"],
         )
+        if row["variance_period_s"] is not None:
+            group.append(VarianceConversion.model_validate(dict(**values, multiplier=None, variance_period_s=row["variance_period_s"])))
+        else:
+            factor = SI[field][row["interpreted_unit"]] if field else None
+            group.append(Conversion.model_validate(dict(**values, multiplier=factor)))
+        ####
     ####
     return {key: {sensor: tuple(rows) for sensor, rows in channels.items()} for key, channels in result.items()}
 ####
@@ -135,7 +143,8 @@ def _compile(
     device = catalog[name]
     entry = lookup(name, key)
     scope = profile_scope(name, key, seed=row.draw_seed)
-    run, stress = run_scenario(name, key), stress_case(name, key)
+    cases = run_options(name, key)
+    run, stress = cases.run_scenario, cases.stress_case
     coverage = model_coverage(name, key) if row.decision != "reference" else None
     choice = closeout.long_option(coverage, run, stress)
     if choice == "open" and (not coverage or not coverage.limitation.strip()):
@@ -150,6 +159,12 @@ def _compile(
     ####
     if stress:
         options["stress_case"] = stress
+    ####
+    if growth := cases.growth_case:
+        options["growth_case"] = growth
+    ####
+    if walk := cases.walk_case:
+        options["walk_case"] = walk
     ####
     return ModelQualification(
         identity=Identity(
@@ -202,7 +217,7 @@ def candidate_review(*, refit: bool = False) -> Review:
     """Run the scientific checks on a candidate. Publication also requires accepted dependencies."""
     groups = families()
     checked = ledger.checked_inputs(refit=refit)
-    editions = tuple(Edition.model_validate(doc) for doc in checked.documents)
+    editions = checked.editions
     inputs = registers()
     studies = _context(inputs)
     calibrations = qualification(inputs["evidence.register"])
@@ -231,7 +246,7 @@ def candidate_review(*, refit: bool = False) -> Review:
     if conversions or offerings:
         raise ValueError("Review and advertised configurations differ")
     ####
-    return Review(checked.ledger, checked.documents, checked.observations, groups, inputs, profiles)
+    return Review(checked.ledger, editions, checked.observations, groups, inputs, profiles)
 ####
 
 

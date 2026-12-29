@@ -207,10 +207,11 @@ def compile_repeats(studies, profiles):
                     continue
                 j = 0 if axis == "unspecified" else "XYZ".index(axis)
                 predictions[key] = predicted[j].tolist()
-            # Raw readings below the native interval stay in the research data.
-            if len({p.sample_period_s for p in profiles.values()}) != 1:
-                raise ValueError("Split the common comparison by rate")
-            use = times >= next(iter(profiles.values())).sample_period_s
+            # Store the union of usable observations once. Each prediction is
+            # aligned to the suffix starting at that profile's native interval.
+            if not np.all(np.diff(times) > 0):
+                raise ValueError("Expected strictly increasing averaging times")
+            use = times >= min(p.sample_period_s for p in profiles.values())
             records[label] = dict(
                 tau_s=times[use].tolist(),
                 observed_si=y[use].tolist(),

@@ -7,9 +7,10 @@ from typing import Literal, Self
 import numpy as np
 from pydantic import Field, PositiveFloat, model_validator
 
-from imu_error_model import AxisCalibration, AxisConfig, ImuConfig, catalog, characterize_imu_error_process
+from imu_error_model import AxisCalibration, AxisConfig, ImuConfig, characterize_imu_error_process
+from imu_catalog import catalog
 from imu_error_model.distortions import apply_distortions
-from imu_error_model.quantities import Specification
+from imu_catalog.quantities import Specification
 from imu_error_model.thermal import ThermalState
 from research.intake import Register, SourceRecord, Text, Url, read_register
 from research.records import Record, decode, manifest

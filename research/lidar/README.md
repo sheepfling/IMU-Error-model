@@ -51,10 +51,78 @@ www link and the packaged profile uses the captured address.
   diffusion coefficient or a correlation time. The [recording links](data/dataset_leads.json)
   describe the unavailable stationary bags. No raw time series was reprocessed.
 
-- The 18 configurations each passed 16,384 stationary samples per run at
+- The 19 configurations each passed 16,384 stationary samples per run at
   their configured rates. Maximum short-term relative error against the
   simulator prediction was 4.22444% across the six axes and cluster sizes
   of 1, 4 and 16 samples. These checks establish numerical consistency only.
+
+## BMI088 board study
+
+[Huang et al.](../../examples/imu_profiles/scale-review.md#independent-measurements) recorded a static
+five-IMU board at 100 Hz for 12 h. Figure 9 and Table III on p. 2701
+(PDF page 9) describe a single unit. The [retrieval register](../evidence/data/retrieval.json)
+links the PDF and its dated archive. Keep the bytes outside Git.
+
+The [figure record](../allan/data/bmi088.json) preserves the log axes,
+291 vector vertices and original squared units. Take the square root
+once for Allan deviation. The [cell register](../../packages/imu-catalog/src/imu_catalog/qualification/source_cells.json)
+retains the 12 Table III values, including trailing zeros, exponents and
+PDF coordinates. The [outline reader](../allan/capture/component_studies.py)
+checks the table against the same edition. These are the study authors'
+wavelet estimates, separate from our own fit to the figure.
+
+For `huang_experimental`, let Δt = 0.01 s. The authors' measurement noise
+variance R and bias-step variance Q are discrete. Set N = √(R Δt) and
+K = √(Q / Δt). Multiply both gyro amplitudes by π/180 to work in radians.
+This reproduces R = N²/Δt and Q = K²Δt on the study grid. Without an
+identified cross-axis covariance, the configuration assumes independent
+axes. The continuous prediction uses σ²(τ) = N²/τ + K²τ/3. It reaches
+its minimum at τ = √3 N/K. For the sampled walk at m native intervals
+the second term becomes Q (2m² + 1)/(6m).
+
+| Gyro X averaging time | Figure 9 (°/s) | Chip control (°/s) | Board model (°/s) | Whole windows in 12 h |
+| --- | ---: | ---: | ---: | ---: |
+| 3,528 s | 0.001134 | 0.000236 | 0.001185 | 12 |
+| 20,970 s | 0.005149 | 0.0000967 | 0.002879 | 2 |
+
+The gyro X minimum is at 314 s in the model. The lowest reading is near
+799 s. At the last point the reading is 1.79 times the board prediction
+and 53.26 times the specification-only control. Only two complete averaging
+windows fit there. Overlapping differences share samples. The tail cannot
+establish the strength of a continuing drift.
+
+Run `python -m research.characterization` to reproduce the comparisons in
+`artifacts/research/characterization/`. In `bmi088.csv` each axis retains
+its own averaging times. In `bmi088_residuals.csv` the two Table III
+coefficients stay fixed. The added terms are estimated only where at
+least ten complete windows fit. Repeating with 100 windows tests whether
+the extra terms describe later readings. Table III already used this
+record, so this test cannot establish independent accuracy.
+
+How much of the gap could come from the length of the recording?
+`bmi088_records.csv` compares 4,096 simulated 12 h recordings per sensor
+with the observed deviations relative to their model predictions. Each
+simulation preserves the bias state across 1.28 s blocks. The table gives
+both the printed averaging time and its nearest multiple of 1.28 s.
+The authors did not report the spacing between adjacent estimates, so
+the two calculations use the same paths with different strides.
+
+At the final gyro X point, 309 simulations with disjoint windows and
+310 with a one-block stride reached the observed ratio of 1.79 or higher.
+At 441 s on gyro Y, none reached the observed ratio of 3.16 with either
+stride. The earlier mismatch warrants more attention than the isolated
+endpoint. These are pointwise comparisons under fixed coefficients.
+They omit parameter uncertainty and reuse the source for calibration.
+
+The largest gyro Y discrepancy is a factor of 3.16 near 441 s. Adding
+both finite-band flicker and stationary drift reduces it to a peak factor
+of 1.40 over the full trace. Eight grid times from 0.01 to 0.56 s yield
+nearly equal training errors. A later reading exceeds the tolerance after
+the digitization allowance, and the added terms leave the gyro X endpoint
+discrepancy nearly unchanged. Keep them as diagnostics. The separate
+accelerometer X experiment also disagrees. Neither the registered board
+model nor these sensitivity fits qualify another installation or a run
+duration.
 
 ## Component measurements and installed hardware
 

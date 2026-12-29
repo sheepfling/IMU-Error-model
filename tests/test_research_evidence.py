@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from examples.catalog_explorer import research_notes
-from imu_error_model import catalog
+from imu_catalog import catalog
 from research.intake import read_register
 
 

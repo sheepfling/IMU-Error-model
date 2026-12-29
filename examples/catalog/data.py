@@ -4,11 +4,12 @@ from typing import Literal
 
 import numpy as np
 
-from imu_error_model import LoadedProfile, PublishedPerformance
+from imu_error_model import LoadedProfile
+from imu_catalog import PublishedPerformance
 from imu_error_model.config import ImuConfig
 from imu_error_model.analysis import analyze_rates
 from imu_error_model.distortions import apply_distortions
-from imu_error_model.quantities import Specification
+from imu_catalog.quantities import Specification
 from imu_error_model.thermal import ThermalState
 
 from examples.catalog.allan import Ensemble, Prediction, predictions, ensemble

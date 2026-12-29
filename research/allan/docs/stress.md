@@ -473,7 +473,7 @@ Allan columns use averaging time. The integrated columns use the same
 number of seconds as elapsed run time, starting from the initial draw.
 The model uses identical parameters for X, Y and Z. See [source
 cells](../data/simulation_inputs.json), [formulas and native block simulation](../../../examples/qualification/horizon.py)
-and [assumptions in the two papers](../../../examples/imu_profiles/scale-review.md#additional-figure-sources).
+and [source studies](../../../examples/imu_profiles/scale-review.md#additional-figure-sources).
 
 | Seconds | Gyro Allan deviation | Accel Allan deviation | Angle SD | Velocity SD |
 | ---: | ---: | ---: | ---: | ---: |
@@ -498,12 +498,22 @@ bandwidths, velocity random walk and output frequency. The paper's
 constant-per-flight bias draws cannot establish bias dynamics. No
 amplitude, timing or bandwidth from that table is transferred.
 
+The Honeywell comparison also tests the processing settings from
+[Kjørsvik et al., Table 1](../../../examples/imu_profiles/scale-review.md#additional-figure-sources).
+The `other_` columns in `honeywell_axes.csv` use a 600 s gyroscope time
+constant and a 1,200 s accelerometer time constant. Only the two times
+change. For the nominal HG9900 at 24 h, the resulting angle standard
+deviation is 0.0991° compared with 0.1000° for the catalog setting.
+The respective velocity spreads are 21.47 and 22.01 m/s. These differences
+measure sensitivity to a processing assumption. The study supplies no
+independent measurement of the HG9900 bias autocorrelation.
+
 ## Can changing the bias fit fix the curve?
 
 Read the [whole-trace checks](../../README.md#source-and-decision-tables) before
 fitting another coefficient. Each row concerns the continuous expectation
 at the actual printed times. A successful local comparison can coexist
-with a mismatch elsewhere. The register has 540 profile and trace pairs.
+with a mismatch elsewhere. The register has 547 profile and trace pairs.
 The same source can appear under multiple profiles and suffixes.
 
 Two limits apply to independent additive white noise, stationary
@@ -530,12 +540,12 @@ estimates, filters and nonlinear electronics can violate the bound even
 when the additive process is appropriate. The absence of a flag gives
 no evidence for a particular fit or run duration.
 
-Of 276 primary comparisons, 15 exceed the shape limit and another 47
+Of 282 primary comparisons, 15 exceed the shape limit and another 47
 fail the fixed white input check. Among nominal profiles the counts are
 8 and 14 out of 158. The three main shape conflicts are the shared
 ADIS16475 acceleration Z panel, Pulse-80 and OEM gyro Y and Z, and MTi-630
 gyro X. The [MTi-630 result](../../lidar/README.md#the-aggregate-fit-and-the-axis-readings)
-depends on pixel placement. Of the other 264 comparisons, 216 are the
+depends on pixel placement. Of the other 265 comparisons, 216 are the
 same 72 ADIS16470 gyro traces under three parameter choices. Keeping
 their respective white inputs puts 208 of these 216 above tolerance
 somewhere. Several traces exceed the prediction later in the run.
@@ -592,8 +602,8 @@ It flags a mismatch if any absolute log ratio exceeds 0.15 decades
 plus that reading's extraction allowance. The sensitive group includes
 values within the allowance of the threshold and locations dependent
 on a recovered endpoint. Otherwise, check for a single point or a gap
-larger than half a decade before calling samples close. The 276 primary
-rows include 70 sets of close samples, 73 sensitive comparisons, 60
+larger than half a decade before calling samples close. The 282 primary
+rows include 76 sets of close samples, 73 sensitive comparisons, 60
 mismatches, 21 single points and 52 without readings in this interval.
 The other rows keep provisional and repeated studies separate. No
 result here establishes continuous coverage or a physical run limit.
@@ -684,3 +694,56 @@ Run `python -m research.allan.models.stress_cases` to update the cases and
 diagnostics, review the resulting input hashes and then rebuild
 `python -m research.allan.validation.closeout`. A regeneration alone does not
 authorize an evidence upgrade.
+
+## Honeywell growth comparisons
+
+Use `growth_case` for an additional sensitivity test on 21 nominal
+configurations and 15 other conditions. Select each condition by its
+profile key. Its own white noise and bias inputs set the comparison.
+The original model remains available for every condition.
+
+| Configurations | What changes | What sets the size |
+| --- | --- | --- |
+| HG1700 AG58/59/60/61/71 | Acceleration walk on top of the persistent initial offset | Yi B.7 median 2.40 × 10⁻⁵ (m/s²)/√s, compared separately with Hou above |
+| HG5700 AA01/BA01/CA01 and HG9900 | Remove the restoring force from each channel's stationary drift | The selected grade's own assumed stationary spread and correlation time |
+| HG1120, HG1125, HG1930 and HG4930 AS36/BS36/CS36 | Release only the slowest (10,000 s) component of the existing finite-band alternative | The component's calibrated spread and assumed time constant |
+| HG1120 `full_temperature` (3), HG1930 `standard` (3) and HG4930 `ten_year` (9) | Release the same slow component of the selected condition's bank | The condition's own bias scale and assumed time constants |
+
+The HG1120 comparison uses fixed full-temperature inputs. The HG1930
+comparison preserves the roll and pitch/yaw noise differences. The
+HG4930 full-life comparison uses its own grade without importing the
+walk from an unidentified unit. The models simulate neither temperature
+cycles nor aging. The nine `random_walk` profiles isolate white noise.
+
+The HG1700 gyro keeps its persistent initial draw. A constant offset
+cancels in Allan differences and still affects the accumulated angle.
+Yi fitted the acceleration coefficient over 40–200 s with a temperature
+correction and omitted it in the adopted model. Using it over hours is
+a deliberate extrapolation. Neither study determines a gyro walk for
+these grades.
+
+For the other groups let the original stationary component have
+standard deviation σ, time constant c and native sample interval Δt.
+Keep its initial draw and replace its evolution with an independent
+walk of density σ√((1 − exp(−2Δt/c))/Δt). This matches the original
+one-step innovation variance. It leaves open whether real drift
+continues, reverses or changes with environment. For the finite bank,
+recompute the target at the new geometric center to retain exactly the
+other 15 amplitudes and time constants. Keeping the original slow
+component as well would count the same innovation twice.
+
+The initial draw travels in the configuration's turn-on field. Use
+`engineering_runs` to adjust independent startup uncertainty without
+removing this draw. The constant part contributes σ²T² to accumulated
+variance. The walk contributes q²Δt³n(n+1)(2n+1)/6 for n post-update
+samples and driving density q.
+
+Run `python -m examples.qualification.growth` to generate
+`artifacts/growth-checks.json`. At 2, 4, 8, 12 and 24 hours, compare
+512 seeded paths with the analytical additive variances. Each path
+uses native-step Gaussian transitions aggregated into 16 consecutive
+blocks. Allan differences use adjacent block means. Accumulation uses
+only the first block. Thus a 24-hour averaging time uses 384 simulated
+hours per path, while the integral covers 24 hours. This checks
+mathematical consistency only. It excludes clipping, quantization,
+navigation corrections and physical sensor validation.

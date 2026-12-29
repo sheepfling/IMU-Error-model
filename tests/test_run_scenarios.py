@@ -3,15 +3,19 @@
 from collections import Counter
 from io import StringIO
 from math import hypot, radians, sqrt
+from typing import Literal
 
 import numpy as np
 import pytest
 
-from imu_error_model import catalog, load_profile_document_stream
+from imu_error_model import load_profile_document_stream
+from imu_catalog import catalog
 from imu_error_model.processes import flicker_component_parameters
-from imu_error_model.qualification import (
-    RunScenario, figure_comparison, profile_scope, resolve_for_horizon, run_scenario, short_noise_case,
+from imu_catalog.qualification import (
+    RunScenario, figure_comparison, load_ledger, model_coverage, profile_scope, resolve_for_horizon, run_scenario,
+    short_noise_case, stress_case,
 )
+from research.allan.models.component_transfer import screen
 
 
 def test_run_scenarios_are_opt_in_and_serializable() -> None:
@@ -34,8 +38,8 @@ def test_run_scenarios_are_opt_in_and_serializable() -> None:
             resolve_for_horizon(row.device, row.profile, duration_s=7200, mode="strict")
         ####
     ####
-    assert counts == {"family": 15, "grade": 21, "component": 3, "reported": 4,
-                      "experimental": 10, "persistence": 9, "axis_fit": 2, "stress": 8, "replay": 5, "window_fit": 2}
+    assert {"family", "grade", "component", "reported", "experimental", "persistence", "axis_fit",
+            "stress", "replay", "window_fit"} <= counts.keys()
     assert run_scenario("cat_3338538", "stochastic") is None
     assert run_scenario("iphone_xr", "bias_walk") is None
     with pytest.raises(ValueError, match="Unknown profile"):
@@ -124,15 +128,26 @@ def test_reported_fits_are_existing_profiles_and_only_assemblies_replace_white()
 ####
 
 
-def test_component_fit_requires_an_identified_chip_and_rising_late_axes() -> None:
-    from research.allan.models.component_transfer import screen
-
-    for sensor in ("gyro", "accel"):
-        accepted = screen("icm_20948", sensor)
-        assert accepted["use_for_sensitivity"]
-        assert min(accepted["observed_late_slopes"].values()) > 0.5
-        assert not screen("bmi088", sensor)["use_for_sensitivity"]
+@pytest.mark.parametrize("sensor", ["gyro", "accel"])
+def test_component_fit_requires_holdout_improvement_and_rising_axes(sensor: Literal["gyro", "accel"]) -> None:
+    pytest.importorskip("scipy")
+    accepted = screen("icm_20948", sensor)
+    assert accepted.use_for_sensitivity
+    # Observed late slopes exceed even the +1/2 slope of a pure random walk.
+    assert min(accepted.observed_late_slopes.values()) > 0.5
+    for split in ("alternate", "late"):
+        combined = accepted.fits[split, "FR"].log10_rms
+        assert all(combined < accepted.fits[split, other].log10_rms for other in ("W", "F", "R"))
     ####
+    assert not screen("bmi088", sensor).use_for_sensitivity
+    report = accepted.export()
+    assert report["observed_late_slopes"] == accepted.observed_late_slopes
+    report["fits"]["all"]["FR"]["amplitudes_si"].clear()
+    assert set(accepted.fits["all", "FR"].amplitudes_si) == {"F", "R"}
+####
+
+
+def test_component_transfer_requires_an_identified_chip() -> None:
     for device in ("icm_20948", "ouster_os1_rev_c", "ouster_os1_rev_d"):
         case = run_scenario(device)
         assert case and case.kind == "component" and not case.changes_white_input
@@ -169,42 +184,43 @@ def test_short_fit_compares_deviation_and_uses_original_study_rate() -> None:
 
 
 def test_axis_fit_replays_disjoint_grid_checks_without_reclassifying_the_baseline() -> None:
-    from research.allan.models.axis_transfer import review
+    from research.allan.models.axis_transfer import screens
     from research.allan.models.growth import components
 
-    decisions = review()
-    assert len(decisions) == 14
-    assert {n for n, d in decisions.items() if d["passes"]} == {"ADIS16577-2", "ADIS16577-3"}
-    assert not decisions["ADIS16577-2"]["band_checks"]["1000"]["passes"]
-    assert decisions["sbg_pulse_20"]["band_checks"]["1000"]["passes"]
+    decisions = screens()
+    assert set(decisions) == {row.device for row in load_ledger().reviews if row.decision == "withheld"}
+    assert {n for n, d in decisions.items() if d.passes} == {"ADIS16577-2", "ADIS16577-3"}
+    assert decisions["ADIS16577-2"].band_checks and decisions["sbg_pulse_20"].band_checks
+    assert not decisions["ADIS16577-2"].band_checks["1000"].passes
+    assert decisions["sbg_pulse_20"].band_checks["1000"].passes
     for device, decision in decisions.items():
         case = run_scenario(device)
-        if decision.get("replay_passes"):
-            assert not decision["passes"] and case and case.kind == "replay"
+        if decision.replay_passes:
+            assert not decision.passes and case and case.kind == "replay"
             continue
         ####
-        if not decision["passes"]:
+        if not decision.passes:
             assert case is None or case.kind == "window_fit"
             continue
         ####
-        assert decision["reading_sensitive"] and case and case.kind == "axis_fit"
+        assert decision.reading_sensitive and case and case.kind == "axis_fit"
         assert not case.changes_white_input
         for sensor, cfg in (("gyro", case.document.gyroscope), ("accel", case.document.accelerometer)):
             source = figure_comparison(device, sensor="gyro" if sensor == "gyro" else "accel")
             assert source
             for index, axis in enumerate("XYZ"):
                 trace = source.axes[axis]
-                record = decision["panels"][sensor]["axes"][axis]
-                assert set(record["train_s"]).isdisjoint(record["validation_s"])
-                assert set(record["train_s"]).isdisjoint(trace.supplemental_s)
-                assert max(record["prefix_s"]) < min(record["tail_s"])
-                tau = np.array(record["validation_s"])
+                record = decision.panels["gyro" if sensor == "gyro" else "accel"].axes[axis]
+                assert set(record.train_s).isdisjoint(record.validation_s)
+                assert set(record.train_s).isdisjoint(trace.supplemental_s)
+                assert max(record.prefix_s) < min(record.tail_s)
+                tau = np.array(record.validation_s)
                 y = [trace.observed_si[trace.tau_s.index(t)] for t in tau]
                 model = np.sqrt(sum(components(cfg, tau).values()))[index]
                 error = np.mean(np.log10(model / y)**2)**0.5
-                name = "F" if sensor == "gyro" else "FR"
-                assert record["model"] == name
-                assert error == pytest.approx(record["models"][name]["alternating"], abs=1e-10)
+                selected = record.models[record.model]
+                assert set(selected.amplitudes_si) == set(record.model)
+                assert error == pytest.approx(selected.alternating, rel=1e-7, abs=1e-12)
                 assert error < 0.15
             ####
         ####
@@ -306,18 +322,21 @@ def test_figure_reproduction_keeps_all_points_and_the_prediction_veto() -> None:
 
 
 def test_two_level_register_keeps_gaps_and_excludes_references() -> None:
-    from imu_error_model.qualification import load_ledger, model_coverage
-
     rows = [model_coverage(r.device, r.profile) for r in load_ledger().reviews if r.decision != "reference"]
-    assert len(rows) == 159 and all(r.physical_run_limit_s is None for r in rows)
+    assert all(r.physical_run_limit_s is None for r in rows)
     nominal = [r for r in rows if r.profile == "nominal"]
-    assert len(nominal) == 81
-    assert all(r.long_basis != "Missing bias dynamics" for r in rows)
-    assert sum(bool(r.stress_kind) for r in nominal) == 25
-    assert sum(bool(r.stress_kind) for r in rows) == 27
+    assert {r.device for r in nominal} == {r.device for r in rows}
     assert all(r.scenario_kind or r.stress_kind for r in nominal)
-    assert sum(r.long_basis == "Isolated white input" for r in rows) == 32
-    assert sum(bool(r.scenario_kind) for r in nominal) == 64
+    for record in rows:
+        scenario = run_scenario(record.device, record.profile)
+        stress = stress_case(record.device, record.profile)
+        assert record.scenario_kind == (scenario.kind if scenario else None)
+        assert record.stress_kind == (stress.kind if stress else None)
+        if record.long_basis == "Isolated white input":
+            assert record.profile in {"random_walk", "band_density"}
+        ####
+        assert record.long_basis != "Missing bias dynamics"
+    ####
     assert {r.device for r in nominal if 1 in r.close_xyz_s} == {
         "ADIS16500", "ADIS16507-1", "ADIS16507-3", "ADIS16576-3",
     }

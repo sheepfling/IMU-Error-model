@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imu-catalog"
+version = "0.1.0.dev0"
+description = "Research-backed IMU profiles, discovery, provenance and qualification"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "imu-error-model>=0.1.5.dev0,<0.2",
+    "numpy>=1.26",
+    "pydantic>=2.5",
+    "PyYAML>=6",
+]
+
+[project.urls]
+Repository = "https://github.com/sheepfling/IMU-Error-model"
+
+[project.optional-dependencies]
+dev = ["scipy>=1.11", "pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"imu_catalog" = ["py.typed"]
+"imu_catalog.qualification" = ["*.json"]
+"imu_catalog.data.example_profiles" = ["*.json", "baselines/*.yaml", "research/*.yaml", "hardware_estimates/*.yaml"]

@@ -1,9 +1,9 @@
 """Small reviewed numerical witnesses. Full simulation reports belong under artifacts/."""
 
 from collections.abc import Iterable, Mapping
-from typing import Any, Literal
+from typing import Any, Literal, Self
 
-from pydantic import NonNegativeFloat, PositiveFloat
+from pydantic import NonNegativeFloat, PositiveFloat, PositiveInt, StrictInt, model_validator
 
 from .records import Record, decode, manifest
 
@@ -17,12 +17,62 @@ class RunCheck(Record):
 ####
 
 
+class Estimate(Record):
+    """One simulated Allan deviation triad, in SI units at the actual averaging time."""
+
+    seconds: PositiveFloat
+    simulated_allan_si: tuple[NonNegativeFloat, NonNegativeFloat, NonNegativeFloat]
+####
+
+
+class Simulation(Record):
+    """Both channels share the native period and the averaging times used for plotting."""
+
+    period_s: PositiveFloat
+    gyro: tuple[Estimate, ...]
+    accel: tuple[Estimate, ...]
+
+    @model_validator(mode="after")
+    def common_grid(self) -> Self:
+        times = tuple(step.seconds for step in self.gyro)
+        if not times or times != tuple(sorted(set(times))) or times != tuple(step.seconds for step in self.accel):
+            raise ValueError("Expected a shared, strictly increasing simulation time grid")
+        ####
+        if times[0] < self.period_s:
+            raise ValueError("Averaging times must cover at least one period")
+        ####
+        return self
+    ####
+####
+
+
+class Methods(Record):
+    role: str
+    slow_terms: str
+    units: str
+    variance_rows: tuple[str, ...]
+    quantiles: tuple[float, ...]
+    simulation: str
+    runs: PositiveInt
+    windows: PositiveInt
+    seed: StrictInt
+####
+
+
+class Sensitivity(Record):
+    """Independent numerical checks keyed by the exact device/profile, separate from hardware evidence."""
+
+    methods: Methods
+    simulation: dict[str, Simulation]
+####
+
+
 class NumericalReview(Record):
     """Keys are exact device/profile IDs, then the gyro and accel channels."""
 
     schema_version: Literal[1] = 1
     horizons: dict[str, dict[Literal["gyro", "accel"], RunCheck]]
-    sensitivity: dict[str, Any]
+    sensitivity: Sensitivity
     diagnostics: dict[str, Any]
 ####
 

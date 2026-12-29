@@ -6,7 +6,7 @@ chipset and number of distinct sensor designs remain unknown. Use the
 part issuer to find them. The part numbers below open Cat listings.
 
 ```python
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 for device in catalog.search(issuer="Cat", tag="proxy_estimate"):
     print(device.name, device.identity.part_numbers)

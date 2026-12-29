@@ -11,8 +11,9 @@ from typing import BinaryIO
 from urllib.parse import urlsplit
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
-from imu_error_model.qualification import load_ledger
+from imu_catalog.qualification import load_ledger
 from . import captures
+from .contracts import Edition
 
 CACHE = {
     "pdf": "source-pdfs",
@@ -127,7 +128,7 @@ def retrieve(
 ####
 
 
-def routes(documents: list[dict], device: str | None = None) -> dict[str, tuple[str, ...]]:
+def routes(documents: Sequence[Edition], device: str | None = None) -> dict[str, tuple[str, ...]]:
     """Map complete document hashes to distinct exact archives, live URLs and optional alternate URLs."""
     prefix = {
         record.sha256
@@ -135,17 +136,20 @@ def routes(documents: list[dict], device: str | None = None) -> dict[str, tuple[
         for record in captures.book(file).records
         if record.extent == "prefix"
     }
-    selected = {r["sha256"] for r in documents if device is None or device in r["devices_or_editions"].split(" | ")}
+    selected = {r.sha256 for r in documents if device is None or device in r.devices_or_editions.split(" | ")}
     result: dict[str, tuple[str, ...]] = {}
     for digest in sorted(selected - prefix):
         # A matching page rendering has its own digest. Keep it out of the byte recovery plan.
         links = []
         for doc in documents:
-            if doc["sha256"] == digest:
-                links.extend(filter(None, doc["exact_archives"].split(" | ")))
-                links.append(doc["url"])
-                if doc["alternate_live"]:
-                    links.append(doc["alternate_live"])
+            if doc.sha256 == digest:
+                links.extend(filter(None, doc.exact_archives.split(" | ")))
+                if content := doc.content_archive:
+                    links.append(content)
+                ####
+                links.append(doc.url)
+                if doc.alternate_live:
+                    links.append(doc.alternate_live)
                 ####
             ####
         ####
@@ -179,11 +183,15 @@ def local_files(directories: Sequence[Path], wanted: set[str]) -> dict[str, Path
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    from .allan.ledger import source_rows
+    from .allan.ledger import assigned_editions
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--device", help="limit to an exact device ID in the source register")
-    parser.add_argument(
+    subset = parser.add_mutually_exclusive_group()
+    subset.add_argument(
+        "--backups", action="store_true", help="check supplemental archive and mirror receipts by their own body hashes"
+    )
+    subset.add_argument(
         "--prefixes", action="store_true", help="check recorded partial responses separately, excluding full documents"
     )
     parser.add_argument("--local", type=Path, nargs="+", default=[], help="additional directories to check by digest")
@@ -198,20 +206,24 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="fill the selected cache from local matches first, then retrieve missing sources",
     )
     args = parser.parse_args(argv)
-    documents = source_rows(load_ledger())
+    documents = () if args.backups else assigned_editions(load_ledger())
     prefixes = {
-        row["sha256"]: row
+        row.sha256: row
         for row in documents
-        if row["verified_prefix_archive"]
-        and (args.device is None or args.device in row["devices_or_editions"].split(" | "))
+        if row.verified_prefix_archive
+        and (args.device is None or args.device in row.devices_or_editions.split(" | "))
     }
-    if args.prefixes:
-        targets = {digest: (doc["verified_prefix_archive"],) for digest, doc in prefixes.items()}
+    if args.backups:
+        from .archives import backup_routes
+
+        targets = backup_routes(args.device)
+    elif args.prefixes:
+        targets = {digest: (doc.verified_prefix_archive,) for digest, doc in prefixes.items() if doc.verified_prefix_archive}
     else:
         targets = routes(documents, args.device)
     ####
     if not targets:
-        parser.error("No matching pinned sources. See python -m research --csv sources.")
+        parser.error("No matching hashes for this selection. See python -m research --csv archive_register.")
     ####
     root = Path("artifacts")
     folders = [root / name for kind, name in CACHE.items() if (kind == "part") == args.prefixes]
@@ -220,7 +232,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         source = found.get(digest)
         if (source is not None and args.cache_local) or args.fetch:
             try:
-                size = prefixes[digest]["prefix_bytes"] if args.prefixes else None
+                size = prefixes[digest].prefix_bytes if args.prefixes else None
                 data = source.read_bytes() if source is not None else retrieve(digest, urls, digest, prefix_bytes=size)
                 found[digest] = cache_copy(root, digest, data, prefix_bytes=size)
             except ValueError as exc:
@@ -231,7 +243,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         ####
         print(digest, found.get(digest, "Missing"), urls[0])
     ####
-    if args.prefixes:
+    if args.backups:
+        print(f"{len(found)} of {len(targets)} supplemental hashes matched locally. This does not check live availability.")
+    elif args.prefixes:
         print(f"{len(found)} of {len(targets)} recorded prefixes matched locally. Only these bytes are verified.")
     else:
         print(f"{len(found)} of {len(targets)} complete sources matched locally. Partial captures are excluded.")

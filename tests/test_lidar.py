@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 
 from examples.catalog_explorer import lidar_evidence
-from imu_error_model import RelationshipKind, catalog
-from imu_error_model.qualification import resolve_for_horizon
+from imu_catalog import RelationshipKind, catalog
+from imu_catalog.qualification import resolve_for_horizon
 
 
 HERE = Path(__file__).resolve().parents[1] / "research/lidar"
@@ -29,7 +29,7 @@ def test_perception_evidence_scope() -> None:
     assert len(set(data["assemblies"]) - data["models"].keys()) == 12
     assert set(data["models"].values()) == {d.name for d in catalog.search(tag="lidar_research")}
     assert len(catalog.search(tag="integrated_perception")) == 8
-    assert sum(len(d.profiles) for d in catalog.search(tag="lidar_research")) == 18
+    assert sum(len(d.profiles) for d in catalog.search(tag="lidar_research")) == 19
     for model, name in data["models"].items():
         assert catalog.find(model=model) is catalog[name]
     ####
@@ -50,7 +50,7 @@ def test_perception_evidence_scope() -> None:
     ("iam_20680ht", .005, 135, 135), ("xsens_mti_630", .007, 60, 60),
 ])
 def test_lidar_density_conventions(name: str, gyro: float, xy: float, z: float) -> None:
-    row, = catalog[name].offerings
+    row, = [p for p in catalog[name].offerings if p.profile == "nominal"]
     np.testing.assert_allclose(row.gyro_noise_deg_s_sqrt_hz, [gyro] * 3)
     np.testing.assert_allclose(row.accel_noise_ug_sqrt_hz, [xy, xy, z])
     assert row.white_noise_only and not row.active

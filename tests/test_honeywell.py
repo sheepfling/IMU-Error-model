@@ -4,7 +4,7 @@ from math import degrees, sqrt
 
 import pytest
 
-from imu_error_model import PerformanceCondition, catalog
+from imu_catalog import PerformanceCondition, catalog
 
 
 def test_honeywell_grades() -> None:

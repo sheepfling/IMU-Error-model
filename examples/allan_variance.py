@@ -14,15 +14,8 @@ import matplotlib
 from numpy import asarray, eye, geomspace, ndarray, random, unique, zeros
 
 from imu_error_model.analysis import allan_deviation
-from imu_error_model import (
-    AxisConfig,
-    ImuModel,
-    LoadedProfile,
-    list_example_profiles,
-    load_example_profile,
-    load_profile,
-    load_profile_document,
-)
+from imu_error_model import AxisConfig, ImuModel, LoadedProfile, load_profile, load_profile_document
+from imu_catalog import list_example_profiles, load_example_profile
 
 
 matplotlib.use("Agg")

@@ -1,17 +1,17 @@
 # IMU measurement contract v1
 
 This project defines a Python trajectory interface and a portable set of
-[noiseless test vectors](../src/imu_error_model/measurement_v1.json).
+[noiseless test vectors](../packages/imu-error-model/src/imu_error_model/measurement_v1.json).
 Implement `reset` and `measure` as specified by
-[ImuModelProtocol](../src/imu_error_model/interfaces.py). No inheritance
+[ImuModelProtocol](../packages/imu-error-model/src/imu_error_model/interfaces.py). No inheritance
 is required. Checkpointing and thermal customization are optional.
 
 ## Run the checks
 
 From the repository root with the package installed, run
-`python examples/noiseless_model.py`. The [example](../examples/catalog_plugin/lab_imu/noiseless.py)
+`python examples/noiseless_model.py`. The [example](../examples/model_plugin/lab_model.py)
 keeps one previous state and computes its own rotation vector. This is
-also the [standalone measurement plugin](catalog.md#install-a-measurement-model)
+also the [standalone measurement plugin](plugins.md#install-an-extension)
 in the example distribution.
 For a third-party backend, pass a zero-argument factory that creates a
 fresh instance with errors disabled and unit output multipliers.

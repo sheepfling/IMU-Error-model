@@ -1,16 +1,24 @@
 # Catalog model audit and Allan figure study
 
+Run `python -m research.prediction` for the [forward and source-group tests](docs/prediction.md).
+The review reports both low and high errors and keeps the original
+engineering scenarios separate from predictions on withheld evidence.
+The [field studies](docs/independent.md) in the same export test
+the ring-laser assumptions and four Boxi sensor streams separately.
+
+See the [axis-level agreement audit](docs/agreement.md) for residuals, held-out tests and the Pulse-40 startup interpretation.
+
 Start with [what each time scale supports](../../examples/imu_profiles/scale-review.md) for the
 full review, per-profile restrictions, external tests and source records.
 The original manufacturer fit below uses a frozen set of 24 devices.
 Use the [decision ledger](../README.md) to follow a specific offering from
 its source to the paired screen, including candidates that were withheld.
 
-The [coverage file](../README.md#curve-and-fit-reports) records the 161 existing profiles for
+The [coverage file](../README.md#curve-and-fit-reports) records the 162 existing profiles for
 81 physical devices and two reference models. Each profile has separate
 gyro and acceleration rows. The [score table](../README.md#curve-and-fit-reports) and
 [fit data](reviewed/fits.json) describe additional experimental candidates.
-They do not change the 159 physical-device profiles.
+They do not change the 160 physical-device profiles.
 
 ## Baselines and reference models
 
@@ -47,7 +55,7 @@ does not establish a flicker band or a stationary correlation time.
 The motion detection study (PMC2934934) linked in the profile
 examines discrimination under particular motion stimuli. A threshold in
 a psychophysical task cannot directly specify white rate density,
-stationary stochastic drift or startup dispersion. The [profile](../../src/imu_error_model/data/example_profiles/hardware_estimates/human.yaml)
+stationary stochastic drift or startup dispersion. The [profile](../../packages/imu-catalog/src/imu_catalog/data/example_profiles/hardware_estimates/human.yaml)
 assumes an approximately 1 Hz noise bandwidth to choose 0.08 m/s²/√Hz
 and 0.0175 rad/s/√Hz. Its stationary spreads of 0.08 m/s² and
 0.0175 rad/s and 10 s and 7 s correlation times are illustrative.
@@ -63,10 +71,11 @@ responses. No source here identifies a diffusion coefficient.
 ## Reading the audit
 
 The two channels have the same counts of enabled terms across the hardware profiles.
-All 159 include white noise. Of those, 45 include startup spread and
+All 160 include white noise. Of those, 45 include startup spread and
 Gauss–Markov bias, two also include finite-band flicker, 41 include scale
 error, 37 include nonlinearity, four enable clipping and one has nonzero
-thermal bias and gain coefficients. Two iPhone and two Livox profiles enable wandering bias. None enable thermal
+thermal bias and gain coefficients. The BMI088 board study, two iPhone profiles
+and two Livox profiles enable wandering bias. None enable thermal
 noise scaling, misalignment, off-diagonal covariance or quantization.
 The schema has no separate fixed-offset or stochastic gain-drift field.
 A startup draw is constant during a run. A profile called random_walk

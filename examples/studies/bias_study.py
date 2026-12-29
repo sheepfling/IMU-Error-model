@@ -9,7 +9,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, PositiveFloat, PositiveInt, TypeAdapter
 
-from imu_error_model import AxisConfig, catalog
+from imu_error_model import AxisConfig
+from imu_catalog import catalog
 from imu_error_model.config import ProfileDocument
 from imu_error_model.thermal import LinearThermalModel
 

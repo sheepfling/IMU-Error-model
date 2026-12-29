@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 ROOT = Path(__file__).resolve().parents[2]
 G = 9.80665
@@ -94,6 +94,17 @@ def expected(row, sensor, use):
             else None
         )
         return source + " stationary study", n, k
+    if name == "bmi088" and row.profile == "huang_experimental":
+        # Independent replay from the transcribed Table III, separate from the PDF cells.
+        paper = register("allan/data/bmi088.json")["context"]
+        key = "gyro_deg_s_squared" if gyro else "accel_m_s2_squared"
+        if row.output_hz != paper["sample_hz"]:
+            raise ValueError("The BMI088 board model requires the study output rate")
+        sample = np.sqrt(paper["table3_white_variance"][key])
+        step = np.sqrt(paper["table3_step_variance"][key])
+        rate = np.sqrt(row.output_hz)
+        n, k = sample / rate, step * rate
+        return "Huang Table III", np.radians(n) if gyro else n, np.radians(k) if gyro else k
     data = register("lidar/data/register.json")
     if name in data["models"].values():
         if use.noise_input == "component_proxy":

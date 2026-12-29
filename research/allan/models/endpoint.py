@@ -9,13 +9,12 @@ from __future__ import annotations
 
 import argparse
 from hashlib import sha256
-import json
 from pathlib import Path
 
 import numpy as np
 
 from research import captures
-from imu_error_model.qualification import figure_comparison, run_scenario, stress_case
+from imu_catalog.qualification import figure_comparison, run_scenario, stress_case
 
 from research.allan.capture.figure_paths import verify_paths
 from research.allan.models.fit import UNITS
@@ -147,8 +146,8 @@ def study(device, sensor, axis, checks):
     elif device == "xsens_mti_630":
         from research.lidar import xsens_curves
 
-        image = json.loads(xsens_curves.FILES.read_bytes())["panels"]["gyroscope"]
-        if image["sha256"] != panel.source_sha256:
+        image = xsens_curves.panels()["gyroscope"]
+        if image.sha256 != panel.source_sha256:
             raise ValueError("Check the Xsens calibration")
         allowance = 2*xsens_curves.pixel_margin(image, 1.)
     result = {}

@@ -38,20 +38,20 @@ def verify(pdf: Path) -> None:
         if not all(part in doc[1].get_text() for part in ("HG1700AG90", "HG5700AA01")):
             raise ValueError("Check original suffixes")
         images = {r["xref"]: r for r in doc[2].get_image_info(xrefs=True)}
-        for p in source["panels"]:
-            info = images[p["xref"]]
-            if [round(q, 4) for q in info["bbox"]] != p["crop_pt"] or p["page"] != 3:
+        for p in source.panels:
+            info = images[p.xref]
+            if tuple(round(q, 4) for q in info["bbox"]) != p.crop_pt or p.page != 3:
                 raise ValueError("Unexpected source page or crop")
-            data = doc.extract_image(p["xref"])["image"]
-            if sha256(data).hexdigest() != p["jpeg_sha256"]:
+            data = doc.extract_image(p.xref)["image"]
+            if sha256(data).hexdigest() != p.jpeg_sha256:
                 raise ValueError("Image bytes changed")
             with Image.open(io.BytesIO(data)) as bitmap:
                 image = np.array(bitmap.convert("RGB"), dtype=np.int16)
-            for name, record in p["series"].items():
-                for field in ("xy_px", "excluded_px"):
-                    for x, y in record[field]:
-                        if visible(image, record["marker"], x, y) != (field == "xy_px"):
-                            raise ValueError(f"Review JPEG colors for Fig. {p['figure']}, {name}, {x}, {y}")
+            for name, record in p.series.items():
+                for retained, points in ((True, record.xy_px), (False, record.excluded_px)):
+                    for x, y in points:
+                        if visible(image, record.marker, x, y) != retained:
+                            raise ValueError(f"Review JPEG colors for Fig. {p.figure}, {name}, {x}, {y}")
 
 
 if __name__ == "__main__":
@@ -60,5 +60,5 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.pdf:
         verify(args.pdf)
-    for row in calibration_record()["panels"]:
-        print(row["part"], row["figure"], {k: len(v["xy_px"]) for k, v in row["series"].items()})
+    for row in calibration_record().panels:
+        print(row.part, row.figure, {k: len(v.xy_px) for k, v in row.series.items()})

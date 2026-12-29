@@ -1,23 +1,29 @@
 """Cross-check individual evidence against configurations without requiring cached simulations."""
 
 from collections import Counter
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
 from typing import Literal
+from zipfile import ZipFile
 
 import numpy as np
 import pytest
 
 from examples.catalog_explorer import figure_review
 from examples.qualification.horizon import TIMES
-from imu_error_model import catalog
-from imu_error_model.qualification import (
+from imu_catalog import catalog
+from imu_catalog.qualification import (
     AxisTrace,
     figure_comparison,
     horizon_evidence,
+    load_ledger,
     profile_scope,
     repeated_studies,
     operating_conditions,
     resolve_for_horizon,
 )
+from research.allan.package_review import archive, check_references, check_rows, source_files
 from research.allan.validation.inputs import reconcile
 
 
@@ -35,7 +41,7 @@ def test_input_reconciliation_and_scope():
             assert (k is not None) == ("walk" in getattr(use, sensor).terms)
         ####
     ####
-    assert counts == {"source": 254, "no coefficient": 68}
+    assert counts == {"source": 256, "no coefficient": 68}
     assert profile_scope("hg1930ba50", "standard").walk_statistic == "maximum"
     assert profile_scope("hg4930aa51", "ten_year").condition == "ten_year"
     assert profile_scope("hg1700ag59").gyro.correlation_s == 300
@@ -143,7 +149,7 @@ def test_browser_receives_only_printed_axes_and_actual_measurements():
             totals[key] += 1
         ####
     ####
-    assert totals == {"gyro": 54, "accel": 54}
+    assert totals == {"gyro": 55, "accel": 55}
 ####
 
 
@@ -312,12 +318,13 @@ def test_two_hour_comparison_includes_each_profile_once():
     assert len({(r["device"], r["profile"], r["averaging_s"]) for r in records}) == len(records)
     groups = {r["averaging_s"]: r for r in summary(records)}
     assert len(groups) == len(TIMES)
-    assert groups[10]["central_close"] == 26 and groups[10]["close"] == 19
+    assert groups[10]["central_close"] == 27 and groups[10]["close"] == 20
     assert groups[7200]["devices_compared"] == 19
-    assert groups[7200]["both_sensors_low"] == groups[7200]["compared_xyz"] == 33
-    assert groups[14400]["edge"] == 4 and groups[14400]["compared"] == 15
+    assert groups[7200]["both_sensors_low"] == 33 and groups[7200]["compared_xyz"] == 34
+    assert groups[7200]["close"] == 1
+    assert groups[14400]["edge"] == 4 and groups[14400]["compared"] == 16
     assert groups[86400]["compared"] == 1 and groups[86400]["physical_duration_supported"] == 0
-    assert all(r["total"] == 161 and r["provisional"] == 6 and r["panels_only"] == 3 for r in groups.values())
+    assert all(r["total"] == 162 and r["provisional"] == 6 and r["panels_only"] == 3 for r in groups.values())
 ####
 
 
@@ -442,12 +449,24 @@ def test_honeywell_family_evidence_is_kept_separate():
 ####
 
 
-def test_review_archive_only_includes_declared_data(tmp_path, monkeypatch):
-    from hashlib import sha256
-    from pathlib import Path
-    from zipfile import ZipFile
+def test_review_guides_have_local_targets_without_generated_results() -> None:
+    """Resolve the actual reading guides against the offline source manifest alone."""
+    root = Path(__file__).resolve().parents[1]
+    paths = list(source_files(load_ledger()))
+    assert paths and len(paths) == len(set(paths))
+    with ZipFile(BytesIO(), "w") as snapshot:
+        for path in paths:
+            source = root / path
+            assert source.is_file() and not source.is_symlink()
+            # The link checker needs the guide text and only the names of its targets.
+            snapshot.writestr(path.as_posix(), source.read_bytes() if path.suffix == ".md" else b"")
+        ####
+        check_references(snapshot)
+    ####
+####
 
-    from research.allan.package_review import archive, check_rows
+
+def test_review_archive_only_includes_declared_data(tmp_path, monkeypatch):
 
     monkeypatch.chdir(tmp_path)
     report = Path("example.csv")
@@ -501,10 +520,10 @@ def test_original_cells_agree_with_each_selected_input():
     register = json.loads(FILE.read_bytes())
     data = list(checks(register))
     assert Counter(row["quantity"] for row in data) == {
-        "White input": 322, "Bias diffusion": 8, "Reported stability": 191
+        "White input": 324, "Bias diffusion": 10, "Reported stability": 191
     }
     assert Counter(r["status"] for r in data if r["quantity"] == "White input" and r["sensor"] == "gyro") == {
-        "PDF": 113, "Product table": 12, "Author file": 2, "No external coefficient": 34
+        "PDF": 113, "PDF outlines": 1, "Product table": 12, "Author file": 2, "No external coefficient": 34
     }
     for r in data:
         if r["status"] == "No external coefficient":

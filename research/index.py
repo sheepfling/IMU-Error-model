@@ -9,14 +9,14 @@ from pydantic import BaseModel, TypeAdapter
 
 from examples.studies.calibration import CalibrationInputs
 from examples.studies.thermal_study import TARGETS
-from imu_error_model import catalog
-from imu_error_model.qualification import ProfileReview, load_ledger
-from imu_error_model.qualification.ledger import Coverage
+from imu_catalog import catalog
+from imu_catalog.qualification import ProfileReview, load_ledger
+from imu_catalog.qualification.ledger import Coverage
 from .captures import DATA, book
 from .intake import registers
 from .records import ROOT, Record, decode, manifest
 
-PACKAGE = ROOT.parent / "src/imu_error_model"
+PACKAGE = ROOT.parent / "packages/imu-catalog/src/imu_catalog"
 PROFILES = PACKAGE / "data/example_profiles"
 QUALIFICATION = PACKAGE / "qualification"
 Sensor = Literal["gyro", "accel"]
@@ -148,7 +148,7 @@ def _donor(review: ProfileReview) -> str | None:
 def model_file(review: ProfileReview) -> Path:
     """Find the YAML that defines the reviewed model, including shared scenario templates."""
     source = catalog[review.device].resolve(review.profile, seed=review.draw_seed).source_path
-    if source.parts[:2] != ("package:", "imu_error_model.data.example_profiles") or ".." in source.parts:
+    if source.parts[:2] != ("package:", "imu_catalog.data.example_profiles") or ".." in source.parts:
         raise ValueError(f"Unrecognized catalog path {source}")
     ####
     return PROFILES.joinpath(*source.parts[2:])

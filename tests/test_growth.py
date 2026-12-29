@@ -16,11 +16,11 @@ def test_synthetic_positive_walk_recovery() -> None:
     y = np.sqrt(w + 1.7**2 * flicker(t) + 0.05**2 * t / 3)
     train = np.arange(len(t)) % 2 == 0
     fit = solve(t, w, y, train, "FR")
-    assert fit["amplitudes"] == pytest.approx({"F": 1.7, "R": 0.05}, rel=1e-5)
+    assert fit.amplitudes == pytest.approx({"F": 1.7, "R": 0.05}, rel=1e-5)
     changed = y.copy()
     changed[:, ~train] *= 5.0
-    assert solve(t, w, changed, train, "FR")["amplitudes"] == fit["amplitudes"]
-    assert solve(t, w, np.sqrt(w), train, "W")["test"] == 0.0
+    assert solve(t, w, changed, train, "FR").amplitudes == fit.amplitudes
+    assert solve(t, w, np.sqrt(w), train, "W").test == 0.0
 ####
 
 

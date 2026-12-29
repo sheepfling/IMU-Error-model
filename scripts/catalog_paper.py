@@ -24,6 +24,10 @@ EXCERPTS = {
     "stationary-first-order-gaussmarkov-bias": ("ou-sde", "ou-autocov"),
     "estimator-used-by-the-analysis-examples": ("allan-estimator",),
     "bias-instability-naming": (),
+    "from-a-source-figure-to-a-model": ("figure-residual",),
+    "drift-without-recovery": ("stress-drive", "stress-variance"),
+    "what-the-simulation-dots-verify": ("stress-ensemble",),
+    "a-gyroscope-example-at-1-khz": (),
 }
 
 
@@ -41,11 +45,17 @@ def main() -> None:
     document = json.loads(pandoc("-f", "latex", "-t", "json", "imu_error_model.tex"))
     blocks = document["blocks"]
     selected = []
+    found = set()
     for index, header in enumerate(blocks):
-        if header["t"] != "Header" or header["c"][1][0] not in EXCERPTS:
+        if header["t"] != "Header":
             continue
         ####
-        slug = header["c"][1][0]
+        # Explicit section labels keep existing catalog links stable across title edits.
+        slug = header["c"][1][0].removeprefix("sec:")
+        if slug not in EXCERPTS:
+            continue
+        ####
+        header["c"][1][0] = slug
         paragraph = blocks[index + 1]
         if paragraph["t"] != "Para":
             raise ValueError(f"Review changed paper section {slug}")
@@ -71,9 +81,19 @@ def main() -> None:
         if numbers:
             header["c"][1][2].append(["data-equations", "–".join(numbers)])
         ####
+        found.add(slug)
         selected.extend([header, paragraph])
+        if slug == "a-gyroscope-example-at-1-khz":
+            # Preserve the paper's worked values and units as a single offline table.
+            example = blocks[index + 2]
+            if example["t"] != "Div" or example["c"][1][0]["t"] != "Table":
+                raise ValueError("Check the gyroscope example table")
+            ####
+            example["c"][0][1] = ["scroll"]
+            selected.append(example)
+        ####
     ####
-    if len(selected) != 2 * len(EXCERPTS):
+    if found != set(EXCERPTS):
         raise ValueError("Check the selected section identifiers against the current paper")
     ####
     document["blocks"] = selected
@@ -94,7 +114,7 @@ def main() -> None:
     for name in ("imu_error_model.tex", "imu_style.tex", "imu_error_model_references.bib"):
         digest.update((DOCS / name).read_bytes().replace(b"\r\n", b"\n"))
     ####
-    (ROOT / "examples/catalog/web/paper.html").write_text(
+    (ROOT / "website/paper.html").write_text(
         f"<!-- Paper SHA256 {digest.hexdigest()} -->\n{html}", encoding="utf-8"
     )
 

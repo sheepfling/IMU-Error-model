@@ -7,7 +7,7 @@ import numpy as np
 
 from research.allan.capture import figure_paths
 from research import captures
-from imu_error_model import catalog
+from imu_catalog import catalog
 from research.allan.capture.component_studies import board_study, component_study
 from research.allan.capture.replication import compile_repeats, read_studies
 from research.allan.models.growth import components
@@ -294,8 +294,12 @@ def build():
     # Independent digitizations have distinct sampling grids on each axis.
     # Record only the common figure interval. No fit has been qualified.
     from examples.catalog_explorer import lidar_evidence
+    from research.allan.ledger import archive_captures
+    from research.intake import read_register
 
-    evidence = lidar_evidence()
+    # Read current capture records here. The installed ledger pins the *previous*
+    # figure index and cannot be a prerequisite for regenerating that index.
+    evidence = lidar_evidence(read_register("lidar.register", archives=tuple(archive_captures())))
     p = catalog["xsens_mti_630"].resolve()
     channels = {}
     for sensor, channel in (("gyro", "gyroscope"), ("accel", "accelerometer")):

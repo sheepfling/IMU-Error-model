@@ -5,7 +5,7 @@ the [decision for each profile](../../research/README.md#source-and-decision-tab
 original figure and check an archived source.
 
 Reviewed 26 December 2026. The [profile register](../../research/README.md#curve-and-fit-reports) contains
-one row per sensor for 159 hardware profiles on 81 devices, plus the
+one row per sensor for 160 hardware profiles on 81 devices, plus the
 ideal and human references. It identifies the input being reproduced,
 configured mechanisms, limitations, evidence, and experimental alternatives.
 **No elapsed hardware run has been qualified.** This remains true when a
@@ -41,15 +41,15 @@ before applying any result. Missing entries never stand for zero.
 
 | Averaging time | Devices compared | Profiles compared | Close on reported traces | Close on named XYZ | Model low on both sensors |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 s | 14 | 26 | 6 | 4 | 0 |
-| 10 s | 24 | 42 | 19 | 18 | 1 |
-| 1 min | 27 | 48 | 1 | 0 | 33 |
-| 5 min | 27 | 48 | 2 | 0 | 46 |
-| 15 min | 27 | 48 | 1 | 0 | 46 |
-| 30 min | 25 | 45 | 0 | 0 | 45 |
-| 1 h | 21 | 37 | 0 | 0 | 37 |
-| 2 h | 19 | 33 | 0 | 0 | 33 |
-| 4 h | 10 | 15 | 0 | 0 | 15 |
+| 1 s | 14 | 27 | 7 | 5 | 0 |
+| 10 s | 24 | 43 | 20 | 19 | 1 |
+| 1 min | 27 | 49 | 1 | 0 | 33 |
+| 5 min | 27 | 49 | 2 | 0 | 47 |
+| 15 min | 27 | 49 | 1 | 0 | 46 |
+| 30 min | 25 | 46 | 0 | 0 | 45 |
+| 1 h | 21 | 38 | 0 | 0 | 37 |
+| 2 h | 19 | 34 | 1 | 1 | 33 |
+| 4 h | 10 | 16 | 0 | 0 | 15 |
 | 8 h | 1 | 1 | 0 | 0 | 1 |
 | 12 h | 1 | 1 | 0 | 0 | 1 |
 | 24 h | 1 | 1 | 0 | 0 | 1 |
@@ -60,16 +60,19 @@ sensitive endpoints. Both-sensor underprediction requires at least one
 low reading per channel with no countervailing high reading. The numerator
 and denominator change with τ. The short and long rows do not follow a
 fixed cohort. Nineteen hardware names at two hours share ten gyro source
-documents. Several suffixes use the same printed curve.
+documents. Several suffixes use the same printed curve. The one close
+two-hour result is the [BMI088 board study](../../research/lidar/README.md#bmi088-board-study).
+The two readings around that time come from the study that supplied the
+coefficients. Earlier points disagree, especially on gyro Y.
 
-- 54 profiles on 30 devices have primary readings for both sensors.
+- 55 profiles on 30 devices have primary readings for both sensors.
   Six of those profiles use provisional readings. Two other profiles
   have unnamed gyro traces only. One BMI085 profile has a separate
   acceleration study only. The remaining 104, including both references,
   have no matched trace.
 
-- 110 of the 159 hardware profiles use only white stochastic noise.
-  Of 45 with startup and stationary drift, two also use flicker. Four
+- 110 of the 160 hardware profiles use only white stochastic noise.
+  Of 45 with startup and stationary drift, two also use flicker. Five
   study profiles add wandering bias to white noise. No extrapolation of
   a noise-only result can establish bias behavior.
 
@@ -78,10 +81,10 @@ documents. Several suffixes use the same printed curve.
   phone value on acceleration alone. These counts exclude combined budgets
   such as HG1700 and unassigned gyro axes from the ICM-42688-P study.
 
-- For 127 profiles, the selected white input can be reconciled to a
-  specification, a derived value, a study or a donor, with four diffusion
+- For 128 profiles, the selected white input can be reconciled to a
+  specification, a derived value, a study or a donor, with five diffusion
   inputs also checked. For the other 34, the reference is a control or
-  assumption. Ten of the 127 use component specifications as proxies.
+  assumption. Ten of the 128 use component specifications as proxies.
   Checking the donor says nothing about the installed unit's filtering.
 
 ### How much do the optional cases help?
@@ -98,16 +101,17 @@ run duration follows from it.
 
 **Source values for this profile** on the device page lists the input
 before conversion. Download the values to retain the original tokens and
-locations. The [source register](../../src/imu_error_model/qualification/source_cells.json)
+locations. The [source register](../../packages/imu-catalog/src/imu_catalog/qualification/source_cells.json)
 and [replay code](../../research/allan/capture/cells.py) check both sensors separately.
-The 521 records in `source_checks.csv` comprise 322 white inputs or explicit
-gaps, eight bias diffusion inputs and 191 separate stability references.
+The 525 records in `source_checks.csv` comprise 324 white inputs or explicit
+gaps, ten bias diffusion inputs and 191 separate stability references.
 Each record covers its applicable axes. A stability number is never added
 to the white input.
 
 | White input source | Profiles | What was checked |
 | --- | ---: | --- |
 | PDF | 113 | 285 distinct number locations across 26 editions, including the associated stability and diffusion inputs. File hashes and printed numbers can be checked offline. |
+| PDF outlines | 1 | 12 discrete variances from Table III on page 9 of the BMI088 board study. Each value has a bounding box and an exponent check. |
 | Product table | 12 | Selected rows for HG9900 and five Pulse products. Web pages can change. |
 | Author file | 2 | 24 axis values from [M3DGR calibration](https://github.com/sjtuyinjie/M3DGR/blob/5fc892c84defef42feb2418f7d38897bef40f490/calibration.md), excluding the axis average. |
 | Control or engineering assumption | 34 | No external white coefficient to verify. Includes all 32 machine-control scenarios and two references. |
@@ -152,20 +156,27 @@ bias statistic, an elapsed run or the acceleration tables.
 
 All 30 devices have direct document checks. None of the 54 profiles
 has a matched exact-grade Allan curve covering its long-term dynamics.
-[Operating conditions](../../src/imu_error_model/qualification/conditions.json)
+[Operating conditions](../../packages/imu-catalog/src/imu_catalog/qualification/conditions.json)
 preserve the exact documents, page coordinates and time qualifiers.
 [Honeywell profile definitions](honeywell.md)
 give the row selections and unit conversions.
 
 | Family | Current use | Check before extending the result |
 | --- | --- | --- |
-| HG1120 | Room and full-temperature noise inputs | The [June 2017 performance conditions](../../src/imu_error_model/qualification/conditions.json) limit both in-run stability entries to less than one hour. The simulation omits startup and drift even inside that period. |
+| HG1120 | Room and full-temperature noise inputs | The [June 2017 performance conditions](../../packages/imu-catalog/src/imu_catalog/qualification/conditions.json) limit both in-run stability entries to less than one hour. The simulation omits startup and drift even inside that period. |
 | HG1125 | Full-temperature walks at the chosen guidance rate | The −90° phase point cannot supply a −3 dB filter. No averaging interval accompanies the stability table. |
 | HG1930 | Separate typical full-temperature and standard rows | [Page 2 of the 2018 brochure](https://www.honeywellaerospace.com/content/dam/aerobt/en/documents/landing-pages/brochures/N61-1637-000-000-HG1930InertialMeasurementUnit-bro.pdf#page=2) marks the walks as maxima in both tables. Preserve roll versus pitch/yaw in the standard grades. The 350 ms startup capability gives no settled-bias distribution. FFI 2014/01970 omits the tested suffix. |
-| HG4930 | Factory-fresh, full-life and S-Class coefficients | The [2017 performance conditions](../../src/imu_error_model/qualification/conditions.json) give a less-than-one-hour gyro condition for AA51, BA51 and CA51. The newer 15 s startup and separate one-month footnote cannot supply a 24 h drift law. The [S-Class](https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-2067-000-001_HG4930_S-Class_IMU-br.pdf#page=2) has different bandwidth, range and output conditions. |
+| HG4930 | Factory-fresh, full-life and S-Class coefficients | The [2017 performance conditions](../../packages/imu-catalog/src/imu_catalog/qualification/conditions.json) give a less-than-one-hour gyro condition for AA51, BA51 and CA51. The newer 15 s startup and separate one-month footnote cannot supply a 24 h drift law. The [S-Class](https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-2067-000-001_HG4930_S-Class_IMU-br.pdf#page=2) has different bandwidth, range and output conditions. |
 | HG1700 | Combined bias budget split into assumed startup and stationary components, or isolate white noise | [Hou, §5.2.2](https://www.ucalgary.ca/engo_webdocs/NES/04.20201.HaiyingHou.pdf#page=128) and [Yi, Appendix B](https://earthsciences.osu.edu/sites/earthsciences.osu.edu/files/report-484.pdf#page=169) supply family studies. Neither establishes the suffix. The latter also removes a temperature trend. |
 | HG5700 | Grade-specific walks and a baseline sensitivity study | The drift time scales are assumed. CA01 uses the published three-axis RMS walk equally on all axes. Check per-axis starts and slow drift before relying on long averages. |
 | HG9900 | Compare a selected scalar specification with a stationary drift scenario | The one-hour correlation is assumed. The product page and brochure differ, and the ordering suffix and split of gyro bias remain unresolved. |
+
+The [ring-laser sensitivity study](../../research/allan/docs/independent.md)
+checks a longer correlation against both HG1700 datasets and compares
+2–24 h model projections. [Nassar, Fig. 2.10](https://www.ucalgary.ca/engo_webdocs/KPS/03.20183.SNassar.pdf#page=51)
+shows autocorrelation after denoising. The [HG9900 positioning experiment](https://ntrs.nasa.gov/citations/20230000176)
+reports a system error. Neither supplies a verified drift spectrum for
+an individual grade.
 
 For seconds, prioritize restart and settling tests on the 36 HG1120,
 HG1125, HG1930 and HG4930 profiles. For minutes, test the assumed 250 s
@@ -238,10 +249,19 @@ excluded legends, plot frames, axis limits and sample positions.
 | Caterpillar and Trimble | All 32 configurations are engineering scenarios. Keep warm-up with GS520 alone. The [part list](https://img1.wsimg.com/blobby/go/45f2fee8-1776-4245-b6f4-c30725991390/Trimble%20Part%20Numbers%20%2B.pdf#page=14) supports identification only. The [weighing system approval](https://web.archive.org/web/20261225215851id_/https://www.industry.gov.au/sites/default/files/nmi/certificates-approval/2026-01/6-20a-15_r1.pdf#page=3) documents a system tilt cutoff. Neither [333-8538](https://parts.cat.com/en/catcorp/product/333-8538) nor [670-0535](https://parts.cat.com/en/catcorp/product/670-0535) has a verified sample or drift interval here. |
 | Ideal and human | Software control and engineering threshold analogy. No physical hardware or physiological horizon. |
 
+The [Boxi study](https://arxiv.org/abs/2504.18500v1) and
+[GrandTour instrument list](https://arxiv.org/abs/2602.18164v3)
+identify the hardware behind the [four calibration streams](https://github.com/leggedrobotics/grand_tour_box/tree/5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances).
+The [original calibration discussion](https://github.com/leggedrobotics/grand_tour_box/issues/596#issuecomment-2371563122)
+flags the ADIS acceleration result. The [CPT7 clarification](https://github.com/leggedrobotics/grand_tour_box/issues/1165#issuecomment-3370512634)
+confirms the coefficients. A shared step explains the ADIS ripples
+better than a pure bias walk. Treat the camera and LiDAR integration
+conditions separately when reading [the stream comparisons](../../research/allan/docs/independent.md).
+
 ## How the comparisons work
 
-The grid covers twelve time scales, all 161 profiles and six axes,
-giving 11,592 model checks. Measured points retain their own abscissas.
+The grid covers twelve time scales, all 162 profiles and six axes,
+giving 11,664 model checks. Measured points retain their own abscissas.
 At an exact time use that reading. Otherwise compare the model at **both**
 neighboring readings. Leave gaps wider than half a decade open. Do not
 interpolate the measurement. An unspecified axis can only be compared where
@@ -313,10 +333,12 @@ coordinates, units and the reason a reading may be unreliable.
   axes are not identified and the catalog assumes 1 kHz. Keep the two
   groups separate. These cannot establish independent XYZ coverage.
 
-- [Huang et al., Fig. 9](https://doi.org/10.1109/JSEN.2022.3229475)
-  show a BMI088 board at 100 Hz for 12 hours. The catalog uses 200 Hz.
+- [Huang et al., Fig. 9 and Table III](https://doi.org/10.1109/JSEN.2022.3229475)
+  report a 12 h test at 100 Hz ([PDF](https://imumaster-1257689502.cos.ap-shanghai.myqcloud.com/2023/02/An_Optimal_Fusion_Method_of_Multiple_Inertial_Measurement_Units_Based_on_Measurement_Noise_Variance_Estimation.pdf#page=9), [archive](https://web.archive.org/web/20240330173920id_/https://imumaster-1257689502.cos.ap-shanghai.myqcloud.com/2023/02/An_Optimal_Fusion_Method_of_Multiple_Inertial_Measurement_Units_Based_on_Measurement_Noise_Variance_Estimation.pdf#page=9)).
   Near two hours the gyro and acceleration readings are roughly 5–16
-  and 18–28 times the predictions. [Zimmermann](https://www.h-ka.de/fileadmin/Hochschule_Karlsruhe_HKA/Bilder_FK-IMM/IMM_GEO/GUN/Abschluss/GUN_2203_Zimmermann-Thesis.pdf#page=1)
+  and 18–28 times the **200 Hz chip** predictions. The separate
+  [100 Hz board study](../../research/lidar/README.md#bmi088-board-study)
+  meets the local tolerance on all six axes there. [Zimmermann](https://www.h-ka.de/fileadmin/Hochschule_Karlsruhe_HKA/Bilder_FK-IMM/IMM_GEO/GUN/Abschluss/GUN_2203_Zimmermann-Thesis.pdf#page=1)
   provides an additional X acceleration trace. Its record length is unknown.
 
 - [Jain, CMU-RI-TR-26-31, Fig. B.20](https://publications.ri.cmu.edu/storage/publications/2026/05/ri_thesis_20260505225109.pdf#page=231)
@@ -334,6 +356,11 @@ listings above. The PDF check verifies exact bytes, page and populated
 regions. Each interpretation requires reading the document.
 
 ## Can a fit transfer?
+
+The [catalog prediction review](../../research/allan/docs/prediction.md)
+holds out entire source groups when testing family and class transfers.
+It also tests earlier fits against **every** eligible later reading,
+including points between the checkpoints used below.
 
 A fit that explains one chart may fail over a longer span, on another
 unit or at a different sampling rate. The following experiments are
@@ -396,7 +423,10 @@ These comparisons do not upgrade the prediction screens above.
 
 | Edition | Use in the comparison |
 | --- | --- |
+| [SBG Pulse-40 V1, gyro figure](https://support.sbg-systems.com/sc/imu/files/latest/149815355/149815353/1/1774453506049/AV_gyr.png) | Retain the [provisional interpretation](../../research/allan/docs/agreement.md#pulse-40-v1) because the heading and dimensions disagree. |
+| [Pulse-40 preliminary leaflet, p. 3](https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-40-MK012EN.pdf#page=3) | The one-year repeatability figure includes accelerated aging. Its use as startup uncertainty is an assumption. |
 | [Brody et al., pp. 11–12, Tables 2 and 3](https://arl.devcom.army.mil/wp-content/uploads/sites/3/ARL-TR-9798.pdf#page=17) | The [100 s HG9900 comparison](../../research/allan/docs/stress.md#hg9900-correlation-time) tests the published simulation choice. |
+| [Kjørsvik et al., Table 1](https://www.isprs.org/proceedings/XXXVIII/Eurocow2010/euroCOW2010_files/papers/22.pdf#page=3) · [Archived PDF](https://web.archive.org/web/20240414002353id_/https://www.isprs.org/proceedings/xxxviii/eurocow2010/euroCOW2010_files/papers/22.pdf) | The [HG9900 sensitivity test](../../research/allan/docs/stress.md#hg9900-correlation-time) borrows the NAVLAB processing times for gyro and accelerometer bias. It retains the configured amplitudes. |
 | [Sequeira et al., Table 1](https://www.flarebright.com/wp-content/uploads/2024/12/GPS-FreeCapabilityAssessment_UPDATED.pdf#page=4) | Retain original markers for four HG9900 entries borrowed from HG1700 in the [external simulation record](../../research/allan/data/simulation_inputs.json). |
 | [Hou, Tables 5.3 and 5.4](https://www.ucalgary.ca/engo_webdocs/NES/04.20201.HaiyingHou.pdf#page=130) | The [source cells](../../research/allan/data/coefficients.json) retain uncertainty entries alongside the coefficients. |
 | [Yi, Tables B.7 to B.15](https://earthsciences.osu.edu/sites/earthsciences.osu.edu/files/report-484.pdf#page=198) | Compare the Allan, spectral and adopted terms in the [HG1700 sensitivity study](../../research/allan/docs/stress.md#hg1700-acceleration-walk). |
@@ -484,7 +514,7 @@ publications and images.
 | [short_windows.csv](../../research/README.md#source-and-decision-tables) | Readings at 0.1 to 1 s by profile and trace. Blank endpoints indicate no readings in this interval. |
 | `case_checks.csv`, `case_traces.csv` | Matched readings for selected profiles and optional cases. Keep provisional readings and separate studies apart from two-sensor checks. |
 | `bias_timing.csv` | Same stationary variance tested at two assumed correlation times. Compare the effect on Allan deviation with the effect on the integrated error. |
-| [walk_times.csv](../../research/README.md#source-and-decision-tables) | First native sample counts at which bias walk matches or exceeds white variance in the four study profiles. See [interpretation](../../research/allan/docs/horizon.md#when-a-bias-walk-becomes-important). |
+| [walk_times.csv](../../research/README.md#source-and-decision-tables) | First native sample counts at which bias walk matches or exceeds white variance in the five study profiles. See [interpretation](../../research/allan/docs/horizon.md#when-a-bias-walk-becomes-important). |
 | `bmi085_intercepts.csv`, `bmi085_replay.csv` | Six Oxford guide coefficients and two reconstructions against the same recorded paths. See [reading the Oxford guides](../../research/allan/docs/stress.md#reading-the-oxford-guides). |
 | `pulse_short.csv` | Extra Pulse samples with coordinates, source keys, axis, time, printed units and SI values. See [visibility](../../research/allan/data/pulse_columns.json) for rejected columns. |
 | `simulation_inputs.csv` | Published simulation settings and cited choices. Original footnotes distinguish borrowed values. |

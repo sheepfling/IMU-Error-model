@@ -11,7 +11,7 @@ from zipfile import ZipFile
 
 from research import captures
 from research.recovery import retrieve
-from imu_error_model.qualification import load_ledger
+from imu_catalog.qualification import load_ledger
 
 MANIFEST = (Path(__file__).parents[1] / "data/clips.json")
 

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "dataset": "stellar",
+  "context": {},
+  "records": [
+    {
+      "key": [0],
+      "method": "table",
+      "sha256": "d2ffed7df97e79319a163917a9857d479d257c6e9c72a5dcb0c495240f6eaebd",
+      "extent": "document",
+      "devices": ["hg9900"],
+      "sensor": "accel",
+      "unit": "m",
+      "page": 8,
+      "figure": "Table 2",
+      "observation": {
+        "edition": "Amert and Fritzinger, NASA 20230000176, Hardware Demonstration and Improvements of the Stellar Positioning System",
+        "url": "https://ntrs.nasa.gov/api/citations/20230000176/downloads/Hardware%20Demonstration%20and%20Improvements%20of%20the%20Stellar%20Positioning%20System.pdf?attachment=true",
+        "sha256": "d2ffed7df97e79319a163917a9857d479d257c6e9c72a5dcb0c495240f6eaebd",
+        "devices": ["hg9900"],
+        "sensor": "accel",
+        "axes": "System",
+        "quantity": "Mean horizontal position error of the combined stellar positioning system",
+        "unit": "m",
+        "printed": "421m",
+        "locator": "PDF pp. 2, 5–8, Table 2",
+        "page": 8,
+        "figure": "Table 2",
+        "condition": "Two live-sky runs about two weeks apart, approximately one hour each in four orientations of about fifteen minutes. Accelerometer data averaged to star tracker rate. Gyroscopes excluded. No standalone noise or drift result.",
+        "imu_rate_hz": 300,
+        "tracker_rate_hz": 5,
+        "system_error_m": [-296,-298,421],
+        "system_order": ["east/west","north/south","horizontal"],
+        "crops_pt": {"2":[68,306,545,457],"5":[70,237,545,319],"6":[68,589,545,679],"7":[68,45,545,139],"8":[71,135,550,214]}
+      }
+    }
+  ]
+}

@@ -12,7 +12,8 @@ import numpy as np
 from examples.qualification import horizon
 from examples.qualification.horizon import RUNS, TIMES, WINDOWS, support, window
 from examples.qualification.horizon_native import continuous, fingerprint
-from imu_error_model import AxisConfig, ImuConfig, catalog
+from imu_error_model import AxisConfig, ImuConfig
+from imu_catalog import catalog
 from imu_error_model.config import ProfileDocument, ProfileSource
 from research.allan.models.fit import HERE, UNITS
 from research.allan.models.growth import components

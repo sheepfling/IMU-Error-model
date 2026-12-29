@@ -2,7 +2,7 @@
 
 import argparse
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 import csv
 from hashlib import sha256
 from io import StringIO
@@ -11,14 +11,16 @@ from typing import NamedTuple
 import json
 
 import numpy as np
-from pydantic import TypeAdapter
+from pydantic import JsonValue, TypeAdapter
+
+from research.contracts import ArchiveEdition, Edition
 
 from research.allan.capture import figure_paths
-from research import captures
+from research import captures, software
 from examples.qualification.horizon import TIMES
 from examples.qualification.source_review import registers
-from imu_error_model import catalog
-from imu_error_model.qualification import (
+from imu_catalog import catalog
+from imu_catalog.qualification import (
     AllanCurve,
     ArchiveCapture,
     ChannelReview,
@@ -59,7 +61,7 @@ def reviewed_paths() -> Iterator[tuple[Stage, str, Path]]:
     for entry in manifest().datasets.values():
         if entry.ledger:
             yield entry.stage, entry.file.relative_to(ROOT).as_posix(), entry.file
-    for name in ("archive_checks.json", "pdf_editions.json"):
+    for name in ("archive_checks.json", "pdf_editions.json", "alternate_pages.json", "supporting_archives.json"):
         yield "research", (LINKS / name).relative_to(ROOT).as_posix(), LINKS / name
     for name in ("source_cells.json", "conditions.json"):
         yield "capture", name, RESOURCES / name
@@ -380,7 +382,12 @@ def profile_sources(row: ProfileReview) -> Iterator[tuple[str, str, str]]:
         yield "condition", op.url, op.source_sha256
 
 
-def source_rows(ledger: EvidenceLedger) -> list[dict]:
+def source_rows(ledger: EvidenceLedger) -> list[dict[str, JsonValue]]:
+    """Export one row of archive fields and assigned roles per edition in CSV column order."""
+    return [edition.model_dump(mode="json") for edition in assigned_editions(ledger)]
+
+
+def assigned_editions(ledger: EvidenceLedger) -> tuple[Edition, ...]:
     """One row per source and digest. Conditions and unassigned family studies stay distinct."""
     from examples.catalog.family_studies import calibration_record, family_data, related_coefficients
 
@@ -398,10 +405,10 @@ def source_rows(ledger: EvidenceLedger) -> list[dict]:
     for identity, url, digest in captures.contextual_sources():
         add("contextual observation", identity, url, digest)
     for entry in simulation_sources.DOCUMENTS.values():
-        for identity in entry["identities"]:
-            add("external simulation", identity, entry["url"], entry["sha256"])
+        for identity in entry.identities:
+            add("external simulation", identity, entry.url, entry.sha256)
     ipnt = calibration_record()
-    add("temperature calibration", "hg5700aa01", ipnt["url"], ipnt["sha256"])
+    add("temperature calibration", "hg5700aa01", ipnt.url, ipnt.sha256)
     for digest, item in captures.read(HERE / "data/bmi085.json")["sources"].items():
         add("wavelet study" if "Bakalli" in item["edition"] else "supporting reference",
             "bmi085", item["url"], digest)
@@ -415,18 +422,22 @@ def source_rows(ledger: EvidenceLedger) -> list[dict]:
         if item.get("archive") and not ledger.source(item["url"], digest).captures:
             leads[digest] = item["archive"]
     rows = source_inventory(ledger)
-    expected = {(r["url"], r["sha256"]) for r in rows}
+    expected = {(r.url, r.sha256) for r in rows}
     if expected != uses.keys():
         raise ValueError(f"Check source inventory against the published uses: {sorted(expected ^ uses.keys())}")
+    assigned = []
     for row in rows:
-        digest = row["sha256"]
-        roles, names = uses[row["url"], digest]
-        row.update(uses=" | ".join(sorted(roles)), devices_or_editions=" | ".join(sorted(names)),
-                   unverified_capture=leads.get(digest) or row["unverified_capture"])
-    return rows
+        roles, names = uses[row.url, row.sha256]
+        assigned.append(Edition(
+            **row.model_dump(exclude={"uses", "devices_or_editions", "unverified_capture"}),
+            uses=" | ".join(sorted(roles)),
+            devices_or_editions=" | ".join(sorted(names)),
+            unverified_capture=leads.get(row.sha256) or row.unverified_capture,
+        ))
+    return tuple(assigned)
 
 
-def source_inventory(ledger: EvidenceLedger) -> list[dict]:
+def source_inventory(ledger: EvidenceLedger) -> list[ArchiveEdition]:
     """Verify accepted editions and recovery exceptions without resolving a profile or reading a curve."""
     from research.intake import EditionKey
 
@@ -434,7 +445,10 @@ def source_inventory(ledger: EvidenceLedger) -> list[dict]:
     entries = TypeAdapter(list[EditionKey]).validate_python(decode(path.read_bytes()))
     if not entries or len(set(entries)) != len(entries):
         raise ValueError("Missing or duplicate research editions")
-    recovery = read(RECOVERY)["files"]
+    register = read(RECOVERY)
+    recovery = register["files"]
+    visits = register.get("software_visits", {})
+    seen = set()
     if obsolete := recovery.keys() - {entry.sha256 for entry in entries}:
         raise ValueError(f"Unlinked recovery entries {sorted(obsolete)}")
     rows = []
@@ -443,15 +457,19 @@ def source_inventory(ledger: EvidenceLedger) -> list[dict]:
         source = ledger.source(url, digest)
         receipt = recovery.get(digest, {})
         exception = receipt.get("exception")
+        content = receipt.get("content_archive")
+        pinned = software.RAW.fullmatch(url)
+        visit = visits.get(pinned[2], {}) if pinned else {}
+        if pinned and visit:
+            seen.add(pinned[2])
         prefix = receipt.get("verified_prefix", {})
         if prefix and (not exception or not prefix["url"].endswith("/" + url) or prefix["bytes"] <= 0):
             raise ValueError(f"Invalid partial source record for {url}")
-        if bool(source.captures or source.rendered_matches) == bool(exception):
+        if bool(source.captures or source.rendered_matches or visit.get("origin_visit")) == bool(exception):
             raise ValueError(f"Expected a verified archive or a documented retrieval exception for {url}")
         rows.append(
-            dict(
-                uses="",
-                devices_or_editions="",
+            ArchiveEdition(
+                uses="", devices_or_editions="",
                 url=url,
                 sha256=digest,
                 exact_archives=" | ".join(c.url for c in source.captures),
@@ -459,12 +477,17 @@ def source_inventory(ledger: EvidenceLedger) -> list[dict]:
                 unverified_capture=receipt.get("partial_archive"),
                 search_only=source.history_url,
                 alternate_live=receipt.get("alternate_live"),
+                content_archive=content,
+                origin_visit=visit.get("origin_visit"),
+                visit_date=visit.get("date"),
                 retrieval_exception=exception,
                 archived_landing_pages=" | ".join(receipt.get("archived_landing_pages", {})),
                 verified_prefix_archive=prefix.get("url"),
                 prefix_bytes=prefix.get("bytes"),
             )
         )
+    if seen != visits.keys():
+        raise ValueError("Unlinked Software Heritage origin visit")
     return rows
 
 
@@ -509,16 +532,16 @@ class CheckedInputs(NamedTuple):
     """Inputs used in this replay, including source dispositions and per-axis conversions."""
 
     ledger: EvidenceLedger
-    documents: list[dict]
+    editions: tuple[Edition, ...]
     observations: int
     readings: list[dict]
     web: dict[tuple[str, str], cells.WebLocation]
 
 
-def check_observations(documents: list[dict], paths: list[Path], identities: set[str]) -> int:
+def check_observations(documents: Sequence[ArchiveEdition], paths: list[Path], identities: set[str]) -> int:
     """Check retained source and prefix links without invoking a model or fit."""
-    registered = {row["sha256"] for row in documents}
-    prefixes = {r["sha256"]: r["prefix_bytes"] for r in documents if r["verified_prefix_archive"]}
+    registered = {row.sha256 for row in documents}
+    prefixes = {r.sha256: r.prefix_bytes for r in documents if r.verified_prefix_archive}
     observed_prefixes = set()
     observations = 0
     for path in paths:
@@ -540,12 +563,15 @@ def check_observations(documents: list[dict], paths: list[Path], identities: set
 
 def checked_inputs(*, refit: bool = False) -> CheckedInputs:
     """Check source custody, observations, SI inputs and model decisions in dependency order."""
+    from research.allan.capture import field_units
+
     manifest().check_files()
     saved = load_ledger(LEDGER)
     compare(digests(), saved.inputs, "source digests")
     compare(figure_paths.points(), figure_paths.frozen_points(), "ADIS digitization")
-    documents = source_rows(saved)
+    documents = assigned_editions(saved)
     observations = check_observations(documents, sorted(captures.DATA.glob("*.json")), set(catalog))
+    field_units.digitize()
     register = read(cells.FILE)
     web = cells.web_locations(register)
     readings = list(cells.checks(register))
@@ -576,7 +602,7 @@ def replay_diagnostics() -> dict[str, dict]:
     compare(native(fits["axis_screen"]), read(run_scenarios.AXIS_FITS), "axis fits")
     cases, checks = stress_cases.build()
     compare_scenarios(cases, read(stress_cases.DATA), "stress cases")
-    compare(native(benchmarks.sensitivity_samples(checks)), saved.sensitivity, "stress checks")
+    compare(native(benchmarks.sensitivity_samples(checks)), saved.sensitivity.model_dump(mode="json"), "stress checks")
     ends, grades, guides = endpoint.build(), hg1700.build(), xsens_curves.build()
     compare(native(benchmarks.diagnostics(ends, grades, guides)), saved.diagnostics, "additional screens")
     return {

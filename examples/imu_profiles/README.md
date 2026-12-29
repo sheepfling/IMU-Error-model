@@ -6,7 +6,7 @@ inputs only: they are not package defaults, vendor configurations,
 certification results, procurement specifications, or safety models.
 
 The profiles are shipped inside the wheel under
-`imu_error_model.data.example_profiles`, so installed users can access the same
+`imu_catalog.data.example_profiles`, so installed users can access the same
 versioned resources without assuming a repository checkout or filesystem layout.
 
 The [review by time scale](scale-review.md) separates published specifications,
@@ -102,12 +102,8 @@ borrowed sheet as a reference. See the [catalog review workflow](../../docs/cata
 Use the packaged-profile helpers when you want one of the bundled examples:
 
 ```python
-from imu_error_model import (
-    ImuModel,
-    list_example_profile_categories,
-    list_example_profiles,
-    load_example_profile,
-)
+from imu_error_model import ImuModel
+from imu_catalog import list_example_profile_categories, list_example_profiles, load_example_profile
 
 print(list_example_profile_categories())
 print(list_example_profiles(None))  # category/profile.yaml paths
@@ -132,7 +128,8 @@ passed directly to `load_example_profile()`.
 For a deterministic zero-error baseline, use:
 
 ```python
-from imu_error_model import ImuModel, load_noiseless_profile
+from imu_error_model import ImuModel
+from imu_catalog import load_noiseless_profile
 
 model = ImuModel(load_noiseless_profile().config)
 ```

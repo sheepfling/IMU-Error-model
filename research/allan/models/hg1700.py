@@ -13,10 +13,12 @@ import numpy as np
 from research.records import diagnostic_bytes
 
 from examples.catalog.family_studies import DATA, decoded
-from imu_error_model import AxisConfig, catalog
+from imu_error_model import AxisConfig
+from imu_catalog import catalog
 from research.allan.capture import tabulated
 from research.allan.models.growth import components
-from research.allan.models.run_scenarios import CHANNELS, check_technology, flicker_settings, freeze, remove_reversion
+from research.allan.models.run_scenarios import CHANNELS, check_technology
+from research.allan.models.scenario_channels import freeze, remove_reversion, with_dynamics
 
 GRADES = ("hg1700ag58", "hg1700ag59", "hg1700ag60", "hg1700ag61", "hg1700ag71")
 SCALES = {"°/h": np.deg2rad(1.)/3600, "m/s/h": 1/3600, "m/s²": 1., "rad/s": 1.}
@@ -68,10 +70,7 @@ def candidate(device: str, p) -> dict[str, AxisConfig]:
             raise ValueError("No stacking of drift assumptions")
         # Match the existing constant-bias test. Do not allocate the same
         # variance to both the startup draw and stationary fluctuations.
-        change = freeze(base)
-        if sensor == "accel":
-            change["bias_random_walk_density"] = k
-        axes[name] = AxisConfig.model_validate(base.model_dump() | change)
+        axes[name] = with_dynamics(freeze(base), walk=k if sensor == "accel" else None)
     return axes
 
 
@@ -119,18 +118,18 @@ def build() -> dict:
             p = catalog[d].resolve()
             name = dict(gyro="gyroscope", accel="accelerometer")[sensor]
             base = getattr(p.config, name)
-            fixed = base.model_dump() | freeze(base)
+            fixed = freeze(base)
             options = {
-                "nominal":base, "persistent":AxisConfig.model_validate(fixed),
-                "without_reversion":AxisConfig.model_validate(remove_reversion(
-                    base, p.sample_period_s, 250. if sensor=="accel" else 300.)),
+                "nominal":base, "persistent":fixed,
+                "without_reversion":remove_reversion(
+                    base, p.sample_period_s, 250. if sensor=="accel" else 300.),
                 "family_stress":candidate(d, p)[name],
             }
             if sensor == "accel":
                 for label, k in (("hou_axis",hk[j]), ("hou_min",min(hk)), ("hou_max",max(hk)),
                                 ("yi_axis",yi[j]), ("yi_median",np.median(yi))):
-                    options[label] = AxisConfig.model_validate(fixed | dict(bias_random_walk_density=float(k)))
-                options["yi_finite"] = AxisConfig.model_validate(fixed | flicker_settings(float(FACTOR*b)))
+                    options[label] = with_dynamics(fixed, walk=float(k))
+                options["yi_finite"] = with_dynamics(fixed, flicker=float(FACTOR*b))
             grades[d] = {}
             for key, configuration in options.items():
                 curve = np.sqrt(sum(components(configuration, t).values()))[j]

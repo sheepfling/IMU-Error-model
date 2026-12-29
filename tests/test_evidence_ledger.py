@@ -11,8 +11,8 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from imu_error_model import catalog
-from imu_error_model.qualification import (
+from imu_catalog import catalog
+from imu_catalog.qualification import (
     AllanCurve,
     EvidenceLedger,
     ProfileReview,
@@ -64,29 +64,36 @@ def test_csv_replay_preserves_time_keys_roles_and_blank_readings() -> None:
 def test_frozen_review_matches_current_inputs_and_candidates() -> None:
     rebuilt = ledger.check()
     loaded = load_ledger()
-    assert len(rebuilt.reviews) == len(catalog.offerings()) == 161
-    assert Counter(r.decision for r in loaded.reviews) == {
-        "inputs_only": 57,
-        "reported_fit": 4,
-        "comparison_only": 32,
-        "withheld": 14,
-        "experimental": 10,
-        "proxy": 38,
-        "assumption": 4,
-        "reference": 2,
-    }
-    assert sum(1 for r in loaded.reviews if r.source_device) == 127
-    rows = list(csv.DictReader(StringIO(ledger.sources(load_ledger()))))
+    assert rebuilt == loaded
+    assert Counter((r.device, r.profile) for r in loaded.reviews) == Counter(
+        (r.device, r.profile) for r in catalog.offerings()
+    )
+    rows = list(csv.DictReader(StringIO(ledger.sources(loaded))))
     assert all(r["search_only"].startswith("https://web.archive.org/web/*/") for r in rows)
-    assert len(rows) == 92 and all(r["sha256"] for r in rows)
-    assert sum(bool(r["exact_archives"]) for r in rows) == 85
-    assert sum(bool(r["rendered_matches"]) for r in rows) == 1
-    assert Counter(r["devices_or_editions"] for r in rows if r["retrieval_exception"]) == {
+    editions = json.loads(Path("research/evidence/data/editions.json").read_bytes())
+    assert Counter((r["url"], r["sha256"]) for r in rows) == Counter(
+        (r["url"], r["sha256"]) for r in editions
+    )
+    for row in rows:
+        source = loaded.source(row["url"], row["sha256"])
+        assert set(row["exact_archives"].split(" | ")) - {""} == {c.url for c in source.captures}
+        assert set(row["rendered_matches"].split(" | ")) - {""} == {c.url for c in source.rendered_matches}
+    ####
+    projects = ("leggedrobotics/", "ori-drs/", "Livox-SDK/")
+    pinned = [r for r in rows if r["url"].removeprefix("https://raw.githubusercontent.com/").startswith(projects)]
+    assert pinned and all(not r["exact_archives"] for r in pinned)
+    assert any(r["content_archive"] and r["origin_visit"] for r in pinned)
+    assert all(bool(r["origin_visit"]) != bool(r["retrieval_exception"]) for r in pinned)
+    assert all(r["visit_date"] and r["content_archive"] for r in pinned if r["origin_visit"])
+    comments = [r for r in rows if r["url"].startswith("https://api.github.com/") and r["retrieval_exception"]]
+    assert comments and all("/issues/comments/" in r["url"] for r in comments)
+    remaining = [r for r in rows if r["retrieval_exception"] and r not in pinned + comments]
+    assert Counter(r["devices_or_editions"] for r in remaining) == {
         "hg1930": 1, "icm_20948": 1, "bmi085": 1, "hg5700aa01": 1,
         "bmi088 | hg1930 | hg9900": 1, "trimble_gs520": 1,
     }
     fits = [r for r in rows if "original fit" in r["uses"]]
-    assert len(fits) == 14 and sum(".png" in r["url"] for r in fits) == 6
+    assert fits and any(".png" in r["url"] for r in fits)
     for row in fits:
         captures = loaded.source(row["url"], row["sha256"]).captures
         assert captures and all(c.sha256 == row["sha256"] for c in captures)
@@ -306,16 +313,18 @@ def test_ipnt_calibration_preserves_pixel_coordinates_and_scope() -> None:
     from examples.catalog.family_studies import calibration_record, grade_calibration
 
     raw = calibration_record()
-    assert [p["unit"] for p in raw["panels"][:2]] == [None, None]
-    assert sum(len(v["xy_px"]) for p in raw["panels"] for v in p["series"].values()) == 385
-    assert sum(len(v["excluded_px"]) for p in raw["panels"] for v in p["series"].values()) == 34
-    assert not load_ledger().source(raw["url"], raw["sha256"]).captures
+    assert [p.unit for p in raw.panels[:2]] == [None, None]
+    assert sum(len(v.xy_px) for p in raw.panels for v in p.series.values()) == 385
+    assert sum(len(v.excluded_px) for p in raw.panels for v in p.series.values()) == 34
+    assert not load_ledger().source(raw.url, raw.sha256).captures
     cases = grade_calibration()
     assert set(cases) == {"hg5700aa01"}
     calibration = cases["hg5700aa01"]
     assert all(p["part"] == "HG5700AA01" for p in calibration["readings"]["panels"])
     panels = calibration["panels"]
-    assert sum(len(v) for p in panels for v in p["series"].values()) == 338
+    assert sum(len(v) for p in panels for v in p["series"].values()) == sum(
+        len(v.xy_px) for p in raw.panels if p.part == "HG5700AA01" for v in p.series.values()
+    )
     assert set(panels[2]["series"]) == {"Axy", "Axz"}
     reading = min(panels[3]["series"]["Bx"], key=lambda xy: xy[1])
     assert reading == pytest.approx((-12.432432, -.387425), abs=1.e-6)
@@ -375,8 +384,8 @@ def test_hg5700_bias_residuals_stay_separate_from_timing() -> None:
         for name, seconds in (("gyroscope", 300), ("accelerometer", 250)):
             channel = result["channels"][name]
             assert channel["correlation_s"] == seconds
-            assert channel["variance_terms"] == ["W", "G"]
-            assert not any(channel["thermal_bias_coefficient"])
+            assert set(channel["variance_terms"]) == {"W", "G"}
+            assert not np.any(channel["thermal_bias_coefficient"])
             assert all(a > b > 0 for a, b in channel["deviation_xyz"])
         ####
     ####

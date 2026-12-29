@@ -1,6 +1,6 @@
 # Honeywell MEMS grades and test conditions
 
-The [catalog](../../src/imu_error_model/data/example_profiles/catalog.json)
+The [catalog](../../packages/imu-catalog/src/imu_catalog/data/example_profiles/catalog.json)
 includes 21 inactive research profiles across four MEMS families.
 The existing ring laser profiles retain their original settings.
 Search by base model, then select the marketing designation or a
@@ -22,7 +22,7 @@ The HG1700 [February 2022 brochure](https://web.archive.org/web/20240222085126id
 prints N61-1619-000-002 despite the older filename. Keep this revision separate.
 
 ```python
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 print([d.name for d in catalog.search(model="HG4930")])
 device = catalog.find(part_number="68901120-CA50")

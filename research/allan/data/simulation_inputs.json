@@ -21,6 +21,15 @@
         "file": "flare.pdf",
         "role": "Virtual IMUs. A constant bias is drawn per flight. ICM20948 settings use in-house tests. No primary stationary characterization. The HG1700 suffix and Pulse generation are unidentified. HG9900 entries with # are copied from HG1700. None of these rows sets a profile.",
         "identities": ["icm_20948","hg1700","sbg_pulse","hg9900"]
+      },
+      "Kjørsvik": {
+        "title": "Tightly Coupled Precise Point Positioning and Inertial Navigation Systems",
+        "edition": "Kjørsvik et al., EuroCOW 2010, Table 1",
+        "url": "https://www.isprs.org/proceedings/XXXVIII/Eurocow2010/euroCOW2010_files/papers/22.pdf",
+        "sha256": "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0",
+        "file": "terrapos.pdf",
+        "role": "Experience-based processing inputs. The HG9900 supplies the reference trajectory in case B. Only the two correlation times enter a sensitivity comparison. No stationary drift measurement.",
+        "identities": ["hg9900"]
       }
     },
     "coordinates": "PDF points from upper left. Pages start at one. Row crops exclude headers.",
@@ -626,6 +635,126 @@
       "page": 4,
       "figure": null,
       "observation": {"study":"Sequeira","pdf_page":4,"table":1,"hardware":"HG9900","field":"frequency","component":null,"unit":"Hz","token":"600#","value":600.0,"role":"copied from HG1700","box_pt":[530.16,439.0593,548.1541,449.1786],"crop_pt":[49,366,564,452]}
+    },
+    {
+      "key": ["cells",50],
+      "method": "published_model",
+      "sha256": "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0",
+      "extent": "document",
+      "devices": [],
+      "sensor": null,
+      "unit": "°/√h",
+      "page": 3,
+      "figure": null,
+      "observation": {"study":"Kjørsvik","pdf_page":3,"table":1,"hardware":"HG9900","field":"ARW","component":null,"unit":"°/√h","token":"0.006◦/","value":0.006,"role":"processing assumption","box_pt":[235.87,290.7476,264.9685,301.5018],"crop_pt":[222,284,288,410]}
+    },
+    {
+      "key": ["cells",51],
+      "method": "published_model",
+      "sha256": "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0",
+      "extent": "document",
+      "devices": [],
+      "sensor": null,
+      "unit": "°/h",
+      "page": 3,
+      "figure": null,
+      "observation": {"study":"Kjørsvik","pdf_page":3,"table":1,"hardware":"HG9900","field":"gyro bias repeatability","component":null,"unit":"°/h","token":"0.003◦/h","value":0.003,"role":"processing assumption","box_pt":[239.71,301.6576,273.293,312.4118],"crop_pt":[222,284,288,410]}
+    },
+    {
+      "key": ["cells",52],
+      "method": "published_model",
+      "sha256": "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0",
+      "extent": "document",
+      "devices": [],
+      "sensor": null,
+      "unit": "°/h",
+      "page": 3,
+      "figure": null,
+      "observation": {"study":"Kjørsvik","pdf_page":3,"table":1,"hardware":"HG9900","field":"gyro bias variation","component":null,"unit":"°/h","token":"0.01◦/h","value":0.01,"role":"processing assumption","box_pt":[241.95,312.5676,271.053,323.3118],"crop_pt":[222,284,288,410]}
+    },
+    {
+      "key": ["cells",53],
+      "method": "published_model",
+      "sha256": "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0",
+      "extent": "document",
+      "devices": [],
+      "sensor": null,
+      "unit": "s",
+      "page": 3,
+      "figure": null,
+      "observation": {"study":"Kjørsvik","pdf_page":3,"table":1,"hardware":"HG9900","field":"gyro correlation time","component":null,"unit":"s","token":"600","value":600.0,"role":"processing assumption","box_pt":[246.91,325.2558,260.359,334.2218],"crop_pt":[222,284,288,410]}
+    },
+    {
+      "key": ["cells",54],
+      "method": "published_model",
+      "sha256": "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0",
+      "extent": "document",
+      "devices": [],
+      "sensor": null,
+      "unit": "ppm",
+      "page": 3,
+      "figure": null,
+      "observation": {"study":"Kjørsvik","pdf_page":3,"table":1,"hardware":"HG9900","field":"gyro scale factor repeatability","component":null,"unit":"ppm","token":"5","value":5.0,"role":"processing assumption","box_pt":[245.17,336.1658,249.653,345.1318],"crop_pt":[222,284,288,410]}
+    },
+    {
+      "key": ["cells",55],
+      "method": "published_model",
+      "sha256": "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0",
+      "extent": "document",
+      "devices": [],
+      "sensor": null,
+      "unit": "µg/√Hz",
+      "page": 3,
+      "figure": null,
+      "observation": {"study":"Kjørsvik","pdf_page":3,"table":1,"hardware":"HG9900","field":"accel white","component":null,"unit":"µg/√Hz","token":"15","value":15.0,"role":"processing assumption","box_pt":[234.5076,354.0958,243.4736,363.0618],"crop_pt":[222,284,288,410]}
+    },
+    {
+      "key": ["cells",56],
+      "method": "published_model",
+      "sha256": "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0",
+      "extent": "document",
+      "devices": [],
+      "sensor": null,
+      "unit": "µg",
+      "page": 3,
+      "figure": null,
+      "observation": {"study":"Kjørsvik","pdf_page":3,"table":1,"hardware":"HG9900","field":"accel bias repeatability","component":null,"unit":"µg","token":"100","value":100.0,"role":"processing assumption","box_pt":[243.64,365.0058,257.089,373.9718],"crop_pt":[222,284,288,410]}
+    },
+    {
+      "key": ["cells",57],
+      "method": "published_model",
+      "sha256": "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0",
+      "extent": "document",
+      "devices": [],
+      "sensor": null,
+      "unit": "µg",
+      "page": 3,
+      "figure": null,
+      "observation": {"study":"Kjørsvik","pdf_page":3,"table":1,"hardware":"HG9900","field":"accel bias variation","component":null,"unit":"µg","token":"100","value":100.0,"role":"processing assumption","box_pt":[243.64,375.9158,257.089,384.8818],"crop_pt":[222,284,288,410]}
+    },
+    {
+      "key": ["cells",58],
+      "method": "published_model",
+      "sha256": "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0",
+      "extent": "document",
+      "devices": [],
+      "sensor": null,
+      "unit": "s",
+      "page": 3,
+      "figure": null,
+      "observation": {"study":"Kjørsvik","pdf_page":3,"table":1,"hardware":"HG9900","field":"accel correlation time","component":null,"unit":"s","token":"1200","value":1200.0,"role":"processing assumption","box_pt":[244.67,386.8258,262.602,395.7918],"crop_pt":[222,284,288,410]}
+    },
+    {
+      "key": ["cells",59],
+      "method": "published_model",
+      "sha256": "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0",
+      "extent": "document",
+      "devices": [],
+      "sensor": null,
+      "unit": "ppm",
+      "page": 3,
+      "figure": null,
+      "observation": {"study":"Kjørsvik","pdf_page":3,"table":1,"hardware":"HG9900","field":"accel scale factor repeatability","component":null,"unit":"ppm","token":"100","value":100.0,"role":"processing assumption","box_pt":[240.68,397.7358,254.129,406.7018],"crop_pt":[222,284,288,410]}
     }
   ]
 }

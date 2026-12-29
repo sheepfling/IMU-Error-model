@@ -14,6 +14,7 @@ from research.allan.capture import (
     component_studies,
     digitize,
     figure_paths,
+    independent,
     pulse,
     pulse_visibility,
     related,
@@ -34,7 +35,7 @@ def readings(cache: Path, oxford: Path | None) -> Iterator[tuple[Path, object]]:
     pdfs = cache / CACHE["pdf"]
     images = cache / CACHE["png"]
     yield tabulated.PATH, tabulated.extract(cache)
-    yield simulation_sources.PATH, simulation_sources.extract(cache)
+    yield simulation_sources.PATH, simulation_sources.extract(cache).model_dump(mode="json")
     yield related.DATA, related.extract(cache)
     yield bmi085.FILE, bmi085.extract(pdfs)
     chip, board = component_studies.extract(cache)
@@ -68,6 +69,7 @@ def verify(cache: Path, oxford: Path | None = None) -> None:
     print(literal_count, "archived HTML numbers checked")
     cells.author_file(register, verified_path(cache / "M3DGR.txt", register["sources"]["M3DGR"]["sha256"]))
     ipnt.verify(verified_path(cache / "yu.pdf", ipnt.IPNT_SHA))
+    print(independent.replay([pdfs, cache / CACHE["txt"]]), "independent study sources checked")
     panels = digitize.extract(pdfs)
     if panels != figure_paths.load_paths():
         raise ValueError("Analog Devices figure paths changed. Inspect the output from digitize --paths.")

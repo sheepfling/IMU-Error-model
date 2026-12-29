@@ -7,7 +7,8 @@ import numpy as np
 import pytest
 
 from examples.studies.thermal_study import ROOT, studies
-from imu_error_model import ImuModel, catalog, load_profile_document_stream
+from imu_error_model import ImuModel, load_profile_document_stream
+from imu_catalog import catalog
 
 TRACES = json.loads((ROOT / "research/evidence/data/traces.json").read_text(encoding="utf-8"))
 

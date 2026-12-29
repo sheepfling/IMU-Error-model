@@ -4,7 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
-from imu_error_model import catalog
+from imu_catalog import catalog
 from imu_error_model.analysis import analyze_rates
 from imu_error_model.plot import plot_analysis
 

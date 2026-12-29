@@ -4,14 +4,8 @@ from typing import Any
 import pytest
 import yaml
 
-from imu_error_model import (
-    ImuConfig,
-    LoadedProfile,
-    list_example_profiles,
-    load_example_profile,
-    load_profile,
-    read_example_profile,
-)
+from imu_error_model import ImuConfig, LoadedProfile, load_profile
+from imu_catalog import list_example_profiles, load_example_profile, read_example_profile
 
 
 @pytest.fixture(scope="session")

@@ -1,11 +1,11 @@
 # Catalog numerical qualification
 
 The [current review by time scale](scale-review.md)
-covers 159 physical-device profiles and two controls. It separates
+covers 160 physical-device profiles and two controls. It separates
 coefficient checks, finite simulations, measured curves and elapsed
 runs. See [how to check a requested time](../../docs/catalog.md#check-evidence-for-a-requested-time).
 
-In the current run, all 161 profiles passed the simulator check. The largest
+In the current run, all 162 profiles passed the simulator check. The largest
 relative discrepancy was 5.51% across the tested Allan clusters. Each run
 used 16,384 stationary samples. The startup check used 2,048 resets where
 applicable. These checks assess numerical reproduction of the selected

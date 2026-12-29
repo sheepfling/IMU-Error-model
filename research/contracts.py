@@ -7,19 +7,22 @@ from typing import Literal, Self
 from pydantic import Field, PositiveFloat, field_serializer, model_validator
 
 from examples.studies.calibration import CalibrationRow
-from imu_error_model import Characterization, ImuConfig
-from imu_error_model.catalogs.discovery import PartNumber
+from imu_error_model import ImuConfig
+from imu_catalog import Characterization
+from imu_catalog.catalogs.discovery import PartNumber
 from imu_error_model.config import ProfileSource
-from imu_error_model.qualification import HorizonEvidence, ProfileReview
-from imu_error_model.qualification.ledger import ChannelReview, Coverage
-from imu_error_model.qualification.scenarios import RunScenario, ShortNoiseCase, StressCase
-from imu_error_model.qualification.usage import ChannelScope, SourceInputs
+from imu_catalog.qualification import HorizonEvidence, ProfileReview
+from imu_catalog.qualification.ledger import ChannelReview, Coverage
+from imu_catalog.qualification.scenarios import RunScenario, ShortNoiseCase, StressCase
+from imu_catalog.qualification.engineering import growth_comparison
+from imu_catalog.qualification.usage import ChannelScope, SourceInputs
 
 from .allan.capture.cells import WebLocation
 from .index import Location, Sensor
 from .intake import Digest, EvidenceObservation, SourceRecord, Text, Url
 from .records import LongOption, Record, decode
-from .units import SI, UNITS, xyz
+from .software import check_binding
+from .units import SI, UNITS, VARIANCES, xyz
 
 Vector = tuple[float, float, float]
 
@@ -34,11 +37,11 @@ class Identity(Record):
 ####
 
 
-class Edition(Record):
+class ArchiveEdition(Record):
     """Checked retrieval status for a URL and exact edition. A receipt can cover only a prefix."""
 
-    uses: Text
-    devices_or_editions: Text
+    uses: str
+    devices_or_editions: str
     url: Url
     sha256: Digest
     exact_archives: str
@@ -46,6 +49,9 @@ class Edition(Record):
     unverified_capture: str | None
     search_only: str
     alternate_live: str | None
+    content_archive: str | None = None
+    origin_visit: str | None = None
+    visit_date: str | None = None
     retrieval_exception: str | None
     archived_landing_pages: str
     verified_prefix_archive: str | None
@@ -53,7 +59,8 @@ class Edition(Record):
 
     @model_validator(mode="after")
     def check_status(self) -> Self:
-        if bool(self.exact_archives or self.rendered_matches) == bool(self.retrieval_exception):
+        check_binding(self.url, self.sha256, self.content_archive, self.origin_visit, self.visit_date)
+        if bool(self.exact_archives or self.rendered_matches or self.origin_visit) == bool(self.retrieval_exception):
             raise ValueError("Expected a match or a recovery exception")
         ####
         if bool(self.verified_prefix_archive) != bool(self.prefix_bytes) or (
@@ -63,6 +70,14 @@ class Edition(Record):
         ####
         return self
     ####
+####
+
+
+class Edition(ArchiveEdition):
+    """An archived edition linked to specific research or catalog uses."""
+
+    uses: Text
+    devices_or_editions: Text
 ####
 
 
@@ -118,7 +133,7 @@ class Conversion(Record):
     selected_si: Vector | None
     web: WebLocation | None
 
-    def check_input(self, inputs: SourceInputs | None, expected_field: str) -> None:
+    def check_input(self, inputs: SourceInputs | None, expected_field: str, period_s: float) -> None:
         """Replay only the source statistic assigned to this sensor and quantity."""
         if (self.selected_si is None) != (self.quantity == "Reported stability"):
             raise ValueError("Incorrect stability assignment")
@@ -130,22 +145,24 @@ class Conversion(Record):
             return
         ####
         cells = [c for c in inputs.cells if c.field == self.field] if inputs else []
-        if (
-            not cells
-            or self.field != expected_field
-            or any(
-                c.unit not in SI[self.field]
-                or UNITS[c.unit].unit != self.unit
-                or SI[self.field][c.unit] != self.multiplier
-                for c in cells
-            )
-        ):
+        if not cells or self.field != expected_field:
             raise ValueError("Invalid source conversion")
         ####
         if len({c.unit for c in cells}) != 1:
             raise ValueError("Mixed units within a source reading")
         ####
-        expected = xyz(self.field, cells[0].unit, [(c.axes, c.printed) for c in cells])
+        unit = cells[0].unit
+        dt = None
+        if isinstance(self, VarianceConversion):
+            dt = self.variance_period_s
+            if dt != period_s or self.field not in VARIANCES or VARIANCES[self.field][:2] != (unit, self.unit):
+                raise ValueError("Invalid discrete variance conversion")
+            ####
+        elif (unit not in SI[self.field] or UNITS[unit].unit != self.unit
+              or SI[self.field][unit] != self.multiplier):
+            raise ValueError("Invalid source conversion")
+        ####
+        expected = xyz(self.field, unit, [(c.axes, c.printed) for c in cells], variance_period_s=dt)
         if self.selected_si and not all(
             isclose(a, b, rel_tol=1e-7) for a, b in zip(self.selected_si, expected, strict=True)
         ):
@@ -155,6 +172,32 @@ class Conversion(Record):
             raise ValueError("Converted values differ from the original cells")
         ####
     ####
+####
+
+
+class VarianceConversion(Conversion):
+    """White input uses √(variance × Δt). Bias diffusion uses √(variance / Δt), both in SI."""
+
+    field: Literal["gyro_density", "accel_density", "gyro_k", "accel_k"]
+    variance_period_s: PositiveFloat
+    multiplier: None
+####
+
+
+OptionRole = Literal["short_noise_case", "run_scenario", "stress_case", "growth_case", "walk_case"]
+
+
+def _role(case: RunScenario) -> OptionRole:
+    if isinstance(case, StressCase):
+        return "stress_case"
+    ####
+    if case.kind == "walk_stress":
+        return "walk_case"
+    ####
+    if case.kind in {"slow_walk", "family_stress", "drift_stress"}:
+        return "growth_case"
+    ####
+    return "run_scenario"
 ####
 
 
@@ -168,7 +211,15 @@ class Comparison(Record):
     gyro: ChannelReview
     accel: ChannelReview
     long_option: LongOption
-    opt_in: dict[Literal["short_noise_case", "run_scenario", "stress_case"], ShortNoiseCase | StressCase | RunScenario]
+    opt_in: dict[OptionRole, ShortNoiseCase | StressCase | RunScenario]
+
+    def growth_roles(self) -> tuple[OptionRole, ...]:
+        """Single runnable alternatives covering all six axes and all five duration checkpoints."""
+        return tuple(
+            role for role, case in self.opt_in.items()
+            if isinstance(case, RunScenario) and growth_comparison(case)
+        )
+    ####
 ####
 
 
@@ -213,7 +264,7 @@ class ModelQualification(Record):
     identity: Identity
     sources: Sources
     evidence: Evidence
-    normalization: dict[Sensor, tuple[Conversion, ...]]
+    normalization: dict[Sensor, tuple[VarianceConversion | Conversion, ...]]
     comparison: Comparison
     model: Model
 
@@ -267,12 +318,19 @@ class ModelQualification(Record):
                     raise ValueError("Unexpected short-noise comparison")
                 ####
             elif (
-                role != ("stress_case" if isinstance(case, StressCase) else "run_scenario")
+                role != _role(case)
+                or case.document.sample_period_s != model.sample_period_s
                 or case.profile != identity.profile
                 or case.base_sha256 != model.config_sha256
             ):
                 raise ValueError("Alternative belongs to a different selection")
             ####
+        ####
+        needs_growth = identity.profile == "nominal" or (identity.family, identity.profile) in {
+            ("hg1120", "full_temperature"), ("hg1930", "standard"), ("hg4930", "ten_year"),
+        }
+        if needs_growth and comparison.decision != "reference" and len(comparison.growth_roles()) != 1:
+            raise ValueError(f"{identity.device} needs one six-axis growth comparison through 24 h")
         ####
         inputs = self.evidence.source_inputs
         if inputs and (
@@ -329,7 +387,7 @@ class ModelQualification(Record):
                 raise ValueError("Inconsistent white input")
             ####
             for item in readings:
-                item.check_input(inputs, expected_fields[item.quantity])
+                item.check_input(inputs, expected_fields[item.quantity], model.sample_period_s)
             ####
         ####
         return self

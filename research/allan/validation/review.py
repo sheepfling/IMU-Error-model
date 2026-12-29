@@ -9,7 +9,7 @@ from collections import Counter
 
 import numpy as np
 from examples.studies.thermal_study import TARGETS
-from imu_error_model import catalog
+from imu_catalog import catalog
 from research.allan.audit import HERE, audit
 from research.allan.models.fit import Fit, UNITS, fit, rms
 

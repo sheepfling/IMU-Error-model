@@ -9,7 +9,7 @@ from zipfile import ZipFile
 
 import numpy as np
 
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 HERE = Path(__file__).parent
 

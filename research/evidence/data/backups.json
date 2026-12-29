@@ -1,0 +1,658 @@
+[
+  {
+    "url": "https://5.imimg.com/data5/SELLER/Doc/2025/3/499628824/PB/YU/HO/226486404/unitree-4d-lidar-l2.pdf",
+    "archive_url": "https://web.archive.org/web/20261225211405id_/https://5.imimg.com/data5/SELLER/Doc/2025/3/499628824/PB/YU/HO/226486404/unitree-4d-lidar-l2.pdf",
+    "sha256": "5bfd1075fb05c84f8fa30db2700097b129b767bf5b1d123a3b8bbea82652a558",
+    "checked_on": "2026-12-27",
+    "result": "byte_match",
+    "note": "Unitree 4D LiDAR L2 user manual v1.1, printed p. 15 (PDF p. 17)."
+  },
+  {
+    "url": "https://aerospace.honeywell.com/content/dam/aerobt/en/documents/learn/products/sensors/brochures/N61-1638-000-000-hg9900inertialmeasurementunit-bro.pdf?download=true",
+    "archive_url": "https://web.archive.org/web/20260123092034/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit/documents/hon-aero-n61-1638-000-000-hg9900-inertial-measurement-unit-brochure-en.pdf?download=false",
+    "sha256": "e8e9522904f3c23efd44efbbbb9c337e33ee76b40afbb65e238d3b7b5fabf925",
+    "checked_on": "2026-12-24",
+    "result": "mirror",
+    "note": "Honeywell HG9900, N61-1638-001-002, December 2018, at the alternate Honeywell host."
+  },
+  {
+    "url": "https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit",
+    "archive_url": "https://web.archive.org/web/20260520045815/https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1700-inertial-measurement-unit",
+    "sha256": "099e6ec416ec317293e3b452eee8d91a74ce94c17e22c6afab58d50d15eb439e",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Honeywell HG1700 family description."
+  },
+  {
+    "url": "https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit",
+    "archive_url": "https://web.archive.org/web/20260310200635/https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg5700-inertial-measurement-unit",
+    "sha256": "f1a91b4a73ba7d592f6c8acb39b9a34d07a75baac3472e29e395eb3f212a1ed3",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Honeywell HG5700 family description."
+  },
+  {
+    "url": "https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit",
+    "archive_url": "https://web.archive.org/web/20260520070639/https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit",
+    "sha256": "88418244ef9fc1fab64de2607cb4a25b3e217360a600b09197730bdb7ee6a16a",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Honeywell HG9900 product page."
+  },
+  {
+    "url": "https://aimg8.dlssyht.cn/u/1475177/ueditor/file/738/1475177/1576329398649647.pdf",
+    "archive_url": "https://web.archive.org/web/20240326204228id_/https://aimg8.dlssyht.cn/u/1475177/ueditor/file/738/1475177/1576329398649647.pdf",
+    "sha256": "ce8e539f85835a1d47de4934a66337daecb53946a83fd7be19586ac6bf0c3fec",
+    "checked_on": "2026-12-27",
+    "result": "document",
+    "note": "Honeywell HG5700 N59-1122-000-001, September 2018, p. 2."
+  },
+  {
+    "url": "https://cdn.sparkfun.com/assets/4/6/8/e/5/ICM-20948-datasheet.pdf",
+    "archive_url": "https://download.kamami.pl/p584091-ICM-20948-v1.3.pdf",
+    "sha256": "5a6c1b7b71633986bec05439335844a91769e46f9d90c2602d0f7c1a559ae016",
+    "checked_on": "2026-12-27",
+    "result": "live_match",
+    "note": "DS-000189 Rev 1.3. This alternate download matches the cited file."
+  },
+  {
+    "url": "https://cdn.sparkfun.com/assets/4/6/8/e/5/ICM-20948-datasheet.pdf",
+    "archive_url": "https://download.kamami.pl/p587054-ICM-20948-v1.3.pdf",
+    "sha256": "5a6c1b7b71633986bec05439335844a91769e46f9d90c2602d0f7c1a559ae016",
+    "checked_on": "2026-12-27",
+    "result": "live_match",
+    "note": "DS-000189 Rev 1.3. This alternate download matches the cited file."
+  },
+  {
+    "url": "https://cdn.sparkfun.com/assets/4/6/8/e/5/ICM-20948-datasheet.pdf",
+    "archive_url": "https://web.archive.org/web/20240519145044id_/http://invensense.tdk.com/wp-content/uploads/2016/06/DS-000189-ICM-20948-v1.3.pdf?ref_disty=digikey",
+    "sha256": "5a6c1b7b71633986bec05439335844a91769e46f9d90c2602d0f7c1a559ae016",
+    "checked_on": "2026-12-27",
+    "result": "mirror",
+    "note": "DS-000189 Rev 1.3. Full archived PDF matches the Rev 1.3 input, separate from Rev 1.6."
+  },
+  {
+    "url": "https://cdn.sparkfun.com/assets/4/6/8/e/5/ICM-20948-datasheet.pdf",
+    "archive_url": "https://web.archive.org/web/20251121082714id_/https://download.kamami.pl/p587054-ICM-20948-v1.3.pdf",
+    "sha256": "5a6c1b7b71633986bec05439335844a91769e46f9d90c2602d0f7c1a559ae016",
+    "checked_on": "2026-12-27",
+    "result": "mirror",
+    "note": "DS-000189 Rev 1.3. Full archived PDF matches the Rev 1.3 input, separate from Rev 1.6."
+  },
+  {
+    "url": "https://cdn.sparkfun.com/assets/4/6/8/e/5/ICM-20948-datasheet.pdf",
+    "archive_url": "https://web.archive.org/web/20260318050429id_/https://invensense.tdk.com/wp-content/uploads/2016/06/DS-000189-ICM-20948-v1.3.pdf",
+    "sha256": "5a6c1b7b71633986bec05439335844a91769e46f9d90c2602d0f7c1a559ae016",
+    "checked_on": "2026-12-27",
+    "result": "mirror",
+    "note": "DS-000189 Rev 1.3. Full archived PDF matches the Rev 1.3 input, separate from Rev 1.6."
+  },
+  {
+    "url": "https://cdn.sparkfun.com/assets/4/6/8/e/5/ICM-20948-datasheet.pdf",
+    "archive_url": "https://www.exc.de/files/pdf/ICM-20948.pdf",
+    "sha256": "5a6c1b7b71633986bec05439335844a91769e46f9d90c2602d0f7c1a559ae016",
+    "checked_on": "2026-12-27",
+    "result": "live_match",
+    "note": "DS-000189 Rev 1.3. This alternate download matches the cited file."
+  },
+  {
+    "url": "https://data.ouster.io/downloads/product-catalog/product-catalog-rev8.pdf",
+    "archive_url": "https://web.archive.org/web/20261225211317id_/https://data.ouster.io/downloads/product-catalog/product-catalog-rev8.pdf",
+    "sha256": "1226ac8a3647bb3f9459e48329c124c001eea45da2d12499f5e7793dff46390e",
+    "checked_on": "2026-12-27",
+    "result": "byte_match",
+    "note": "Ouster Product Catalog 2026, Rev 8 hardware."
+  },
+  {
+    "url": "https://dgk.badw.de/fileadmin/user_upload/Files/DGK/docs/b-319.pdf",
+    "archive_url": "https://web.archive.org/web/20260514144833id_/https://dgk.badw.de/fileadmin/user_upload/Files/DGK/docs/b-319.pdf",
+    "sha256": "989ae459d67e2523766b49547d7b5be3ad833ed73a92d8abae43f963e1bfe25b",
+    "checked_on": "2026-12-27",
+    "result": "byte_match",
+    "note": "B-319, Wild-Pfeiffer 2015, full dissertation."
+  },
+  {
+    "url": "https://discourse.openrobotics.org/t/i-will-calculate-noise-coefficients-from-inertial-sensors-calibration-data/24779",
+    "archive_url": "https://web.archive.org/web/20251112025356/https://discourse.openrobotics.org/t/i-will-calculate-noise-coefficients-from-inertial-sensors-calibration-data/24779",
+    "sha256": "f132c326e7895c24d680cba442c4e6a23795b492a7e1b26d54e1b8f07e290286",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Robotics discussion and link to calibration recordings. The recording itself is outside this check."
+  },
+  {
+    "url": "https://dl.djicdn.com/downloads/Zenmuse_L2/20231122/Zenmuse_L2_User_Manual_v1.0_EN.pdf",
+    "archive_url": "https://web.archive.org/web/20240809064920id_/https://dl.djicdn.com/downloads/Zenmuse_L2/20231122/Zenmuse_L2_User_Manual_v1.0_EN.pdf",
+    "sha256": "6c7646df5747be581eba2b874fc43a8124c53d20587352397ac497f23ab8bb5d",
+    "checked_on": "2026-12-27",
+    "result": "byte_match",
+    "note": "DJI Zenmuse L2 manual v1.0. The cover prints 2023.10. The download directory is dated 20231122."
+  },
+  {
+    "url": "https://docs.novatel.com/OEM7/Content/PDFs/PreviousVersions/OEM7_SPAN_Installation_Operation_Manual_v4.pdf",
+    "archive_url": "https://web.archive.org/web/20220505033246id_/https://docs.novatel.com/OEM7/Content/PDFs/PreviousVersions/OEM7_SPAN_Installation_Operation_Manual_v4.pdf",
+    "sha256": "84d9ed929162e659894215023fdc9a33915945f57c66bc897ff4d3c57408d852",
+    "checked_on": "2026-12-27",
+    "result": "byte_match",
+    "note": "NovAtel OEM7 SPAN Installation and Operation, OM-20000170 v4, February 2018."
+  },
+  {
+    "url": "https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/HG1700_IMU_Performance.htm",
+    "archive_url": "https://web.archive.org/web/20260403164658/https://docs.novatel.com/OEM7/Content/Technical_Specs_IMU/HG1700_IMU_Performance.htm",
+    "sha256": "785ec6560c731a1b8682e11aa16bd17c274dea7f6c6b5de810bc88705c2379a8",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "NovAtel HG1700 IMU performance table."
+  },
+  {
+    "url": "https://docs.ouster.com/sensor-docs/firmware/3.2/coordinate-system",
+    "archive_url": "https://web.archive.org/web/20261213234318/https://docs.ouster.com/sensor-docs/firmware/3.2/coordinate-system",
+    "sha256": "cfba5e8d5a05c4df55587f8c2635b6ff38136869efe55ee7ea3765434e3404b2",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Ouster firmware 3.2 coordinate system and IMU frame."
+  },
+  {
+    "url": "https://doi.org/10.6028/NIST.SP.1065",
+    "archive_url": "https://web.archive.org/web/20261112143824id_/https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication1065.pdf",
+    "sha256": "ee6bb84554683d718638717651c75f7d487af9e04c168880760ae41a485eb52f",
+    "checked_on": "2026-12-27",
+    "result": "mirror",
+    "note": "NIST SP 1065, Handbook of Frequency Stability Analysis, at the publisher PDF address."
+  },
+  {
+    "url": "https://enterprise.dji.com/zenmuse-l2/specs",
+    "archive_url": "https://web.archive.org/web/20261215170139/https://enterprise.dji.com/zenmuse-l2/specs",
+    "sha256": "97fa6c3bc0709f6ab324828fd922aa94f288185f0036fe6ab5e32e4fd5e4af06",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "DJI Zenmuse L2 IMU specification table."
+  },
+  {
+    "url": "https://entokey.com/vestibular-physiology/",
+    "archive_url": "https://web.archive.org/web/20251207042739/https://entokey.com/vestibular-physiology/",
+    "sha256": "7db037ab407a34e9046186597ee1358d6a1e2509cefb1eae333273dfe7696635",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Vestibular Physiology chapter."
+  },
+  {
+    "url": "https://fr.scribd.com/document/818093833/5031-Technologie-Embarquees-Des-Tracteurs-Sur-Chaines",
+    "archive_url": "https://web.archive.org/web/20260902001910/https://fr.scribd.com/document/818093833/5031-Technologie-Embarquees-Des-Tracteurs-Sur-Chaines",
+    "sha256": "6d420cba9c8669ab9546ffe8ad150471fc32e88711d1768d2d45a92ca92a7d1d",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "French training document identifying GS420 and 433-6936. Secondary identification only."
+  },
+  {
+    "url": "https://geospatial.trimble.com/en/products/hardware/trimble-mx9",
+    "archive_url": "https://web.archive.org/web/20261028184333/https://geospatial.trimble.com/en/products/hardware/trimble-mx9",
+    "sha256": "fef0e537b92b4247f94959349b81370f462d9ea051a8297b74389a40a83e838f",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Trimble MX9 product page."
+  },
+  {
+    "url": "https://github.com/RoboSense-Robotics/product-manual/blob/main/docs/en/Airy.md",
+    "archive_url": "https://raw.githubusercontent.com/RoboSense-Robotics/product-manual/main/docs/en/Airy.md",
+    "sha256": "4873ccfa048723e85facadb40875152fd0091b5eaa26075b3aa5ddbf259dfde0",
+    "checked_on": "2026-12-27",
+    "result": "live_match",
+    "note": "RoboSense markdown at the raw file address. The main branch can change."
+  },
+  {
+    "url": "https://github.com/sjtuyinjie/M3DGR",
+    "archive_url": "https://web.archive.org/web/20250714025935/https://github.com/sjtuyinjie/M3DGR",
+    "sha256": "a5216e7d0b87ed60e1b204f74e4028d5bc7fd4aa9ed5c1a1ad19d594f0c3edbd",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "M3DGR project page only. Calibration input bytes and underlying recordings require separate checks."
+  },
+  {
+    "url": "https://hesaitechnology.github.io/dev/docs/how_to_guides/Get_IMU_data/",
+    "archive_url": "https://web.archive.org/web/20260520040956/https://hesaitechnology.github.io/dev/docs/how_to_guides/Get_IMU_data/",
+    "sha256": "39cadfc8cd9d60cba908795466f0e6e1caf0f6af976c194e2d413f7d7b425a6b",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Hesai JT16 IMU packet format."
+  },
+  {
+    "url": "https://hesaitechnology.github.io/dev/docs/how_to_guides/compatibility_table/",
+    "archive_url": "https://web.archive.org/web/20261225211508/https://hesaitechnology.github.io/dev/docs/how_to_guides/compatibility_table/",
+    "sha256": "0539a37d671c4039348593a8ea938dbc49c7e20ec23b2004fa1987012a4ef659",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Hesai compatibility table with JT16 row."
+  },
+  {
+    "url": "https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Manuals/om-20000124/om-20000124.pdf",
+    "archive_url": "https://web.archive.org/web/20260716114224id_/https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Manuals/om-20000124/om-20000124.pdf",
+    "sha256": "c10e748cb7b9304a656b0f59bcd67362b0be7a5af7af663af30e7df53f2f0321",
+    "checked_on": "2026-12-27",
+    "result": "byte_match",
+    "note": "NovAtel SPAN-SE user manual, OM-20000124 Rev 9."
+  },
+  {
+    "url": "https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1900HG1930_Performance_Analysis/HG1900HG1930_Performance_Analysis.pdf",
+    "archive_url": "https://web.archive.org/web/20160912143047id_/http://www.novatel.com/assets/Documents/Papers/HG1900HG1930_Performance_Analysis.pdf",
+    "sha256": "6f55862648f25f979ff725d986eacc9a74bb2a88bbb900df88260a86aa4ea6c1",
+    "checked_on": "2026-12-27",
+    "result": "mirror",
+    "note": "NovAtel SPAN HG1900/HG1930 study, April 2012. The earlier NovAtel address recovers all six pages and matches the cited digest."
+  },
+  {
+    "url": "https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1900HG1930_Performance_Analysis/HG1900HG1930_Performance_Analysis.pdf",
+    "archive_url": "https://web.archive.org/web/20240222114648id_/https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1900HG1930_Performance_Analysis/HG1900HG1930_Performance_Analysis.pdf",
+    "sha256": "881978ff63ecb8ddb5b1b9d201e231144213b7dbcd180acc4417d6b1110a306e",
+    "checked_on": "2026-12-27",
+    "result": "incomplete",
+    "note": "Wayback explicitly reports truncation. Only 1,048,576 of 1,571,768 bytes returned."
+  },
+  {
+    "url": "https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/OEM-HG1930/OEM-HG1930.pdf",
+    "archive_url": "https://web.archive.org/web/20260626201459id_/https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/OEM-HG1930/OEM-HG1930.pdf",
+    "sha256": "aa94e08d5dc8343e3e87a35a6c0b6c6e8fd650e7b0ced340cfbb3c7c93df4fff",
+    "checked_on": "2026-12-27",
+    "result": "byte_match",
+    "note": "NovAtel OEM-HG1930, CA50 performance table on p. 2."
+  },
+  {
+    "url": "https://insidegnss.com/assets/webinar/201512/Inside-GNSS_Case-Studies-in-GNSS-INS-Integration_20151215.pdf",
+    "archive_url": "https://web.archive.org/web/20260217004146id_/https://insidegnss.com/assets/webinar/201512/Inside-GNSS_Case-Studies-in-GNSS-INS-Integration_20151215.pdf",
+    "sha256": "7ff0710f6442a697a6edb74b39be0d5818c561b58739962e99f519a84cb04e04",
+    "checked_on": "2026-12-27",
+    "result": "document",
+    "note": "Case Studies in GNSS/INS Integration, December 2015, slide 15 (HG1930)."
+  },
+  {
+    "url": "https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/",
+    "archive_url": "https://web.archive.org/web/20260213082552/https://invensense.tdk.com/products/motion-tracking/6-axis/icm-42688-p/",
+    "sha256": "9fe0e663f464c1d221700646c91a185e7664f8dac3b2b66e3ae8b0e69b5ea6e2",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "TDK ICM-42688-P product page."
+  },
+  {
+    "url": "https://jorgedfr.github.io/3d_lidar_slam_benchmark_at_iilab/content/dataset/sequences/calibration_sequences/",
+    "archive_url": "https://web.archive.org/web/20261225211511/https://jorgedfr.github.io/3d_lidar_slam_benchmark_at_iilab/content/dataset/sequences/calibration_sequences/",
+    "sha256": "acd2c067e052475110ea8a8459aa5b3a437498b0d484d8d8ad04b3db03231eea",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "IILAB calibration sequence description. No raw bag is archived by this check."
+  },
+  {
+    "url": "https://leica-geosystems.com/en/products/laser-scanners/scanners/leica-blk2go",
+    "archive_url": "https://web.archive.org/web/20260101195700/https://leica-geosystems.com/en/products/laser-scanners/scanners/leica-blk2go",
+    "sha256": "eb967f8f6c851d43d38c5953d16ba2d14fc4747c5b94e5b1747a1cfb9af4362f",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Leica BLK2GO and GRANDSLAM description."
+  },
+  {
+    "url": "https://manuals.plus/m/dd24621f24f22b3c3bdc1d8d551e30f8400c907595ad15618d64f80135400298",
+    "archive_url": "https://web.archive.org/web/20261005040859/https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf",
+    "sha256": "dd24621f24f22b3c3bdc1d8d551e30f8400c907595ad15618d64f80135400298",
+    "checked_on": "2026-12-24",
+    "result": "mirror",
+    "note": "The linked brochure and Honeywell archive identify N61-3380-000-000, December 2025. The digest covers the manufacturer PDF, not the third-party page."
+  },
+  {
+    "url": "https://news.trimble.com/2024-10-02-Caterpillar-and-Trimble-Extend-Long-Standing-Joint-Venture-to-Accelerate-Grade-Control-Innovation-and-Customer-Adoption-Across-the-Construction-Sector",
+    "archive_url": "https://web.archive.org/web/20260520103539/https://news.trimble.com/2024-10-02-Caterpillar-and-Trimble-Extend-Long-Standing-Joint-Venture-to-Accelerate-Grade-Control-Innovation-and-Customer-Adoption-Across-the-Construction-Sector",
+    "sha256": "7df0a6f08dbafb0fb38bff7ff5afa0694827eecf5aceb378ea1b22e5b3eaa622",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Trimble announcement about its joint venture with Caterpillar. This does not identify an IMU in a specific part."
+  },
+  {
+    "url": "https://novatel.com/products/gnss-inertial-navigation-systems/imus/hg1700-ag58",
+    "archive_url": "https://web.archive.org/web/20251009174945/http://novatel.com/products/gnss-inertial-navigation-systems/imus/hg1700-ag58",
+    "sha256": "7ddbfeae0e3f4602c7810290593245c36af339eeead95f8580d46a2cabf0eeff",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "NovAtel HG1700 AG58 page at its historical HTTP address."
+  },
+  {
+    "url": "https://novatel.com/products/gnss-inertial-navigation-systems/imus/hg4930",
+    "archive_url": "https://web.archive.org/web/20251009175032/http://novatel.com/products/gnss-inertial-navigation-systems/imus/hg4930",
+    "sha256": "78f77258286dc6857bd6c848354df3259662ba8dbe91999f499c0e65d677e9c5",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "NovAtel OEM-IMU-HG4930 page at its historical HTTP address."
+  },
+  {
+    "url": "https://oss-global-cdn.unitree.com/Lidar/L1%20Quike%20Start%20Guide_v1.0.pdf",
+    "archive_url": "https://web.archive.org/web/20260510235628id_/https://oss-global-cdn.unitree.com/Lidar/L1%20Quike%20Start%20Guide_v1.0.pdf",
+    "sha256": "2baf156a1b39a8ee91f9f876aadf29de14aec269147ad04c0fa3806bf852f874",
+    "checked_on": "2026-12-27",
+    "result": "byte_match",
+    "note": "Unitree L1 Quick Start Guide v1.0."
+  },
+  {
+    "url": "https://parts.cat.com/en/catcorp/product/596-7347",
+    "archive_url": "https://web.archive.org/web/20261225222600/https://parts.cat.com/en/catcorp/product/596-7347",
+    "sha256": "5b1c22f7463ad278020e4ff228f28b1c183d3d88c3194f31808c8610456871dc",
+    "checked_on": "2026-12-27",
+    "result": "incomplete",
+    "note": "Replay returned a site protection page without the Cat 596-7347 listing."
+  },
+  {
+    "url": "https://parts.cat.com/en/catcorp/product/642-3881",
+    "archive_url": "https://web.archive.org/web/20261225222553/https://parts.cat.com/en/catcorp/product/642-3881",
+    "sha256": "a808acd6bbd4eaab194c3f6152b7cbc21e4a29390036a882cade60fcbbb407a6",
+    "checked_on": "2026-12-27",
+    "result": "incomplete",
+    "note": "Replay returned a site protection page without the Cat 642-3881 listing."
+  },
+  {
+    "url": "https://parts.cat.com/en/catcorp/product/670-0535",
+    "archive_url": "https://web.archive.org/web/20261225222718/https://parts.cat.com/en/catcorp/product/670-0535",
+    "sha256": "b6b34addb750b8c446d61121c6700432658122b2ea20845f68c7638fa3c2570c",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Cat 670-0535 assembly description. This does not identify the internal sensor."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10879882/",
+    "archive_url": "https://web.archive.org/web/20250202235530/https://pmc.ncbi.nlm.nih.gov/articles/PMC10879882/",
+    "sha256": "4035f17d0319e78125e914fee07f7b34c221173a8d01821a5a6d3438cbf7b4fc",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "PMC10879882 full-text article."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1182363/",
+    "archive_url": "https://web.archive.org/web/20250301081416/https://pmc.ncbi.nlm.nih.gov/articles/PMC1182363/",
+    "sha256": "249d0115f8dc31a0efde0d5643b17d4bc8399e9f698a971bc2e44f52094aeaa5",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "PMC1182363 full-text article."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2934934/",
+    "archive_url": "https://web.archive.org/web/20260921211946/https://pmc.ncbi.nlm.nih.gov/articles/PMC2934934/",
+    "sha256": "8d8ba476e099ec421dce2daade46e524c863f931ac29b193071326d9d8a539ca",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "PMC2934934 full-text article."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2939372/",
+    "archive_url": "https://web.archive.org/web/20250210141728/https://pmc.ncbi.nlm.nih.gov/articles/PMC2939372/",
+    "sha256": "078d8fa629c9be89c0a958f1270d80879d0d4ef6d7e3b15a71a780af17c8691f",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "PMC2939372 full-text article."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6444911/",
+    "archive_url": "https://web.archive.org/web/20250401195854/https://pmc.ncbi.nlm.nih.gov/articles/PMC6444911/",
+    "sha256": "c44060eba9a95141fa782a229b23e7782c7af008267d3d9eeddee4d2c9c245b0",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "PMC6444911 full-text article."
+  },
+  {
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8309765/",
+    "archive_url": "https://web.archive.org/web/20250316052023/https://pmc.ncbi.nlm.nih.gov/articles/PMC8309765/",
+    "sha256": "73ef8e2d640b27a37aceccdf490d4788272162c0d435230f3ac29a89b8a9f09c",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "PMC8309765 full-text article."
+  },
+  {
+    "url": "https://product.tdk.com.cn/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf",
+    "archive_url": "https://web.archive.org/web/20251114020845id_/https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf",
+    "sha256": "5e6eaca4dcd0443b40eb681dfa16345ce3d81134d7a8fe7030a9a0ea214dacb2",
+    "checked_on": "2026-12-25",
+    "result": "mirror",
+    "note": "TDK DS-000330 Rev. 1.2 at the global site. This does not verify the China-hosted bytes."
+  },
+  {
+    "url": "https://raw.githubusercontent.com/Livox-SDK/livox_wiki_en/61235070b4f6df4b03332474f5dee81ff6209d45/source/tutorials/new_product/mid360/livox_eth_protocol_mid360.md",
+    "archive_url": "https://web.archive.org/web/20250910011310/https://livox-wiki-en.readthedocs.io/en/latest/tutorials/new_product/mid360/livox_eth_protocol_mid360.html",
+    "sha256": "9796f2e9e20cd39f59439262922e29a21b2b889e712c2ea3db22585c95e8c9c6",
+    "checked_on": "2026-12-27",
+    "result": "other_edition",
+    "note": "Rendered Livox MID-360 wiki page. It does not establish the cited Git revision."
+  },
+  {
+    "url": "https://raw.githubusercontent.com/jorgedfr/3d_lidar_slam_benchmark_at_iilab/6f813a277d3eaa881a729b01b5454a8c74545f07/docs/assets/sensors/imu/xsens_mti-630-ahrs/xsens_mti-630-ahrs_datasheet.pdf",
+    "archive_url": "https://archive.softwareheritage.org/api/1/content/sha256:0194d0cab4cf3ac799c31fc8679903d9c792543c3fa490eab1fb8508f7f36fa6/raw/",
+    "sha256": "0194d0cab4cf3ac799c31fc8679903d9c792543c3fa490eab1fb8508f7f36fa6",
+    "checked_on": "2026-12-27",
+    "result": "content_only",
+    "note": "Xsens MTi-630 sheet recovered by content. No dated repository visit confirmed."
+  },
+  {
+    "url": "https://raw.githubusercontent.com/jorgedfr/3d_lidar_slam_benchmark_at_iilab/6f813a277d3eaa881a729b01b5454a8c74545f07/docs/assets/sensors/imu/xsens_mti-630-ahrs/xsens_mti-630-ahrs_datasheet.pdf",
+    "archive_url": "https://cdn.jsdelivr.net/gh/jorgedfr/3d_lidar_slam_benchmark_at_iilab@6f813a277d3eaa881a729b01b5454a8c74545f07/docs/assets/sensors/imu/xsens_mti-630-ahrs/xsens_mti-630-ahrs_datasheet.pdf",
+    "sha256": "0194d0cab4cf3ac799c31fc8679903d9c792543c3fa490eab1fb8508f7f36fa6",
+    "checked_on": "2026-12-27",
+    "result": "live_match",
+    "note": "Second download route to the same pinned Xsens file."
+  },
+  {
+    "url": "https://raw.githubusercontent.com/jorgedfr/3d_lidar_slam_benchmark_at_iilab/6f813a277d3eaa881a729b01b5454a8c74545f07/docs/assets/sensors/imu/xsens_mti-630-ahrs/xsens_mti-630-ahrs_mti-600-series-user-manual.pdf",
+    "archive_url": "https://archive.softwareheritage.org/api/1/content/sha256:27f483571786d449592104437790f63bc6ee8f201fb419e6c20503126127b4d3/raw/",
+    "sha256": "27f483571786d449592104437790f63bc6ee8f201fb419e6c20503126127b4d3",
+    "checked_on": "2026-12-27",
+    "result": "content_only",
+    "note": "MTi-600 manual also recovered by content. A dated Wayback copy exists at another address."
+  },
+  {
+    "url": "https://sitech.dk/produkter/maskinstyring/trimble-maskinstyring-dozer",
+    "archive_url": "https://web.archive.org/web/20260615041834/https://www.sitech.dk/produkter/maskinstyring/trimble-maskinstyring-dozer",
+    "sha256": "1324fa788d0106c620e881aa73009f1a05188a2c71cad31e54bcb301cd31bb66",
+    "checked_on": "2026-12-27",
+    "result": "mirror",
+    "note": "SITECH Denmark EC520 description at the www host."
+  },
+  {
+    "url": "https://smac-group.github.io/imudata/",
+    "archive_url": "https://web.archive.org/web/20220528205106/http://smac-group.github.io/imudata/",
+    "sha256": "f49bc6376166d322ebd98fcb08cbd14fa35c3312be2047b8ed6ae115135d4b52",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "SMAC imudata dataset descriptions. This covers the page only."
+  },
+  {
+    "url": "https://static6.arrow.com/aropdfconversion/4fe019bdb3435f7ff1214e59b714a20df532b99e/1-1523-000-005-hg4930-mems-inertial-measurement-unit-bro.pdf",
+    "archive_url": "https://web.archive.org/web/20210425141401id_/http://static6.arrow.com/aropdfconversion/4fe019bdb3435f7ff1214e59b714a20df532b99e/1-1523-000-005-hg4930-mems-inertial-measurement-unit-bro.pdf",
+    "sha256": "d368e9d97e045fbc84c9eafb8aed0fef370f4d50ece259d54d7e8e70400e095f",
+    "checked_on": "2026-12-27",
+    "result": "document",
+    "note": "Honeywell HG4930 N61-1523-000-005, March 2018, p. 2."
+  },
+  {
+    "url": "https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1",
+    "archive_url": "https://web.archive.org/web/20260712083015/https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1",
+    "sha256": "d20e6106a5bd884bbcf429fa8ba54f9cb93bb179c0c798592c195aa70474efba",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "SBG legacy Pulse-40 v1 documentation and revision history."
+  },
+  {
+    "url": "https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual",
+    "archive_url": "https://web.archive.org/web/20260717085005/https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual",
+    "sha256": "fc646634767276aa667664ccd0b732f0e8c17302f1ec07f9b233a554b11ebce5",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "SBG Pulse-20 documentation and revision history."
+  },
+  {
+    "url": "https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual",
+    "archive_url": "https://web.archive.org/web/20260712092658/https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual",
+    "sha256": "3ed1b40b95a2033c846590baeb830a1776ad38674ccb4664539e90cf4a206406",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "SBG Pulse-40 OEM documentation and revision history. Separate from legacy Pulse-40 v1."
+  },
+  {
+    "url": "https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual",
+    "archive_url": "https://web.archive.org/web/20260608021454/https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual",
+    "sha256": "807cfbb79d5135d53e93b9df8a7194644fff52b3418fd6a1a383f0a2513f3fbe",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "SBG Pulse-80 Box documentation and revision history."
+  },
+  {
+    "url": "https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual",
+    "archive_url": "https://web.archive.org/web/20260717074224/https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual",
+    "sha256": "cf6f6d56d742db6fb526110fcf1da8e7085450034b9feab1f3aae941119da82b",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "SBG Pulse-80 OEM documentation and revision history."
+  },
+  {
+    "url": "https://visimind.com/products/wp-content/uploads/2025/01/QT128_User_Manual_Q03-en-240710.pdf",
+    "archive_url": "https://web.archive.org/web/20261225211426id_/https://visimind.com/products/wp-content/uploads/2025/01/QT128_User_Manual_Q03-en-240710.pdf",
+    "sha256": "768b6282560a6767f2379d771195ee393b6af2bc07dd4e29db6e7df29a4e486e",
+    "checked_on": "2026-12-27",
+    "result": "byte_match",
+    "note": "Hesai QT128C2X manual Q03."
+  },
+  {
+    "url": "https://www.analog.com/en/products/adis16470.html",
+    "archive_url": "https://web.archive.org/web/20260614065523/https://www.analog.com/en/products/adis16470.html",
+    "sha256": "ce55a4a1b4c02b2f8c998081d14a63e2cd1268817937acf5c3bba46946cc86c0",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Analog Devices ADIS16470 product page with ordering code ADIS16470AMLZ."
+  },
+  {
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16500.pdf",
+    "archive_url": "https://web.archive.org/web/20250819035030id_/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16500.pdf",
+    "sha256": "e928fd4d3cb466daeca98e675b670ae8b124ffc10f3fd57b143c3c42128c6a2d",
+    "checked_on": "2026-12-27",
+    "result": "mirror",
+    "note": "ADIS16500 Rev. A at the lowercase filename."
+  },
+  {
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16501.pdf",
+    "archive_url": "https://web.archive.org/web/20250809230818id_/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16501.pdf",
+    "sha256": "ca279538663f8d237cea64467465f7e6b40f9ee53e972d028b0a03fe661e9fee",
+    "checked_on": "2026-12-27",
+    "result": "mirror",
+    "note": "ADIS16501 Rev. B at the lowercase filename."
+  },
+  {
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16505.pdf",
+    "archive_url": "https://web.archive.org/web/20250417224359id_/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf",
+    "sha256": "08ec4726d0b99939a168380d4c6e1387e66012908a3105665acd0fbd5a23c477",
+    "checked_on": "2026-12-27",
+    "result": "mirror",
+    "note": "ADIS16505 Rev. C at the lowercase filename."
+  },
+  {
+    "url": "https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16575-16576-16577.pdf",
+    "archive_url": "https://web.archive.org/web/20250322004700id_/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf",
+    "sha256": "c934ac2e06737a7a6537dcf85338e0460a0fc87c08b3878b32ec4c0fd3a8e5cc",
+    "checked_on": "2026-12-27",
+    "result": "other_edition",
+    "note": "The capture is Rev. 0. The supplemental register cites Rev. A, August 2026. Keep these editions separate."
+  },
+  {
+    "url": "https://www.generationrobots.com/media/robosense-airy-user-manual.pdf",
+    "archive_url": "https://web.archive.org/web/20260702155743id_/https://www.generationrobots.com/media/robosense-airy-user-manual.pdf",
+    "sha256": "6e3a6ca0791057180a22f59480e467e4b0c241104afd3a6c307ee93a9bd2f51d",
+    "checked_on": "2026-12-27",
+    "result": "byte_match",
+    "note": "RoboSense Airy User Guide v1.3."
+  },
+  {
+    "url": "https://www.hesaitech.com/wp-content/uploads/2025/06/JT16_User_Manual_J03-en-250610.pdf",
+    "archive_url": "https://web.archive.org/web/20261225211243id_/https://www.hesaitech.com/wp-content/uploads/2025/06/JT16_User_Manual_J03-en-250610.pdf",
+    "sha256": "5f3f109fc3cd8614f9f07d78fd3af2c775f339ade8133d389561d05b0a8e2c85",
+    "checked_on": "2026-12-27",
+    "result": "byte_match",
+    "note": "Hesai JT16 user manual."
+  },
+  {
+    "url": "https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1930-inertial-measurement-unit",
+    "archive_url": "https://web.archive.org/web/20260319222201/https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg1930-inertial-measurement-unit",
+    "sha256": "1e5e687e8d0823d66223497718d16bb48924543af2851a50521f6381426cada9",
+    "checked_on": "2026-12-27",
+    "result": "mirror",
+    "note": "HG1930 family listing at the earlier Honeywell domain. Both pages print 0.095 for pitch and yaw ARW. The printed brochure footnote and grade-specific values take precedence in the catalog."
+  },
+  {
+    "url": "https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hguide-hg4930-mems-inertial-measurement-unit.view-all",
+    "archive_url": "https://web.archive.org/web/20261118094521/https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hguide-hg4930-mems-inertial-measurement-unit",
+    "sha256": "9728ee5834abcda21448a5657a81c0ce4b6c4e690725664a2c1d8fe22f4e52d9",
+    "checked_on": "2026-12-27",
+    "result": "mirror",
+    "note": "Honeywell HGuide HG4930 product description at the page without the view-all suffix."
+  },
+  {
+    "url": "https://www.insed.de/wp-content/uploads/2017/02/HG4930-Environmental-Performance-Manual_10-22-2017.pdf",
+    "archive_url": "https://web.archive.org/web/20240707205813id_/https://www.insed.de/wp-content/uploads/2017/02/HG4930-Environmental-Performance-Manual_10-22-2017.pdf",
+    "sha256": "1d57509c27c624e8942251265fcaca9cce3a65c04133e3b936a0a42e82310682",
+    "checked_on": "2026-12-27",
+    "result": "document",
+    "note": "Honeywell HG4930 N61-1775-000-001, October 2017. The document prints the month only."
+  },
+  {
+    "url": "https://www.invensense.tdk.com/en-us/news-media/press/tdk-completes-acquisition-invensense",
+    "archive_url": "https://web.archive.org/web/20260815072253/https://www.invensense.tdk.com/en-us/news-media/press/tdk-completes-acquisition-invensense",
+    "sha256": "7e11598531dff71cf2bc6dd9bdf3a28820370cea49df369031ece35fc2d4ce37",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "TDK announcement about InvenSense. Company relationship only."
+  },
+  {
+    "url": "https://www.leostore.ai/_files/ugd/c572be_4e446483d6774d618f6f90fdb024670a.pdf?index=true",
+    "archive_url": "https://web.archive.org/web/20250906043738id_/https://www.leostore.ai/_files/ugd/c572be_4e446483d6774d618f6f90fdb024670a.pdf?index=true",
+    "sha256": "c5b17fa387a1b37dbc2754f568c26ebbf62119d60e69885e1e30e771f74a99a7",
+    "checked_on": "2026-12-27",
+    "result": "document",
+    "note": "SBG Pulse-80 preliminary MK062EN v1.1, January 2025, p. 2."
+  },
+  {
+    "url": "https://www.roscomponents.com/wp-content/uploads/2025/03/USER-GUIDE-ROBOSENSE-AIRY.pdf",
+    "archive_url": "https://web.archive.org/web/20250804223307id_/https://www.roscomponents.com/wp-content/uploads/2025/03/USER-GUIDE-ROBOSENSE-AIRY.pdf",
+    "sha256": "d8473ada3e2c79c340f555c703deeb7e9d53c4fc22d90552130cbea95a24727c",
+    "checked_on": "2026-12-27",
+    "result": "other_edition",
+    "note": "Rejected source. The registered bytes were a Fairy manual. This replay is Airy v1.0. The reviewed Airy input uses v1.3."
+  },
+  {
+    "url": "https://www.sbg-systems.com/imu/oem-pulse-80/",
+    "archive_url": "https://web.archive.org/web/20260816192957/https://www.sbg-systems.com/imu/oem-pulse-80/",
+    "sha256": "9cbbfdeff8dbed12cc611f8abaf0d6cc8cf62a304ff931482fcf48c6980004dd",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "SBG Pulse-80 OEM product and gallery page. Separate from the boxed device."
+  },
+  {
+    "url": "https://www.sbg-systems.com/imu/pulse-20/",
+    "archive_url": "https://web.archive.org/web/20261111025045/https://www.sbg-systems.com/imu/pulse-20/",
+    "sha256": "e77ee482f5d15c6eeed0929ea2ab663b0bfabdd375f8fe39fa0ade289d83ac2b",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "SBG Pulse-20 product and gallery page. The individual images are separate assets."
+  },
+  {
+    "url": "https://www.sbg-systems.com/imu/pulse-40-oem/",
+    "archive_url": "https://web.archive.org/web/20260726200946/https://www.sbg-systems.com/imu/pulse-40-oem/",
+    "sha256": "0e212d7b66bd2e8c8adb1d7453d874da23903d86fba39dfe92aee43351e51d66",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "SBG Pulse-40 OEM product and gallery page. Preserve the variant named on this page."
+  },
+  {
+    "url": "https://www.sbg-systems.com/imu/pulse-40/",
+    "archive_url": "https://web.archive.org/web/20260615140834/https://www.sbg-systems.com/imu/pulse-40/",
+    "sha256": "21aadcc1ab33e7b6080bd29c5917948fc0ac007bbb02830bf5e60c9950f2beab",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "SBG Pulse-40 product page. Do not transfer these specifications across revisions."
+  },
+  {
+    "url": "https://www.unitree.com/mobile/LiDAR/",
+    "archive_url": "https://web.archive.org/web/20260517052426/https://www.unitree.com/mobile/LiDAR/",
+    "sha256": "85573aae5a170717fd725e58d88145347b9c3aa43eb8d3c5522cf052f38f6c69",
+    "checked_on": "2026-12-27",
+    "result": "page",
+    "note": "Unitree 4D LiDAR L1 product page."
+  }
+]

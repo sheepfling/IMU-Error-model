@@ -5,9 +5,13 @@ from math import sqrt
 import numpy as np
 import pytest
 
-from examples.qualification.horizon import support, timing_study, transition, walk_sensitivity, window
+from examples.qualification.horizon import EnsembleWindow, simulate_window, support, timing_study, transition, walk_sensitivity, window
 from examples.qualification.horizon_native import Native, continuous
-from imu_error_model import AxisConfig, ImuConfig, ImuModel, catalog
+from examples.catalog.projection import interval_review
+from imu_error_model.processes import flicker_component_parameters
+from imu_catalog.qualification.transitions import native_moments
+from imu_error_model import AxisConfig, ImuConfig, ImuModel
+from imu_catalog import catalog
 
 
 @pytest.mark.parametrize("time", [None, 0.0, 0.07, 3600.0])
@@ -137,11 +141,9 @@ def test_sensitivity_matches_explicit_independent_walk() -> None:
     cfg = catalog["ADIS16470"].resolve().config.gyroscope
     dt = 0.0005
 
-    def windows(axis: AxisConfig) -> list[dict]:
-        return [
-            dict(window(axis, dt, int(t / dt), np.random.default_rng(t)), requested_s=t)
-            for t in (7200, 86400)
-        ]
+    def windows(axis: AxisConfig) -> dict[int, EnsembleWindow]:
+        """Map requested seconds to seeded XYZ windows on the same sample grid."""
+        return {t: simulate_window(axis, dt, int(t / dt), np.random.default_rng(t)) for t in (7200, 86400)}
     ####
 
     original = windows(cfg)
@@ -150,19 +152,17 @@ def test_sensitivity_matches_explicit_independent_walk() -> None:
     q = stress["driving_density_si_per_sqrt_s"]
     explicit = AxisConfig.model_validate(dict(cfg.model_dump(), bias_random_walk_density=q))
     actual = windows(explicit)
-    for a, b in zip(stress["windows"], actual, strict=True):
-        np.testing.assert_allclose(a["sigma"], b["sigma"], rtol=1e-10)
+    for a, b in zip(stress["windows"], actual.values(), strict=True):
+        np.testing.assert_allclose(a["sigma"], b.sigma, rtol=1e-10)
     ####
     assert walk_sensitivity(actual, dt) is None
     assert walk_sensitivity(windows(AxisConfig()), dt) is None
     assert cfg.bias_random_walk_density == 0
-    np.testing.assert_allclose(actual[0]["sigma"][0], np.sqrt(2) * np.array(original[0]["sigma"][0]))
+    np.testing.assert_allclose(actual[7200].allan_deviation, np.sqrt(2) * original[7200].allan_deviation)
 ####
 
 
 def test_same_variance_timing_trials_replace_only_stationary_biases() -> None:
-    from imu_error_model.processes import flicker_component_parameters
-
     axis = AxisConfig(
         white_noise_density=.001, bias_std=(.001, .002, 0), bias_correlation_time=100,
         bias_random_walk_density=(1e-6, 2e-6, 0), turn_on_bias_std=.0001,
@@ -170,12 +170,12 @@ def test_same_variance_timing_trials_replace_only_stationary_biases() -> None:
         flicker_max_correlation_time=1000, flicker_components=6,
     )
     dt, n = 10., 37
-    w = window(axis, dt, n, np.random.default_rng(43))
+    w = native_moments(axis, dt, n)
     cases = timing_study(axis, dt, w)
     assert [r["correlation_s"] for r in cases] == [3600, 43200]
     _, levels = flicker_component_parameters(axis)
     expected_variance = np.square(axis.bias_std) + np.sum(np.square(levels), axis=0)
-    keep = np.sum([w["variance"][k] for k in ("white", "walk", "startup")], axis=0)
+    keep = np.sum([w.variance[k] for k in ("white", "walk", "startup")], axis=0)
     # Direct covariance of adjacent discrete averages, independent of block propagation.
     t = dt*np.arange(2*n)
     weights = np.array([np.r_[-np.ones(n), np.ones(n)]/(n*sqrt(2)), np.r_[dt*np.ones(n), np.zeros(n)]])
@@ -184,42 +184,41 @@ def test_same_variance_timing_trials_replace_only_stationary_biases() -> None:
         cov = np.exp(-np.abs(t[:, None]-t)/trial["correlation_s"])
         replaced = np.outer(np.diag(weights @ cov @ weights.T), expected_variance)
         np.testing.assert_allclose(np.square([trial["allan_si"], trial["integral_si"]]), keep[:2]+replaced, rtol=1e-11)
-        for i, key in enumerate(("allan", "integral")):
-            assert trial[key+"_ratio"][2] is None
-            np.testing.assert_allclose(trial[key+"_ratio"][:2], np.divide(trial[key+"_si"][:2], w["sigma"][i][:2]))
+        for values, ratios, ref in (
+            (trial["allan_si"], trial["allan_ratio"], w.allan_deviation),
+            (trial["integral_si"], trial["integral_ratio"], w.integral_sigma),
+        ):
+            assert ratios[2] is None
+            np.testing.assert_allclose(np.array(ratios[:2], dtype=float), np.divide(values[:2], ref[:2]))
         ####
     ####
-    assert axis.bias_correlation_time == 100 and "flicker" in w["variance"]
+    assert axis.bias_correlation_time == 100 and "flicker" in w.variance
 ####
 
 
 def test_timing_study_preserves_a_matched_ou_and_omits_white_and_walk_only_channels() -> None:
-    from examples.catalog_explorer import interval_review
-
     for cfg in (AxisConfig(), AxisConfig(white_noise_density=.01), AxisConfig(bias_std=.1),
                 AxisConfig(bias_random_walk_density=.1, turn_on_bias_std=.003)):
-        w = window(cfg, .01, 2400, np.random.default_rng(82))
+        w = native_moments(cfg, .01, 2400)
         assert not timing_study(cfg, .01, w)
     ####
     cfg = AxisConfig(bias_std=.003, bias_correlation_time=3600, turn_on_bias_std=.002)
-    w = window(cfg, .0005, 172800000, np.random.default_rng(51))
+    w = native_moments(cfg, .0005, 172800000)
     trials = timing_study(cfg, .0005, w)
-    for label in ("integral_ratio", "allan_ratio"):
-        np.testing.assert_allclose(trials[0][label], 1., rtol=1e-14)
+    for ratios in (trials[0]["integral_ratio"], trials[0]["allan_ratio"]):
+        np.testing.assert_allclose(np.array(ratios, dtype=float), 1., rtol=1e-14)
     ####
-    series = interval_review(cfg, [dict(w, stationary_timing=trials, requested_s=86400)])["cases"]["86400"]["timing"]
-    assert series[0] == {"allan_si": w["sigma"][0], "integral_si": w["sigma"][1]}
+    series = interval_review(cfg, .0005, {86400: w}, hardware=True)["cases"]["86400"]["timing"]
+    assert series[0] == {"allan_si": w.allan_deviation.tolist(), "integral_si": w.integral_sigma.tolist()}
     assert series[1:] == trials and series[2]["allan_ratio"][0] > 2
 ####
 
 
 def test_run_interval_sensitivity() -> None:
-    from examples.catalog_explorer import interval_review
-
     axis = AxisConfig(white_noise_density=0.01, bias_std=0.003, bias_correlation_time=300, turn_on_bias_std=0.4)
     times = [1, 7200, 86400]
-    windows = [dict(window(axis, 1, t, np.random.default_rng(4)), requested_s=t) for t in times]
-    cases = interval_review(axis, windows)["cases"]
+    windows = {t: native_moments(axis, 1, t) for t in times}
+    cases = interval_review(axis, 1, windows, hardware=True)["cases"]
     for t in times:
         case = cases[str(t)]
         np.testing.assert_allclose(case["white_equivalent_offset_si"], 0.01 / np.sqrt(t))

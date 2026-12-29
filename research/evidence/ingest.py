@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from zipfile import ZipFile
 
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 HERE = Path(__file__).resolve().parent
 SHARED = {

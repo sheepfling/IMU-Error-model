@@ -17,12 +17,12 @@ import re
 import numpy as np
 from pydantic import Field
 
-from imu_error_model import catalog
-from imu_error_model.qualification import figure_comparison, profile_scope
+from imu_catalog import catalog
+from imu_catalog.qualification import figure_comparison, profile_scope
 from research.records import ROOT, Record
 from research.units import AXES, SI, xyz
 
-FILE = ROOT.parent / "src/imu_error_model/qualification/source_cells.json"
+FILE = ROOT.parent / "packages/imu-catalog/src/imu_catalog/qualification/source_cells.json"
 
 
 def numbers(page):
@@ -103,13 +103,14 @@ def web_locations(register: dict, directories: list[Path] | None = None) -> dict
 
 
 def verify(register, directories):
-    """Verify every PDF number by digest, page and glyph coordinates. No OCR or network."""
+    """Verify each PDF number by digest, page and text or outline coordinates. No OCR or network."""
     import pymupdf
+    from research.allan.capture.component_studies import HUANG, huang_cell
 
     paths = {sha256(p.read_bytes()).hexdigest(): p for root in directories for p in root.glob("*.pdf")}
     numbers_found = set()
     for key, doc in register["sources"].items():
-        if doc["access"] != "PDF":
+        if doc["access"] not in ("PDF", "PDF outlines"):
             continue
         path = paths.get(doc["sha256"])
         if not path:
@@ -122,6 +123,15 @@ def verify(register, directories):
                 for field in SI.keys() & row.keys():
                     for cell in row[field][1:]:
                         literal, page, *box = cell
+                        if doc["access"] == "PDF outlines":
+                            if doc["sha256"] != HUANG["sha256"] or page != HUANG["page"]:
+                                raise ValueError(f"Unrecognized outline table in {doc['title']}")
+                            if page not in checked_pages:
+                                checked_pages[page] = source[page - 1].get_drawings()
+                            if huang_cell(checked_pages[page], box) != literal:
+                                raise ValueError(f"Changed {field} {cell} on {doc['title']}")
+                            numbers_found.add((key, *cell))
+                            continue
                         if page not in checked_pages:
                             checked_pages[page] = list(numbers(source[page - 1]))
                         if not any(
@@ -158,7 +168,8 @@ def author_file(register, path):
 def convert(field, row):
     unit, *cells = row[field]
     labels = AXES.get(len(cells), ())
-    return np.array(xyz(field, unit, [(label, cell[0]) for label, cell in zip(labels, cells, strict=True)]))
+    values = [(label, cell[0]) for label, cell in zip(labels, cells, strict=True)]
+    return np.array(xyz(field, unit, values, variance_period_s=row.get("sample_period_s")))
 
 
 def checks(register: dict) -> Iterator[dict]:
@@ -180,6 +191,8 @@ def checks(register: dict) -> Iterator[dict]:
             raise ValueError(f"Unreviewed or unexpected assignment {key}")
         if row:
             seen.add(key)
+            if "sample_period_s" in row and row["sample_period_s"] != use.sample_period_s:
+                raise ValueError(f"Study variance uses a different sample period for {key}")
         doc = register["sources"][row["source"]] if row else {}
         evidence = use.source_inputs
         if row and (
@@ -225,6 +238,7 @@ def checks(register: dict) -> Iterator[dict]:
                     status=doc.get("access", "No external coefficient"),
                     input_type=field if row else None,
                     interpreted_unit=row[field][0] if row else None,
+                    variance_period_s=row.get("sample_period_s") if row else None,
                     si_unit=(
                         ("rad/s" if sensor == "gyro" else "m/s²")
                         + {"White input": "/√Hz", "Bias diffusion": "/√s", "Reported stability": ""}[quantity]

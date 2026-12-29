@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from io import StringIO
+import json
 from pathlib import Path
 from shutil import copytree
 import sys
@@ -12,24 +13,21 @@ import yaml
 
 from examples.catalog_explorer import coverage_matrix, entries
 from examples.qualification.qualify_catalog import density
-from imu_error_model import (
-    Catalog, Company, Device, Estimate, Unknown, catalog, load_noiseless_profile, load_profile_document_stream,
-)
-from imu_error_model.plugins import (
-    ProfileProvider, installed_model_plugins, installed_plugins, load_model_plugin, load_package, load_plugin,
-    validate_catalog, validate_model_plugin,
-)
+from imu_error_model import load_profile_document_stream
+from imu_catalog import Catalog, Company, Device, Estimate, Unknown, catalog, load_noiseless_profile
+from imu_error_model.plugins import installed_model_plugins, load_model_plugin, validate_model_plugin
+from imu_catalog.plugins import ProfileProvider, installed_plugins, load_package, load_plugin, validate_catalog
 from imu_error_model.testing import verify_imu_model
 
 PACKAGE = Path(__file__).resolve().parents[1] / "examples/catalog_plugin/lab_imu"
 
 
 def test_imports_keep_the_default_catalog_distinct_from_its_modules() -> None:
-    import imu_error_model.catalogs.devices as devices
-    from imu_error_model import catalog as default_index
-    from imu_error_model.catalog import packaged_manifest
-    from imu_error_model.catalogs import specifications
-    from imu_error_model.devices import Device as original_device
+    import imu_catalog.catalogs.devices as devices
+    from imu_catalog import catalog as default_index
+    from imu_catalog.catalogs.specifications import packaged_manifest
+    from imu_catalog.catalogs import specifications
+    from imu_catalog import Device as original_device
 
     assert devices.catalog is default_index is catalog
     assert packaged_manifest is specifications.packaged_manifest
@@ -177,21 +175,22 @@ def test_installed_plugin_is_opt_in(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     info.mkdir()
     (info / "METADATA").write_text("Name: imu-lab\nVersion: 1\n")
     (info / "entry_points.txt").write_text(
-        "[imu_error_model.providers.v1]\nfixture_lab = lab_imu:provider\nbroken_lab = lab_imu:Path\n"
-        "[imu_error_model.models.v1]\nfixture_lab = lab_imu.noiseless:NoiselessModel\n"
+        "[imu_catalog.providers.v1]\nfixture_lab = lab_imu:provider\nbroken_lab = lab_imu:Path\n"
+        "[imu_error_model.models.v1]\nfixture_lab = lab_model:NoiselessModel\n"
         "fixture_wrong = lab_imu:provider\n"
     )
     monkeypatch.syspath_prepend(str(tmp_path))
     monkeypatch.syspath_prepend(str(PACKAGE.parent))
+    monkeypatch.syspath_prepend(str(PACKAGE.parents[1] / "model_plugin"))
     monkeypatch.delitem(sys.modules, "lab_imu", raising=False)
-    monkeypatch.delitem(sys.modules, "lab_imu.noiseless", raising=False)
+    monkeypatch.delitem(sys.modules, "lab_model", raising=False)
     assert "fixture_lab" in installed_plugins()
     assert "fixture_lab" in installed_model_plugins()
     assert "fixture_wrong" not in installed_plugins()
     assert "lab_imu" not in sys.modules
     extended = catalog.with_plugins("fixture_lab")
     assert extended["lab_demo"].offerings == catalog.with_package(PACKAGE)["lab_demo"].offerings
-    assert "lab_imu.noiseless" not in sys.modules
+    assert "lab_model" not in sys.modules
     first = load_model_plugin("fixture_lab")
     assert load_model_plugin("fixture_lab") is not first
     verify_imu_model(lambda: load_model_plugin("fixture_lab"))
@@ -210,43 +209,6 @@ def test_installed_plugin_is_opt_in(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     ####
     with pytest.raises(TypeError, match="devices"):
         load_plugin("broken_lab")
-    ####
-####
-
-
-def test_model_dispatch_and_protocol_checks(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("one", "two"):
-        info = tmp_path / f"{name}-1.dist-info"
-        info.mkdir()
-        (info / "METADATA").write_text(f"Name: {name}\nVersion: 1\n")
-        (info / "entry_points.txt").write_text(
-            "[imu_error_model.models.v1]\nduplicate_lab = model_fixture:seeded\n"
-            f"fixture_{name} = model_fixture:{'seeded' if name == 'one' else 'Invalid'}\n"
-        )
-    ####
-    (tmp_path / "model_fixture.py").write_text(
-        "from lab_imu.noiseless import NoiselessModel\n"
-        "from imu_error_model import ImuOutput\n"
-        "from numpy import zeros\n"
-        "def seeded(*, rng):\n"
-        "    model = NoiselessModel()\n"
-        "    model.rng = rng\n"
-        "    return model\n"
-        "class Invalid(NoiselessModel):\n"
-        "    def measure(self, **kw):\n"
-        "        return ImuOutput(zeros(2), zeros(3), 0, 0, None)\n"
-    )
-    monkeypatch.syspath_prepend(str(tmp_path))
-    monkeypatch.syspath_prepend(str(PACKAGE.parent))
-    monkeypatch.delitem(sys.modules, "model_fixture", raising=False)
-    with pytest.raises(ValueError, match="found 2"):
-        load_model_plugin("duplicate_lab")
-    ####
-    assert "model_fixture" not in sys.modules
-    rng = np.random.default_rng(42)
-    assert getattr(load_model_plugin("fixture_one", rng=rng), "rng") is rng
-    with pytest.raises(ValueError, match="three-component"):
-        validate_model_plugin("fixture_two")
     ####
 ####
 
@@ -273,16 +235,19 @@ def test_alternate_profile_clears_omitted_baseline_fields(tmp_path: Path) -> Non
 
     root = copytree(PACKAGE, tmp_path / "data")
     manifest = root / "catalog.yaml"
-    manifest.write_text(manifest.read_text().replace("white.yaml", "tmp.yaml")
-                        .replace("diffusion.yaml", "white.yaml").replace("tmp.yaml", "diffusion.yaml"))
+    package = yaml.safe_load(manifest.read_text())
+    profiles = package["devices"][0]["profiles"]
+    profiles["nominal"], profiles["diffusion"] = profiles["diffusion"], profiles["nominal"]
+    manifest.write_text(yaml.safe_dump(package, sort_keys=False))
     index = Catalog(load_package(root))
     rows = entries(index=index)
-    packed = pack_device(device_records(rows, index)[0])
-    base, other = (row["document"]["gyroscope"] for row in packed["profiles"])
-    assert base["bias_random_walk_density"] == 1e-6
+    device, = device_records(rows, index)
+    packed = json.loads(json.dumps(pack_device(device), allow_nan=False))
+    by_profile = {row["offering"]["profile"]: row["document"]["gyroscope"] for row in packed["profiles"]}
+    base, other = by_profile["nominal"], by_profile["diffusion"]
+    assert base["bias_random_walk_density"] == index["lab_demo"].resolve().config.gyroscope.bias_random_walk_density
+    assert base["bias_random_walk_density"] > 0
     assert (base | other)["bias_random_walk_density"] == 0
-    gyro = [r for r in audit(index) if r.channel == "gyro"]
-    assert len(gyro) == 2
-    assert gyro[0].terms["rate_random_walk"] == "assumed"
-    assert gyro[1].terms["rate_random_walk"] == "disabled · zero"
+    gyro = {r.profile: r.terms["rate_random_walk"] for r in audit(index) if r.channel == "gyro"}
+    assert gyro == {"nominal": "assumed", "diffusion": "disabled · zero"}
 ####

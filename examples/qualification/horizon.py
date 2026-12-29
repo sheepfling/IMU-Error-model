@@ -4,16 +4,22 @@ import argparse
 import hashlib
 import csv
 import json
+from collections.abc import Mapping
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from typing import NotRequired, TypedDict
 from zlib import crc32
 
 import numpy as np
 
-from imu_error_model import AxisConfig, catalog
+from imu_error_model import AxisConfig
+from imu_catalog import catalog
 from imu_error_model.analysis import allan_variance
-from imu_error_model.processes import flicker_component_parameters, gauss_markov_parameters
-from examples.catalog.allan import CHANNELS, density_covariance
+from imu_catalog.qualification.transitions import (
+    NativeMoments, NativeWindow, process_moments, processes, transition,
+)
+from examples.catalog.allan import CHANNELS, density_covariance as density_covariance
 from examples.catalog.experiments import ou_variance
 from examples.qualification.horizon_native import ENGINE, continuous, fingerprint
 from examples.qualification.horizon_native import TIMES as NATIVE_TIMES
@@ -24,57 +30,6 @@ TIMES = (*NATIVE_TIMES, 14400, 28800, 43200, 86400)
 RUNS = 512
 WINDOWS = 16
 OUTPUT = Path("artifacts/horizon")
-
-
-@lru_cache(maxsize=4096)
-def transition(dt: float, count: int, time: float | None) -> tuple[np.ndarray, np.ndarray]:
-    """Joint endpoint, integral and double integral for one unit-strength process.
-
-    Zero time means independent white rate samples, None a free walk.
-    Integrate each post-update sample as a constant rate over its interval.
-    """
-    if count < 1:
-        raise ValueError("Empty interval")
-    ####
-    phi, q = (0.0, 1 / dt) if time == 0 else gauss_markov_parameters(1.0, time, dt)
-    step = np.array([[phi, 0, 0], [dt * phi, 1, 0], [dt**2 * phi / 2, dt, 1]])
-    gain = np.array([1.0, dt, dt**2 / 2])
-    noise = np.outer(gain, gain) * q
-    a, cov = np.eye(3), np.zeros((3, 3))
-    while count:
-        if count & 1:
-            a, cov = step @ a, step @ cov @ step.T + noise
-        ####
-        count //= 2
-        step, noise = step @ step, step @ noise @ step.T + noise
-    ####
-    return a, cov
-####
-
-
-
-
-def processes(axis: AxisConfig):
-    white = density_covariance(axis)
-    if white.any():
-        yield "white", 0.0, white
-    ####
-    if np.any(axis.bias_std):
-        yield (
-            "drift" if axis.bias_correlation_time else "walk",
-            axis.bias_correlation_time,
-            np.diag(np.broadcast_to(axis.bias_std, 3) ** 2),
-        )
-    ####
-    if np.any(axis.bias_random_walk_density):
-        yield "walk", None, np.diag(np.broadcast_to(axis.bias_random_walk_density, 3) ** 2)
-    ####
-    for t, s in zip(*flicker_component_parameters(axis), strict=True):
-        yield "flicker", float(t), np.eye(3) * s**2
-    ####
-####
-
-
 
 
 def root(cov: np.ndarray) -> np.ndarray:
@@ -92,52 +47,64 @@ def root(cov: np.ndarray) -> np.ndarray:
 
 
 
-def walk_sensitivity(windows: list[dict], dt: float) -> dict | None:
+def walk_sensitivity(windows: Mapping[int, "EnsembleWindow"], dt: float) -> dict | None:
     """Counterfactual only. Match omitted walk variance to configured Allan variance at two hours."""
-    anchor = next(w for w in windows if w["requested_s"] == 7200)
-    if "walk" in anchor["variance"] or not any(anchor["sigma"][0]):
+    anchor = windows[7200]
+    if "walk" in anchor.variance or not any(anchor.allan_deviation):
         return None
     ####
 
-    def unit_variance(w: dict) -> np.ndarray:
+    def unit_variance(w: EnsembleWindow) -> np.ndarray:
         # Post-update walk. Adjacent Allan means give triangular innovation weights.
-        count = w["native_samples"]
+        count = w.native_samples
         _, cov = transition(dt, count, None)
         return np.array([dt * (2 * count**2 + 1) / (6 * count), cov[1, 1], cov[2, 2]])
     ####
 
-    power = np.square(anchor["sigma"][0]) / unit_variance(anchor)[0]
+    power = np.square(anchor.allan_deviation) / unit_variance(anchor)[0]
     return dict(
         scope="Illustrative independent bias walk, zero initial state. Not fitted, a bound or a confidence interval.",
-        anchor_s=anchor["tau_s"],
+        anchor_s=anchor.tau_s,
         driving_density_si_per_sqrt_s=np.sqrt(power).tolist(),
         windows=[
             dict(
-                requested_s=w["requested_s"],
-                tau_s=w["tau_s"],
-                sigma=np.sqrt(np.square(w["sigma"]) + np.outer(unit_variance(w), power)).tolist(),
+                requested_s=requested,
+                tau_s=w.tau_s,
+                sigma=np.sqrt(np.square(w.sigma) + np.outer(unit_variance(w), power)).tolist(),
             )
-            for w in windows if w["requested_s"] >= 7200
+            for requested, w in windows.items() if requested >= 7200
         ],
     )
 ####
 
 
-def _moments(dt: float, count: int, time: float | None) -> tuple[np.ndarray, np.ndarray, list[float]]:
-    """Return state loading, innovation covariance and unit Allan, integral and double-integral variances."""
-    tau = dt * count
-    a, q = transition(dt, count, time)
-    # The OU state starts in stationarity. A walk starts at zero and its
-    # starting level cancels between adjacent windows.
-    col = a[:, 0]
-    p = q + float(bool(time)) * np.outer(col, col)
-    delta = col[1] * np.array([1.0, 0.0, 0.0]) - np.array([0.0, 1.0, 0.0])
-    avar = (delta @ p @ delta + q[1, 1]) / (2 * tau**2)
-    return col, q, [avar, p[1, 1], p[2, 2]]
+class TimingTrial(TypedDict):
+    """XYZ projections under one drift time. Ratios are absent for axes without stationary bias."""
+
+    correlation_s: int
+    stationary_rms_si: list[float]
+    allan_si: list[float]
+    integral_si: list[float]
+    allan_ratio: list[float | None]
+    integral_ratio: list[float | None]
 ####
 
 
-def timing_study(axis: AxisConfig, dt: float, block: dict) -> list[dict]:
+class WindowReport(NativeWindow):
+    """Simulated moments. Quantile rows are P10, median and P90 in XYZ order."""
+
+    record_s: float
+    rms: list[list[float]]
+    continuous_deviation: list[float]
+    allan_quantiles: list[list[float]]
+    integral_quantiles: list[list[float]]
+    position_quantiles: list[list[float]]
+    requested_s: NotRequired[int]
+    stationary_timing: NotRequired[list[TimingTrial]]
+####
+
+
+def timing_study(axis: AxisConfig, dt: float, block: NativeMoments) -> list[TimingTrial]:
     """Replace only the stationary modes with one equally strong OU process per axis.
 
     These are two fixed illustrative correlation times for sensitivity to
@@ -146,7 +113,7 @@ def timing_study(axis: AxisConfig, dt: float, block: dict) -> list[dict]:
     total first-integral standard deviation, all in XYZ order and SI units.
     """
     stationary = ("drift", "flicker")
-    terms = block["variance"]
+    terms = block.variance
     if not any(name in terms for name in stationary):
         return []
     ####
@@ -164,13 +131,13 @@ def timing_study(axis: AxisConfig, dt: float, block: dict) -> list[dict]:
     other = sum((np.asarray(v)[:2] for k, v in terms.items() if k not in stationary), np.zeros((2, 3)))
     cases = []
     for time in (3600, 43200):
-        _, _, unit = _moments(dt, block["native_samples"], time)
+        unit = process_moments(dt, block.native_samples, time).variance
         sigma = np.sqrt(other + np.outer(unit[:2], variance))
         ratios = [
             [float(x / y) if y > 0 and v > 0 else None for x, y, v in zip(row, ref, variance, strict=True)]
-            for row, ref in zip(sigma, block["sigma"][:2], strict=True)
+            for row, ref in zip(sigma, block.sigma[:2], strict=True)
         ]
-        cases.append(dict(correlation_s=time, stationary_rms_si=np.sqrt(variance).tolist(),
+        cases.append(TimingTrial(correlation_s=time, stationary_rms_si=np.sqrt(variance).tolist(),
                           allan_si=sigma[0].tolist(), integral_si=sigma[1].tolist(),
                           allan_ratio=ratios[0], integral_ratio=ratios[1]))
     ####
@@ -178,7 +145,29 @@ def timing_study(axis: AxisConfig, dt: float, block: dict) -> list[dict]:
 ####
 
 
-def window(axis: AxisConfig, dt: float, count: int, rng: np.random.Generator, runs: int = RUNS) -> dict:
+@dataclass(frozen=True, slots=True, kw_only=True, eq=False)
+class EnsembleWindow(NativeMoments):
+    """Exact model moments and sampled results for independent paths on the same native grid.
+
+    RMS matrices have Allan, integral and double integral rows. Quantiles have
+    10th, 50th and 90th percentile rows, with axes in XYZ order throughout.
+    """
+
+    record_s: float
+    rms: np.ndarray
+    continuous_deviation: np.ndarray
+    allan_quantiles: np.ndarray
+    integral_quantiles: np.ndarray
+    position_quantiles: np.ndarray
+####
+
+
+def simulate_window(axis: AxisConfig, dt: float, count: int, rng: np.random.Generator,
+                    runs: int = RUNS) -> EnsembleWindow:
+    """Simulate adjacent exact native blocks and check empirical second moments against theory."""
+    if count < 1 or runs < 1 or not np.isfinite(dt) or dt <= 0:
+        raise ValueError("Expected positive sample count, runs and finite sample period")
+    ####
     tau = dt * count
     rates = np.zeros((WINDOWS, runs, 3))
     startup = np.broadcast_to(axis.turn_on_bias_std, 3)
@@ -187,7 +176,7 @@ def window(axis: AxisConfig, dt: float, count: int, rng: np.random.Generator, ru
     components = {"startup": np.outer([0.0, tau**2, tau**4 / 4], startup**2)}
     continuous_var = np.zeros(3)
     for key, time, spatial in processes(axis):
-        col, q, moments = _moments(dt, count, time)
+        col, q, moments = process_moments(dt, count, time)
         stationary = float(bool(time))
         var = np.diag(spatial)
         components.setdefault(key, np.zeros((3, 3)))[:] += np.outer(moments, var)
@@ -217,21 +206,37 @@ def window(axis: AxisConfig, dt: float, count: int, rng: np.random.Generator, ru
     if np.any((theory == 0) & (empirical != 0)) or np.max(np.abs(relative)) > 6 * np.sqrt(2 / runs):
         raise ValueError("Ensemble versus analytical variance outside regression tolerance")
     ####
-    return dict(
-        tau_s=tau,
-        native_samples=count,
-        record_s=tau * WINDOWS,
-        sigma=theory.tolist(),
-        rms=empirical.tolist(),
-        variance={k: v.tolist() for k, v in components.items()},
-        continuous_deviation=np.sqrt(continuous_var).tolist(),
-        allan_quantiles=np.quantile(np.sqrt(allan), [0.1, 0.5, 0.9], axis=0).tolist(),
-        integral_quantiles=np.quantile(accumulated, [0.1, 0.5, 0.9], axis=0).tolist(),
-        position_quantiles=np.quantile(position, [0.1, 0.5, 0.9], axis=0).tolist(),
+    return EnsembleWindow(
+        tau_s=tau, native_samples=count, record_s=tau * WINDOWS, sigma=theory, rms=empirical, variance=components,
+        continuous_deviation=np.sqrt(continuous_var),
+        allan_quantiles=np.quantile(np.sqrt(allan), [0.1, 0.5, 0.9], axis=0),
+        integral_quantiles=np.quantile(accumulated, [0.1, 0.5, 0.9], axis=0),
+        position_quantiles=np.quantile(position, [0.1, 0.5, 0.9], axis=0),
     )
 ####
 
 
+def window(axis: AxisConfig, dt: float, count: int, rng: np.random.Generator, runs: int = RUNS) -> WindowReport:
+    """Return the established JSON fields for a simulated window.
+
+    Each matrix lists Allan, integral and double integral by XYZ. Variance keys identify
+    included processes. Quantile rows give the 10th, 50th and 90th percentiles.
+    """
+    return export_window(simulate_window(axis, dt, count, rng, runs))
+####
+
+
+def export_window(values: EnsembleWindow) -> WindowReport:
+    """Serialize native moments, ensemble RMS and quantiles in the same XYZ order."""
+    return WindowReport(
+        tau_s=values.tau_s, native_samples=values.native_samples, record_s=values.record_s,
+        sigma=values.sigma.tolist(), rms=values.rms.tolist(),
+        variance={k: v.tolist() for k, v in values.variance.items()},
+        continuous_deviation=values.continuous_deviation.tolist(),
+        allan_quantiles=values.allan_quantiles.tolist(), integral_quantiles=values.integral_quantiles.tolist(),
+        position_quantiles=values.position_quantiles.tolist(),
+    )
+####
 
 
 @lru_cache(maxsize=1)
@@ -302,18 +307,24 @@ def qualify(index, offering, cache: bool) -> dict:
     if native.get("config_key") != fingerprint(cfg, dt, seed):
         native = continuous(cfg, dt, seed)
     ####
-    data = {}
+    data, sensitivity = {}, {}
     for i, (sensor, c) in enumerate([("accel", cfg.accelerometer), ("gyro", cfg.gyroscope)]):
-        data[sensor] = [
-            dict(window(c, dt, round(t / dt), np.random.default_rng([seed, i, t])), requested_s=t)
+        windows = {
+            t: simulate_window(c, dt, round(t / dt), np.random.default_rng([seed, i, t]))
             for t in TIMES
-        ]
-        if index[name].identity.kind == "hardware":
-            for block in data[sensor]:
-                if sensitivity := timing_study(c, dt, block):
-                    block["stationary_timing"] = sensitivity
-                ####
+        }
+        hardware = index[name].identity.kind == "hardware"
+        if hardware:
+            sensitivity[sensor] = walk_sensitivity(windows, dt)
+        ####
+        data[sensor] = []
+        for requested, values in windows.items():
+            row = export_window(values)
+            row["requested_s"] = requested
+            if hardware and (trials := timing_study(c, dt, values)):
+                row["stationary_timing"] = trials
             ####
+            data[sensor].append(row)
         ####
     ####
     candidate = None
@@ -349,9 +360,7 @@ def qualify(index, offering, cache: bool) -> dict:
         noise_basis=offering.noise_evidence.value,
         native=native,
         windows=data,
-        walk_sensitivity={
-            sensor: walk_sensitivity(windows, dt) for sensor, windows in data.items()
-        } if index[name].identity.kind == "hardware" else {},
+        walk_sensitivity=sensitivity,
         runs=RUNS,
         blocks=WINDOWS,
         config=cfg.model_dump(mode="json"),
@@ -376,7 +385,7 @@ def main():
         index = index.with_package(package)
     ####
     index = index.with_plugins(*args.plugin)
-    from imu_error_model.plugins import validate_catalog
+    from imu_catalog.plugins import validate_catalog
 
     validate_catalog(index, website=True)
     OUTPUT.mkdir(parents=True, exist_ok=True)

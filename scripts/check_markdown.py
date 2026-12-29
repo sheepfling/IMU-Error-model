@@ -115,14 +115,21 @@ def register_fields(raw: object, prefix: str = "") -> Iterator[tuple[str, str, s
 def source_text(relative: Path, text: str) -> Iterator[tuple[str, str]]:
     """Keep citation exceptions local to the specific register field, even for compact JSON."""
     lidar = relative == Path("research/lidar/data/register.json")
-    if not lidar and relative != Path("research/evidence/data/register.json"):
+    receipt = relative == Path("research/evidence/data/backups.json")
+    if not lidar and not receipt and relative != Path("research/evidence/data/register.json"):
         for line_number, line in enumerate(text.splitlines(), start=1):
             yield str(line_number), line
         ####
         return
     ####
     for location, key, value in register_fields(json.loads(text)):
-        if lidar:
+        if receipt:
+            if key in {"url", "archive_url"} and value.startswith("https://"):
+                value = re.sub("(?i)manual", "", value)
+            elif key == "note":
+                value = re.sub(r"(?i)(?<![\w./\\])manual(?=\s|[.,](?:\s|$)|$)", "", value)
+            ####
+        elif lidar:
             if key in {"url", "archive_url", "revision", "locator", "condition", "source_id", "filename"}:
                 value = re.sub("(?i)manual", "", value)
             ####

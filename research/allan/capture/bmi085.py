@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from research import captures
-from research.allan.models.growth import solve
+from research.allan.models.solver import solve
 
 HERE = Path(__file__).parents[1]
 FILE = HERE / "data/bmi085.json"
@@ -172,15 +172,15 @@ def screening(sensor: str) -> dict:
 
         result = estimate(z)
         hold = [estimate(np.delete(z, i, axis=0)) for i in range(len(z))]
-        errors = np.log10(np.stack([r["prediction"][0] for r in hold]) / z)
+        errors = np.log10(np.stack([r.prediction[0] for r in hold]) / z)
 
         def score(mask):
             return float(np.sqrt(np.mean(errors[:, mask]**2)))
 
         scores[code] = dict(
-            relative_amplitudes=result["amplitudes"],
-            fitted_relative_deviation=result["prediction"][0].tolist(),
-            omitted_trace_amplitudes=[r["amplitudes"] for r in hold],
+            relative_amplitudes=result.amplitudes,
+            fitted_relative_deviation=result.prediction[0].tolist(),
+            omitted_trace_amplitudes=[r.amplitudes for r in hold],
             held_out_rms=score(fit), sparse_tail_rms=score(tail),
             per_trace_rms=np.sqrt(np.mean(errors[:, fit]**2, axis=1)).tolist(),
         )

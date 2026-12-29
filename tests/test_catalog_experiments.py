@@ -96,7 +96,7 @@ def test_time_scales_and_reproducibility() -> None:
 
 def test_catalog_prediction_ends_independently_of_sampled_record() -> None:
     from examples.catalog.data import chart_data
-    from imu_error_model import catalog
+    from imu_catalog import catalog
 
     profile = catalog["hg5700aa01"].resolve("nominal")
     data = chart_data(

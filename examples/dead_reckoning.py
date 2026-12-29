@@ -11,7 +11,8 @@ from typing import TypedDict
 from numpy import arange, array, cos, eye, ndarray, random, rad2deg, sin, zeros
 from numpy.linalg import norm
 
-from imu_error_model import ImuModel, LoadedProfile, list_example_profiles, load_example_profile, load_profile_document
+from imu_error_model import ImuModel, LoadedProfile, load_profile_document
+from imu_catalog import list_example_profiles, load_example_profile
 from imu_error_model.kinematics import rotation_vector_from_matrix
 
 

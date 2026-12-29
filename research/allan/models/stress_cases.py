@@ -12,15 +12,16 @@ import numpy as np
 from research.records import diagnostic_bytes
 
 from examples.qualification.horizon import RUNS, WINDOWS
-from imu_error_model import AxisConfig, catalog
+from imu_catalog import catalog
 from imu_error_model.config import ProfileDocument
-from imu_error_model.qualification import StressCase, figure_comparison, load_ledger, profile_scope, repeated_studies
+from imu_catalog.qualification import StressCase, figure_comparison, load_ledger, profile_scope, repeated_studies
 
 from research.allan.capture import bmi085, simulation_sources, tabulated
 from research.allan.models import hg1700
 from research.allan.capture.figure_paths import verify_paths
 from research.allan.models.growth import components
-from research.allan.models.run_scenarios import CHANNELS, TARGET, TIMES, flicker_settings, projection, remove_reversion
+from research.allan.models.run_scenarios import CHANNELS, TARGET, TIMES, projection
+from research.allan.models.scenario_channels import remove_reversion, with_dynamics
 from research.allan.models.trend_stress import ADIS, DIRECT, stress_channels
 
 DATA = TARGET.with_name("stress_cases.json")
@@ -130,8 +131,7 @@ def shape_transfer(d, profile, scope, cfg, data):
                     raise ValueError("Unreviewed class scale, rate or walk direction")
             f, k = shape["median_f"], shape["median_r"]
         axis = getattr(cfg, name)
-        update = flicker_settings(tuple(n*f)) | {"bias_random_walk_density": tuple(n*k)}
-        axes[name] = AxisConfig.model_validate(axis.model_dump() | update)
+        axes[name] = with_dynamics(axis, flicker=tuple(n*f), walk=tuple(n*k))
         transfer[sensor] = dict(white_si=n.tolist(), F_over_N=f, R_over_N=k,
                                 flicker_si=(n*f).tolist(), bias_walk_si=(n*k).tolist())
         if d in CLASS:
@@ -208,15 +208,15 @@ def projections(axes, base, dt):
             key = "gyro_rad" if sensor == "gyro" else "accel_m_s"
             p = projection(axes[name], dt, count)
             ref = projection(getattr(base, name), dt, count)
-            row[key] = ref["sigma"][1]
-            row["scenario_"+key] = p["sigma"][1]
+            row[key] = ref.integral_sigma.tolist()
+            row["scenario_"+key] = p.integral_sigma.tolist()
             expected = np.sqrt(sum(components(axes[name], np.array([elapsed])).values()))[:, 0]
-            np.testing.assert_allclose(expected, p["continuous_deviation"], rtol=1.e-11, atol=0.)
+            np.testing.assert_allclose(expected, p.continuous_deviation, rtol=1.e-11, atol=0.)
             checks.setdefault(sensor, []).append(dict(
-                seconds=elapsed, samples=count, record_s=p["record_s"], continuous_si=expected.tolist(),
-                allan_si=p["sigma"][0], simulated_allan_si=p["rms"][0], integral_si=p["sigma"][1],
-                simulated_integral_si=p["rms"][1], allan_quantiles_si=p["allan_quantiles"],
-                variance={k: values[:2] for k, values in p["variance"].items()},
+                seconds=elapsed, samples=count, record_s=p.record_s, continuous_si=expected.tolist(),
+                allan_si=p.allan_deviation.tolist(), simulated_allan_si=p.rms[0].tolist(), integral_si=p.integral_sigma.tolist(),
+                simulated_integral_si=p.rms[1].tolist(), allan_quantiles_si=p.allan_quantiles.tolist(),
+                variance={k: values[:2].tolist() for k, values in p.variance.items()},
             ))
         examples.append(row)
     return examples, checks
@@ -283,7 +283,7 @@ def build() -> tuple[dict, dict]:
             kind, label = "correlation_stress", "HG9900 · 100 s correlation"
             source = "Brody et al., ARL-TR-9798, pp. 11–12 · simulation choice"
             paper = simulation_sources.DOCUMENTS[simulation_sources.BRODY]
-            references = ((paper["sha256"], paper["url"]),)
+            references = ((paper.sha256, paper.url),)
             axes = simulation_sources.hg9900_timing(d, p)
             warning = ("Only the bias correlation times change, from 3,600 s to 100 s. The report tested a "
                        "simulation assumption and gives no measured time constant. The catalog retains its own "
@@ -295,7 +295,7 @@ def build() -> tuple[dict, dict]:
                        "per-sample innovations, then remove reversion. Unbounded growth is hypothetical. "
                        "No newer version or related chip supplies these values.")
             axes = {
-                name: AxisConfig.model_validate(remove_reversion(getattr(base, name), p.sample_period_s, time))
+                name: remove_reversion(getattr(base, name), p.sample_period_s, time)
                 for (name, _), time in zip(CHANNELS, STATIONARY[d], strict=True)
             }
         else:

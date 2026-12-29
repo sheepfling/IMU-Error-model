@@ -6,7 +6,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from imu_error_model import AxisConfig, ImuModel, catalog, load_profile_document
+from imu_error_model import AxisConfig, ImuModel, load_profile_document
+from imu_catalog import catalog
 
 G = 9.80665
 

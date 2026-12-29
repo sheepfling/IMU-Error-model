@@ -15,7 +15,7 @@ SENSORS = ("accelerometer", "gyroscope")
 TIMES = (1, 10, 60, 300, 900, 1800, 3600, 7200)
 ROOT = Path(__file__).resolve().parents[2]
 ENGINE = hashlib.sha256(
-    Path(__file__).read_bytes() + b"".join(p.read_bytes() for p in sorted((ROOT / "src/imu_error_model").glob("*.py")))
+    Path(__file__).read_bytes() + b"".join(p.read_bytes() for p in sorted((ROOT / "packages").glob("*/src/*/**/*.py")))
 ).hexdigest()
 
 
@@ -221,7 +221,7 @@ def continuous(cfg: ImuConfig, dt: float, seed: int) -> dict:
 
 
 def run(key: tuple[str, str, bool]) -> str:
-    from imu_error_model import catalog
+    from imu_catalog import catalog
     from zlib import crc32
 
     name, profile, draw = key
@@ -237,7 +237,7 @@ def run(key: tuple[str, str, bool]) -> str:
 
 if __name__ == "__main__":
     from concurrent.futures import ProcessPoolExecutor
-    from imu_error_model import catalog
+    from imu_catalog import catalog
 
     Path("artifacts/native-horizon").mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(6) as pool:

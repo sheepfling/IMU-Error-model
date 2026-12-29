@@ -4,7 +4,7 @@ from math import degrees
 
 import pytest
 
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 
 @pytest.mark.parametrize("model,limit,walk,vrw,stability,repeat,volume", [

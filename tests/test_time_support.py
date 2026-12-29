@@ -8,8 +8,8 @@ import numpy as np
 import pytest
 
 from examples.qualification.horizon import support
-from imu_error_model import catalog
-from imu_error_model.qualification import HorizonWarning, WalkCrossing, horizon_evidence, profile_scope, resolve_for_horizon
+from imu_catalog import catalog
+from imu_catalog.qualification import HorizonWarning, WalkCrossing, horizon_evidence, profile_scope, resolve_for_horizon
 from research.allan.validation.qualification import build
 from research.allan.validation.replay import compare
 
@@ -60,7 +60,7 @@ def test_walk_crossings_against_native_innovation_weights(device: str, profile: 
 
 
 def test_packaged_evidence_matches_review() -> None:
-    compare(build(), json.loads(files("imu_error_model.qualification").joinpath("figures.json").read_bytes()), "figure index")
+    compare(build(), json.loads(files("imu_catalog.qualification").joinpath("figures.json").read_bytes()), "figure index")
 ####
 
 
@@ -228,5 +228,49 @@ def test_honeywell_duration_review() -> None:
     assert "250 s is assumed. Test slower drift" in accel.issues[0]
     with pytest.raises(ValueError, match="white noise alone"):
         resolve_for_horizon("hg1930ca50", duration_s=1, mode="strict")
+    ####
+####
+
+
+def test_duration_cases_follow_selected_profile_only() -> None:
+    hardware = [d for d in catalog if catalog[d].identity.kind.value == "hardware"]
+    assert len(hardware) == 81
+    for device in hardware:
+        base = catalog[device].resolve()
+        for t in (7200, 14400, 28800, 43200, 86400):
+            result = resolve_for_horizon(device, duration_s=t, mode="research")
+            assert result.profile.config == base.config
+            assert result.duration_cases and not result.comparisons
+            assert any("No physical run" in msg for msg in result.issues)
+            for case in result.duration_cases:
+                sample = case.comparison_at(t)
+                assert sample and abs(sample.seconds - t) <= base.sample_period_s / 2
+                assert case.physical_run_limit_s is None and not case.document.metadata.active
+                assert case.config.gyroscope == case.document.gyroscope
+                assert case.config.accelerometer == case.document.accelerometer
+                assert case.device == device and case.profile == "nominal"
+                assert case.comparison_at(t + 1) is None
+            ####
+        ####
+    ####
+####
+
+
+def test_run_contrast_never_transfers_to_a_fit_or_another_horizon() -> None:
+    device = "sbg_pulse_80"
+    fit = resolve_for_horizon(device, "long-fit-v1", averaging_s=7200, mode="strict")
+    assert not fit.duration_cases
+    with pytest.raises(ValueError, match="No physical run"):
+        resolve_for_horizon(device, duration_s=7200, mode="strict")
+    ####
+    with pytest.warns(HorizonWarning, match="Integrated σ relative"):
+        check = resolve_for_horizon(device, duration_s=86400, sensor="gyro")
+    ####
+    assert "accel XYZ" not in check.issues[-1]
+    assert not resolve_for_horizon(device, duration_s=90000, mode="research").duration_cases
+    assert not resolve_for_horizon("ideal", duration_s=3600, mode="research").duration_cases
+    case, = check.duration_cases
+    with pytest.raises(ValueError):
+        case.comparison_at(float("nan"))
     ####
 ####

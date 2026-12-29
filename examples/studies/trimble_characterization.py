@@ -4,7 +4,8 @@ from numpy import array, eye, sqrt, zeros
 from numpy.random import default_rng
 
 from imu_error_model.analysis import allan_deviation
-from imu_error_model import ImuModel, LoadedProfile, profile_families, profile_scenario
+from imu_error_model import ImuModel, LoadedProfile
+from imu_catalog import profile_families, profile_scenario
 
 
 def characterize(profile: LoadedProfile, seed: int = 42) -> None:

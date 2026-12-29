@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from math import degrees, sqrt
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,15 +12,18 @@ from zlib import crc32
 
 import numpy as np
 
-from examples.qualification.horizon import RUNS, WINDOWS, window
-from imu_error_model import catalog
+from examples.qualification.horizon import RUNS, WINDOWS, simulate_window
+from imu_catalog import catalog
 from imu_error_model.config import ProfileDocument
-from imu_error_model.qualification import RunScenario
+from imu_catalog.qualification import RunScenario
 from research.allan.ledger import csv_text
 from research.bundle import _put, json_bytes
 from research.contracts import ModelQualification
 from research.ingestion import review
-from research.run_review import _inspect
+from research.run_export import CsvRow, projection_row
+from research.run_review import Replay, inspect_profile
+
+__all__ = ["HOURS", "LongRun", "OUTPUT", "TARGETS", "build", "documents", "report", "study"]
 
 HOURS = (2, 4, 8, 12, 24)
 TARGETS = {
@@ -72,59 +77,89 @@ def documents(record: ModelQualification) -> dict[str, ProfileDocument]:
 ####
 
 
-def study(record: ModelQualification, cases: dict[str, ProfileDocument]) -> list[dict]:
+@dataclass(frozen=True, slots=True, kw_only=True)
+class LongRun:
+    """An accumulated-error result and the contributions to its integral variance in SI units."""
+
+    replay: Replay
+    label: str
+    six_axis_growth: bool
+    integral_variances: Mapping[str, float]
+
+    def csv_row(self) -> CsvRow:
+        """Map window and ensemble fields to export columns, omitting shares for zero total variance."""
+        result = self.replay
+        key = result.projection.key
+        total = sum(self.integral_variances.values())
+        return dict(
+            projection_row(result.projection), label=self.label, six_axis_growth=self.six_axis_growth,
+            integral_sigma_without_startup=sqrt(sum(v for k, v in self.integral_variances.items() if k != "startup")),
+            simulation_seed=result.simulation_seed, runs=result.runs, allan_windows=result.blocks_per_run,
+            allan_record_s=result.simulated_record_s, simulated_allan_rms=result.allan_ensemble_rms,
+            simulated_integral_rms=result.integral_ensemble_rms,
+            **{
+                f"{k}_integral_variance_share": self.integral_variances.get(k, 0.0) / total if total else None
+                for k in ("white", "startup", "drift", "flicker", "walk")
+            },
+            profile_file=f"{key.device}/{key.role}.json",
+        )
+    ####
+####
+
+
+def study(record: ModelQualification, cases: Mapping[str, ProfileDocument]) -> list[LongRun]:
     """Compare native-grid moments with independently seeded ensembles at each horizon."""
-    rows: list[dict] = []
-    _inspect(record, rows, windows=tuple(h * 3600 for h in HOURS))
+    results: list[LongRun] = []
+    study = inspect_profile(record, windows=tuple(h * 3600 for h in HOURS))
     draws = {}
-    for row in rows:
-        name, role, sensor = row["device"], row["role"], row["sensor"]
+    comparisons = record.comparison.growth_roles()
+    for row in study.projections:
+        name, role, sensor = row.key.device, row.key.role, row.key.sensor
         document = cases[role]
         dt = document.sample_period_s
-        count = row["native_samples"]
+        count = row.native_samples
         key = (role, sensor, count)
         seed = crc32(f"long-runs-v1/{name}/{role}/{sensor}/{count}".encode())
         if key not in draws:
             channel = document.gyroscope if sensor == "gyro" else document.accelerometer
-            draws[key] = window(channel, dt, count, np.random.default_rng(seed))
+            draws[key] = simulate_window(channel, dt, count, np.random.default_rng(seed))
         ####
         result = draws[key]
-        axis = "XYZ".index(row["axis"])
+        axis = "XYZ".index(row.axis)
         np.testing.assert_allclose(
-            [row["allan_deviation"], row["integral_sigma"]],
-            [result["sigma"][0][axis], result["sigma"][1][axis]],
+            [row.allan_deviation, row.integral_sigma],
+            [result.allan_deviation[axis], result.integral_sigma[axis]],
             rtol=1e-12,
             atol=0,
         )
-        variances = {k: v[1][axis] for k, v in result["variance"].items()}
-        total = sum(variances.values())
-        row.update(
-            integral_sigma_without_startup=sqrt(sum(v for k, v in variances.items() if k != "startup")),
-            simulation_seed=seed,
-            runs=RUNS,
-            allan_windows=WINDOWS,
-            allan_record_s=result["record_s"],
-            simulated_allan_rms=result["rms"][0][axis],
-            simulated_integral_rms=result["rms"][1][axis],
-            **{
-                f"{k}_integral_variance_share": variances.get(k, 0.0) / total if total else None
-                for k in ("white", "startup", "drift", "flicker", "walk")
-            },
-            profile_file=f"{name}/{role}.json",
-        )
+        alternative = record.comparison.opt_in.get(role) if role != "configured" else None
+        results.append(LongRun(
+            replay=Replay(
+                projection=row, simulation_seed=seed, runs=RUNS, blocks_per_run=WINDOWS,
+                simulated_record_s=result.record_s, allan_ensemble_rms=result.rms[0][axis],
+                integral_ensemble_rms=result.rms[1][axis],
+            ),
+            label=alternative.label if isinstance(alternative, RunScenario) else "Configured",
+            six_axis_growth=role in comparisons,
+            integral_variances={k: float(v[1, axis]) for k, v in result.variance.items()},
+        ))
     ####
-    return rows
+    return results
 ####
 
 
-def report(rows: list[dict], cases: dict[str, dict[str, ProfileDocument]]) -> str:
+def report(rows: Sequence[LongRun], cases: dict[str, dict[str, ProfileDocument]]) -> str:
     """Summarize like-for-like single-axis accumulated standard deviations."""
     lines = [
         "# IMU model projections over 2–24 hours",
         "",
         "Every duration here is an extrapolation of physical performance. No independent elapsed-run validation is available for these four offerings.",
         "",
-        "Rows marked **without startup** omit the entire constant offset variance as a diagnostic. Persistence scenarios move the initial drift draw into that offset. Removing it can leave only white noise. Real calibration has its own uncertainty.",
+        "The 2 h crossover is hypothetical. An independent walk matches the parent comparison’s Allan variance at 2 h only on the listed axes. HG1700 uses Hou for the parent acceleration walk and tests Yi separately.",
+        "",
+        "Compare **Configured** with **Growth test** to reproduce the two cases in the model guide. Other rows isolate different assumptions. These cases have no assigned probabilities.",
+        "",
+        "Rows marked **known offset** remove only independent startup uncertainty. They retain any frozen initial drift. Identical results are shown once. Real calibration has its own uncertainty.",
         "",
         "Each entry is one standard deviation of the integrated additive error at reference temperature before clipping and rounding. Identical axes appear once. Otherwise values follow X / Y / Z order. The angles are unwrapped integrals of individual gyro errors. These calculations exclude navigation dynamics and cannot bound hardware performance.",
         "",
@@ -141,16 +176,21 @@ def report(rows: list[dict], cases: dict[str, dict[str, ProfileDocument]]) -> st
                 ]
             )
             for role in cases[name]:
-                matching = [r for r in rows if (r["device"], r["sensor"], r["role"]) == (name, sensor, role)]
-                key = "Configured" if role == "configured" else matching[0]["kind"].replace("_", " ").capitalize()
+                matching = [r for r in rows if r.replay.projection.key.device == name
+                            and r.replay.projection.key.sensor == sensor and r.replay.projection.key.role == role]
+                key = "Configured" if role == "configured" else matching[0].label
+                if matching[0].six_axis_growth:
+                    key = "Growth test · " + key
+                ####
                 cells = []
                 residual = []
                 for h in HOURS:
-                    xyz = [r["integral_sigma"] for r in matching if r["requested_s"] == 3600 * h]
+                    projections = [r.replay.projection for r in matching if r.replay.projection.key.requested_s == 3600 * h]
+                    xyz = [p.integral_sigma for p in projections]
                     if len(xyz) != 3:
                         raise ValueError(f"Incomplete {name} {role} {sensor} {h} h")
                     ####
-                    reduced = [r["integral_sigma_without_startup"] for r in matching if r["requested_s"] == 3600 * h]
+                    reduced = [p.known_startup_sigma for p in projections]
                     for series, target in ((xyz, cells), (reduced, residual)):
                         values = series[:1] if len(set(series)) == 1 else series
                         target.append(" / ".join(f"{degrees(v) if sensor == 'gyro' else v:.4g}" for v in values))
@@ -158,7 +198,7 @@ def report(rows: list[dict], cases: dict[str, dict[str, ProfileDocument]]) -> st
                 ####
                 lines.append(f"| [{key}]({name}/{role}.json) | " + " | ".join(cells) + " |")
                 if residual != cells:
-                    lines.append(f"| {key} without startup | " + " | ".join(residual) + " |")
+                    lines.append(f"| {key} · known offset | " + " | ".join(residual) + " |")
                 ####
             ####
             lines.append("")
@@ -172,6 +212,8 @@ def report(rows: list[dict], cases: dict[str, dict[str, ProfileDocument]]) -> st
             f"Each row of [windows.csv](windows.csv) compares analytical moments with {RUNS} seeded paths using exact aggregation of the native discrete transitions. The integral uses the first window. Allan RMS uses {WINDOWS} consecutive windows per path. Runs at different horizons are separate ensembles.",
             "",
             "CSV angle and angular rate are in radians and rad/s. Velocity and acceleration use m/s and m/s². Variance shares sum to one for nonzero totals. Startup offsets cancel in Allan differences. Empty figure fields indicate missing comparisons. The checks verify the additive calculation only.",
+            "",
+            "The tables use integral_sigma and known_startup_sigma. The separate CSV diagnostic integral_sigma_without_startup removes the entire constant offset variance, including any initial drift stored there. For persistence cases it can leave only white noise.",
             "",
             "Load a linked case with imu_error_model.load_profile_document(path). Keep the associated evidence file with the configuration. Selection is explicit and never updates the catalog.",
         ]
@@ -198,7 +240,7 @@ def build(destination: Path = OUTPUT) -> Path:
                     _put(archive, f"{name}/{role}.json", cases[name][role].model_dump_json(indent=2).encode())
                 ####
             ####
-            _put(archive, "windows.csv", csv_text(rows).encode())
+            _put(archive, "windows.csv", csv_text([row.csv_row() for row in rows]).encode())
             _put(archive, "README.md", report(rows, cases).encode())
         ####
         pending.replace(destination)

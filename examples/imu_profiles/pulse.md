@@ -7,7 +7,7 @@ Use `Pulse-40 OEM` or `Pulse-40 V2` for revision 2. The enclosed
 Pulse-80 and Pulse-80 OEM have separate identities.
 
 ```python
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 for device in catalog.search(family="sbg_pulse"):
     spec = device.published
@@ -63,7 +63,7 @@ fields are `accel_stability_ug` and `accel_repeatability_ug`.
 
 ## Evidence and discrepancies
 
-The [catalog records](../../src/imu_error_model/data/example_profiles/catalog.json)
+The [catalog records](../../packages/imu-catalog/src/imu_catalog/data/example_profiles/catalog.json)
 attach a performance source to the inertial fields and a separate sheet
 source to the physical package. Each includes the URL, review date and
 edition or latest applicable revision history entry. Support links can

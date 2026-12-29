@@ -6,21 +6,79 @@ from collections.abc import Iterator
 from hashlib import sha256
 import json
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import Literal, Self, TypedDict
 
+from pydantic import StrictBool, model_validator
+
+from . import archives
 from .allan import ledger
-from .records import ROOT, decode
-from .stages import STAGES, _digest
+from .ingestion import Review
+from .intake import Digest, Text
+from .records import ROOT, Record, Stage, decode
+from .stages import STAGES, Version, _digest
 
-if TYPE_CHECKING:
-    from .ingestion import Review
-####
 
 LOCK = ROOT / "intake.lock"
 PROPOSAL = Path("artifacts/research/proposed/intake.lock")
 
 
-def _reading(path: Path, pointer: str, cache: dict) -> object:
+class ProfileLock(Record):
+    """Dependency fingerprints and explicit limitations of one reviewed offering."""
+
+    family: Text
+    editions: tuple[Digest, ...]
+    stages: dict[Stage, Digest]
+    limitations: dict[Stage, StrictBool]
+
+    @model_validator(mode="after")
+    def complete(self) -> Self:
+        if set(STAGES) != self.stages.keys() or self.stages.keys() != self.limitations.keys():
+            raise ValueError("Incomplete profile stages")
+        ####
+        if tuple(sorted(set(self.editions))) != self.editions:
+            raise ValueError("Expected unique, ordered edition keys")
+        ####
+        return self
+    ####
+####
+
+
+class IntakeLock(Record):
+    """One reviewed intake snapshot, keyed by stage, edition digest and device/profile."""
+
+    version: Version
+    inputs: dict[Stage, dict[Text, Digest]]
+    sources: dict[Digest, Digest]
+    profiles: dict[Text, ProfileLock]
+
+    @model_validator(mode="after")
+    def dependencies(self) -> Self:
+        if self.inputs.keys() != set(STAGES):
+            raise ValueError("Incomplete inventory stages")
+        ####
+        for name, profile in self.profiles.items():
+            if not self.sources.keys() >= set(profile.editions):
+                raise ValueError(f"Unknown source edition in {name}")
+            ####
+        ####
+        return self
+    ####
+####
+
+
+State = Literal["pending", "removed", "invalidated", "accepted", "accepted_with_limitations"]
+
+
+class Status(TypedDict):
+    """Stage states for one device/profile in the CLI report."""
+
+    family: str
+    offering: str
+    stages: dict[Stage, State]
+####
+
+
+def _reading(path: Path, pointer: str, cache: dict[Path, object]) -> object:
     """Resolve the exact observation. Row numbers locate data but do not identify it across editions."""
     if not pointer:
         return sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
@@ -31,7 +89,13 @@ def _reading(path: Path, pointer: str, cache: dict) -> object:
     item = cache[path]
     for part in pointer.split("/")[1:]:
         key = part.replace("~1", "/").replace("~0", "~")
-        item = item[int(key)] if isinstance(item, list) else item[key]
+        if isinstance(item, list) and key.isdecimal():
+            item = item[int(key)]
+        elif isinstance(item, dict):
+            item = item[key]
+        else:
+            raise ValueError(f"Invalid observation pointer {pointer} in {path}")
+        ####
     ####
     return item
 ####
@@ -52,93 +116,107 @@ def _derived(value: object) -> object:
 ####
 
 
-def snapshot(checked: Review) -> dict:
+def snapshot(checked: Review) -> IntakeLock:
     """Group accepted inputs by stage and fingerprint each offering's actual dependencies."""
-    paths = {path: stage for stage, _, path in ledger.reviewed_paths()}
-    inputs = {stage: {} for stage in STAGES}
+    paths: dict[Path, Stage] = {path: stage for stage, _, path in ledger.reviewed_paths()}
+    inputs: dict[Stage, dict[str, str]] = {stage: {} for stage in STAGES}
     for stage, key, _ in ledger.reviewed_paths():
         inputs[stage][key] = checked.evidence.inputs[key]
     ####
     sources = {}
-    for doc in checked.documents:
+    for doc in checked.editions:
         # Consumers and roles change as profiles are added. Neither changes an edition.
-        key = _digest([doc["url"], doc["sha256"]])
-        sources[key] = _digest({k: v for k, v in doc.items() if k not in ("uses", "devices_or_editions")})
+        key = _digest([doc.url, doc.sha256])
+        # Keep unchanged pre-Git-archive receipts stable when no deposit applies.
+        sources[key] = _digest({
+            k: v for k, v in doc.model_dump(mode="json").items()
+            if k not in ("uses", "devices_or_editions")
+            and not (v is None and k in ("content_archive", "origin_visit", "visit_date"))
+        })
     ####
-    cache: dict = {}
+    cache: dict[Path, object] = {}
+    backups = archives.inventory(checked)
     figures = ledger.load_fit_inputs()
     profiles = {}
     for (device, profile), record in sorted(checked.profiles.items()):
-        parts: dict[str, list] = {stage: [] for stage in STAGES}
+        parts: dict[Stage, list[object]] = {stage: [] for stage in STAGES}
         for ref in record.evidence.locations:
             path = ROOT.parent / ref.path
             if path in paths and ref.role != "Family purpose":
                 parts[paths[path]].append([ref.role, _digest(_reading(path, ref.pointer, cache))])
             ####
         ####
-        row = record.model_dump(mode="json")
         docs = (*record.sources.documents, *record.sources.other_device_research)
         editions = sorted({_digest([doc.url, doc.sha256]) for doc in docs})
-        parts["research"].extend([row["identity"], row["sources"]["references"], editions])
-        source = row["evidence"]["source_inputs"]
-        if source:
-            parts["capture"].append({k: v for k, v in source.items() if k != "access"})
+        references = [citation.model_dump(mode="json") for citation in record.sources.references]
+        parts["research"].extend([record.identity.model_dump(mode="json"), references, editions])
+        links = backups.sources((device, profile))
+        if links:
+            parts["research"].append(_digest(links))
         ####
-        for sensor, conversions in row["normalization"].items():
-            for item in conversions:
-                item.pop("selected_si")
-            ####
-            figure = figures.get((device, sensor))
-            if figure:
+        if record.evidence.source_inputs:
+            source = record.evidence.model_dump(
+                mode="json", include={"source_inputs"}, exclude={"source_inputs": {"access"}}
+            )
+            parts["capture"].append(source["source_inputs"])
+        ####
+        normalized = {}
+        for sensor, conversions in record.normalization.items():
+            normalized[sensor] = [r.model_dump(mode="json", exclude={"selected_si"}) for r in conversions]
+            if figure := figures.get((device, sensor)):
                 parts["digitization"].append(figure.model_dump(mode="json"))
             ####
         ####
-        parts["digitization"].append(row["normalization"])
-        for study in row["evidence"]["contextual_studies"].values():
-            parts["digitization"].append(study["observations"])
+        parts["digitization"].append(normalized)
+        for study in record.evidence.contextual_studies.values():
+            parts["digitization"].append([r.model_dump(mode="json") for r in study.observations])
         ####
-        # Only the transient log-space fit and squared white/bias crossing use
-        # platform math here. Preserve exact source, saved fit and config hashes.
-        options = row["comparison"]["opt_in"]
-        if "short_noise_case" in options:
-            options["short_noise_case"] = _derived(options["short_noise_case"])
+
+        # Round only recalculated diagnostic fields in the hash payload. Published
+        # readings, saved fits and executable configurations retain full precision.
+        comparison = record.comparison.model_dump(mode="json")
+        for role in record.comparison.opt_in:
+            if role in ("short_noise_case", "growth_case", "walk_case"):
+                options = comparison["opt_in"]
+                options[role] = _derived(options[role])
+            ####
         ####
-        for channel in row["model"]["channels"].values():
-            if stability := channel["stability"]:
+        model = record.model.model_dump(mode="json")
+        for name, channel in record.model.channels.items():
+            if channel.stability:
+                stability = model["channels"][name]["stability"]
                 stability["white_equal_s"] = _derived(stability["white_equal_s"])
             ####
         ####
-        parts["qualification"].extend([row["model"], row["comparison"], row["evidence"]["calibration"]])
-        profiles[f"{device}/{profile}"] = dict(
+        calibration = record.evidence.model_dump(mode="json", include={"calibration"})["calibration"]
+        parts["qualification"].extend([model, comparison, calibration])
+        profiles[f"{device}/{profile}"] = ProfileLock(
             family=record.identity.family,
-            editions=editions,
+            editions=tuple(editions),
             stages={key: _digest(value) for key, value in parts.items()},
-            limitations=dict(
-                research=any(doc.retrieval_exception or not doc.exact_archives for doc in docs),
-                capture=record.evidence.source_inputs is None,
-                digitization=any(v != "figure" for v in record.evidence.curves.values()),
-                qualification=record.comparison.horizon.physical_run_limit_s is None,
-            ),
+            limitations={
+                "research": any(item["action"] or item["status"] == "render_match" for item in links),
+                "capture": record.evidence.source_inputs is None,
+                "digitization": any(v != "figure" for v in record.evidence.curves.values()),
+                "qualification": record.comparison.horizon.physical_run_limit_s is None,
+            },
         )
     ####
-    return dict(version=1, inputs=inputs, sources=sources, profiles=profiles)
+    return IntakeLock(version=1, inputs=inputs, sources=sources, profiles=profiles)
 ####
 
 
-def status(current: dict, accepted: dict, family: str | None = None) -> Iterator[dict]:
+def status(current: IntakeLock, accepted: IntakeLock, family: str | None = None) -> Iterator[Status]:
     """Yield each offering's stage states. Archive-only changes do not invalidate unchanged measurements."""
-    if current["version"] != accepted.get("version"):
-        raise ValueError("Unsupported intake lock")
-    ####
-    prior = accepted["profiles"]
-    for key in sorted(current["profiles"].keys() | prior.keys()):
-        new = current["profiles"].get(key)
+    prior = accepted.profiles
+    for key in sorted(current.profiles.keys() | prior.keys()):
+        new = current.profiles.get(key)
         old = prior.get(key)
-        group = (new or old)["family"]
+        group = new.family if new else prior[key].family
         if family and family != group:
             continue
         ####
-        states = {}
+        states: dict[Stage, State] = {}
         stale = False
         for stage in STAGES:
             if not new:
@@ -146,15 +224,15 @@ def status(current: dict, accepted: dict, family: str | None = None) -> Iterator
             elif not old:
                 state = "pending"
             else:
-                changed = new["stages"][stage] != old["stages"][stage]
+                changed = new.stages[stage] != old.stages[stage]
                 if stage == "research":
-                    stale = new["editions"] != old["editions"]
-                    changed |= any(accepted["sources"].get(k) != current["sources"][k] for k in new["editions"])
+                    stale = new.editions != old.editions
+                    changed |= any(accepted.sources.get(k) != current.sources[k] for k in new.editions)
                 else:
                     stale |= changed
                 ####
-                limited = new["limitations"][stage]
-                if stale or changed or limited != old["limitations"][stage]:
+                limited = new.limitations[stage]
+                if stale or changed or limited != old.limitations[stage]:
                     state = "invalidated"
                 else:
                     state = "accepted_with_limitations" if limited else "accepted"
@@ -162,24 +240,25 @@ def status(current: dict, accepted: dict, family: str | None = None) -> Iterator
             ####
             states[stage] = state
         ####
-        yield dict(family=group, offering=key, stages=states)
+        yield Status(family=group, offering=key, stages=states)
     ####
 ####
 
 
-def changed_inputs(current: dict, accepted: dict) -> dict[str, list[str]]:
+def changed_inputs(current: IntakeLock, accepted: IntakeLock) -> dict[str, list[str]]:
     """Map each stage to added, changed or removed inventory keys, including unassigned evidence."""
     result = {}
     for stage in STAGES:
-        before, after = accepted["inputs"][stage], current["inputs"][stage]
+        before, after = accepted.inputs[stage], current.inputs[stage]
         result[stage] = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
     ####
     return result
 ####
 
 
-def encode(data: dict) -> bytes:
+def encode(lock: IntakeLock) -> bytes:
     """Write one offering per line for reviewable changes."""
+    data = lock.model_dump(mode="json")
     lines = ['{"version":1,']
     for section in ("inputs", "sources", "profiles"):
         rows = [
@@ -192,12 +271,9 @@ def encode(data: dict) -> bytes:
 ####
 
 
-def read() -> dict:
-    value = decode(LOCK.read_bytes())
-    if not isinstance(value, dict):
-        raise ValueError("Expected a reviewed intake lock")
-    ####
-    return value
+def read() -> IntakeLock:
+    """Validate the reviewed dependency graph before comparing any offerings."""
+    return IntakeLock.model_validate(decode(LOCK.read_bytes()))
 ####
 
 

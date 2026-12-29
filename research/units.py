@@ -6,7 +6,7 @@ Only the selected input check can assign a coefficient to a model.
 """
 
 from collections.abc import Sequence
-from math import isfinite, radians
+from math import isfinite, radians, sqrt
 from typing import Literal, NamedTuple
 
 from pydantic import StrictFloat, StrictInt
@@ -108,16 +108,36 @@ SI = {field: {u: UNITS[u].multiplier for u in units} for field, units in INPUT_U
 
 AXES = {1: ("Shared",), 2: ("XY", "Z"), 3: ("X", "Y", "Z")}
 
+# Value after taking the root. Sample noise and the innovation in a bias
+# walk have the same printed units but opposite dependence on the period.
+VARIANCES = {
+    "gyro_density": ("(°/s)²", "rad/s/√Hz", DEG),
+    "accel_density": ("(m/s²)²", "m/s²/√Hz", 1.),
+    "gyro_k": ("(°/s)²", "rad/s/√s", DEG),
+    "accel_k": ("(m/s²)²", "m/s²/√s", 1.),
+}
 
-def xyz(field: str, unit: str, readings: Sequence[tuple[str, str]]) -> tuple[float, float, float]:
+
+def xyz(field: str, unit: str, readings: Sequence[tuple[str, str]], *,
+        variance_period_s: float | None = None) -> tuple[float, float, float]:
     """Convert one printed positive input, retaining explicit XY/Z and XYZ assignments."""
     if tuple(label for label, _ in readings) != AXES.get(len(readings)):
         raise ValueError("Invalid source axes")
     ####
-    if unit not in SI.get(field, {}):
-        raise ValueError(f"Unsupported unit {unit} for {field}")
+    values = [float(v) for axes, v in readings for _ in ("XYZ" if axes == "Shared" else axes)]
+    if variance_period_s is not None:
+        dt = variance_period_s
+        if field not in VARIANCES or VARIANCES[field][0] != unit or not isfinite(dt) or dt <= 0:
+            raise ValueError("Invalid discrete variance or sampling period")
+        ####
+        scale = VARIANCES[field][2]
+        result = [sqrt(v / dt if field.endswith("_k") else v * dt) * scale for v in values]
+    else:
+        if unit not in SI.get(field, {}):
+            raise ValueError(f"Unsupported unit {unit} for {field}")
+        ####
+        result = [v * SI[field][unit] for v in values]
     ####
-    result = [float(v) * SI[field][unit] for axes, v in readings for _ in ("XYZ" if axes == "Shared" else axes)]
     if not all(isfinite(x) and x > 0 for x in result):
         raise ValueError("Invalid source axes")
     ####

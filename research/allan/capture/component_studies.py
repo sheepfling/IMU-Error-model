@@ -159,13 +159,60 @@ HUANG = {
     "page": 9,
     "sample_hz": 100,
     "record_hours": 12,
-    "condition": "One BMI088 in a five-IMU board, 12 h static at 100 Hz. The paper shows variances. Comparisons use their square roots. The model uses 200 Hz. Few independent averages fit at long times.",
+    "condition": "One BMI088 on a five-IMU board, 12 h static at 100 Hz. Figure 9 shows variance. Table III gives discrete variances from the study. The separate chip profile uses 200 Hz.",
     "coordinates": "Polyline vertices in PDF points from top left. Logarithmic ordinates in (°/s)² and (m/s²)².",
     "table3_white_variance": {
         "gyro_deg_s_squared": [0.0038866, 0.0051568, 0.0035692],
         "accel_m_s2_squared": [0.00048645, 0.00053906, 0.00056213],
     },
+    "table3_step_variance": {
+        "gyro_deg_s_squared": [1.1854e-11, 3.4589e-12, 4.9890e-12],
+        "accel_m_s2_squared": [7.5947e-13, 8.4433e-13, 9.7850e-13],
+    },
 }
+
+
+def huang_cell(paths, box):
+    """Read a Table III cell from the pinned edition's outlined glyphs.
+
+    The two fonts in this table use distinct counts of straight and cubic
+    segments per glyph. The key was checked on the rendered table. Group
+    enclosed contours with the outer glyph and skip the axis letter that
+    shares the first numeric path. Reject unknown glyphs, including signs.
+    """
+    font = {
+        (0, 11): "0", (8, 6): "1", (8, 8): "2", (2, 19): "3", (14, 0): "4",
+        (8, 13): "5", (1, 13): "6", (8, 1): "7", (2, 16): "8", (2, 13): "9",
+        (0, 4): ".", (12, 8): "×", (2, 4): "-", (0, 16): "0", (7, 7): "1",
+        (8, 11): "2", (2, 20): "3", (16, 6): "4",
+    }
+    x0, y0, x1, y1 = box
+    right = x0
+    symbols = []
+    for path in paths:
+        a, b, c, d = path["rect"]
+        if not (x0 < c and a < x1 and y0 <= b <= d <= y1 and path["type"] == "f"):
+            continue
+        previous, inside = None, False
+        for item in path["items"]:
+            if item[0] not in ("l", "c"):
+                raise ValueError("Unrecognized Table III drawing command")
+            start = item[1]
+            if start != previous:
+                inside = x0 <= start.x <= x1
+                if inside and start.x > right:
+                    symbols.append([0, 0])
+            previous = item[-1]
+            if inside:
+                right = max(right, start.x, previous.x)
+                symbols[-1][int(item[0] == "c")] += 1
+    try:
+        digits = "".join(font[lines, curves] for lines, curves in symbols)
+    except KeyError as error:
+        raise ValueError(f"Unrecognized Table III glyph in {box}") from error
+    if digits.count("×10-") != 1:
+        raise ValueError(f"Missing Table III exponent in {box}")
+    return digits.replace("×10-", "e-")
 
 
 def huang(paths):
@@ -244,7 +291,7 @@ def component_study():
 
 def secondary_rows():
     """Retain the unassigned prototype traces separately from the named-axis study."""
-    from imu_error_model import catalog
+    from imu_catalog import catalog
     from research.allan.models.growth import components
 
     profile = catalog["icm_20948"].resolve()

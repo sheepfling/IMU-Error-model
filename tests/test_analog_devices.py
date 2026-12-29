@@ -4,7 +4,8 @@ from math import degrees, sqrt
 
 import pytest
 
-from imu_error_model import AxisConfig, catalog
+from imu_error_model import AxisConfig
+from imu_catalog import catalog
 
 
 def densities(channel: AxisConfig) -> tuple[float, ...]:

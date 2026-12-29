@@ -3,7 +3,7 @@
 import numpy as np
 
 from imu_error_model.analysis import allan_deviation
-from imu_error_model import Device, catalog
+from imu_catalog import Device, catalog
 
 
 def check_walks(device: Device, seed: int, count: int = 8192, *, profile: str = "nominal") -> float:

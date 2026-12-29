@@ -6,7 +6,7 @@ from research.records import proposal
 import numpy as np
 
 from examples.catalog_explorer import lidar_evidence
-from research.allan.models.growth import solve
+from research.allan.models.solver import solve
 
 
 def screen():
@@ -29,9 +29,9 @@ def screen():
                     yield dict(
                         channel=channel, axis=axis, unit=study["unit"], model=model,
                         train_points=cutoff, tail_points=len(t) - cutoff, tail_start_s=t[cutoff],
-                        train_fraction=fraction, train_log_rms=fit["train"], tail_log_rms=fit["test"],
-                        gm_s=fit["time"], grid_edge=fit["edge"],
-                        **{key: fit["amplitudes"].get(key) for key in "FGR"},
+                        train_fraction=fraction, train_log_rms=fit.train, tail_log_rms=fit.test,
+                        gm_s=fit.time, grid_edge=fit.edge,
+                        **{key: fit.amplitudes.get(key) for key in "FGR"},
                     )
 
 

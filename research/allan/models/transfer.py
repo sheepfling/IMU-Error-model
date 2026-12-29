@@ -11,8 +11,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from imu_error_model import AxisConfig
-from imu_error_model.qualification import AxisTrace, figure_comparison, profile_scope, repeated_studies
-from imu_error_model.qualification.comparison import LOG_TOLERANCE
+from imu_catalog.qualification import AxisTrace, figure_comparison, profile_scope, repeated_studies
+from imu_catalog.qualification.comparison import LOG_TOLERANCE
 from research.allan.models.growth import candidate, components, solve
 from research.allan.horizons import OUT, write
 
@@ -97,25 +97,25 @@ def calibrate(traces, density, stop, model):
         raise ValueError("Insufficient training data")
     white = np.zeros_like(tau) if "N" in model else density**2 / tau
     fit = solve(tau, white[None, :], obs[None, :], np.ones(len(tau), dtype=bool), model)
-    params = fit["amplitudes"]
-    axis = candidate(AxisConfig(white_noise_density=params.get("N", density)), params, 1.0, fit["time"])
+    params = fit.amplitudes
+    axis = candidate(AxisConfig(white_noise_density=params.get("N", density)), params, 1.0, fit.time)
     # Reconstruct the whole prediction with the implementation's actual
     # flicker normalization and random-walk semantics, independent of the solver.
     expected = np.sqrt(sum(components(axis, tau).values()))[0]
-    np.testing.assert_allclose(expected, fit["prediction"][0], rtol=1e-11, atol=0)
+    np.testing.assert_allclose(expected, fit.prediction[0], rtol=1e-11, atol=0)
     return axis, {
         "train_points": len(tau),
         "train_first_s": tau[0],
         "train_last_s": tau[-1],
-        "train_log_rms": fit["train"],
+        "train_log_rms": fit.train,
         "source_white_si": density,
         "white_si": axis.white_noise_density,
         "n_ratio": axis.white_noise_density / density,
         "flicker_target_si": params.get("F"),
         "bias_walk_si": params.get("R"),
         "stationary_drift_si": params.get("G"),
-        "correlation_s": fit["time"],
-        "at_grid_limit": fit["edge"],
+        "correlation_s": fit.time,
+        "at_grid_limit": fit.edge,
     }
 
 

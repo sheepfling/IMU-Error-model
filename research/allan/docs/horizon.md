@@ -8,6 +8,9 @@ sensor, axes and profile follow the chart controls. Comparison pages
 show the selected records together. Download the JSON for full precision,
 process contributions, empirical quantiles and native results.
 
+See the [SBG and Honeywell figure comparisons](sparse.md) for sampled
+intervals, study transfer tests and the experimental downloads.
+
 ## Honeywell review by time between corrections
 
 Use **Run duration and bias sensitivity** on the manufacturer or family
@@ -169,7 +172,7 @@ fit nor the comparison.
 
 ### Two-level coverage
 
-The [coverage loader](../../../src/imu_error_model/qualification/coverage.py)
+The [coverage loader](../../../packages/imu-catalog/src/imu_catalog/qualification/coverage.py)
 joins the ledger, repeat checks and available simulation cases for the
 selected profile. The following snapshot counts each hardware identity
 once using its nominal profile, irrespective of website display order.
@@ -191,8 +194,8 @@ once using its nominal profile, irrespective of website display order.
   removing the assumed reversion. The remaining 15 devices have
   [explicit stress tests only](stress.md). No hardware run is qualified.
 
-- **All 159 hardware profiles** partition into 77 separate comparisons,
-  two bounded comparisons with a separate extrapolation, 31 with their
+- **All 160 hardware profiles** partition into 77 separate comparisons,
+  two bounded comparisons with a separate extrapolation, 32 with their
   own evolving bias, 17 stress-only alternatives and 32 deliberate
   white-input exercises. The 17 include the additional L515 rates.
   The two non-hardware controls are counted separately.
@@ -279,7 +282,7 @@ samples, the walk-to-white variance ratio is (q Δt / N)² multiplied
 by (2n² + 1) / 6 for Allan variance. The factor for the first integral
 is (n + 1)(2n + 1) / 6. These follow by summing squared innovation
 weights on the post-update samples. Both ratios increase with n.
-The [loader](../../../src/imu_error_model/qualification/usage.py) checks
+The [loader](../../../packages/imu-catalog/src/imu_catalog/qualification/usage.py) checks
 the discrete grid through one day. The [regression check](../../../tests/test_time_support.py)
 sums weights directly at the reported sample and the preceding one.
 
@@ -342,12 +345,140 @@ prefix fit and in the full refit. This screens for a rising trend only.
   comparison. Assembly effects and other Ouster revisions remain outside
   the test.
 
-- **BMI088** fails. Its gyro axes do not even agree on the direction
-  of the tail. No paired long case transfers to Livox Horizon.
+- **BMI088** fails this transfer check. Its gyro axes differ in the
+  direction of the tail. The [100 Hz Table III profile](../../lidar/README.md#bmi088-board-study)
+  preserves the study's coefficients for the original board. No paired
+  long case transfers to Livox Horizon.
 
 The [diagnostics](../../README.md#diagnostic-reports) preserve point indices, splits,
 errors and slopes. Selection on those same splits gives no independent
 validation. Neither test establishes a continuous time interval.
+
+### ADIS1647x figure comparisons at 25 °C
+
+The [path study](../models/adis_paths.py) uses the [digitized vector
+paths](../data/adis_paths.json). It tests an alternative to the original
+quarter-decade sampling and leaves earlier rejections intact. The
+[review](../reviewed/adis_paths_fit.json) includes every decision,
+coefficient, source digest, and fit interval. These are retrospective
+comparisons only. Keep the base profiles for their published inputs.
+
+- ADIS16470 uses Rev. C, page 10, Figures 8 and 11 from 0.1 to 3,600 s.
+  The single curve per sensor has no axis labels. Apply the same fit
+  to all three axes. Keep the original configured white noise.
+
+- ADIS16475 uses Rev. D, page 10, and ADIS16477 uses Rev. E, page 11.
+  Figures 8–10 distinguish gyro ranges and Figure 11 supplies one
+  shared accelerometer panel per family. Use the existing 0.1–1 s white
+  estimates by axis and compare through 7,200 s. Shared panels supply
+  one set of observations regardless of variant count.
+
+Fit the slow terms on alternating path bins strictly between 1 s and
+the upper limit. Use nonnegative variance amplitudes and minimize the
+sum of fourth powers of log deviation residuals to penalize local misses.
+Bins follow the plotted path and are correlated. Every axis uses 16
+flicker components with assumed time scales from 1 to 10,000 s. Compare
+flicker alone against adding stationary Gauss–Markov drift or bias
+diffusion. Consider diffusion only when the median of the last three
+training ordinates exceeds the final decade minimum by more than twice
+the log reading allowance. Require at least 20% reduction in the fourth
+root mean fourth power error for either extra term. Test 33 log-spaced
+drift times from 1 s through half the fit limit and choose a common
+time per sensor by the sum of fourth powers of the axis scores.
+No previous drift amplitude is added a second time.
+
+Withhold the profile if any axis misses a checked path bin by more than
+0.15 log₁₀ decades or reverses a late change larger than twice the
+reading allowance. Check the interval endpoints too. A separate flag
+records sensitivity to reading precision. The ADIS16477-1 gyro X miss
+of 0.159 decades prevents export of the 0.1–7,200 s fit. The six
+remaining profiles reproduce the figure within this tolerance. A
+[separate comparison from 1 s](../../README.md#what-the-two-hour-figure-fits-can-predict)
+retains the resolved bend on ADIS16477-1. Two gyro axes remain
+borderline near two hours. Both checks include data used for fitting.
+
+For a forward check, **reselect** the processes and coefficients from
+the first quarter of the time span, then measure RMS error on the rest.
+On ADIS16475-1 gyro X, RMS log₁₀ error from 300 to 7,200 s falls from
+0.986 to 0.054 with the retrospective model. The forward error is 0.141.
+Accelerometer Y and Z exceed 0.15 on the forward check. The ADIS16470
+model disagrees with separate gyro recordings even within the shared
+time span. The comparison therefore grants no elapsed-time validity.
+The same holds for inherited startup bias, calibration and thermal terms.
+
+Run `python -m research.allan.models.adis_paths` with SciPy installed.
+Compare `artifacts/research/proposed/adis_paths_fit.json` with the
+reviewed file before [intake acceptance](../../README.md#accept-a-review).
+The adjacent `adis_comparisons` folder contains inactive profile files
+and independent simulation checks. Each check uses 512 paths with 16
+adjacent windows, exact additive transitions at the configured output
+rate and SI units. Compare the square root of mean simulated Allan
+variance to the exact discrete prediction before output processing.
+These checks establish numerical consistency only.
+
+### ICM-20948 board fit
+
+[Jain, Figure B.20, printed page 205](../../../examples/imu_profiles/scale-review.md#independent-measurements)
+shows a 66 h board test at 100 Hz. The [digitization](../data/icm20948.json)
+uses the measured PDF paths and their approximate 95% limits. The
+[extractor](../capture/component_studies.py) excludes the author's fit.
+There are 95 points per axis. Gyroscope deviation in °/h converts to
+°/s by dividing by 3,600. Acceleration uses m/s². Neither ordinate is
+variance. The 200 Hz chip configuration uses a different white input
+from a density specified at 10 Hz noise bandwidth. Effective filtering
+in the study remains unknown.
+
+The [board comparison](../reviewed/board_fit.json) keeps the 100 Hz
+short fit described above. Fit slow processes separately by axis, using
+the same process types as the study. F denotes the model's finite-band
+Allan target with 16 time scales from 1 to 10,000 s. R denotes bias
+diffusion in rate units per square root second. G is a stationary
+Gauss–Markov alternative. The white term stays fixed. Sum independent
+variances and minimize squared log deviation errors, balancing occupied
+decades and downweighting wide source intervals. These weights are
+heuristics. The 1 s to record/10 screen ends near 23,042 s. For the
+withheld check, refit through record/100 and predict the last decade of
+the screen. Unweighted RMS errors in log₁₀ deviation follow.
+
+| Axis | Chip | Board F + R | F + R withheld |
+| --- | ---: | ---: | ---: |
+| Gyro X | 1.048 | 0.073 | 0.296 |
+| Gyro Y | 1.073 | 0.072 | 0.289 |
+| Gyro Z | 0.979 | 0.059 | 0.263 |
+| Accel X | 1.228 | 0.070 | 0.259 |
+| Accel Y | 1.129 | 0.039 | 0.169 |
+| Accel Z | 1.212 | 0.059 | 0.217 |
+
+Table B.2 gives ranges across axes. The short-window white extraction
+gives 0.391–0.412 °/√h and 0.0725–0.0763 m/s/√h, above the study's
+0.34–0.36 °/√h and 0.060–0.064 m/s/√h. It uses a fixed short interval
+and can absorb other contributions already present there. The specific
+cause of the offset is unresolved. The board fit's gyro bias walk is
+33.6–48.8 (°/h)/√h against 30–48 in the table. Its finite-band deviation
+target is 12.7–14.7 °/h. Compare that scale with the 13–16 °/h instability
+range separately from the table's 19–23 °/h flicker coefficient.
+No table endpoint is assigned to an individual axis.
+
+All six withheld scores exceed 0.15. Adding G improves some residuals
+but cannot resolve the observed slopes or identify a unique physical
+mechanism. Keep F + R as an experimental comparison only. Neither the
+chip nor any host assembly inherits the board fit. The existing pooled
+growth test retains its original inputs.
+
+At 23,042 s gyro X is 1.65 times the board prediction. At 101,367 s
+it is 0.943 times the board extrapolation, with room for just two whole
+windows. The final digitized abscissa near 119,505 s even exceeds half
+the nominal record. Keep it visible for transcription review and
+exclude it from the fit and last eligible comparison. No elapsed run
+duration is validated.
+
+Run `python -m research.allan.models.board_fit` with SciPy to regenerate
+`artifacts/research/proposed/board_fit.json`. Compare the parameters,
+source hash, residuals and held-out decisions before replacing the
+reviewed file and following [intake acceptance](../../README.md#accept-a-review).
+The [catalog build](../../../docs/catalog.md) can simulate independent
+native-grid blocks out to the last figure point without extending the
+measurement record.
 
 ### Separate axis fits for previously withheld profiles
 
@@ -528,7 +659,7 @@ together using the [catalog API](../../../docs/catalog.md#compare-a-longer-run).
 
 ## Catalog evidence limits
 
-The [profile register](../../README.md#curve-and-fit-reports) covers all 159 hardware profiles
+The [profile register](../../README.md#curve-and-fit-reports) covers all 160 hardware profiles
 and both references, with separate gyroscope and acceleration rows.
 Run `python -m research.allan.horizons` after generating the numerical
 reports. It refuses a missing or stale report. The directory's **Time
@@ -542,7 +673,7 @@ includes local extensions with unknown evidence unless reviewed.
 | Apple | XR was recorded for four hours, 4 and 13 Pro for eight. XR has provisional Y readings and 4 has provisional XYZ readings. No plotted trace was established for 13 Pro. |
 | Honeywell | All 54 profiles lack a matched digitization. The [HG1700, HG1930 and HG4930 studies](../../../examples/imu_profiles/scale-review.md#what-the-honeywell-measurements-show) omit the grade. Their records remain separate. |
 | Livox | M3DGR supplies assembly coefficients without a fitted time domain. The component proxies do not establish assembly performance. |
-| BMI088 and ICM-20948 | Separate board studies at 100 Hz, lasting 12 and 66 hours. The catalog assumes 200 Hz. Keep these tests with the components. |
+| BMI088 and ICM-20948 | Separate board studies at 100 Hz, lasting 12 and 66 hours. The component controls assume 200 Hz. BMI088 also offers the reported 100 Hz study fit. Keep these tests separate from installed hardware. |
 | ICM-42688-P | One gyro axis in two groups of four, with unknown axis identity. |
 | Other components, LiDAR assemblies and machine sensors | No qualifying trace for the selected hardware. Donor data stay separate. |
 | Ideal and human references | Mathematical or illustrative comparisons only. |
@@ -575,8 +706,8 @@ axis each. No profile has an established physical run limit.
 
 Q3 here means numerical verification for zero input, fixed orientation,
 nominal sample period and no temperature stimulus. The December 2026 run
-covered 161 configurations with 1,083,600,000 native intervals in total.
-No active configuration was changed. Qualification covers the selected
+covered 162 configurations with 1,084,320,000 native intervals in total.
+The BMI088 board study adds 720,000 intervals. Qualification covers the selected
 draw only for profiles with random parameters.
 
 | Maximum relative difference at two hours | Gyroscope | Accelerometer |
@@ -585,10 +716,10 @@ draw only for profiles with random parameters.
 | Integrated error RMS versus expected standard deviation | 9.79% | 11.79% |
 | Fixed-axis position RMS versus expected standard deviation | — | 9.76% |
 
-The longer checks use the same 512-run method for all 161 configurations
+The longer checks use the same 512-run method for all 162 configurations
 and the ten separate experimental alternatives. The table below shows
 the largest absolute relative discrepancies across nonzero predictions
-on all axes of the 161 configured profiles. Each column compares a
+on all axes of the 162 configured profiles. Each column compares a
 simulation ensemble with its discrete mathematical expectation.
 
 | Window | Gyro Allan deviation | Accel Allan deviation | Angle RMS | Velocity RMS | Fixed-axis position RMS |

@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from examples.catalog.allan import predictions
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 
 def test_phone_studies_are_separate() -> None:

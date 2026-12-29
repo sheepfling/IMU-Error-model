@@ -9,8 +9,8 @@ from typing import Annotated, Self
 
 from pydantic import Field, JsonValue, TypeAdapter, model_validator
 
-from imu_error_model import catalog
-from imu_error_model.qualification import ArchiveCapture, load_ledger
+from imu_catalog import catalog
+from imu_catalog.qualification import ArchiveCapture, load_ledger
 from .records import Record, decode, manifest
 from .units import NormalizedParameters, Reading, normalize
 

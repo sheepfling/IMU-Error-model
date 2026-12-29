@@ -8,8 +8,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import numpy as np
 
 from examples.qualification.horizon import TIMES
-from imu_error_model import catalog
-from imu_error_model.qualification import horizon_evidence, model_coverage, run_scenario, short_noise_case, stress_case
+from imu_catalog import catalog
+from imu_catalog.qualification import horizon_evidence, model_coverage, run_scenario, short_noise_case, stress_case
 from research.allan.capture import bmi085_guides, simulation_sources, tabulated
 from research.allan.validation import paired
 from research.allan.validation.closeout import snapshot

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Split the simulator and hardware catalog into separately installable
+  distributions. Keep `ImuModel`, `ImuConfig`, measurement plugins and
+  the original examples in `imu_error_model`. Import `catalog` and
+  provider types from `imu_catalog`. Register device providers under
+  `imu_catalog.providers.v1`. See the [installation guide](README.md#choose-a-package)
+  and [plugin examples](docs/plugins.md).
+
+- Compare the selected hardware profile and a separate slow-drift case
+  with [model_guide](docs/catalog.md#choose-a-model-and-check-its-limits).
+  Show where the primary readings agree and how independent startup
+  uncertainty affects accumulated error. Add a reproducible
+  [forecast review](research/allan/docs/prediction.md) with time and
+  source exclusions. Existing hardware configurations are unchanged.
+
 - Add a [review by time scale](examples/imu_profiles/scale-review.md) for
   each offering. Trace noise inputs to source values, compare model
   predictions with reported Allan curves and check elapsed run evidence

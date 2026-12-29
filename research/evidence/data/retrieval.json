@@ -215,6 +215,12 @@
       "archive_query_date": "2026-12-26",
       "archive_index_result": "No closest capture for either HTTP or HTTPS download or conference page."
     },
+    "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0": {
+      "edition": "Kjørsvik et al., EuroCOW 2010, Table 1",
+      "archive_query_date": "2026-12-27",
+      "archive": "https://web.archive.org/web/20240414002353id_/https://www.isprs.org/proceedings/xxxviii/eurocow2010/euroCOW2010_files/papers/22.pdf",
+      "warning": "The lowercase proceedings path recovers identical bytes. The HG9900 times are processing assumptions."
+    },
     "310e72823d6a7cf4233f7a4f948243464b6192365d3827c8f6cfa9e5d9220c17": {
       "edition": "Brody et al., ARL-TR-9798, September 2023",
       "archive_query_date": "2026-12-26",
@@ -227,6 +233,190 @@
       "archive_query_date": "2026-12-26",
       "archive": "https://web.archive.org/web/20260107102009id_/https://flarebright.com/wp-content/uploads/2024/12/GPS-FreeCapabilityAssessment_UPDATED.pdf",
       "warning": "The non-www archive URL recovers the exact current PDF. Four HG9900 entries are borrowed from HG1700."
+    },
+    "13c59a5a0a939cf1346a57c724f765ee9a2d3b49678cc2cca91b51bcf862b6b8": {
+      "edition": "Nassar (2003), UCGE 20183, Improving the Inertial Navigation System (INS) Error Model for INS and INS/DGPS Applications",
+      "checked_on": "2026-12-27",
+      "archive": "https://web.archive.org/web/20251213034621id_/https://www.ucalgary.ca/engo_webdocs/KPS/03.20183.SNassar.pdf"
+    },
+    "d2ffed7df97e79319a163917a9857d479d257c6e9c72a5dcb0c495240f6eaebd": {
+      "edition": "Amert and Fritzinger, NASA 20230000176, Hardware Demonstration and Improvements of the Stellar Positioning System",
+      "checked_on": "2026-12-27",
+      "archive": "https://web.archive.org/web/20230320152750id_/https://ntrs.nasa.gov/api/citations/20230000176/downloads/Hardware%20Demonstration%20and%20Improvements%20of%20the%20Stellar%20Positioning%20System.pdf?attachment=true",
+      "alternate_live": "https://ntrs.nasa.gov/api/citations/20230000176/downloads/Hardware%20Demonstration%20and%20Improvements%20of%20the%20Stellar%20Positioning%20System.pdf"
+    },
+    "dec7238fa39cfebf73f06d6edef907585c6b4f87a473af052817ab14b7a9b6bd": {
+      "edition": "Frey et al., Boxi, arXiv 2504.18500v1, 25 April 2025",
+      "checked_on": "2026-12-27",
+      "archive": "https://web.archive.org/web/20250711210649id_/https://arxiv.org/pdf/2504.18500v1",
+      "second_archive": "https://web.archive.org/web/20261205135428id_/https://arxiv.org/pdf/2504.18500",
+      "alternate_live": "https://arxiv.org/pdf/2504.18500"
+    },
+    "3d6984b33f3f08792dff97a518faaf40c18487325d475ba1225f5f703b36645e": {
+      "edition": "Tuna, Frey et al., GrandTour, arXiv 2602.18164v3, 8 July 2026",
+      "checked_on": "2026-12-27",
+      "archive": "https://web.archive.org/web/20260915195058id_/https://arxiv.org/pdf/2602.18164",
+      "alternate_live": "https://arxiv.org/pdf/2602.18164"
+    },
+    "be8f36668e916806d4c6a62ea8afa76b6736748201a34ae17003dd00cb9664e4": {
+      "edition": "Grand Tour Box, 24 September 2024, cpt7/allan_variance.csv",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/cpt7/allan_variance.csv",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:be8f36668e916806d4c6a62ea8afa76b6736748201a34ae17003dd00cb9664e4/raw/"
+    },
+    "980358d93ce3d88303f4f2f545b77e1ae53e16c39b96b1cfe7485ab303da7587": {
+      "edition": "Grand Tour Box, 24 September 2024, adis/allan_variance.csv",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/adis/allan_variance.csv",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:980358d93ce3d88303f4f2f545b77e1ae53e16c39b96b1cfe7485ab303da7587/raw/"
+    },
+    "f9ba519bb9860980640790a8b044a24df5dc0185e50ee72e646d1deb1eab6577": {
+      "edition": "Grand Tour Box, 24 September 2024, livox/allan_variance.csv",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/livox/allan_variance.csv",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:f9ba519bb9860980640790a8b044a24df5dc0185e50ee72e646d1deb1eab6577/raw/"
+    },
+    "1f2cbe6e52fae9065a90b3b91ce211a5e2183dd53284801a2880cefd51b35436": {
+      "edition": "Grand Tour Box, 24 September 2024, alphasense/allan_variance.csv",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/alphasense/allan_variance.csv",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:1f2cbe6e52fae9065a90b3b91ce211a5e2183dd53284801a2880cefd51b35436/raw/"
+    },
+    "7e9c861cdce0e6a030735b8d46ac42dcf00f21eba4483e49eec36c81dc3d74c6": {
+      "edition": "Grand Tour Box, 24 September 2024, adis/adis.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/adis/adis.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:7e9c861cdce0e6a030735b8d46ac42dcf00f21eba4483e49eec36c81dc3d74c6/raw/"
+    },
+    "53153e2cdbdcc96705a185e8040d23ca34c7af68f159817f812c4b580939d525": {
+      "edition": "Grand Tour Box, 24 September 2024, adis/imu.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/adis/imu.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:53153e2cdbdcc96705a185e8040d23ca34c7af68f159817f812c4b580939d525/raw/"
+    },
+    "d01694dbce9188fe645bb4d8b9ff49c85075e01802c250603462dceddfc01528": {
+      "edition": "Grand Tour Box, 24 September 2024, cpt7/cpt7.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/cpt7/cpt7.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:d01694dbce9188fe645bb4d8b9ff49c85075e01802c250603462dceddfc01528/raw/"
+    },
+    "dec9debeb40a0e7265393245cb8dec559ad60bed6fdbb6f543906294867317ca": {
+      "edition": "Grand Tour Box, 24 September 2024, cpt7/imu.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@ff01cb9493fb5f72dc000e5e05f3225ed1a02284/box_calibration/box_calibration/calibration/allan_variances/cpt7/imu.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:dec9debeb40a0e7265393245cb8dec559ad60bed6fdbb6f543906294867317ca/raw/"
+    },
+    "a22ad687e251e5d11fc30424aabe6efb3df02180696c4a21c1f364fcbc12a0cc": {
+      "edition": "Grand Tour Box, 24 September 2024, alphasense/alphasense.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/alphasense/alphasense.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:a22ad687e251e5d11fc30424aabe6efb3df02180696c4a21c1f364fcbc12a0cc/raw/"
+    },
+    "bc97ebecbdac7f157f15daf5cc822383ca0fa34c44fc6a030fd3614b7000dad3": {
+      "edition": "Grand Tour Box, 24 September 2024, alphasense/imu.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/alphasense/imu.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:bc97ebecbdac7f157f15daf5cc822383ca0fa34c44fc6a030fd3614b7000dad3/raw/"
+    },
+    "ec5845a84f99a9205768bb06aba89826a118e130554e74557bf2b200263f8def": {
+      "edition": "Grand Tour Box, 24 September 2024, livox/livox.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/livox/livox.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:ec5845a84f99a9205768bb06aba89826a118e130554e74557bf2b200263f8def/raw/"
+    },
+    "feff5a1bba7648330f9af1cee5200377bdfa403727011377bf4f6a1db3d65d59": {
+      "edition": "Grand Tour Box, 24 September 2024, livox/imu.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/livox/imu.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:feff5a1bba7648330f9af1cee5200377bdfa403727011377bf4f6a1db3d65d59/raw/"
+    },
+    "226ea4398ba544755590e35d1f4c813eecd5a1ce24e6f918a7d7b7f69fe06ab3": {
+      "edition": "Grand Tour Box, 26 January 2025, livox/imu.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5555744ad6f64b8a198c918533c48126ceaed03a/box_calibration/box_calibration/calibration/allan_variances/livox/imu.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:226ea4398ba544755590e35d1f4c813eecd5a1ce24e6f918a7d7b7f69fe06ab3/raw/"
+    },
+    "22f20ac9824bd342fd0c58e75f44c03cb36ab10acc9efbaae50b360d1324c44c": {
+      "edition": "Livox MID-360 communication protocol, 13 August 2024",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/Livox-SDK/livox_wiki_en@61235070b4f6df4b03332474f5dee81ff6209d45/source/tutorials/new_product/mid360/livox_eth_protocol_mid360.md",
+      "exception": "No dated Wayback replay of the revision located. A second route to the same Git revision returned identical bytes."
+    },
+    "1cc813603036627f1e7e98d099cc8710d65f213035ac796186bd5f1b302cbcbc": {
+      "edition": "Boxi Livox driver, packet callback",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/livox_ros_driver2@2898c2ebc2a3229f14b84a8a9e506c3a0bcd5fa5/src/comm/pub_handler.cpp",
+      "exception": "Exact Software Heritage bytes found. No dated visit linking this file to the fork or Wayback replay of the pinned URL was verified.",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:1cc813603036627f1e7e98d099cc8710d65f213035ac796186bd5f1b302cbcbc/raw/"
+    },
+    "846d8281a6313b1995f55c7d74166a17bdd77fed3c580062fb48d79ae03f8536": {
+      "edition": "Boxi Livox ROS driver, original and SI publishers",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/livox_ros_driver2@2898c2ebc2a3229f14b84a8a9e506c3a0bcd5fa5/src/lddc.cpp",
+      "exception": "No dated Wayback replay of the revision located. A second route to the same Git revision returned identical bytes."
+    },
+    "7100e3595b7ed3c7ca6f54e61780ce010b3dd7c59bce2d3e03b98fb57525d490": {
+      "edition": "Allan Variance ROS, September 2024, estimator",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/ori-drs/allan_variance_ros@481e0aa6fc5671bdabbf7141cf4a5df1da804a7b/src/AllanVarianceComputor.cpp",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:7100e3595b7ed3c7ca6f54e61780ce010b3dd7c59bce2d3e03b98fb57525d490/raw/"
+    },
+    "e83f6d6853fc06869d7611dfa59dcc78a4b240f34f1a1d9920a2b69f9952a191": {
+      "edition": "Allan Variance ROS, September 2024, calibration",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/ori-drs/allan_variance_ros@481e0aa6fc5671bdabbf7141cf4a5df1da804a7b/scripts/analysis.py",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:e83f6d6853fc06869d7611dfa59dcc78a4b240f34f1a1d9920a2b69f9952a191/raw/"
+    },
+    "fb5a76646f84f3179bee28ee3df37e1cf76e4da65401e11f948bb2cef6fef377": {
+      "edition": "Grand Tour Box issue #596, 2024-09-24, calibration",
+      "checked_on": "2026-12-27",
+      "exception": "No dated replay of this API response or issue page located. The observation retains the public comment URL, update time and a separate digest of the body."
+    },
+    "14b4c4215879175a462dda0cebd37ae569b0a11453a36e7b2256e5829c8f14fb": {
+      "edition": "Grand Tour Box issue #596, 2024-09-24, anomaly",
+      "checked_on": "2026-12-27",
+      "exception": "No dated replay of this API response or issue page located. The observation retains the public comment URL, update time and a separate digest of the body."
+    },
+    "cc526c75e2ddf673aabed2d45ce593c7306c0d0e7400e59ad16badbd3778ebc9": {
+      "edition": "Grand Tour Box issue #596, 2024-09-24, release",
+      "checked_on": "2026-12-27",
+      "exception": "No dated replay of this API response or issue page located. The observation retains the public comment URL, update time and a separate digest of the body."
+    },
+    "469cfae4fd5da979507b504e39a4f331211f45cbf871ce3ea568d7e0a16abbeb": {
+      "edition": "Grand Tour Box issue #1165, 2025-10-03, duration",
+      "checked_on": "2026-12-27",
+      "exception": "No dated replay of this API response or issue page located. The observation retains the public comment URL, update time and a separate digest of the body."
+    },
+    "f39754fff34479c3d08b7bba697f8df58bcfabad4640424672d3ecf029362e38": {
+      "edition": "Grand Tour Box issue #1165, 2025-10-06, coefficients",
+      "checked_on": "2026-12-27",
+      "exception": "No dated replay of this API response or issue page located. The observation retains the public comment URL, update time and a separate digest of the body."
+    }
+  },
+  "software_visits": {
+    "5056e5bf1de133c97daf91adda87c4ccbcbe1f3a": {
+      "origin_visit": "https://archive.softwareheritage.org/api/1/origin/https://github.com/leggedrobotics/grand_tour_box/visit/2/",
+      "date": "2026-11-06T23:18:07.962000+00:00",
+      "snapshot": "98618aa852f29a4111ed714edc92d4044b2ece45",
+      "ref": "refs/pull/603/head",
+      "head": "5056e5bf1de133c97daf91adda87c4ccbcbe1f3a",
+      "tree": "8f5f3ac2cb3665f487e43d2c7c6005206b8acdfb"
+    },
+    "5555744ad6f64b8a198c918533c48126ceaed03a": {
+      "origin_visit": "https://archive.softwareheritage.org/api/1/origin/https://github.com/leggedrobotics/grand_tour_box/visit/2/",
+      "date": "2026-11-06T23:18:07.962000+00:00",
+      "snapshot": "98618aa852f29a4111ed714edc92d4044b2ece45",
+      "ref": "refs/heads/main",
+      "head": "1e8513b1e8a0c31c0bb6fd77c9431c2303c1748b",
+      "tree": "3a567db23b085e15752662046589588c4dcf212a"
+    },
+    "481e0aa6fc5671bdabbf7141cf4a5df1da804a7b": {
+      "origin_visit": "https://archive.softwareheritage.org/api/1/origin/https://github.com/ori-drs/allan_variance_ros/visit/1/",
+      "date": "2026-12-09T18:53:15.547000+00:00",
+      "snapshot": "b00124af05acd7b76740403865d13ef8ea448672",
+      "ref": "refs/heads/master",
+      "head": "1d54b602ee7f2ba0427865d63afe4945d913ed24",
+      "tree": "61c1b777d2b4738d74ec69d508915a26b99191c7"
     }
   }
 }

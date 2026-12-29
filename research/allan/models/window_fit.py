@@ -8,11 +8,11 @@ from io import StringIO
 
 import numpy as np
 
-from imu_error_model.qualification import AxisTrace, figure_comparison, short_noise_case
-from imu_error_model.qualification.comparison import LOG_TOLERANCE
+from imu_catalog.qualification import AxisTrace, figure_comparison, short_noise_case
+from imu_catalog.qualification.comparison import LOG_TOLERANCE
 from research.allan.capture.figure_paths import Axis, FigurePath, grid_seconds, verify_paths
 from research.allan.models.fit import UNITS
-from research.allan.models.growth import solve
+from research.allan.models.solver import solve
 from research.allan.validation.replay import compare
 
 LIMIT = 7200
@@ -108,12 +108,12 @@ def screen_axis(series: Samples, unit: str, white_variance: float) -> dict:
     models = {}
     for code in ("F", "FR"):
         result = solve(times, white[None, :], observed[None, :], mask, code)
-        predicted = result["prediction"][0]
+        predicted = result.prediction[0]
         residual = np.log10(predicted / observed)
         peak = np.argmax(abs(residual))
         models[code] = dict(
-            amplitudes_si=result["amplitudes"],
-            train_rms=result["train"],
+            amplitudes_si=result.amplitudes,
+            train_rms=result.train,
             max_error=float(abs(residual[peak])),
             worst_s=float(times[peak]),
             change=float(np.log10(predicted[-1] / predicted[first])),

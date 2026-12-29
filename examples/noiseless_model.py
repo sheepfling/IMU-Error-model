@@ -3,9 +3,9 @@
 from imu_error_model.testing import verify_imu_model
 
 if __package__:
-    from .catalog_plugin.lab_imu.noiseless import NoiselessModel, rotation_log
+    from .model_plugin.lab_model import NoiselessModel, rotation_log
 else:
-    from catalog_plugin.lab_imu.noiseless import NoiselessModel, rotation_log
+    from model_plugin.lab_model import NoiselessModel, rotation_log
 ####
 
 __all__ = ["NoiselessModel", "rotation_log"]

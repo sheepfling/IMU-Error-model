@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from pathlib import Path
 import sys
 
-from imu_error_model.qualification import load_ledger
+from imu_catalog.qualification import load_ledger
 from .index import Entry, lookup
 from .reports import csv_names, csv_report, export
 from .stages import STAGES, checkpoint
@@ -70,12 +70,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--flow", action="store_true", help="emit a complete source-to-model record as JSON, including both sensors"
     )
+    parser.add_argument(
+        "--pair", action="store_true", help="export the configured model and its optional long-run comparison with sources"
+    )
     parser.add_argument("--profile", help="reviewed profile ID (default nominal)")
     parser.add_argument("--sensor", choices=("gyro", "accel"), help="filter channel-specific references")
     parser.add_argument(
         "--json", action="store_true", help="write machine-readable locations for the selected offering"
     )
     args = parser.parse_args(argv)
+    if args.pair and (args.flow or args.sensor or args.json or not args.device):
+        parser.error("use --pair with a device and optional --profile")
+    ####
     if args.flow and (args.sensor or args.json or not args.device):
         parser.error("use --flow with a device and optional --profile")
     ####
@@ -122,22 +128,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         except (ValueError, KeyError, AssertionError, OSError) as exc:
             parser.error(f"Intake incomplete. {exc}")
         ####
-        sys.stdout.buffer.write(json_bytes(result_json))
+        sys.stdout.buffer.write(json_bytes(result_json.model_dump(mode="json")))
     elif args.export:
         paths = export()
         print(f"Rebuilt {len(paths)} reports under artifacts/research")
-    elif args.check or args.flow or args.bundle:
-        from .bundle import json_bytes, write_bundle
+    elif args.check or args.flow or args.pair or args.bundle:
+        from .archives import inventory
+        from .bundle import json_bytes, model_pair, write_bundle
         from .ingestion import review
 
         try:
             result = review()
+            links = inventory(result)
         except (ValueError, KeyError, AssertionError, OSError) as exc:
             parser.error(f"Research review incomplete. {exc}")
         ####
-        if args.flow:
+        if args.flow or args.pair:
             try:
-                record = result.describe(args.device, args.profile or "nominal")
+                key = args.device, args.profile or "nominal"
+                record = model_pair(result.profiles[key], links) if args.pair else result.describe(*key)
             except KeyError as exc:
                 parser.error(f"Unknown device or profile {exc}. See --list for available IDs.")
             ####
@@ -147,14 +156,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             hardware = [row for row in result.evidence.reviews if row.decision != "reference"]
             names = {row.device for row in hardware}
-            docs = result.documents
+            docs = result.editions
+            print(
+                f"Archive register · {len(links.targets)} source records · "
+                f"{len(links.rows(pending=True))} outstanding · python -m research --csv archive_needed"
+            )
             print(
                 f"Research · {len(names)} hardware identities · {len(result.profiles) - len(hardware)} reference profiles"
             )
             print(
-                f"Sources · {len(docs)} editions · {sum(bool(d['exact_archives']) for d in docs)} with byte matches · "
-                f"{sum(bool(d['rendered_matches']) and not d['exact_archives'] for d in docs)} with matching renderings only · "
-                f"{sum(bool(d['retrieval_exception']) for d in docs)} documented gaps"
+                f"Sources · {len(docs)} editions · {sum(bool(d.exact_archives) for d in docs)} Wayback byte matches · "
+                f"{sum(bool(d.content_archive) for d in docs)} Software Heritage byte matches "
+                f"({sum(bool(d.origin_visit) for d in docs)} in dated snapshots) · "
+                f"{sum(bool(d.rendered_matches) and not d.exact_archives for d in docs)} with matching renderings only · "
+                f"{sum(bool(d.retrieval_exception) for d in docs)} dated archive gaps"
             )
             observations = [
                 o for register in result.registers.values() for group in register.devices.values() for o in group
@@ -172,14 +187,21 @@ def main(argv: Sequence[str] | None = None) -> int:
             from .run_review import audit
 
             runs = audit(result)
-            counts = Counter(r["long_use"] for r in runs.decisions)
+            counts = Counter(r.long_use for r in runs.decisions)
             print("Run use · " + " · ".join(f"{n} {use}" for use, n in sorted(counts.items())))
             for r in runs.decisions:
-                if r["long_use"] == "incomplete dynamics":
-                    print(f"{r['device']}/{r['profile']} · missing time-dependent bias · {r['missing_dynamic_axes']}")
+                if r.long_use == "incomplete dynamics":
+                    for role, missing in r.gaps.items():
+                        if missing:
+                            print(f"{'/'.join(r.key)} · {role} · missing time-dependent bias · {', '.join(missing)}")
+                        ####
+                    ####
                 ####
             ####
-            limits = sum(r["physical_run_limit_s"] is not None for r in runs.decisions if r["decision"] != "reference")
+            limits = sum(
+                r.record.comparison.horizon.physical_run_limit_s is not None
+                for r in runs.decisions if r.record.comparison.decision != "reference"
+            )
             print(f"Physical run duration qualified · {limits} of {len(hardware)} hardware profiles")
         ####
     elif args.list:

@@ -7,55 +7,8 @@ from typing import Any
 
 import numpy as np
 
-from imu_error_model import AxisConfig
-from imu_error_model.config import ImuConfig, ProfileDocument
-from imu_error_model.processes import flicker_component_parameters
-from imu_error_model.qualification import AxisTrace, LocalComparison, RunScenario, ShortNoiseCase
-
-from examples.catalog.allan import density_covariance
-from examples.catalog.experiments import ou_variance
-
-
-def components(axis: AxisConfig, tau: np.ndarray) -> dict[str, np.ndarray]:
-    """Independent Allan variances in SI. Keys W, F, R and G denote white, flicker, walk and drift.
-
-    Arrays are indexed by axis and averaging time. Identical axis rows
-    may be broadcast when one coefficient describes the whole triad.
-    """
-    terms = {"W": density_covariance(axis).diagonal()[:, None] / tau}
-    if np.any(axis.flicker_bias_std):
-        terms["F"] = np.asarray(sum(
-            ou_variance(tau, t, s[:, None] if np.ndim(s) else s)
-            for t, s in zip(*flicker_component_parameters(axis), strict=True)
-        ))
-    ####
-    if np.any(axis.bias_random_walk_density):
-        terms["R"] = np.broadcast_to(axis.bias_random_walk_density, (3,))[:, None] ** 2 * tau / 3
-    ####
-    if np.any(axis.bias_std):
-        s = np.broadcast_to(axis.bias_std, (3,))[:, None]
-        if axis.bias_correlation_time:
-            terms["G"] = s**2 * ou_variance(tau, axis.bias_correlation_time, 1.0)
-        else:
-            terms["R"] = s**2 * tau / 3
-        ####
-    ####
-    return terms
-####
-
-
-def prediction(config: ImuConfig | ProfileDocument, sensor: str, axis: str, times: tuple[float, ...]) -> tuple[float, ...]:
-    """Compute continuous additive deviation in SI, respecting unnamed axes."""
-    channel = config.gyroscope if sensor == "gyro" else config.accelerometer
-    y = np.sqrt(sum(components(channel, np.asarray(times)).values()))
-    if axis == "unspecified":
-        if not np.all(y == y[0]):
-            return ()
-        ####
-        return tuple(y[0])
-    ####
-    return tuple(y["XYZ".index(axis)])
-####
+from imu_catalog.qualification import AxisTrace, LocalComparison, RunScenario, ShortNoiseCase
+from imu_catalog.qualification.analytical import components as components, prediction as prediction
 
 
 def restrict(trace: AxisTrace, t: float, limits: tuple[float, float] | None) -> LocalComparison:
@@ -130,4 +83,22 @@ def readings(trace: AxisTrace, sensor: str, axis: str, case: RunScenario | Short
                               trend=trend if trend["observed_direction"] in ("up", "down") else None)
     ####
     return result
+####
+
+
+def residual_metrics(ratio: np.ndarray) -> dict:
+    """Prediction / reading, in deviation units. Regions split at 1 and 100 seconds elsewhere."""
+    errors = np.log10(ratio)
+    factors = 10 ** abs(errors)
+    return dict(rms_decades=float(np.sqrt(np.mean(errors**2))), median_factor=float(np.median(factors)),
+                max_factor=float(max(factors)), signed_mean_decades=float(np.mean(errors)))
+####
+
+
+def scores(t: np.ndarray, ratio: np.ndarray) -> dict:
+    """Score only paired source samples, without interpolation across gaps."""
+    return dict(overall=residual_metrics(ratio), regions={
+        name: residual_metrics(ratio[mask]) if mask.any() else None
+        for name, mask in (("below_1s", t < 1), ("1_to_100s", (t >= 1) & (t < 100)), ("from_100s", t >= 100))
+    }, predicted_over_reading=ratio.tolist())
 ####

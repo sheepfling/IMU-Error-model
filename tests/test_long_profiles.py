@@ -6,7 +6,8 @@ import json
 import numpy as np
 
 from examples.qualification.horizon import studies, window
-from imu_error_model import catalog, load_profile_document_stream
+from imu_error_model import load_profile_document_stream
+from imu_catalog import catalog
 from research.allan.long_profiles import HERE, prepare
 
 

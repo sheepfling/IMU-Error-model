@@ -13,14 +13,8 @@ from numpy.linalg import norm
 from numpy.random import default_rng
 
 from imu_error_model.analysis import allan_deviation
-from imu_error_model import (
-    AxisConfig,
-    ImuConfig,
-    ImuModel,
-    LoadedProfile,
-    load_example_profile,
-    load_profile,
-)
+from imu_error_model import AxisConfig, ImuConfig, ImuModel, LoadedProfile, load_profile
+from imu_catalog import load_example_profile
 from imu_error_model.kinematics import rotation_vector_from_matrix
 
 

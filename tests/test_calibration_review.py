@@ -5,7 +5,8 @@ import numpy as np
 
 from examples.studies.calibration import qualification
 from research.tables import read_table
-from imu_error_model import AxisConfig, catalog
+from imu_error_model import AxisConfig
+from imu_catalog import catalog
 from imu_error_model.distortions import apply_distortions
 from imu_error_model.thermal import ThermalState
 

@@ -11,9 +11,10 @@ from math import log10, sqrt
 import numpy as np
 
 from examples.qualification.horizon import TIMES
-from imu_error_model import AxisConfig, catalog
-from imu_error_model.qualification import AxisTrace, figure_comparison, profile_scope
-from imu_error_model.qualification.comparison import LOG_TOLERANCE
+from imu_error_model import AxisConfig
+from imu_catalog import catalog
+from imu_catalog.qualification import AxisTrace, figure_comparison, profile_scope
+from imu_catalog.qualification.comparison import LOG_TOLERANCE
 from research.allan.models.growth import components, solve, candidate
 from research.allan.horizons import OUT, write
 
@@ -32,7 +33,7 @@ def predict(times, values, white_n, targets, model):
     tau = np.asarray(times)
     white = np.square(white_n) / tau[None, :]
     fitted = solve(tau, white, np.asarray([values]), np.ones(len(tau), dtype=bool), model)
-    return fitted["amplitudes"], response(fitted["amplitudes"], white_n, targets)
+    return fitted.amplitudes, response(fitted.amplitudes, white_n, targets)
 
 
 def prefix_indices(trace, requested, lag, first_target):
@@ -123,7 +124,7 @@ def shared_fit(samples, first_target, code):
         raise ValueError("Pooled training reaches a held-out reading")
     white = np.square(densities) / times
     fit = solve(times, white[None, :], values[None, :], np.ones(len(times), dtype=bool), code)
-    return fit["amplitudes"]
+    return fit.amplitudes
 
 
 def pooled(rows):

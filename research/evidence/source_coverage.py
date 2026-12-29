@@ -8,13 +8,16 @@ from urllib.parse import urldefrag
 
 from examples.catalog_explorer import citations, local_pdfs, registers, supplemental
 from examples.qualification.horizon import studies
-from imu_error_model import catalog
+from imu_catalog import catalog
+from research.archives import inventory
+from research.ingestion import review
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def coverage():
     archives, public = registers()
+    register = inventory(review())
     editions = supplemental("pdf_editions")
     alternates = supplemental("alternate_pages")
     supporting = supplemental("supporting_archives")
@@ -31,6 +34,10 @@ def coverage():
         for c in citations(row, archives, public):
             link = str(c.source.url)
             url = urldefrag(link).url
+            target = register.cited(link, row.device, row.profile)
+            if target is None:
+                raise ValueError(f"Missing or ambiguous citation for {row.device}/{row.profile}: {link}")
+            recovery = target.record()
             alternate = alternates.get(url, "")
             alternate_check = archives.get(alternate)
             check = c.inspection
@@ -39,6 +46,10 @@ def coverage():
             file = supplied.get(url, {}) or by_capture.get(c.capture, {})
             result = c.public_check.result if c.public_check else ""
             status = []
+            if target.checks:
+                status.append("supplementary check · " + recovery["status"].replace("_", " "))
+            elif not recovery["action"]:
+                status.append("archive register · " + recovery["status"].replace("_", " "))
             if check:
                 status.append("archive inspection recorded")
             if alternate:
@@ -63,6 +74,11 @@ def coverage():
                 role=role,
                 claims=" | ".join(c.supports),
                 url=link,
+                source_key=target.key,
+                recovery_sha256=target.digest or "",
+                recovery_status=recovery["status"],
+                archive_action=recovery["action"],
+                recovery_links=" | ".join(sorted(target.exact | target.inspected | target.rendered)),
                 status=" | ".join(status) or ("response or index only" if result or c.capture else "no matched check"),
                 public_result=result,
                 public_date=c.public_check.checked_on if c.public_check else "",
@@ -80,7 +96,7 @@ def coverage():
                 supporting_document=supporting.get(url, {}).get("url", ""),
                 edition=edition.get("edition") or file.get("revision") or replay.get("title", ""),
                 edition_sha256=edition.get("sha256") or file.get("sha256") or "",
-                local_hash_match=any(
+                local_hash_match=target.digest in local if target.digest else any(
                     d in local for d in [check.sha256 if check else None, edition.get("sha256"), file.get("sha256")]
                 ),
                 device_figure=row.device in studies(),
@@ -136,6 +152,7 @@ def main():
                 direct_local_pdf=any(r["local_hash_match"] for r in direct),
                 digitized_allan=name in studies(),
                 unchecked_urls=len({r["url"] for r in rows if r["status"] == "no matched check"}),
+                citations_awaiting_archive=len({r["source_key"] for r in rows if r["archive_action"]}),
             )
         )
     with (directory / "device-source-review.csv").open("w", newline="", encoding="utf-8") as output:

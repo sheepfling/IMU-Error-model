@@ -4,6 +4,13 @@ import json
 from pathlib import Path
 
 import numpy as np
+import pytest
+from pydantic import ValidationError
+
+from examples.catalog.family_studies import family_data, ffi_readings, ffi_screen
+from imu_catalog import catalog
+from imu_catalog.qualification import run_scenario
+from research.allan.capture import ffi_records
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "research/evidence"
@@ -68,7 +75,6 @@ def test_ffi_family_only_original_units() -> None:
 
 
 def test_ffi_minute_plots_preserve_elapsed_time_and_axis_ranges() -> None:
-    from examples.catalog.family_studies import family_data
 
     runs = json.loads((DATA / "data/hg1930_runs.json").read_bytes())
     plots = runs["minute_plots"]
@@ -91,22 +97,56 @@ def test_ffi_minute_plots_preserve_elapsed_time_and_axis_ranges() -> None:
 ####
 
 
-def test_ffi_transfer_checks_the_actual_grade_configurations_separately() -> None:
-    from examples.catalog.family_studies import family_data, ffi_readings, ffi_screen
-    from imu_error_model import catalog
-    from imu_error_model.qualification import run_scenario
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("figure", "3.143"), ("pdf_page", 111), ("channel", "Accelerometer"),
+        ("x_unit", "s"), ("unit", "°/s"), ("log_axes", False), ("pre_sum_s", True),
+        ("sha256", "0" * 64), ("device", "hg4930"), ("pre_sum_s", 2),
+    ],
+)
+def test_ffi_rejects_misidentified_or_rescaled_gyro(key: str, value: object) -> None:
+    gyro = next(t for t in TRACES if t["device"] == "hg1930" and t["channel"] == "Gyroscope")
+    with pytest.raises(ValidationError):
+        ffi_readings({**gyro, key: value})
+    ####
+####
 
-    study = family_data()[-1]
-    chosen = {p["channel"].lower(): ffi_readings(p) for p in study["figures"]}
+
+@pytest.mark.parametrize("path", [[], [[1, 0]], [[-1, 1]], [[1, float("inf")]], [[1, True]], [[1, 2, 3]]])
+def test_ffi_rejects_invalid_source_paths(path: object) -> None:
+    figure = next(t for t in TRACES if t["device"] == "hg1930")
+    with pytest.raises(ValidationError):
+        ffi_readings({**figure, "series": {**figure["series"], "X": path}})
+    ####
+####
+
+
+def test_ffi_requires_two_distinct_channels_and_all_axes() -> None:
+    panels = [t for t in TRACES if t["device"] == "hg1930"]
+    with pytest.raises(ValueError):
+        ffi_records.channels([*panels, panels[0]])
+    ####
+    with pytest.raises(ValidationError):
+        ffi_readings({**panels[0], "series": {a: panels[0]["series"][a] for a in "XY"}})
+    ####
+    assert ffi_records.channels(panels) == ffi_records.channels(panels[::-1])
+####
+
+
+def test_ffi_transfer_checks_the_actual_grade_configurations_separately() -> None:
+
+    study = next(row for row in family_data() if row["family"] == "hg1930")
+    chosen = {name: panel.selected() for name, panel in ffi_records.channels(study["figures"]).items()}
     for sensor, readings in chosen.items():
         assert len(readings) == 42
         figure = next(f for f in study["figures"] if f["channel"].lower() == sensor)
-        for _, axis, i, tau, observed in readings:
-            t, y = figure["series"][axis][i]
+        for reading in readings:
+            t, y = figure["series"][reading.axis][reading.point_index]
             if sensor == "gyroscope":
                 t, y = t * 3600, np.deg2rad(y) / 3600
             ####
-            np.testing.assert_allclose([tau, observed], [t, y])
+            np.testing.assert_allclose([reading.tau_s, reading.deviation_si], [t, y])
         ####
     ####
     for device in ("hg1930aa50", "hg1930ba50", "hg1930ca50"):
@@ -121,9 +161,9 @@ def test_ffi_transfer_checks_the_actual_grade_configurations_separately() -> Non
                 for original, proxy in zip(models["profile"], models["family_proxy"], strict=True):
                     ids = original["selected_indices"]
                     assert ids == proxy["selected_indices"] and len(ids) == 7
-                    assert {chosen[sensor][i][1] for i in ids} == {original["observed_axis"]}
+                    assert {chosen[sensor][i].axis for i in ids} == {original["observed_axis"]}
                     if original["window"] == "from_100s":
-                        assert all(100 <= chosen[sensor][i][3] < 4200 for i in ids)
+                        assert all(100 <= chosen[sensor][i].tau_s < 4200 for i in ids)
                         assert (proxy["log10_rms"] < original["log10_rms"]) == (sensor == "accelerometer")
                     ####
                 ####

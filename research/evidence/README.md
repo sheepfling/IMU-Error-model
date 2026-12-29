@@ -26,12 +26,13 @@ The 25 supplied archive entries are index matches. None arrived with verified
 replay. The catalog joins nine of these URLs to independent capture checks.
 The GS520 and HG4930 PDF digests match. Pulse-80 returns the earlier
 March 2025 preliminary edition. Six checks identify an archived edition
-without a supplied digest for comparison. The other 16 URLs have no
-matching replay check. The source register retains the supplied flags.
+without a supplied digest for comparison. The other 16 URLs lacked a
+matching replay check at import. The source register retains the supplied
+flags. For subsequent checks, alternate copies and work still outstanding,
+see the [catalog archive register](../README.md#archive-work-list).
 
-The HG1120 and HG4930 PDF filenames and creation dates indicate July
-
-2017. Both printed footers read 06/17. Catalog citations use June 2017
+The HG1120 and HG4930 PDFs have July 2017 filenames and creation dates.
+Both printed footers read 06/17. Catalog citations use June 2017
 and the printed document numbers N61-1777-000-000 and N61-1775-000-000,
 respectively.
 

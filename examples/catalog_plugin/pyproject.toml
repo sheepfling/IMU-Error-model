@@ -6,13 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "example-lab-imu"
 version = "1.0.0"
 requires-python = ">=3.11"
-dependencies = ["imu-error-model"]
+dependencies = ["imu-catalog>=0.1.0.dev0"]
 
-[project.entry-points."imu_error_model.providers.v1"]
+[project.entry-points."imu_catalog.providers.v1"]
 lab = "lab_imu:provider"
-
-[project.entry-points."imu_error_model.models.v1"]
-lab_ideal = "lab_imu.noiseless:NoiselessModel"
 
 [tool.setuptools.package-data]
 lab_imu = ["*.yaml"]

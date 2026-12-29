@@ -14,10 +14,10 @@ import numpy as np
 
 from examples.catalog.cases import alternative, change, prediction, restrict
 from examples.qualification.horizon import TIMES
-from imu_error_model import catalog
-from imu_error_model.qualification import horizon_evidence, load_ledger, run_scenario, short_noise_case, stress_case
-from imu_error_model.qualification.comparison import AxisTrace, LocalComparison
-from imu_error_model.qualification.scenarios import RunScenario, ShortNoiseCase
+from imu_catalog import catalog
+from imu_catalog.qualification import horizon_evidence, load_ledger, run_scenario, short_noise_case, stress_case
+from imu_catalog.qualification.comparison import AxisTrace, LocalComparison
+from imu_catalog.qualification.scenarios import RunScenario, ShortNoiseCase
 from research.allan.validation.closeout import panels
 
 SHORT = (.1, .25, .5, 1)

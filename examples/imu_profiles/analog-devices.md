@@ -5,7 +5,7 @@ by base model to compare ranges. Select a suffix before creating an IMU.
 A bare model with multiple ranges raises an ambiguity error in `find`.
 
 ```python
-from imu_error_model import catalog
+from imu_catalog import catalog
 
 for family in catalog.manufacturer("ADI").families:
     print(family.name, len(family.devices))
@@ -23,7 +23,7 @@ print(chip.sources())
 
 ## Ordering guide and comparison
 
-The [catalog](../../src/imu_error_model/data/example_profiles/catalog.json)
+The [catalog](../../packages/imu-catalog/src/imu_catalog/data/example_profiles/catalog.json)
 records the datasheet behind each ordering number. Follow the specification
 tables and ordering guide in that revision. Values below are typical
 magnitudes. Slashes separate variants in suffix order. A pair in

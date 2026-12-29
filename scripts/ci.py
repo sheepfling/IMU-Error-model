@@ -15,6 +15,13 @@ from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+PROJECTS = (
+    ROOT / "packages/imu-error-model",
+    ROOT / "packages/imu-catalog",
+)
+SOURCES = tuple(str(project / "src") for project in PROJECTS)
+TESTS = ('packages/imu-error-model/tests', 'packages/imu-catalog/tests', 'tests')
+
 RESEARCH_CHECKS = (
     "research/__main__.py",
     "research/captures.py",
@@ -24,14 +31,55 @@ RESEARCH_CHECKS = (
     "research/intake.py",
     "research/stages.py",
     "research/acceptance.py",
+    "research/archives.py",
     "research/contracts.py",
     "research/bundle.py",
     "research/run_review.py",
+    "research/run_export.py",
+    "research/allan/capture/ffi_records.py",
+    "research/allan/capture/simulation_sources.py",
+    "research/allan/models/adis_paths.py",
+    "research/allan/models/axis_transfer.py",
+    "research/allan/models/sparse_figures.py",
+    "research/allan/models/board_fit.py",
+    "research/allan/models/component_transfer.py",
+    "research/allan/models/run_scenarios.py",
+    "research/allan/models/scenario_channels.py",
+    "research/allan/models/solver.py",
+    "research/allan/models/reviewed.py",
+    "research/characterization.py",
+    "research/allan/models/long_window.py",
+    "research/allan/models/peak.py",
+    "research/allan/validation/tails.py",
+    "research/allan/validation/tail_results.py",
+    "research/allan/validation/turns.py",
+    "research/allan/validation/bmi088.py",
+    "research/allan/validation/closeout.py",
+    "research/allan/validation/continuation.py",
+    "research/allan/validation/honeywell.py",
+    "research/allan/validation/secondary.py",
+    "research/allan/validation/family_transfer.py",
+    "research/prediction.py",
+    "research/allan/capture/field_units.py",
+    "research/allan/capture/field_records.py",
+    "research/allan/capture/independent.py",
+    "research/allan/validation/field.py",
+    "research/allan/validation/stream_fits.py",
+    "research/allan/validation/stream_limits.py",
+    "research/allan/validation/events.py",
+    "research/allan/validation/holdout.py",
+    "research/allan/validation/forecast.py",
+    "research/allan/validation/forecast_scores.py",
+    "research/allan/validation/drift.py",
+    "research/allan/validation/panels.py",
     "research/long_runs.py",
+    "research/lidar/xsens_curves.py",
+    "research/lidar/xsens_sensitivity.py",
     "research/units.py",
     "research/records.py",
     "research/reports.py",
     "research/recovery.py",
+    "research/software.py",
     "research/tables.py",
     "research/allan/audit.py",
     "research/allan/capture/__main__.py",
@@ -47,7 +95,7 @@ def run(*args: str) -> None:
     command = [sys.executable, *args]
     print("+", shell_join(command), flush=True)
     environment = os.environ.copy()
-    source_path = str(ROOT / "src")
+    source_path = os.pathsep.join(SOURCES)
     environment["PYTHONPATH"] = source_path + os.pathsep + environment.get("PYTHONPATH", "")
     subprocess.run(command, cwd=ROOT, check=True, env=environment)
 ####
@@ -78,7 +126,12 @@ def test() -> None:
 
 def verify() -> None:
     """Run source-backed profile and Allan-model regression checks."""
-    run("-m", "pytest", "-q", "tests/test_profile_verification.py", "tests/test_allan_parity.py")
+    run(
+        "-m", "pytest", "-q",
+        "packages/imu-error-model/tests/test_profile_verification.py",
+        "packages/imu-error-model/tests/test_allan_parity.py",
+        "tests/test_integrated_profile_verification.py",
+    )
 ####
 
 def allan(duration: float, points: int) -> None:
@@ -127,8 +180,8 @@ def coverage() -> None:
 ####
 
 def lint() -> None:
-    run("-m", "ruff", "check", "src", "tests", "scripts", "examples", *RESEARCH_CHECKS)
-    run("scripts/check_scope_markers.py", "src", "scripts", "tests", "examples", *RESEARCH_CHECKS)
+    run("-m", "ruff", "check", *SOURCES, *TESTS, "scripts", "examples", *RESEARCH_CHECKS)
+    run("scripts/check_scope_markers.py", *SOURCES, *TESTS, "scripts", "examples", *RESEARCH_CHECKS)
 ####
 
 def format_sources() -> None:
@@ -140,70 +193,59 @@ def markdown() -> None:
 ####
 
 def typecheck() -> None:
-    run("-m", "pyright", "src", "examples", *RESEARCH_CHECKS)
+    run("-m", "pyright", *SOURCES, "examples", *RESEARCH_CHECKS)
     run("-m", "pyright", "-p", "pyright-testsconfig.json")
 ####
 
 def build() -> None:
-    # The dev environment already contains the declared build frontend/backend.
-    # Avoiding a second isolated pip environment makes local builds work offline.
-    run("-m", "build", "--no-isolation", "--sdist", "--wheel")
+    """Build each independently versioned project into the shared artifact directory."""
+    for project in PROJECTS:
+        run("-m", "build", "--no-isolation", "--sdist", "--wheel", "--outdir", str(ROOT / "dist"), str(project))
+    ####
 ####
 
+
+def build_wheel(project: Path, temporary_root: Path) -> Path:
+    """Verify that the wheel contains the declared project's complete resources."""
+    target = temporary_root / project.name
+    run("-m", "build", "--no-isolation", "--wheel", "--outdir", str(target), str(project))
+    wheel, = target.glob("*.whl")
+    package = project.name.replace("-", "_")
+    src = project / "src"
+    expected = {
+        path.relative_to(src).as_posix() for path in (src / package).rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
+    }
+    with ZipFile(wheel) as archive:
+        installed = {path for path in archive.namelist() if ".dist-info/" not in path}
+    ####
+    if installed != expected:
+        raise RuntimeError(f"{package} wheel differs from source: {sorted(installed ^ expected)}")
+    ####
+    return wheel
+####
+
+
 def package_smoke() -> None:
-    """Build a wheel and test it from an isolated installation target."""
-    with TemporaryDirectory(prefix="imu-error-model-package-") as temporary:
-        temporary_root = Path(temporary)
-        wheel_directory = temporary_root / "wheel"
-        wheel_directory.mkdir()
-        run("-m", "build", "--no-isolation", "--wheel", "--outdir", str(wheel_directory))
-        wheels = sorted(wheel_directory.glob("*.whl"))
-        if len(wheels) != 1:
-            raise RuntimeError(f"expected exactly one wheel, found {len(wheels)}")
+    """Exercise installed wheels and actual entry points without source-path fallbacks."""
+    with TemporaryDirectory(prefix="imu-wheels-") as temporary:
+        root = Path(temporary)
+        target = root / "installed"
+        wheels = [build_wheel(project, root) for project in PROJECTS]
+        demos = []
+        for plugin in ("model_plugin", "catalog_plugin"):
+            example = ROOT / "examples" / plugin
+            if example.is_dir():
+                demos.append(shutil.copytree(example, root / plugin, ignore=shutil.ignore_patterns(
+                    "build", "*.egg-info", "__pycache__")))
+            ####
         ####
-        wheel = wheels[0]
-        package_root = ROOT / "src"
-        expected_package_files = sorted(
-            path.relative_to(package_root).as_posix()
-            for path in (package_root / "imu_error_model").rglob("*")
-            if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
-        )
-        with ZipFile(wheel) as archive:
-            wheel_files = set(archive.namelist())
-        ####
-        expected_files = set(expected_package_files)
-        missing = sorted(path for path in expected_files if path not in wheel_files)
-        if missing:
-            raise RuntimeError(f"wheel is missing package data: {', '.join(missing)}")
-        ####
-        unexpected = sorted(
-            path for path in wheel_files
-            if path.startswith("imu_error_model/") and path not in expected_files
-        )
-        if unexpected:
-            raise RuntimeError(f"wheel contains unexpected package files: {', '.join(unexpected)}")
-        ####
-        install_directory = temporary_root / "install"
-        install_directory.mkdir()
-        run_isolated(
-            "-m",
-            "pip",
-            "install",
-            "--no-deps",
-            "--target",
-            str(install_directory),
-            str(wheel),
-        )
-        run_isolated(
-            "-m",
-            "pytest",
-            "-q",
-            "-o",
-            "pythonpath=",
-            str(ROOT / "tests"),
-            pythonpath=install_directory,
-            extra_environment={"IMU_ERROR_MODEL_EXPECTED_PACKAGE_ROOT": str(install_directory)},
-        )
+        run_isolated("-m", "pip", "install", "--no-deps", "--no-index", "--no-build-isolation",
+                     "--target", str(target), *map(str, wheels), *map(str, demos))
+        run_isolated("-m", "imu_error_model.plugins", "validate", "lab_ideal", pythonpath=target)
+        run_isolated("-m", "imu_catalog.plugins", "validate", "lab", "--website", pythonpath=target)
+        run_isolated("-m", "pytest", "-q", "-o", "pythonpath=", *TESTS, pythonpath=target,
+                     extra_environment={"IMU_ERROR_MODEL_EXPECTED_PACKAGE_ROOT": str(target)})
     ####
 ####
 
@@ -261,6 +303,8 @@ def main() -> int:
         subparsers.add_parser(name)
     ####
     builder = subparsers.choices["catalog"]
+    builder.add_argument("--figure-runs", type=int, default=0, metavar="N",
+                         help="Generate additive simulation ensembles at primary figure scales (N >= 128)")
     builder.add_argument("--include", action="append", default=[], type=Path, help="Add a data package or manifest")
     builder.add_argument("--plugin", action="append", default=[], help="Load a trusted installed provider by name")
     builder.add_argument("--validate", action="store_true", help="Validate without writing the website")
@@ -335,6 +379,9 @@ def main() -> int:
         package_smoke()
     elif args.task == "catalog":
         options = ["--validate"] if args.validate else []
+        if args.figure_runs:
+            options.extend(("--figure-runs", str(args.figure_runs)))
+        ####
         for path in args.include:
             options.extend(("--include", str(path.resolve())))
         ####

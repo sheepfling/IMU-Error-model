@@ -1355,6 +1355,176 @@ Clipping / quantization & Signal- and level-dependent & Can break simple Gaussia
     Allan level or is a conventionally normalized coefficient before conversion.
 
 
+    \section{Comparison with digitized Allan curves}
+    \label{sec:from-a-source-figure-to-a-model}
+    A single bias-instability coefficient gives little information about the
+    shape of the Allan curve on either side of its minimum. A published curve
+    allows a more direct comparison. Let \(d_i>0\) denote the Allan deviation
+    read from the figure at averaging time \(\tau_i\), and let \(V_k\) denote
+    the Allan variance of the \(k\)th independent model component. The
+    logarithmic residual is
+    \begin{equation}
+        e_i=\log_{10}\!\left(\frac{\sqrt{\sum_k V_k(\tau_i)}}{d_i}\right).
+        \label{eq:figure-residual}
+    \end{equation}
+    Negative residuals indicate that the model underestimates the observed
+    deviation. A discrepancy of \(0.15\) decades in either direction
+    corresponds to a factor of about \(1.41\) in deviation and \(2\) in variance.
+
+    Before evaluating \cref{eq:figure-residual}, the source and model values
+    must refer to the same quantity in the same units. If the figure reports
+    Allan variance, its square root gives the deviation. Digitization follows
+    the printed scales and preserves gaps in the trace. The catalog records
+    the document revision, figure, axis and test conditions, together with
+    source and archive links and the file hash when available. Unidentified
+    axes remain unassigned. Conflicting labels make the readings provisional.
+
+    The ADIS1647x study illustrates how the residuals guide model selection.
+    With the white noise coefficient fixed, the fit assigns nonnegative
+    weights to the variance contributions of a finite-band flicker model
+    and, where warranted, either a Gauss--Markov bias or a random walk. The study
+    considers a walk only if the late rise exceeds twice the digitization
+    allowance. To give greater weight to large discrepancies, it minimizes
+    \(L_4=(n^{-1}\sum_{i=1}^{n} e_i^4)^{1/4}\) over the \(n\) fitting points.
+    An additional process must reduce \(L_4\) by more than \(20\%\).
+
+    Two checks distinguish agreement between fitting points from prediction
+    at longer averaging times. The first uses interleaved readings withheld
+    from the fit. The second repeats model selection using only readings
+    through \(\tau_{\max}/4\) and evaluates the result through \(\tau_{\max}\).
+    Both sensor channels must pass the review. On each reported axis the
+    fitted profile must remain within \(0.15\) decades of the checked readings
+    and reduce the root mean square residual relative to the original profile
+    for \(\tau\geq 300\,\mathrm{s}\). These criteria measure how well the
+    profile reproduces one figure. Another unit or another run may give a
+    different curve.
+
+
+    \section{Sensitivity to mean reversion}
+    \label{sec:drift-without-recovery}
+    Two bias models can agree at short averaging times and give very different
+    predictions at long averaging times. Consider a stationary Gauss--Markov
+    bias with standard deviation \(\sigma_b\) and correlation time \(T\).
+    At each sample the previous bias enters the update with weight
+    \(e^{-\Delta t/T}\). Setting this weight to unity gives a random walk.
+    To isolate the effect of mean reversion, preserve both the variance of
+    the innovation at each step and the initial bias variance. For a fixed
+    sample interval \(\Delta t\), the resulting parameters satisfy
+    \begin{equation}
+        \sigma_{\mathrm{rw}}^2
+        =\frac{\sigma_b^2(1-e^{-2\Delta t/T})}{\Delta t},
+        \qquad
+        \sigma_{\mathrm{on,new}}^2
+        =\sigma_{\mathrm{on}}^2+\sigma_b^2.
+        \label{eq:stress-drive}
+    \end{equation}
+    The walk starts at zero. The independent turn-on offset carries the
+    initial spread of the stationary bias and cancels in adjacent averages.
+    With white rate noise of density \(N\) and no other time-varying errors,
+    the continuous reference for the alternative model is
+    \begin{equation}
+        \sigma_{A}^2(\tau)
+        =\frac{N^2}{\tau}+\frac{\sigma_{\mathrm{rw}}^2\tau}{3}.
+        \label{eq:stress-variance}
+    \end{equation}
+
+    The first relation in \cref{eq:stress-drive} follows by equating the
+    innovation variances in \cref{eq:gm-discrete,eq:random-walk}.
+    When \(\Delta t\ll T\), \(\sigma_{\mathrm{rw}}^2\approx 2\sigma_b^2/T\).
+    For \(\tau\ll T\), both biases therefore contribute approximately
+    \(2\sigma_b^2\tau/(3T)\) to the Allan variance. For \(\tau\gg T\), the
+    stationary contribution decreases as \(2\sigma_b^2T/\tau\), while the
+    random-walk contribution continues to grow in proportion to \(\tau\).
+    This difference explains why short records alone can leave the long-term
+    behavior unresolved.
+
+
+    \section{Monte Carlo verification of Allan variance}
+    \label{sec:what-the-simulation-dots-verify}
+    The catalog checks the sensitivity calculation at each averaging time
+    \(\tau\) using \(R=512\) independent runs. Each run comprises 16 consecutive
+    blocks of duration \(\tau\). The 15 differences between adjacent block
+    means give one estimate \(\widehat{\sigma}_{A,r}^{2}(\tau)\) for run \(r\).
+    Averaging these estimates gives the ensemble mean Allan variance and
+    its corresponding deviation,
+    \begin{equation}
+        \overline V(\tau)=\frac{1}{R}\sum_{r=1}^{R}
+        \widehat{\sigma}_{A,r}^{2}(\tau),
+        \qquad
+        \sigma_{A,\mathrm{sim}}(\tau)=\sqrt{\overline V(\tau)}.
+        \label{eq:stress-ensemble}
+    \end{equation}
+    Taking the square root after averaging permits direct comparison with
+    the analytical prediction for independent additive errors.
+
+    To simulate a long block efficiently, the sampler draws its integral and
+    final bias state jointly from the discrete model at the configured sample
+    rate. The final state initializes the next block. This preserves correlation
+    across block boundaries without storing every sample. The calculation
+    precedes clipping and quantization. Each averaging time uses the same
+    seed in a separate ensemble, so the estimates at different scales are
+    statistically dependent.
+
+    The block estimate uses \cref{eq:allan-estimator}. In contrast, the
+    estimate from a single record at the configured sample rate advances
+    the starting point by one sample. The catalog also reports the median
+    and percentiles of a separate multiscale ensemble. These statistics
+    describe the scatter of finite records. Agreement with the analytical
+    reference tests the implementation of the assumed dynamics.
+
+
+    \section{Worked example for the ICM-42688-P gyroscope}
+    \label{sec:a-gyroscope-example-at-1-khz}
+    The baseline model for the ICM-42688-P \(x\)-axis gyroscope uses a
+    sampling rate of \(1\,\mathrm{kHz}\) and a white noise density of
+    \(N=0.0028\,(\mathrm{deg}/\mathrm{s})/\sqrt{\mathrm{Hz}}\).
+    The assumed stationary bias has standard deviation
+    \(\sigma_b=50\,\mathrm{deg}/\mathrm{h}\) and correlation time
+    \(T=300\,\mathrm{s}\). Matching the innovation variance gives a
+    random-walk coefficient of
+    \(\sigma_{\mathrm{rw}}\approx 0.001134\,(\mathrm{deg}/\mathrm{s})/\sqrt{\mathrm{s}}\).
+
+    \begin{table}[htbp]
+        \centering
+        \captionsetup{labelsep=space,position=top}
+        \caption{Gyroscope Allan variance in \((\mathrm{deg}/\mathrm{s})^2\)
+        for two bias models. The simulation uses the random walk.}
+        \label{tab:stress-example}
+        \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+            \toprule
+            \textbf{Averaging time} & \textbf{Gauss--Markov} & \textbf{Random walk} & \textbf{Simulation mean} \\
+            \midrule
+            1 s    & \(8.27\times10^{-6}\) & \(8.27\times10^{-6}\) & \(8.14\times10^{-6}\) \\
+            10 min & \(7.35\times10^{-5}\) & \(2.57\times10^{-4}\) & \(2.53\times10^{-4}\) \\
+            1 h    & \(2.81\times10^{-5}\) & \(1.54\times10^{-3}\) & \(1.52\times10^{-3}\) \\
+            24 h   & \(1.33\times10^{-6}\) & \(3.70\times10^{-2}\) & \(3.65\times10^{-2}\) \\
+            \bottomrule
+        \end{tabular*}
+    \end{table}
+
+    At one second the two predictions agree to the precision shown in
+    \cref{tab:stress-example}. At one hour the random walk gives about
+    \(55\) times the baseline Allan variance, or \(7.4\) times the Allan
+    deviation. The difference arises because an hour spans twelve correlation
+    times in the baseline model. Over this interval, much of the stationary
+    bias averages out.
+
+    The baseline prediction follows from \cref{eq:allan-white,eq:allan-gm,eq:allan-addition}.
+    The last two columns compare the random-walk prediction in
+    \cref{eq:stress-variance} with the ensemble estimate in
+    \cref{eq:stress-ensemble} using seed \(37419\). Their agreement leaves
+    open which bias model better describes the physical gyroscope.
+
+    \begin{engineeringbox}[fonttitle=\bfseries\color{white},title={Averaging time and elapsed time}]
+        One hour of averaging requires 16 hours of simulated data per run in
+        this example. The duration of the original hardware recording is a
+        separate quantity. To predict angle error after one hour, we integrate
+        the rate over that hour. A constant turn-on bias then contributes
+        directly to the result, even though it cancels from the Allan
+        variance. \Cref{chap:propagation} develops this distinction.
+    \end{engineeringbox}
+
+
     \chapter{Downstream error growth and engineering interpretation}
     \label{chap:propagation}
 

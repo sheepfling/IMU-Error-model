@@ -79,7 +79,7 @@ print(noise.unit, noise.distribution, noise.evidence.kind)
 model = device.create("nominal", gyro_noise=0.015)
 ```
 
-With the development dependencies installed, run
+With the [development dependencies](#development-and-ci) installed, run
 `python -m scripts.ci catalog` and open `artifacts/catalog.html`
 to search by part number, compare profiles and download a runnable JSON
 profile. Keep the generated `artifacts/catalog-data/` folder beside the HTML
@@ -485,10 +485,9 @@ strings that could disclose excluded documents.
 The GitHub workflow calls this runner on Python 3.11 and 3.12 and uploads the
 wheel, source distribution, and generated documentation artifacts.
 
-The `Publish to PyPI` workflow publishes a GitHub Release through PyPI Trusted
-Publishing. Configure the repository's `pypi` environment and trusted
-publisher on PyPI before publishing the first release; no long-lived PyPI
-token is stored in the repository.
+The `Publish to PyPI` workflow uses the repository's `pypi` environment.
+Each distribution needs its own trusted publisher entry before its first
+release.
 
 To regenerate the standard Allan-deviation analysis set, install the development
 dependencies and run:

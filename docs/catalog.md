@@ -1645,21 +1645,21 @@ digests, settings and NumPy version. Deleting the cache forces regeneration.
 ### Check the offline interface
 
 After generating the default catalog, optionally run
-`PYTHONPATH=.:src python tests/catalog_browser.py --channel chrome`
+`PYTHONPATH=. python tests/catalog_browser.py --channel chrome`
 with Playwright for Python and Chrome installed. Omit the channel to use
 Playwright's Chromium. The check disables network access, navigates profiles,
 exercises downloads and checks the mobile page width.
 
 ### Regenerate after changes
 
-After editing a profile or catalog declaration, rerun the same command
-from an editable checkout. It reads the catalog, source checks and
-available numerical results locally. The comparison and index pick up
-new devices automatically. The slider study includes devices that share
+After editing a profile or catalog declaration, run
+`python -m scripts.ci catalog` from the repository root. The builder reads
+the catalog, source checks and available numerical results locally. The
+comparison and index pick up new devices automatically. The slider study includes devices that share
 the GS520 controls and declare a uses-estimate relationship to it.
 Optional Cat assembly details live in `examples/studies/cat_specs.py`.
 The full `python -m scripts.ci all` run generates the same page. GitHub
-Actions uploads it as `imu-catalog` from the Python 3.12 job. A clean
+Actions uploads it as `imu-catalog` from the documentation job. A clean
 checkout includes analytical accumulated errors and source readings even
 when the optional numerical run reports are absent.
 Opening an external reference requires internet access.

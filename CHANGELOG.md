@@ -6,6 +6,10 @@
   independent measurement factories. Load local YAML or JSON catalogs,
   discover devices and reproduce seeded parameter draws.
 
+- Require a registered company for commercial devices. Search by offering
+  company, manufacturer or part-number issuer independently. Synthetic and
+  biological references can omit company metadata.
+
 - Add measurement contract test vectors and `ImuOutput.to_si(config)` for
   decoding scaled increments. Existing example profile loaders are unchanged.
 

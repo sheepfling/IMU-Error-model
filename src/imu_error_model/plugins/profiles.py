@@ -72,9 +72,9 @@ def validate_catalog(index: Catalog, *, website: bool = False, relationships: bo
     for device in index.values():
         device.presentation.check_profiles(device.name, device.profiles)
         identity = device.identity
-        maker = identity.manufacturer or identity.vendor
-        if website and owners.setdefault(identity.family.casefold(), maker) != maker:
-            raise ValueError(f"{device.name}: family identifier {identity.family!r} belongs to another manufacturer")
+        owner = identity.company or identity.vendor
+        if website and owners.setdefault(identity.family.casefold(), owner) != owner:
+            raise ValueError(f"{device.name}: family identifier {identity.family!r} belongs to another company")
         ####
         if device.factory is not ImuModel:
             raise ValueError(f"{device.name}: use imu_error_model.models.v1 for a custom implementation")

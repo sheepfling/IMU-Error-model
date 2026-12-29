@@ -5,13 +5,14 @@ from __future__ import annotations
 from collections.abc import Hashable
 import json
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Self
 
 import yaml
-from pydantic import Field
+from pydantic import Field, model_validator
 from yaml.nodes import MappingNode
 
 from ..catalogs import Catalog, Company, Device, DevicePresentation, Estimate, Product
+from ..catalogs.discovery import CompanyDirectory
 from ..config import ProfileDocument
 from ..profiles import _loaded_profile_from_document
 from ..quantities import EvidenceKind, Specification
@@ -81,6 +82,16 @@ class CatalogPackage(Specification):
     schema_version: Version
     companies: tuple[Company, ...] = ()
     devices: tuple[DeviceEntry, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_companies(self) -> Self:
+        """Check a self-contained manifest before following any profile paths."""
+        directory = CompanyDirectory(self.companies)
+        for device in self.devices:
+            directory.check_product(device.name, device.product)
+        ####
+        return self
+    ####
 ####
 
 

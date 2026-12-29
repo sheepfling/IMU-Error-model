@@ -54,29 +54,77 @@ to verify portable identifiers and configuration round trips for an offline
 catalog. These checks establish software compatibility. They provide no
 physical qualification of a device.
 
+## Identify a commercial device
+
+Declare each company once in the package's `companies` list. Use its exact
+`name` in product records. Aliases such as `ADI` are for searches. The
+profile's original `metadata.vendor` remains searchable text and carries
+no manufacturing claim.
+
+| Product field | Meaning | When to supply it |
+| --- | --- | --- |
+| `company` | Company offering the device | Required for hardware and system proxies unless the manufacturer is also the offering company |
+| `manufacturer` | Known maker of the device | Omit when unknown. Supplying only this field sets both roles |
+| `part_numbers[].issuer` | Organization assigning that identifier | Required for each part number |
+
+For example, this manifest fragment identifies an assembly sold under a
+brand whose manufacturing partner is unknown. The names are illustrative.
+
+```yaml
+companies:
+  - name: Example Instruments
+    aliases: [EI]
+devices:
+  - name: assembly_1
+    product:
+      kind: hardware
+      company: Example Instruments
+    profiles:
+      nominal:
+        path: assembly.yaml
+        description: Assembly estimate
+```
+
+An issuer can assign a part number to another company's device. Part
+numbers never establish the manufacturer. Corporate relationships require
+a declared target company and at least one source in `evidence.sources`.
+
+Synthetic and biological references can omit both company fields. Set
+`product.kind` to `synthetic` or `biological` in the manifest. Independent
+measurement factories have no company requirement.
+
 ## Provide objects from Python
 
 Use a `ProfileProvider` to register loaded estimates without creating files.
-For example, wrap an existing packaged profile.
+For example, wrap a bundled profile whose manufacturer is known.
 
 ```python
-from imu_error_model import Device, Estimate, catalog, load_noiseless_profile
+from imu_error_model import Catalog, Company, Device, Estimate, Product, load_example_profile
 from imu_error_model.plugins import ProfileProvider, validate_catalog
 
-def provider():
-    nominal = Estimate(load_noiseless_profile(), "Noiseless reference")
-    return ProfileProvider([Device("lab_reference", {"nominal": nominal})])
-
-index = catalog.with_provider(provider())
+adi = Company(name="Analog Devices", aliases=("ADI",))
+nominal = Estimate(load_example_profile("ADIS16470"), "Bundled estimate")
+imu = Device("adis16470", {"nominal": nominal}, product=Product(manufacturer=adi.name))
+index = Catalog(ProfileProvider([imu], companies=[adi]))
 validate_catalog(index)
-assert index["lab_reference"].resolve().config == load_noiseless_profile().config
+assert index.company("ADI") == adi
+assert index.find(company="ADI", model="ADIS16470") is imu
+assert index.search(manufacturer="ADI") == (imu,)
 ```
 
-A provider can also implement `devices()` directly and expose a tuple of
-`Company` records as `companies`. Use `index.search()` for all matches and
-`index.find()` for a unique model or part number. Manufacturer and part
-issuer are separate filters. Use `index.offerings()` to select profiles.
-Validate the combined index after adding providers with cross-device links.
+Use `company`, `manufacturer` and `issuer` independently in `search()`,
+`find()` and `offerings()`. A company search only selects devices offered
+by that company. Use `vendor` in `search()` for a substring of the original
+profile label.
+
+A Python provider can also implement `devices()` directly and expose a
+tuple of `Company` records as `companies`. The combined index checks all
+references on first use. A standalone manifest must declare every company
+it references. Providers can repeat identical declarations or supply just
+the canonical name when another provider already supplies the full record.
+Conflicting definitions and ambiguous aliases fail validation. Run
+`validate_catalog(index)` after combining providers to check profile
+consistency and cross-device links as well.
 
 ## Reproduce parameter draws
 

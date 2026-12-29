@@ -22,6 +22,7 @@ A **profile provider** contributes discoverable devices and configurations
 for the standard simulator. A **measurement factory** creates a separate
 implementation of the interval interface. Both are opt-in. The
 [plugin guide](docs/plugins.md) covers local YAML and JSON packages,
+[company and manufacturer lookup](docs/plugins.md#identify-a-commercial-device),
 installed entry points, seeded parameter draws and validation.
 
 Try a data-only provider directly from this checkout.

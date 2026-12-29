@@ -11,7 +11,7 @@ import pytest
 import yaml
 
 from imu_error_model import (
-    Catalog, Company, Device, DeviceKind, Estimate, EvidenceKind, ImuModel, Unknown, catalog,
+    Catalog, Company, Device, DeviceKind, Estimate, EvidenceKind, ImuModel, Product, Unknown, catalog,
     list_example_profiles, load_example_profile, load_noiseless_profile,
 )
 from imu_error_model.plugins import (
@@ -36,8 +36,17 @@ def test_example_profiles_are_preserved() -> None:
     assert names
     for name in names:
         profile = load_example_profile(name)
-        device = Device(Path(name).stem, {"nominal": Estimate(profile, "Packaged example")})
-        index = Catalog(ProfileProvider([device]))
+        companies: tuple[Company, ...] = ()
+        product = None
+        if profile.metadata.family == "iphone_like":
+            companies = (Company(name="Apple"),)
+            product = Product(kind=DeviceKind.SYSTEM_PROXY, company=companies[0].name)
+        elif "synthetic" not in profile.metadata.tags and profile.metadata.grade != "biological":
+            companies = (Company(name=profile.metadata.vendor),)
+            product = Product(company=companies[0].name)
+        ####
+        device = Device(Path(name).stem, {"nominal": Estimate(profile, "Packaged example")}, product=product)
+        index = Catalog(ProfileProvider([device], companies=companies))
         validate_catalog(index, website=True)
         assert device.resolve() == profile
         assert device.default_characterization.nominal() == profile.config
@@ -114,6 +123,7 @@ def test_company_aliases_and_ambiguous_parts(package: Path) -> None:
     index = catalog.with_package(path)
     validate_catalog(index, website=True)
     device = index.find(manufacturer="TL", part_number="test 001", issuer="TL")
+    assert device.identity.company == device.identity.manufacturer == index.company("TL").name
     assert device.identity in index.manufacturer("Test lab").family("teaching").devices
     assert index.family("teaching").devices == (device.identity,)
     assert index.search(technology=index.technologies()[0]) == (device,)

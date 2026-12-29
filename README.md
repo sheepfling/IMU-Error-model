@@ -235,9 +235,8 @@ The helper assumes the development dependencies and a local LaTeX installation
 (`latexmk` or `pdflatex`) are available. Outputs are written under
 `docs/artifacts/`.
 
-Release versions are derived from Git tags by `setuptools-scm`. A release tag
-such as `v0.1.3` supplies the package version; untagged development builds get
-an automatically derived development version.
+The simulator declares its version in `packages/imu-error-model/pyproject.toml`.
+Publishing a release requires a `v<version>` tag that matches it exactly.
 
 `scripts/ci.py package` builds a wheel in a temporary directory, verifies that
 all committed package data is present in the wheel, installs it into an isolated

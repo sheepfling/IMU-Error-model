@@ -115,6 +115,7 @@ def test_device_and_sensor_randomness_are_separate() -> None:
     ####
     model = device.create("stochastic", seed=7, rng=default_rng(13))
     reference = profile_scenario(device.name, preset="sample", seed=7)
+    assert device.factory is not None
     expected = device.factory(reference.config, default_rng(13))
     for t in [0, .01, .02]:
         out = model.measure(t, zeros(3), eye(3))

@@ -51,7 +51,9 @@ def test_perception_evidence_scope() -> None:
 ])
 def test_lidar_density_conventions(name: str, gyro: float, xy: float, z: float) -> None:
     row, = [p for p in catalog[name].offerings if p.profile == "nominal"]
+    assert row.gyro_noise_deg_s_sqrt_hz is not None
     np.testing.assert_allclose(row.gyro_noise_deg_s_sqrt_hz, [gyro] * 3)
+    assert row.accel_noise_ug_sqrt_hz is not None
     np.testing.assert_allclose(row.accel_noise_ug_sqrt_hz, [xy, xy, z])
     assert row.white_noise_only and not row.active
 ####

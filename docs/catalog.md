@@ -1042,9 +1042,9 @@ Do not include the same records through both paths.
 Validation checks name collisions, companies, related devices, profile
 identity and reproducible parameter draws. Website validation also checks
 profile serialization and simulator compatibility. The static builder
-uses the standard `ImuModel` for analytical and simulated plots. The
-separate model plugin follows the [measurement contract](measurement-v1.md)
-and runs independently of the website.
+uses the standard `ImuModel` for profile predictions. An independent
+implementation can supply a [searchable device page](plugins.md#list-an-independent-implementation-in-the-catalog)
+with an optional simulated Allan curve.
 
 ### Audit an extended catalog
 
@@ -1130,13 +1130,16 @@ load trusted entry points. Listing names executes no provider code.
 The CLI probes the initial measurement, a later interval and reset on a
 disposable instance. The full noiseless check above additionally tests
 the expected numerical increments. A model can implement the contract
-without any analytical Allan prediction. It stays outside standard
-profile charts and hardware counts.
+without any analytical Allan prediction. To add it to device search,
+register a provider using `Device.from_model(identity, measurement)`.
+The provider names an installed measurement factory. Only configured
+profiles participate in the standard profile comparison.
 
 Existing Python callers can still use `Device.factory` for a backend
 that accepts a standard configuration and an optional generator. Keep
-that adapter in a local `Catalog`. Installed profile providers and the
-offline builder require the standard factory.
+that adapter in a local `Catalog`. For configured estimates, installed providers and
+the offline builder require the standard factory. Independent devices
+use `device.create()` and have no configuration factory.
 
 `ImuProfileProviderProtocol`, `ImuModelDescriptorProtocol`,
 `ImuParameterDescriptorProtocol`, `ImuModelFactoryProtocol` and

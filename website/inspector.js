@@ -534,12 +534,68 @@ function matchesText(r,value){
    const terms=[displayName(r),i.model_name,i.name,maker(r),i.vendor,i.family,familyName(r),...i.aliases,...i.part_numbers.flatMap(p=>[p.issuer,p.number]),...r.document.metadata.tags];
  return terms.some(t=>normalize(t||'').includes(normalize(value)));
 }
+const measurementUrl=d=>'#/device/'+enc(d.identity.name);
+function measurementMatches(d,value){
+ const i=d.identity;
+ return [i.model_name,i.name,i.vendor,maker(d),i.family,...i.aliases,
+  ...i.part_numbers.flatMap(p=>[p.issuer,p.number]),d.measurement.plugin,...d.measurement.tags]
+  .some(t=>normalize(t||'').includes(normalize(value)));
+}
+function searchLinks(value){
+ return catalog.filter(r=>matchesText(r,value)).map(r=>({
+  text:displayName(r)+' · '+maker(r),href:deviceUrl(preferred(record(r)))
+ })).concat(independent.filter(d=>measurementMatches(d,value)).map(d=>({
+  text:d.identity.model_name+' · '+d.identity.vendor,href:measurementUrl(d)
+ })));
+}
+function measurementPage(box,d){
+ const {identity:i,measurement:m,result}=d;
+ anchor(box,'Device directory','#/directory');
+ node(box,'h1',i.model_name);
+ node(box,'small',[i.vendor,i.family,m.revision].join(' · '));
+ node(box,'p',m.description);
+ for(const text of d.caveats)node(box,'p',text);
+ node(box,'h2','Independent measurement model');
+ node(box,'p','This implementation provides measurements without an ImuConfig. Analytical predictions and hardware accuracy are unverified.');
+ node(box,'pre','from imu_error_model.plugins import load_model_plugin\nmodel = load_model_plugin('+JSON.stringify(m.plugin)+')');
+ node(box,'button','Download model record').onclick=()=>download(d,i.name+'.json');
+ if(m.sources.length){
+  const sources=fold(box,'References');
+  for(const s of m.sources){
+   const row=node(sources,'div','','links');
+   link(row,s.url,s.url);
+   for(const url of s.archive_urls)link(row,url,'Backup');
+  }
+ }
+ if(!result){
+  node(box,'p',m.study?'Rebuild with plots to include the stationary simulation.':'No stationary simulation was requested by this provider.');
+  return;
+ }
+ const controls=node(box,'div','','links');
+ const sensor=selectControl(controls,'Sensor',['Gyroscope','Accelerometer'],'Gyroscope',draw);
+ const axis=selectControl(controls,'Axis',['X','Y','Z'],'X',draw);
+ const panel=node(box,'section','','figure');
+ panel.id='allan';
+ function draw(){
+  disposePlots();
+  const gyro=sensor.value==='Gyroscope',k='XYZ'.indexOf(axis.value);
+  const channel=(gyro?'Gyro ':'Accel ')+axis.value;
+  const values=gyro?result.angular_rate_rad_s:result.acceleration_m_s2;
+  const line={name:sampleLabel,device:i.name,label:i.model_name,profile:'nominal',channel,axis:axis.value,
+   dash:'solid',color:colors[0],x:result.tau_s,y:values.map(row=>row[k]*(gyro?180/Math.PI:1)),
+   basis:'Stationary simulation',source:m.plugin};
+  renderFigure(panel,{chart:'Allan deviation',channel,xlabel:'Averaging time (s)',xunit:'s',
+   ylabel:gyro?'°/s':'m/s²',scale:'log',context:[i.model_name,channel,'Stationary simulation'].join(' · '),
+   lines:[line],sources:[],trial:{samples:result.samples,...m.study}},{hidden:new Set(),listeners:[]});
+ }
+ draw();
+}
 const finder=el('finder'),results=el('suggestions');
 finder.oninput=()=>{
  results.replaceChildren();
  if(!finder.value.trim())return;
- const matches=catalog.filter(r=>matchesText(r,finder.value));
- for(const r of matches.slice(0,6))anchor(results,displayName(r)+' · '+maker(r),deviceUrl(preferred(record(r))));
+ const matches=searchLinks(finder.value);
+ for(const entry of matches.slice(0,6))anchor(results,entry.text,entry.href);
  if(matches.length>6)anchor(results,'All '+matches.length+' matches →','#/directory?q='+enc(finder.value));
  if(!matches.length)node(results,'small','No matches');
 };
@@ -547,8 +603,8 @@ finder.onkeydown=e=>{
  if(e.key==='Escape')results.replaceChildren();
  if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('a')?.focus()}
  if(e.key==='Enter'&&finder.value.trim()){
-  const found=catalog.filter(r=>matchesText(r,finder.value));
-  location.hash=found.length===1?deviceUrl(preferred(record(found[0]))):'#/directory?q='+enc(finder.value);
+  const found=searchLinks(finder.value);
+  location.hash=found.length===1?found[0].href:'#/directory?q='+enc(finder.value);
   results.replaceChildren();finder.blur();
  }
 };
@@ -718,8 +774,8 @@ function searchDirectory(box){
   if(s.selectedIndex<0)s.selectedIndex=0;
   return s;
  }
- const vendor=filter(basic,'vendor','All manufacturers',hardware.map(maker));
- const group=filter(basic,'family','All families',hardware.map(familyName));
+ const vendor=filter(basic,'vendor','All manufacturers',hardware.concat(independent).map(maker));
+ const group=filter(basic,'family','All families',hardware.map(familyName).concat(independent.map(d=>d.identity.family)));
  const types=filter(basic,'type','All types',['Physical devices','Reference models']);
  if(params.has('references'))types.value='Reference models';
  const grouped=node(basic,'button','Group by maker');
@@ -792,6 +848,16 @@ function searchDirectory(box){
   updateMatrix(physical.map(r=>baseline(record(r))),matches);
   research.hidden=!matches.length;
   status.textContent=countLabel(physical.length,'physical device')+' · '+countLabel(other.length,'reference model');
+  const extra=independent.filter(d=>measurementMatches(d,q.value)&&
+   (!types.value||(types.value==='Physical devices')===(d.identity.kind==='hardware'))&&
+   (!vendor.value||maker(d)===vendor.value)&&(!group.value||group.value===d.identity.family)&&
+   !scope.value&&!basis.value&&!curve.value&&!ranges.some(r=>r.bounds.some(b=>b.value)));
+  if(extra.length){
+   status.textContent+=' · '+countLabel(extra.length,'independent model');
+   const list=node(out,'div','','links referenceModels');
+   node(list,'strong','Independent models');
+   for(const d of extra)anchor(list,d.identity.model_name,measurementUrl(d));
+  }
   clear.hidden=!Object.values(fields).some(f=>f.value);
   activeFilters.replaceChildren();
   for(const input of Object.values(fields)){
@@ -821,7 +887,7 @@ function searchDirectory(box){
    a.before(input);
   }
   refresh();
-  if(!matches.length)node(out,'p','No matches. Try removing a filter or using a shorter part number.');
+  if(!matches.length&&!extra.length)node(out,'p','No matches. Try removing a filter or using a shorter part number.');
  }
  function update(){
   const query=new URLSearchParams();
@@ -2480,7 +2546,9 @@ function render(){
  }else if(route==='perception')perceptionPage(box);
  else if(route==='compare')comparison(box,parts);
  else if(route==='methodology')methodology(box,parts[0]);
- else if(route==='device'&&records.has(parts[0])){
+ else if(route==='device'&&independent.some(d=>d.identity.name===parts[0])){
+  measurementPage(box,independent.find(d=>d.identity.name===parts[0]));
+ }else if(route==='device'&&records.has(parts[0])){
   const d=records.get(parts[0]);devicePage(box,d.profiles.find(r=>r.offering.profile===parts[1])||preferred(d));
  }else if(route==='catalog'&&parts.length){
   const rows=hardware.filter(r=>maker(r)===parts[0]&&(!parts[1]||family(r)===parts[1]));

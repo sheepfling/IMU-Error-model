@@ -44,6 +44,7 @@ def test_discovery_filters_profiles_independently_of_device_defaults() -> None:
     adis, = catalog.offerings(manufacturer="ADI", part_number="ADIS16470AMLZ", white_noise_only=True)
     assert adis.profile == "random_walk" and adis.caveats and adis.sources[0].snapshot_time
     cat, = catalog.offerings(issuer="Cat", part_number="470-4959", profile="optimistic")
+    assert cat.accel_noise_ug_sqrt_hz is not None
     np.testing.assert_allclose(cat.accel_noise_ug_sqrt_hz, 50)
     assert catalog.offerings(model="missing") == ()
 ####
@@ -59,12 +60,16 @@ def test_isolated_studies_match_native_units() -> None:
         device = catalog[name]
         row, = catalog.offerings(model=name, white_noise_only=True)
         assert row.profile == "random_walk" and not row.active
+        assert row.accel_noise_ug_sqrt_hz is not None
         np.testing.assert_allclose(row.accel_noise_ug_sqrt_hz, vrw*.3048/60/9.80665e-6)
+        assert row.gyro_noise_deg_s_sqrt_hz is not None
         np.testing.assert_allclose(row.gyro_noise_deg_s_sqrt_hz, arw/60)
         assert device.resolve().config.accelerometer.bias_std != 0
     ####
     icm, = catalog.offerings(model="ICM-42688-P", white_noise_only=True)
+    assert icm.accel_noise_ug_sqrt_hz is not None
     np.testing.assert_allclose(icm.accel_noise_ug_sqrt_hz, [65, 65, 70])
+    assert icm.gyro_noise_deg_s_sqrt_hz is not None
     np.testing.assert_allclose(icm.gyro_noise_deg_s_sqrt_hz, .0028)
     assert "1.8" in icm.revision
     for row in catalog.offerings(white_noise_only=True):
@@ -85,6 +90,7 @@ def test_all_explorer_downloads_round_trip() -> None:
         actual = load_profile_document_stream(StringIO(item.document.model_dump_json()), fmt="json")
         assert actual.config == expected.config
         assert actual.metadata == expected.metadata
+        assert row.output_hz is not None
         assert actual.sample_period_s == pytest.approx(1 / row.output_hz)
     ####
 ####

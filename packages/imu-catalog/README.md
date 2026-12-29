@@ -15,3 +15,8 @@ model = device.create()
 
 Check each profile's evidence, assumptions and supported timescales
 before using it for long-duration predictions.
+
+A provider can register independent measurement implementations with
+`Device.from_model(identity, measurement)`. Use `device.create()` for
+either kind of model. Check `device.operations()` for optional configuration,
+analytical prediction, empirical study, export and population support.

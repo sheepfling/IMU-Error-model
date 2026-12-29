@@ -164,8 +164,10 @@ def test_standard_provider_accepts_loaded_objects() -> None:
     assert company.name in index.companies()
     assert index["lab_reference"].resolve().config == profile.config
     assert "lab_reference" not in catalog
+    factory = device.factory
+    assert factory is not None
     with pytest.raises(TypeError, match="models.v1"):
-        ProfileProvider([replace(device, factory=lambda config, rng: device.factory(config, rng))])
+        ProfileProvider([replace(device, factory=lambda config, rng: factory(config, rng))])
     ####
 ####
 
@@ -217,7 +219,9 @@ def test_custom_factory_cannot_inherit_standard_predictions() -> None:
     class OtherBackend:
         def devices(self):
             demo = catalog.with_package(PACKAGE)["lab_demo"]
-            yield replace(demo, factory=lambda config, rng: demo.factory(config, rng))
+            factory = demo.factory
+            assert factory is not None
+            yield replace(demo, factory=lambda config, rng: factory(config, rng))
         ####
     ####
 

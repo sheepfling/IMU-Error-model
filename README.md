@@ -211,6 +211,7 @@ Choose the extension point by what the provider supplies.
 |---|---|---|
 | Validated profiles for the standard `ImuModel` | [`imu_catalog.providers.v1`](docs/catalog.md#install-a-trusted-provider) | Discover devices, generate plots, export configurations |
 | An independent measurement implementation | [`imu_error_model.models.v1`](docs/catalog.md#install-a-measurement-model) | Create a stateful model that consumes truth and reports IMU increments |
+| Searchable custom implementation | [Both entry points](docs/plugins.md#list-an-independent-implementation-in-the-catalog) | Provide an independent model, source links and an optional simulated Allan curve |
 
 Neither entry point is required to use `ImuModel` directly.
 
@@ -465,7 +466,7 @@ release selects a single distribution by matching the exact version with
 `v<version>` for the simulator or `imu-catalog-v<version>` for the catalog.
 Release a compatible simulator before releasing a catalog that requires it.
 
-`scripts/ci.py package` builds both wheels and the two plugin examples,
+`scripts/ci.py package` builds both wheels and the three plugin examples,
 checks their resources and runs installation checks outside the source paths.
 `scripts/ci.py all` runs Ruff linting, Pyright type checking, Markdown checks,
 regression tests, coverage, catalog generation, distribution builds, and the isolated wheel smoke

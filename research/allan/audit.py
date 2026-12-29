@@ -42,7 +42,7 @@ def audit(index: Catalog = catalog) -> list[Coverage]:
         for name in cast(list[str], f["devices"])
     }
     rows = []
-    for offering in index.offerings():
+    for offering in index.configured_offerings():
         name, profile = offering.device, offering.profile
         device = index[name]
         seed = 117 if offering.requires_seed else None

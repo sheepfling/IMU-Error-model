@@ -1,4 +1,4 @@
-"""Standard-schema providers supply validated Python objects, independently of storage."""
+"""Catalog providers supply validated Python objects, independently of storage."""
 
 from __future__ import annotations
 
@@ -6,9 +6,9 @@ from collections.abc import Iterable
 import re
 
 from ..catalogs import Catalog, Company, CompanyProviderProtocol, Device, Estimate, ImuProfileProviderProtocol
-from imu_error_model.config import ProfileDocument
 from imu_error_model.model import ImuModel
-from imu_error_model.profiles import LoadedProfile, profile_from_document
+from imu_error_model.profiles import LoadedProfile
+from imu_error_model.plugins import validate_model_plugin
 from imu_error_model.plugins.discovery import names, resolve
 
 __all__ = ["ProfileProvider", "installed_plugins", "load_plugin", "validate_catalog"]
@@ -17,7 +17,7 @@ GROUP = "imu_catalog.providers.v1"
 
 
 class ProfileProvider:
-    """A reusable snapshot of standard-model devices built from loaded estimates."""
+    """A reusable snapshot of configured devices and independent measurements."""
 
     def __init__(self, devices: Iterable[Device], *, companies: Iterable[Company] = ()) -> None:
         self.companies = tuple(companies)
@@ -32,7 +32,7 @@ class ProfileProvider:
             if not isinstance(device, Device):
                 raise TypeError("A profile provider must supply Device objects")
             ####
-            if device.factory is not ImuModel:
+            if not device.measurement and device.factory is not ImuModel:
                 raise TypeError(f"{device.name}: use imu_error_model.models.v1 for a custom implementation")
             ####
             for estimate in device.estimates.values():
@@ -51,13 +51,13 @@ class ProfileProvider:
 
 
 def installed_plugins() -> tuple[str, ...]:
-    """List standard profile providers without importing their modules."""
+    """List catalog providers without importing their modules."""
     return names(GROUP)
 ####
 
 
 def load_plugin(name: str) -> ProfileProvider:
-    """Execute a named standard-profile provider and retain its validated objects."""
+    """Execute a named catalog provider and retain its validated objects."""
     provider = resolve(GROUP, name)()
     if not isinstance(provider, ImuProfileProviderProtocol) or not callable(provider.devices):
         raise TypeError(f"Plugin {name!r} must provide devices()")
@@ -81,7 +81,7 @@ def validate_catalog(index: Catalog, *, website: bool = False, relationships: bo
         if website and owners.setdefault(identity.family.casefold(), owner) != owner:
             raise ValueError(f"{device.name}: family identifier {identity.family!r} belongs to another company")
         ####
-        if website and device.factory is not ImuModel:
+        if website and not device.measurement and device.factory is not ImuModel:
             raise ValueError(f"{device.name}: offline charts require the standard ImuModel factory")
         ####
         for relation in identity.relationships:
@@ -98,8 +98,23 @@ def validate_catalog(index: Catalog, *, website: bool = False, relationships: bo
                                    for part in (device.name, row.profile)):
                 raise ValueError(f"{key}: invalid website identifier")
             ####
+            if device.measurement:
+                validate_model_plugin(device.measurement.plugin)
+                study = device.measurement.study
+                run = device.operations().empirical
+                if study and run:
+                    if run(samples=16, seed=study.seed) != run(samples=16, seed=study.seed):
+                        raise ValueError(f"{key}: stationary simulation failed seeded replay")
+                    ####
+                ####
+                continue
+            ####
             seed = 117 if row.requires_seed else None
-            profile = device.resolve(row.profile, seed=seed)
+            operations = device.operations(row.profile, seed=seed)
+            profile = operations.configuration
+            if profile is None:
+                raise ValueError(f"{key}: configuration unavailable")
+            ####
             meta = profile.metadata
             if (profile.model_name, meta.vendor, meta.family) != (identity.model_name, identity.vendor, identity.family):
                 raise ValueError(f"{key}: inconsistent model, vendor or family")
@@ -107,17 +122,11 @@ def validate_catalog(index: Catalog, *, website: bool = False, relationships: bo
             if seed is not None and device.resolve(row.profile, seed=seed).config != profile.config:
                 raise ValueError(f"{key}: seeded configuration is not reproducible")
             ####
-            config = profile.config
-            if website and (config.output_scale_accelerometer != 1 or config.output_scale_gyroscope != 1):
-                raise ValueError(f"{key}: output multipliers cannot be exported in profile v1")
-            ####
             if website:
-                document = ProfileDocument(model_name=profile.model_name, sample_period_s=profile.sample_period_s,
-                                           metadata=meta, accelerometer=config.accelerometer, gyroscope=config.gyroscope)
-                decoded = ProfileDocument.model_validate_json(document.model_dump_json())
-                if profile_from_document(decoded, profile.source_path).config != config:
-                    raise ValueError(f"{key}: profile export changed the configuration")
+                if operations.profile_export is None:
+                    raise ValueError(f"{key}: output multipliers cannot be exported in profile v1")
                 ####
+                operations.profile_export()
             ####
             device.describe(row.profile)
         ####

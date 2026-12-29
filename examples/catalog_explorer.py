@@ -21,6 +21,7 @@ from pydantic import JsonValue, ValidationError
 
 from imu_error_model import LoadedProfile, ProfileSource
 from imu_catalog import (
+    Measurement, StationaryResult,
     Catalog,
     DeviceKind,
     DeviceIdentity,
@@ -551,7 +552,7 @@ def _entries(output: Path, index: Catalog, samples: int, dataset_dir: Path | Non
     ####
     result = []
     selections = []
-    for original in index.offerings():
+    for original in index.configured_offerings():
         fit = recommendation(original.device, index=index, fits=reviews) if (
             recommendations and original.profile == "nominal" and original.device in sources
         ) else None
@@ -1124,6 +1125,33 @@ def lidar_evidence(inputs: Register | None = None) -> dict:
 ####
 
 
+class MeasurementRecord(Specification):
+    """Catalog identity and optional reduced SI simulation, with no profile document."""
+
+    identity: DeviceIdentity
+    measurement: Measurement
+    caveats: tuple[str, ...]
+    result: StationaryResult | None
+####
+
+
+def measurement_records(index: Catalog, samples: int) -> list[MeasurementRecord]:
+    """Run only explicitly opted-in independent models when building with simulations enabled."""
+    records = []
+    for device in index.values():
+        if device.measurement is None:
+            continue
+        ####
+        run = device.operations().empirical
+        study = device.measurement.study
+        result = run(samples=samples, seed=study.seed) if samples and study and run else None
+        records.append(MeasurementRecord(identity=device.identity, measurement=device.measurement,
+                                         caveats=device.caveats, result=result))
+    ####
+    return records
+####
+
+
 def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path | None = None,
                figure_runs: int = 0) -> str:
     """Compress repeated evidence and configurations once for offline use."""
@@ -1206,6 +1234,7 @@ def build_page(*, index: Catalog = catalog, samples: int = 0, dataset_dir: Path 
         "phones": reviewed.registers["evidence.iphone"].presentation(),
         "datasetDir": dataset_dir.name if dataset_dir else None,
         "local": local_pdfs(dataset_dir.parent / "source-pdfs") if dataset_dir else [],
+        "independent": [row.model_dump(mode="json") for row in measurement_records(index, samples)],
         "devices": [pack_device(device) for device in device_records(rows, index)],
         "assemblies": [spec.model_dump() for spec in ASSEMBLIES],
         "gs520": GS520Sheet().model_dump(),

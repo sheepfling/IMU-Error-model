@@ -70,6 +70,7 @@ def test_json_manifest_and_covariance(package: Path) -> None:
     assert config.accelerometer.white_noise_density == white["accelerometer"]["white_noise_density"]
     np.testing.assert_array_equal(device.default_characterization.nominal().gyroscope.noise_covariance, matrix)
     densities = np.rad2deg(np.sqrt(matrix.diagonal()))
+    assert device.offerings[0].gyro_noise_deg_s_sqrt_hz is not None
     np.testing.assert_allclose(device.offerings[0].gyro_noise_deg_s_sqrt_hz, densities)
     for axis, density in zip("xyz", densities, strict=True):
         assert device.describe()["arw_" + axis].default == pytest.approx(density * 60)

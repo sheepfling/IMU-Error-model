@@ -391,7 +391,7 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     summary = []
     comparisons = []
-    for o in index.offerings():
+    for o in index.configured_offerings():
         doc = qualify(index, o, args.reuse_native)
         (OUTPUT / f"{o.device}-{o.profile}.json").write_text(json.dumps(doc, allow_nan=False), encoding="utf-8")
         for sensor, trace in doc["support"].items():

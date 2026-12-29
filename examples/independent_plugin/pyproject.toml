@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "example-independent-imu"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["imu-error-model>=0.1.5.dev0", "imu-catalog>=0.1.0.dev0", "numpy>=1.26"]
+
+[project.entry-points."imu_error_model.models.v1"]
+bench = "bench_model:BenchModel"
+
+[project.entry-points."imu_catalog.providers.v1"]
+bench = "bench_provider:provider"
+
+[tool.setuptools]
+py-modules = ["bench_model", "bench_provider"]

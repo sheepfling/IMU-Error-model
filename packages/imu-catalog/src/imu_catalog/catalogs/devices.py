@@ -10,7 +10,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Literal, Protocol, runtime_checkable
 
-from numpy.random import Generator, SeedSequence
+from numpy.random import Generator, PCG64, SeedSequence
 from pydantic import Field
 from pydantic.dataclasses import dataclass as validated_dataclass
 
@@ -20,7 +20,9 @@ from ..quantities import (
     AccelerationNoiseUnit, AccelerationUnit, AngularRateNoiseUnit, AngularRateUnit, DurationUnit, EngineeringUnit,
     EvidenceKind, FractionUnit, ParameterEstimate, Specification,
 )
-from imu_error_model.config import AxisConfig, ImuConfig, ProfileSource, SourceRole
+from ..measurement import Measurement, StationaryResult, stationary_study
+from imu_error_model.plugins import load_model_plugin
+from imu_error_model.config import AxisConfig, ImuConfig, ProfileDocument, ProfileMetadata, ProfileSource, SourceRole
 from .discovery import (
     Company, CompanyDirectory, CompanyLink, DeviceKind, Product, SensorTechnology, normalized,
 )
@@ -28,9 +30,10 @@ from .presentation import DevicePresentation, packaged_presentations
 from ..example_profiles import list_example_profiles, load_example_profile
 from imu_error_model.interfaces import ImuModelProtocol
 from imu_error_model.model import ImuModel
-from imu_error_model.profiles import LoadedProfile
+from imu_error_model.profiles import LoadedProfile, profile_from_document
 
 __all__ = [
+    "ModelOperations", "AllanPrediction", "EmpiricalStudy",
     "CompanyProviderProtocol", "Manufacturer", "DeviceIdentity", "HardwareSpecification", "OperatingMode", "Capabilities", "ImuFamily",
     "Catalog", "ProfileOffering", "Device", "Estimate", "Parameter", "catalog", "ImuProfileProviderProtocol",
     "ImuModelDescriptorProtocol", "ImuParameterDescriptorProtocol", "ImuModelFactoryProtocol", "ImuPopulationProtocol",
@@ -235,11 +238,11 @@ class ProfileOffering(Specification):
     revision: str
     active: bool
     requires_seed: bool
-    white_noise_only: bool
+    white_noise_only: bool | None
     condition: PerformanceCondition | None
-    output_hz: float
-    accel_noise_ug_sqrt_hz: tuple[float, float, float]
-    gyro_noise_deg_s_sqrt_hz: tuple[float, float, float]
+    output_hz: float | None
+    accel_noise_ug_sqrt_hz: tuple[float, float, float] | None
+    gyro_noise_deg_s_sqrt_hz: tuple[float, float, float] | None
     noise_evidence: EvidenceKind
     sources: tuple[ProfileSource, ...]
     caveats: tuple[str, ...]
@@ -277,6 +280,10 @@ class Capabilities(Specification):
     profiles: tuple[str, ...]
     sampling: bool
     adjustable: tuple[str, ...]
+    configuration: bool = True
+    analytical: bool = True
+    empirical: bool = True
+    profile_export: bool = True
 ####
 
 
@@ -314,20 +321,73 @@ class Manufacturer(Specification):
 ####
 
 
+class AllanPrediction(Protocol):
+    """Independent additive Allan deviation in rad/s or m/s² at averaging times in seconds."""
+
+    def __call__(self, sensor: str, axis: str, times: tuple[float, ...]) -> tuple[float, ...]: ...
+####
+
+
+class EmpiricalStudy(Protocol):
+    """One stationary realization. The seed controls sensor noise, independently of population sampling."""
+
+    def __call__(self, *, samples: int, seed: int) -> StationaryResult: ...
+####
+
+
+@dataclass(frozen=True)
+class ModelOperations:
+    """Optional operations bound to one selection. Missing capabilities are explicit."""
+
+    configuration: LoadedProfile | None = None
+    analytical: AllanPrediction | None = None
+    empirical: EmpiricalStudy | None = None
+    profile_export: Callable[[], ProfileDocument] | None = None
+    population: ImuPopulationProtocol | None = None
+####
+
+
+def _export(profile: LoadedProfile) -> ProfileDocument:
+    """Check that the exported profile preserves the selected configuration."""
+    config = profile.config
+    document = ProfileDocument(model_name=profile.model_name, sample_period_s=profile.sample_period_s,
+                               metadata=profile.metadata, accelerometer=config.accelerometer, gyroscope=config.gyroscope)
+    decoded = ProfileDocument.model_validate_json(document.model_dump_json())
+    if profile_from_document(decoded, profile.source_path).config != config:
+        raise ValueError("Profile export changed the configuration")
+    ####
+    return document
+####
+
+
 @dataclass(frozen=True)
 class Device:
-    """Provider-owned named estimates. The nominal estimate is always the default."""
+    """Named estimates or a single independently implemented measurement offering."""
 
     name: str
     estimates: Mapping[str, Estimate]
-    factory: Callable[[ImuConfig, Generator | None], ImuModelProtocol] = ImuModel
+    factory: Callable[[ImuConfig, Generator | None], ImuModelProtocol] | None = ImuModel
     product: Product | None = None
     published: PublishedPerformance | None = None
     caveats: tuple[str, ...] = ()
     presentation: DevicePresentation = field(default_factory=DevicePresentation)
 
+    measurement: Measurement | None = None
+
+    @classmethod
+    def from_model(cls, identity: DeviceIdentity, measurement: Measurement, *, caveats: tuple[str, ...] = ()) -> Device:
+        """Advertise a measurement entry point without constructing it or inventing estimates."""
+        return cls(identity.name, {}, factory=None, product=identity, measurement=measurement, caveats=caveats)
+    ####
+
     def __post_init__(self) -> None:
-        if not self.name or "nominal" not in self.estimates:
+        if self.measurement is not None:
+            if (not isinstance(self.measurement, Measurement) or not isinstance(self.product, DeviceIdentity)
+                    or not self.name.strip() or self.name != self.product.name or self.estimates
+                    or self.factory is not None or self.published is not None):
+                raise ValueError("A measurement registration needs a matching identity and no configured estimates")
+            ####
+        elif not self.name or "nominal" not in self.estimates or self.factory is None:
             raise ValueError("a device requires a name and nominal estimate")
         ####
         if set(self.estimates).intersection({"optimistic", "pessimistic", "stochastic"}):
@@ -342,6 +402,9 @@ class Device:
 
     @cached_property
     def identity(self) -> DeviceIdentity:
+        if self.measurement is not None and isinstance(self.product, DeviceIdentity):
+            return self.product
+        ####
         base = self.resolve()
         product = self.product
         if product is None:
@@ -364,7 +427,16 @@ class Device:
     ####
 
     @property
+    def metadata(self) -> ProfileMetadata | Measurement:
+        """Searchable registration metadata. Lookup never invokes a measurement plugin."""
+        return self.measurement or self._configured().profile.metadata
+    ####
+
+    @property
     def hardware(self) -> HardwareSpecification:
+        if self.measurement:
+            raise ValueError(f"{self.name}: no standard hardware specification")
+        ####
         params = self.parameters
         return HardwareSpecification(accelerometer_range=params["accel_range"], gyroscope_range=params["gyro_range"],
                                      output_rate=params["output_rate"], bandwidth=params.get("bandwidth"))
@@ -372,6 +444,9 @@ class Device:
 
     @property
     def operating_modes(self) -> tuple[OperatingMode, ...]:
+        if self.measurement:
+            return ()
+        ####
         p = self.resolve()
         return (OperatingMode(name="configured", sample_period_s=p.sample_period_s,
                               accel_clipping=p.config.accelerometer.apply_clipping,
@@ -380,8 +455,12 @@ class Device:
 
     @property
     def capabilities(self) -> Capabilities:
-        return Capabilities(profiles=self.profiles, sampling=self.supports_sampling,
-                            adjustable=tuple(key for key, p in self.parameters.items() if p.adjustable))
+        operations = self.operations()
+        return Capabilities(profiles=self.profiles, sampling=operations.population is not None,
+                            adjustable=tuple(key for key, p in self.parameters.items() if p.adjustable),
+                            configuration=operations.configuration is not None,
+                            analytical=operations.analytical is not None, empirical=operations.empirical is not None,
+                            profile_export=operations.profile_export is not None)
     ####
 
     @property
@@ -391,7 +470,7 @@ class Device:
 
     @property
     def default_characterization(self) -> Characterization:
-        return self.estimates["nominal"].characterization
+        return self._configured().characterization
     ####
 
     @property
@@ -406,10 +485,13 @@ class Device:
 
     @property
     def supports_sampling(self) -> bool:
-        return self.default_characterization.supports_sampling
+        return self.measurement is None and self.default_characterization.supports_sampling
     ####
 
     def list_profiles(self) -> tuple[str, ...]:
+        if self.measurement:
+            return ("nominal",)
+        ####
         envelope = self.estimates["nominal"].controls
         presets = ("optimistic", "pessimistic") if envelope and envelope.sliders() else ()
         draws = ("stochastic",) if self.supports_sampling else ()
@@ -419,6 +501,13 @@ class Device:
     @cached_property
     def offerings(self) -> tuple[ProfileOffering, ...]:
         """Enumerate named estimates and sensitivity presets without advancing any RNG."""
+        if m := self.measurement:
+            return (ProfileOffering(device=self.name, profile="nominal", description=m.description,
+                                    revision=m.revision, active=m.active, requires_seed=False, condition=None,
+                                    output_hz=None, white_noise_only=None, accel_noise_ug_sqrt_hz=None,
+                                    gyro_noise_deg_s_sqrt_hz=None, noise_evidence=EvidenceKind.UNKNOWN,
+                                    sources=m.sources, caveats=self.caveats),)
+        ####
         rows = []
         for label in self.profiles:
             estimate = self._estimate(label)
@@ -451,18 +540,31 @@ class Device:
     ####
 
     def sources(self, profile: str = "nominal") -> tuple[ProfileSource, ...]:
+        if self.measurement and profile == "nominal":
+            return self.measurement.sources
+        ####
         return self._estimate(profile).profile.metadata.sources
+    ####
+
+    def _configured(self) -> Estimate:
+        if self.measurement:
+            raise ValueError(f"{self.name}: independent implementation has no ImuConfig. Use create().")
+        ####
+        return self.estimates["nominal"]
     ####
 
     def _estimate(self, profile: str) -> Estimate:
         if profile not in self.profiles:
             raise ValueError(f"{self.name} has no profile {profile!r}. Choose from {self.profiles}")
         ####
-        return self.estimates.get(profile, self.estimates["nominal"])
+        return self.estimates.get(profile, self._configured())
     ####
 
     def describe(self, profile: str = "nominal") -> dict[str, Parameter]:
         """Return display values and bounds. Stochastic defaults represent modal inputs."""
+        if self.measurement and profile == "nominal":
+            return {}
+        ####
         estimate = self._estimate(profile)
         config = self.resolve(profile).config if profile != "stochastic" else estimate.profile.config
         result = estimate.describe()
@@ -554,7 +656,58 @@ class Device:
     def create(self, profile: str = "nominal", *, rng: Generator | None = None,
                seed: int | None = None, overrides: ImuOverrides | None = None, **values: float) -> ImuModelProtocol:
         """Use seed for device parameters and rng for the measurement process."""
+        if self.measurement is not None:
+            if profile != "nominal" or seed is not None or overrides is not None or values:
+                raise ValueError(f"{self.name}: independent model accepts only nominal and an optional rng")
+            ####
+            return load_model_plugin(self.measurement.plugin, rng=rng)
+        ####
+        if self.factory is None:
+            raise ValueError("Missing profile factory")
+        ####
         return self.factory(self.resolve(profile, seed=seed, overrides=overrides, **values).config, rng)
+    ####
+
+    def operations(self, profile: str = "nominal", *, seed: int | None = None) -> ModelOperations:
+        """Bind available services to a profile without constructing the measurement model."""
+        if self.measurement:
+            if profile != "nominal" or seed is not None:
+                raise ValueError(f"{self.name}: independent implementation has no parameter draws")
+            ####
+            study = self.measurement.study
+            if study is None:
+                return ModelOperations()
+            ####
+
+            def trial(*, samples: int, seed: int) -> StationaryResult:
+                return stationary_study(lambda: self.create(rng=Generator(PCG64(seed))),
+                                        sample_period_s=study.sample_period_s, samples=samples)
+            ####
+
+            return ModelOperations(empirical=trial)
+        ####
+        selected = self.resolve(profile, seed=seed)
+        population = self if self.supports_sampling else None
+        if self.factory is not ImuModel:
+            return ModelOperations(configuration=selected, population=population)
+        ####
+        config = selected.config
+
+        def analytical(sensor: str, axis: str, times: tuple[float, ...]) -> tuple[float, ...]:
+            from ..qualification.analytical import prediction
+
+            return prediction(config, sensor, axis, times)
+        ####
+
+        def empirical(*, samples: int, seed: int) -> StationaryResult:
+            return stationary_study(lambda: ImuModel(config, Generator(PCG64(seed))),
+                                    sample_period_s=selected.sample_period_s, samples=samples,
+                                    decode=lambda sample: sample.to_si(config))
+        ####
+
+        portable = config.output_scale_accelerometer == 1 and config.output_scale_gyroscope == 1
+        return ModelOperations(configuration=selected, population=population, analytical=analytical, empirical=empirical,
+                               profile_export=(lambda: _export(selected)) if portable else None)
     ####
 
     def sample(self, count: int, *, seed: int) -> tuple[LoadedProfile, ...]:
@@ -768,8 +921,8 @@ class Catalog(Mapping[str, Device]):
 
     @staticmethod
     def _family(members: tuple[Device, ...]) -> ImuFamily:
-        first = members[0].estimates["nominal"].controls
-        shared = first if all(d.estimates["nominal"].controls == first for d in members) else None
+        controls = [None if d.measurement else d.estimates["nominal"].controls for d in members]
+        shared = controls[0] if all(c == controls[0] for c in controls) else None
         return ImuFamily(
             name=members[0].identity.family, devices=tuple(d.identity for d in members), envelope=shared,
             characterizations=tuple(c for d in members for c in d.characterizations),
@@ -786,11 +939,11 @@ class Catalog(Mapping[str, Device]):
     ####
 
     def grades(self) -> tuple[str, ...]:
-        return tuple(sorted({d.resolve().metadata.grade for d in self.values()}))
+        return tuple(sorted({d.metadata.grade for d in self.values() if d.metadata.grade}))
     ####
 
     def tags(self) -> tuple[str, ...]:
-        return tuple(sorted({tag for d in self.values() for tag in d.resolve().metadata.tags}))
+        return tuple(sorted({tag for d in self.values() for tag in d.metadata.tags}))
     ####
 
     def technologies(self) -> tuple[SensorTechnology, ...]:
@@ -852,7 +1005,7 @@ class Catalog(Mapping[str, Device]):
         matches: list[Device] = []
         for device in self.values():
             identity = device.identity
-            meta = device.resolve().metadata
+            meta = device.metadata
             if seller is not None and identity.company != seller:
                 continue
             ####
@@ -876,8 +1029,8 @@ class Catalog(Mapping[str, Device]):
                     continue
                 ####
             ####
-            if (vendor.casefold() in meta.vendor.casefold()
-                    and (not family or family.casefold() == meta.family.casefold())
+            if (vendor.casefold() in identity.vendor.casefold()
+                    and (not family or family.casefold() == identity.family.casefold())
                     and (not grade or grade.casefold() == meta.grade.casefold())
                     and (active is None or active == meta.active)
                     and (not tag or tag in meta.tags)):
@@ -899,8 +1052,13 @@ class Catalog(Mapping[str, Device]):
                      if (profile is None or row.profile == profile)
                      and (active is None or row.active == active)
                      and (condition is None or row.condition == condition)
-                     and (white_noise_only is None or row.white_noise_only == white_noise_only)
+                     and (white_noise_only is None or row.white_noise_only is white_noise_only)
                      and (requires_seed is None or row.requires_seed == requires_seed))
+    ####
+
+    def configured_offerings(self) -> tuple[ProfileOffering, ...]:
+        """Only profiles with standard configurations, for configuration-based analyses."""
+        return tuple(row for row in self.offerings() if self[row.device].measurement is None)
     ####
 
     def compare(self, *names: str) -> dict[str, dict[str, Parameter]]:

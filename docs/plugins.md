@@ -7,7 +7,7 @@ Choose the interface by what the extension supplies.
 | Devices and profiles for the standard simulator | `imu_catalog.providers.v1` | A searchable catalog of device configurations |
 | A simulator with its own state or integration | `imu_error_model.models.v1` | A fresh object implementing the [measurement contract](measurement-v1.md) |
 
-A distribution can implement either contract or both. Each group has its
+For a searchable custom simulator, [register both](#list-an-independent-implementation-in-the-catalog). Each group has its
 own names. A measurement factory alone supplies no device specifications,
 so it stays outside device search and analytical predictions.
 
@@ -184,3 +184,80 @@ A measurement factory must return a fresh instance. It takes no arguments
 by default. When the caller supplies `rng`, the factory must accept that
 keyword. The CLI probes interval timing, vector shape, finiteness and reset.
 Use `verify_imu_model` for stronger checks on a noiseless SI configuration.
+
+## List an independent implementation in the catalog
+
+Use both entry points when a class manages its own state and still needs
+a searchable device page. The [combined example](../examples/independent_plugin/pyproject.toml)
+registers [BenchModel](../examples/independent_plugin/bench_model.py) as a measurement factory and
+[a provider](../examples/independent_plugin/bench_provider.py) for discovery. The provider links to the
+factory by its registered name. It can describe several devices and can
+also include standard profiles.
+
+```sh
+python -m pip install ./examples/independent_plugin
+python -m imu_catalog.plugins validate bench --website
+python -m scripts.ci catalog --plugin bench
+```
+
+Open the generated catalog and search for **Bench IMU**.
+The provider registers the device with the following calls.
+
+```python
+from imu_catalog import Device, DeviceIdentity, DeviceKind, Measurement, StationaryStudy
+from imu_catalog.plugins import ProfileProvider
+
+identity = DeviceIdentity(
+    name="bench_imu", model_name="Bench IMU", vendor="Teaching example",
+    family="Independent implementations", kind=DeviceKind.SYNTHETIC,
+)
+measurement = Measurement(
+    plugin="bench", revision="1.0", description="Illustrative SI increments.",
+    study=StationaryStudy(sample_period_s=0.01, seed=117),
+)
+provider = ProfileProvider([Device.from_model(identity, measurement)])
+```
+
+Omit `study` to provide a searchable, runnable model with no generated
+plot. A study requires unscaled SI increments and a factory accepting
+`rng=` that reproduces a run from a fresh generator. Validation probes
+the selected factory and checks a short replay. A plotted build computes
+overlapping Allan deviation in Python with static inputs, starting from
+reset. It excludes the initial zero interval and retains averaging times
+with at least ten blocks. The offline page includes the reduced arrays,
+sample period, seed and pair counts. The study period is a requested
+simulation cadence. It establishes no hardware output rate or physical
+validation interval.
+
+### Check what a selection supports
+
+```python
+from imu_catalog import catalog
+
+index = catalog.with_plugins("bench")
+device = index.find(model="Bench IMU")
+model = device.create()
+ops = device.operations()
+if ops.empirical:
+    result = ops.empirical(samples=2048, seed=117)
+```
+
+Every device supports `create()`. Use `device.capabilities` for a summary
+of the nominal selection and `device.operations(profile, seed=...)` to
+bind a specific profile. Supply a parameter seed only for stochastic
+profiles. An unavailable operation is `None`.
+
+| Member | Meaning |
+| --- | --- |
+| `configuration` | Resolved standard profile, including its configuration |
+| `analytical` | Additive Allan deviation in SI for a sensor, axis and tuple of averaging times in seconds |
+| `empirical` | One simulated stationary record reduced to SI Allan deviations |
+| `profile_export` | Callable returning a checked, portable profile document |
+| `population` | Device offering reproducible parameter draws |
+
+Independent devices have one nominal selection. Their model record
+preserves identity, sources and the factory reference. Running it again
+requires the installed implementation. It cannot be reconstructed from
+a standard profile. Use `index.offerings()` to discover everything and
+`index.configured_offerings()` for work that requires `ImuConfig`.
+The offline profile comparison and qualification reports use the latter.

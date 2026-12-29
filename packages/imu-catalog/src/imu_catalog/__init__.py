@@ -1,5 +1,6 @@
 """Catalog of researched devices and selectable simulation profiles."""
 
+from .measurement import Measurement, MeasurementFactory, StationaryStudy, StationaryResult, stationary_study
 from .catalogs.specifications import CalibrationPerformance, PerformanceCondition, PerformanceTable, ReportedPerformance
 from .catalogs.specifications import (
     PackageSpecification,
@@ -28,6 +29,7 @@ from .catalogs.devices import (
     DeviceIdentity,
     HardwareSpecification,
     OperatingMode,
+    ModelOperations, AllanPrediction, EmpiricalStudy,
     Capabilities,
     ImuFamily,
     ProfileOffering,
@@ -96,6 +98,7 @@ from .characterizations import (
 
 
 __all__ = [
+    "Measurement", "MeasurementFactory", "StationaryStudy", "StationaryResult", "stationary_study",
     "Manufacturer",
     "Company",
     "CompanyLink",
@@ -148,6 +151,7 @@ __all__ = [
     "DeviceIdentity",
     "HardwareSpecification",
     "OperatingMode",
+    "ModelOperations", "AllanPrediction", "EmpiricalStudy",
     "Capabilities",
     "ProfileOffering",
     "ImuFamily",

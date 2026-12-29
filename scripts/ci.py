@@ -233,7 +233,7 @@ def package_smoke() -> None:
         target = root / "installed"
         wheels = [build_wheel(project, root) for project in PROJECTS]
         demos = []
-        for plugin in ("model_plugin", "catalog_plugin"):
+        for plugin in ("model_plugin", "catalog_plugin", "independent_plugin"):
             example = ROOT / "examples" / plugin
             if example.is_dir():
                 demos.append(shutil.copytree(example, root / plugin, ignore=shutil.ignore_patterns(
@@ -243,7 +243,8 @@ def package_smoke() -> None:
         run_isolated("-m", "pip", "install", "--no-deps", "--no-index", "--no-build-isolation",
                      "--target", str(target), *map(str, wheels), *map(str, demos))
         run_isolated("-m", "imu_error_model.plugins", "validate", "lab_ideal", pythonpath=target)
-        run_isolated("-m", "imu_catalog.plugins", "validate", "lab", "--website", pythonpath=target)
+        run_isolated("-m", "imu_error_model.plugins", "validate", "bench", pythonpath=target)
+        run_isolated("-m", "imu_catalog.plugins", "validate", "lab", "bench", "--website", pythonpath=target)
         run_isolated("-m", "pytest", "-q", "-o", "pythonpath=", *TESTS, pythonpath=target,
                      extra_environment={"IMU_ERROR_MODEL_EXPECTED_PACKAGE_ROOT": str(target)})
     ####

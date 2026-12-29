@@ -850,7 +850,7 @@ function renderFigure(box,model,visibility){
   host.hidden=!available;
   expand.hidden=!available&&!box.classList.contains('big');
   for(const button of tools.querySelectorAll('button'))if(!['CSV','Arrays'].includes(button.textContent))button.hidden=!available;
-  empty.textContent=available?'':allan&&model.sources.every(s=>s.horizon.usage.noise_input==='zero')?'The ideal reference has zero Allan error. Zero has no position on a logarithmic axis.':!lines.length?'No full-scale range configured.':!traces.length?'Select a legend entry to show a series.':'No positive values on logarithmic axes.';
+  empty.textContent=available?'':allan&&model.sources.length&&model.sources.every(s=>s.horizon.usage.noise_input==='zero')?'The ideal reference has zero Allan error. Zero has no position on a logarithmic axis.':!lines.length?'No full-scale range configured.':!traces.length?'Select a legend entry to show a series.':'No positive values on logarithmic axes.';
   if(!available){chart.clear();return}
   chart.resize();
   const x=axisOptions(xlabel,scale,'x'),y=axisOptions(yDisplay.label,scale,'y');
@@ -950,7 +950,7 @@ function renderFigure(box,model,visibility){
  }
  if(allan){
   const reading=node(body,'div','','readingKey');
-  helpButton(reading,'Reading the Allan chart','How to read the Allan chart',p=>allanReading(p,model));
+  if(!model.trial)helpButton(reading,'Reading the Allan chart','How to read the Allan chart',p=>allanReading(p,model));
   readingKey=node(reading,'small','');
  }
  visibility.listeners.push((key,show)=>{
@@ -959,6 +959,14 @@ function renderFigure(box,model,visibility){
  });
  for(const key of visibility.hidden)toggle(key,false);
  const notes=fold(footer,allan?'Simulation details':'Values and assumptions');
+ if(model.trial){
+  const {samples,sample_period_s:dt,seed}=model.trial;
+  node(notes,'p',samples+' stationary intervals at '+numberLabel(1/dt)+' Hz · '+numberLabel(samples*dt)+' s · PCG64 seed '+seed+'.');
+  node(notes,'p','Overlapping Allan deviation uses averaging times up to one tenth of this simulated record. The JSON includes contributing pair counts. A constant offset cancels within the run.');
+  saveChart(tools,chart,model,hidden);
+  paint();
+  return;
+ }
  if(allan){
   const main=node(footer,'small','','chartCaption');notes.before(main);
   const printed=lines.filter(l=>l.published);

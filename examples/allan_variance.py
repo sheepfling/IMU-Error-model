@@ -7,12 +7,15 @@ import argparse
 import csv
 import json
 import os
+from math import sqrt
 from pathlib import Path
 
 import matplotlib
-from numpy import asarray, diff, eye, geomspace, mean, ndarray, random, sqrt, unique, zeros
+from numpy import asarray, eye, geomspace, ndarray, random, unique, zeros
 
+from imu_error_model.analysis import allan_deviation
 from imu_error_model import (
+    AxisConfig,
     ImuModel,
     LoadedProfile,
     list_example_profiles,
@@ -24,39 +27,6 @@ from imu_error_model import (
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
-
-def allan_deviation(
-        samples: ndarray, sample_period: float, cluster_sizes: ndarray | None = None
-) -> tuple[ndarray, ndarray]:
-    """Compute non-overlapping Allan deviation for a scalar rate sequence."""
-    samples = asarray(samples, dtype=float)
-    if samples.ndim != 1 or samples.size < 4:
-        raise ValueError("samples must be a one-dimensional sequence with at least four values")
-    ####
-    if sample_period <= 0:
-        raise ValueError("sample_period must be positive")
-    ####
-    if cluster_sizes is None:
-        maximum = samples.size // 4
-        cluster_sizes = unique(geomspace(1, maximum, num=24).astype(int))
-    ####
-    taus: list[float] = []
-    deviations: list[float] = []
-    for cluster_size in cluster_sizes:
-        if cluster_size < 1 or 2 * cluster_size > samples.size:
-            continue
-        ####
-        count = samples.size // cluster_size
-        means = samples[: count * cluster_size].reshape(count, cluster_size).mean(axis=1)
-        if means.size < 2:
-            continue
-        ####
-        taus.append(cluster_size * sample_period)
-        deviations.append(float(sqrt(0.5 * mean(diff(means) ** 2))))
-    ####
-    return asarray(taus), asarray(deviations)
-####
 
 
 def cluster_sizes_for_scale(
@@ -71,6 +41,12 @@ def cluster_sizes_for_scale(
         raise ValueError("maximum Allan period must be at least the minimum period")
     ####
     return unique(geomspace(minimum / sample_period, maximum / sample_period, num=points).astype(int).clip(1))
+####
+
+
+def x_density(axis: AxisConfig) -> float:
+    """Match the X component recorded below, including axis-specific profiles."""
+    return axis.white_noise_density if axis.noise_covariance is None else sqrt(axis.noise_covariance[0][0])
 ####
 
 
@@ -107,24 +83,22 @@ def collect_profile_rates(
     ####
     count = int(duration / dt)
     model = ImuModel(config, rng=random.default_rng(seed))
-    accel_scale = config.accelerometer.output_scale
-    gyro_scale = config.gyroscope.output_scale
     accelerometer: list[float] = []
     gyroscope: list[float] = []
     for index in range(count + 1):
-        output = model.measure(index * dt, zeros(3), eye(3))
+        output = model.measure(index * dt, zeros(3), eye(3)).to_si(model.config)
         if output.dt:
-            accelerometer.append(float(output.delta_v[0]) / output.dt / accel_scale)
-            gyroscope.append(float(output.delta_theta[0]) / output.dt / gyro_scale)
+            accelerometer.append(float(output.acceleration[0]))
+            gyroscope.append(float(output.angular_rate[0]))
         ####
     ####
     parameters = {
         "accelerometer": {
-            "white_noise_density": config.accelerometer.white_noise_density,
+            "white_noise_density": x_density(config.accelerometer),
             "bias_correlation_time": config.accelerometer.bias_correlation_time,
         },
         "gyroscope": {
-            "white_noise_density": config.gyroscope.white_noise_density,
+            "white_noise_density": x_density(config.gyroscope),
             "bias_correlation_time": config.gyroscope.bias_correlation_time,
         },
     }

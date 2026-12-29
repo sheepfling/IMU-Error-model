@@ -15,12 +15,18 @@ from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[1]
+PROJECTS = (
+    ROOT / "packages/imu-error-model",
+)
+SOURCES = tuple(str(project / "src") for project in PROJECTS)
+TESTS = ('packages/imu-error-model/tests',)
+
 
 def run(*args: str) -> None:
     command = [sys.executable, *args]
     print("+", shell_join(command), flush=True)
     environment = os.environ.copy()
-    source_path = str(ROOT / "src")
+    source_path = os.pathsep.join(SOURCES)
     environment["PYTHONPATH"] = source_path + os.pathsep + environment.get("PYTHONPATH", "")
     subprocess.run(command, cwd=ROOT, check=True, env=environment)
 ####
@@ -51,7 +57,7 @@ def test() -> None:
 
 def verify() -> None:
     """Run source-backed profile and Allan-model regression checks."""
-    run("-m", "pytest", "-q", "tests/test_profile_verification.py", "tests/test_allan_parity.py")
+    run("-m", "pytest", "-q", "packages/imu-error-model/tests/test_profile_verification.py", "packages/imu-error-model/tests/test_allan_parity.py")
 ####
 
 def allan(duration: float, points: int) -> None:
@@ -100,8 +106,8 @@ def coverage() -> None:
 ####
 
 def lint() -> None:
-    run("-m", "ruff", "check", "src", "tests", "scripts", "examples")
-    run("scripts/check_scope_markers.py", "src", "scripts", "tests", "examples")
+    run("-m", "ruff", "check", *SOURCES, *TESTS, "scripts", "examples")
+    run("scripts/check_scope_markers.py", *SOURCES, *TESTS, "scripts", "examples")
 ####
 
 def format_sources() -> None:
@@ -113,79 +119,58 @@ def markdown() -> None:
 ####
 
 def typecheck() -> None:
-    run("-m", "pyright", "src", "examples")
+    run("-m", "pyright", *SOURCES, "examples")
     run("-m", "pyright", "-p", "pyright-testsconfig.json")
 ####
 
 def build() -> None:
-    # The dev environment already contains the declared build frontend/backend.
-    # Avoiding a second isolated pip environment makes local builds work offline.
-    run("-m", "build", "--no-isolation", "--sdist", "--wheel")
+    """Build each independently versioned project into the shared artifact directory."""
+    for project in PROJECTS:
+        run("-m", "build", "--no-isolation", "--sdist", "--wheel", "--outdir", str(ROOT / "dist"), str(project))
+    ####
 ####
 
+
+def build_wheel(project: Path, temporary_root: Path) -> Path:
+    """Verify that the wheel contains the declared project's complete resources."""
+    target = temporary_root / project.name
+    run("-m", "build", "--no-isolation", "--wheel", "--outdir", str(target), str(project))
+    wheel, = target.glob("*.whl")
+    package = project.name.replace("-", "_")
+    src = project / "src"
+    expected = {
+        path.relative_to(src).as_posix() for path in (src / package).rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
+    }
+    with ZipFile(wheel) as archive:
+        installed = {path for path in archive.namelist() if ".dist-info/" not in path}
+    ####
+    if installed != expected:
+        raise RuntimeError(f"{package} wheel differs from source: {sorted(installed ^ expected)}")
+    ####
+    return wheel
+####
+
+
 def package_smoke() -> None:
-    """Build a wheel and test it from an isolated installation target."""
-    with TemporaryDirectory(prefix="imu-error-model-package-") as temporary:
-        temporary_root = Path(temporary)
-        wheel_directory = temporary_root / "wheel"
-        wheel_directory.mkdir()
-        run("-m", "build", "--no-isolation", "--wheel", "--outdir", str(wheel_directory))
-        wheels = sorted(wheel_directory.glob("*.whl"))
-        if len(wheels) != 1:
-            raise RuntimeError(f"expected exactly one wheel, found {len(wheels)}")
+    """Exercise installed wheels and actual entry points without source-path fallbacks."""
+    with TemporaryDirectory(prefix="imu-wheels-") as temporary:
+        root = Path(temporary)
+        target = root / "installed"
+        wheels = [build_wheel(project, root) for project in PROJECTS]
+        demos = []
+        for plugin in ("model_plugin", "catalog_plugin"):
+            example = ROOT / "examples" / plugin
+            if example.is_dir():
+                demos.append(shutil.copytree(example, root / plugin, ignore=shutil.ignore_patterns(
+                    "build", "*.egg-info", "__pycache__")))
+            ####
         ####
-        wheel = wheels[0]
-        package_root = ROOT / "src"
-        expected_package_files = sorted(
-            path.relative_to(package_root).as_posix()
-            for path in (package_root / "imu_error_model").rglob("*")
-            if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
-        )
-        with ZipFile(wheel) as archive:
-            wheel_files = set(archive.namelist())
-        ####
-        expected_files = set(expected_package_files)
-        missing = sorted(path for path in expected_files if path not in wheel_files)
-        if missing:
-            raise RuntimeError(f"wheel is missing package data: {', '.join(missing)}")
-        ####
-        unexpected = sorted(
-            path for path in wheel_files
-            if path.startswith("imu_error_model/") and path not in expected_files
-        )
-        if unexpected:
-            raise RuntimeError(f"wheel contains unexpected package files: {', '.join(unexpected)}")
-        ####
-        install_directory = temporary_root / "install"
-        install_directory.mkdir()
-        # Build the independent example in a temporary tree. Its own wheel
-        # must supply both entry points and all referenced profile files.
-        plugin = shutil.copytree(ROOT / "examples" / "catalog_plugin", temporary_root / "plugin",
-                                 ignore=shutil.ignore_patterns("build", "*.egg-info", "__pycache__"))
-        run_isolated(
-            "-m",
-            "pip",
-            "install",
-            "--no-deps",
-            "--no-index",
-            "--no-build-isolation",
-            "--target",
-            str(install_directory),
-            str(wheel),
-            str(plugin),
-        )
-        run_isolated("-m", "imu_error_model.plugins", "validate", "lab", "--website", pythonpath=install_directory)
-        run_isolated("-m", "imu_error_model.plugins", "validate", "--model", "lab_ideal", pythonpath=install_directory)
-        run_isolated(
-            "-m",
-            "pytest",
-            "-q",
-            "-o",
-            "pythonpath=",
-            str(ROOT / "tests"),
-            pythonpath=install_directory,
-            extra_environment={"IMU_ERROR_MODEL_EXPECTED_PACKAGE_ROOT": str(install_directory)},
-        )
+        run_isolated("-m", "pip", "install", "--no-deps", "--no-index", "--no-build-isolation",
+                     "--target", str(target), *map(str, wheels), *map(str, demos))
+        run_isolated("-m", "imu_error_model.plugins", "validate", "lab_ideal", pythonpath=target)
+        run_isolated("-m", "pytest", "-q", "-o", "pythonpath=", *TESTS, pythonpath=target,
+                     extra_environment={"IMU_ERROR_MODEL_EXPECTED_PACKAGE_ROOT": str(target)})
     ####
 ####
 

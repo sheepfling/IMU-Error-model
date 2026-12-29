@@ -16,24 +16,24 @@ interval. The orientation input is `R_world_from_body`, a proper 3x3 rotation
 matrix. The model does not calculate gravity, dynamics, reconstruction, or
 state estimation.
 
-## Register an IMU
+## Repository layout
 
-A **profile provider** contributes discoverable devices and configurations
-for the standard simulator. A **measurement factory** creates a separate
-implementation of the interval interface. Both are opt-in. The
-[plugin guide](docs/plugins.md) covers local YAML and JSON packages,
-[company and manufacturer lookup](docs/plugins.md#identify-a-commercial-device),
-installed entry points, seeded parameter draws and validation.
+The [simulator](packages/imu-error-model/README.md) is an independent
+Python distribution. Install the development environment from the root
+with `python -m pip install -e "packages/imu-error-model[dev]"`.
+The root configuration coordinates tests and documentation.
 
-Try a data-only provider directly from this checkout.
+Use a bundled example or supply your own configuration.
 
 ```python
-from imu_error_model import catalog
+from imu_error_model import ImuModel, load_example_profile
 
-lab = catalog.with_package("examples/catalog_plugin/lab_imu")
-device = lab.find(model="Lab teaching example")
-sensor = device.create("nominal")
+profile = load_example_profile("ADIS16470")
+sensor = ImuModel(profile.config)
 ```
+
+Independent simulators can register [measurement factories](docs/plugins.md).
+The core uses no hardware registry or research database.
 
 ## Extension contract
 
@@ -212,7 +212,7 @@ uncertainty envelope, not fresh independent noise for every sample. The six-dime
 Install the development tools and run the same task runner used by GitHub:
 
 ```bash
-python3 -m pip install -e ".[dev]"
+python3 -m pip install -e "packages/imu-error-model[dev]"
 python3 scripts/ci.py test
 python3 scripts/ci.py coverage
 python3 scripts/ci.py lint
@@ -271,7 +271,7 @@ To regenerate the standard Allan-deviation analysis set, install the development
 dependencies and run:
 
 ```bash
-python3 -m pip install -e ".[dev]"
+python3 -m pip install -e "packages/imu-error-model[dev]"
 python3 scripts/ci.py allan
 ```
 
@@ -332,7 +332,7 @@ For datasheet-oriented noise characterization, generate Allan-deviation data
 and charts across the same estimate profiles:
 
 ```bash
-python3 -m pip install -e ".[dev]"
+python3 -m pip install -e "packages/imu-error-model[dev]"
 python3 scripts/ci.py allan
 ```
 

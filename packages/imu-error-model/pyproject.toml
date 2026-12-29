@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "imu-error-model"
+version = "0.1.5.dev0"
+description = "Composable stochastic and parametric error models for synthetic IMU increments"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pydantic>=2.5",
+    "PyYAML>=6"
+]
+keywords = ["imu", "inertial", "sensor", "noise", "simulation", "allan-variance"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.urls]
+Repository = "https://github.com/sheepfling/IMU-Error-model"
+
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.8"]
+dev = [
+    "build>=1.2",
+    "coverage[toml]>=7",
+    "matplotlib>=3.8",
+    "pyright>=1.1.390",
+    "pytest>=8",
+    "ruff>=0.6",
+    "setuptools>=77",
+    "types-PyYAML",
+    "wheel>=0.44",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"imu_error_model" = ["measurement_v1.json", "py.typed"]
+"imu_error_model.data.example_profiles" = ["catalog.json", "baselines/*.yaml", "hardware_estimates/*.yaml"]

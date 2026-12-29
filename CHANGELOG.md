@@ -2,13 +2,13 @@
 
 ## Unreleased
 
-- Add separate opt-in entry points for standard profile providers and
-  independent measurement factories. Load local YAML or JSON catalogs,
-  discover devices and reproduce seeded parameter draws.
+- Package the simulator independently under `packages/imu-error-model`.
+  Existing profile loaders and the bundled examples remain available.
+  Applications can discover independent measurement factories.
 
-- Require a registered company for commercial devices. Search by offering
-  company, manufacturer or part-number issuer independently. Synthetic and
-  biological references can omit company metadata.
+- Add independent bias diffusion alongside correlated drift, axis-specific
+  flicker levels, calibration and quadratic thermal terms. Their defaults
+  preserve existing profiles. Checkpoints include enabled persistent states.
 
 - Add measurement contract test vectors and `ImuOutput.to_si(config)` for
   decoding scaled increments. Existing example profile loaders are unchanged.

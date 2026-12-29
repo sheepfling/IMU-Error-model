@@ -172,7 +172,7 @@ def screen(row: BiasTrace) -> LinearFit:
     ####
     low = -5 if row.device == "ADIS16470" else -20
     grid = np.arange(low, 61, 5)
-    if not np.isfinite([x, y]).all() or not np.all(np.diff(x) > 0) or x[0] > grid[0] or x[-1] < grid[-1]:
+    if not np.isfinite(x).all() or not np.isfinite(y).all() or not np.all(np.diff(x) > 0) or x[0] > grid[0] or x[-1] < grid[-1]:
         raise ValueError("Bias trace must cover the study interval without extrapolation")
     ####
     reference = float(np.interp(REFERENCE, x, y))

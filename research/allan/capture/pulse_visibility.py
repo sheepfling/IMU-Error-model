@@ -186,7 +186,7 @@ def extract(cache: Path) -> VisibilityStudy:
         ####
         axes: dict[str, AxisColumns] = {}
         for label, color in zip("XYZ", COLORS, strict=True):
-            mask = np.max(abs(pixels - color), axis=2) < 40
+            mask = np.asarray(np.max(abs(pixels - color), axis=2) < 40, dtype=bool)
             scores: list[int] = []
             centers: dict[int, float] = {}
             for x in range(span.first, span.last + 1):

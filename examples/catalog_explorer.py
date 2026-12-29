@@ -1104,7 +1104,7 @@ def lidar_evidence(inputs: Register | None = None) -> dict:
         for axis in "XYZ":
             pairs = sorted((float(p["tau_s"]), float(p["adev"])) for p in points if p["axis"] == axis)
             t, y = np.array(pairs).T
-            if not np.isfinite([t, y]).all() or min(t) <= 0 or min(y) <= 0 or np.any(np.diff(t) <= 0):
+            if not np.isfinite(t).all() or not np.isfinite(y).all() or min(t) <= 0 or min(y) <= 0 or np.any(np.diff(t) <= 0):
                 raise ValueError("Invalid Xsens figure samples")
             ####
             ratio = y * np.sqrt(t) / density

@@ -88,7 +88,7 @@ def test_engineering_roles_and_drift(name, role):
 def test_three_axis_fits_preserve_white_and_reject_incompatible_drift_times():
     t = np.array([1.0, 100.0])
     white = np.array([1.0, 2.0, 3.0])
-    base = AxisConfig(noise_covariance=np.diag(white**2).tolist())
+    base = AxisConfig.model_validate({"noise_covariance": np.diag(white**2).tolist()})
     rows = []
     for n, drive in zip(white, [0.01, 0.02, 0.03], strict=True):
         expectation = np.sqrt(n**2 / t + drive**2 * t / 3)

@@ -75,7 +75,7 @@ def minimax(times: np.ndarray, observed: np.ndarray) -> tuple[float, float]:
     if t.ndim != 1 or len(t) < 2 or t.shape != y.shape or not np.all(np.diff(t) > 0):
         raise ValueError("Expected paired readings in increasing time order")
     ####
-    if not np.isfinite([t, y]).all() or min(t.min(), y.min()) <= 0:
+    if not np.isfinite(t).all() or not np.isfinite(y).all() or min(t.min(), y.min()) <= 0:
         raise ValueError("Expected positive finite readings")
     ####
     x, z = t * t / 3, t * y * y

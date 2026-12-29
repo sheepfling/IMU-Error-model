@@ -150,9 +150,14 @@ def digitization() -> Digitization:
     for i, row in enumerate(ledger.read(cells.FILE)["rows"]):
         for field in sorted(row.keys() & cells.SI.keys()):
             unit = row[field][0]
+            x, y, z = cells.convert(field, row)
             readings.append(
-                _Reading(source_row=i, field=field, unit=VARIANCES[field][1] if "sample_period_s" in row else UNITS[unit].unit,
-                     xyz=cells.convert(field, row).tolist())
+                _Reading(
+                    source_row=i,
+                    field=field,
+                    unit=VARIANCES[field][1] if "sample_period_s" in row else UNITS[unit].unit,
+                    xyz=(float(x), float(y), float(z)),
+                )
             )
         ####
     ####

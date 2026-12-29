@@ -189,7 +189,7 @@ def extract(cache: Path) -> dict[str, JsonValue]:
         curves = {}
         for guide, color in COLORS.items():
             expected = _visible(name, guide)
-            mask = np.max(abs(pixels-color), axis=2) <= 5
+            mask = np.asarray(np.max(abs(pixels - color), axis=2) <= 5, dtype=bool)
             mask[35:228, 690:1048] = False
             mask[:top+2] = False
             points = []
@@ -205,7 +205,7 @@ def extract(cache: Path) -> dict[str, JsonValue]:
         ####
         strokes = {}
         for label, color in TRACES.items():
-            mask = np.max(abs(pixels-color), axis=2) <= 5
+            mask = np.asarray(np.max(abs(pixels - color), axis=2) <= 5, dtype=bool)
             mask[35:228, 690:1048] = False
             columns = []
             for x in range(left+1, right):

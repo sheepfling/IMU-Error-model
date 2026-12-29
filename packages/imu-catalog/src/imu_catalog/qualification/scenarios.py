@@ -335,7 +335,7 @@ def short_noise_case(device: str, *, index: Catalog = catalog) -> ShortNoiseCase
             ####
             density.append(10.0**fitted)
         ####
-        x, y, z = np.square(density)
+        x, y, z = map(float, np.square(density))
         axes[channel] = AxisConfig(noise_covariance=((x, 0., 0.), (0., y, 0.), (0., 0., z)))
     ####
     base = selected.resolve()

@@ -109,6 +109,9 @@ def scenario_metrics(config: ImuConfig, dt: float) -> ScenarioMetrics:
         if not axis.bias_correlation_time:
             raise ValueError("Expected a correlated bias for the sensitivity study")
         ####
+        if isinstance(axis.bias_std, tuple):
+            raise ValueError("The paired sensitivity study requires a scalar bias deviation")
+        ####
         change.append(axis.bias_std * np.sqrt(-2 * np.expm1(-60 / axis.bias_correlation_time)))
     ####
     gravity = np.array([0.0, 0.0, 9.80665])

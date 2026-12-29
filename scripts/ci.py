@@ -158,15 +158,24 @@ def package_smoke() -> None:
         ####
         install_directory = temporary_root / "install"
         install_directory.mkdir()
+        # Build the independent example in a temporary tree. Its own wheel
+        # must supply both entry points and all referenced profile files.
+        plugin = shutil.copytree(ROOT / "examples" / "catalog_plugin", temporary_root / "plugin",
+                                 ignore=shutil.ignore_patterns("build", "*.egg-info", "__pycache__"))
         run_isolated(
             "-m",
             "pip",
             "install",
             "--no-deps",
+            "--no-index",
+            "--no-build-isolation",
             "--target",
             str(install_directory),
             str(wheel),
+            str(plugin),
         )
+        run_isolated("-m", "imu_error_model.plugins", "validate", "lab", "--website", pythonpath=install_directory)
+        run_isolated("-m", "imu_error_model.plugins", "validate", "--model", "lab_ideal", pythonpath=install_directory)
         run_isolated(
             "-m",
             "pytest",

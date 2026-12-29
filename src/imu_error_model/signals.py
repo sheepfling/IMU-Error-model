@@ -1,6 +1,8 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from numpy import ndarray, zeros
+
+from .config import ImuConfig
 
 
 @dataclass(slots=True, frozen=True)
@@ -20,6 +22,19 @@ class ImuOutput:
     start_time: float
     end_time: float
     temperature_celsius: float | None  # degrees Celsius (°C), or None when unavailable
+
+    def to_si(self, config: ImuConfig) -> "ImuOutput":
+        """Decode a raw sample once using the producing configuration.
+
+        Preserve timing, temperature and sensor errors. The returned increments
+        are in m/s and radians and the derived rates in m/s² and rad/s.
+        """
+        return replace(
+            self,
+            delta_v=self.delta_v / config.output_scale_accelerometer / config.accelerometer.output_scale,
+            delta_theta=self.delta_theta / config.output_scale_gyroscope / config.gyroscope.output_scale,
+        )
+    ####
 
     @property
     def dt(self) -> float:

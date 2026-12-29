@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add separate opt-in entry points for standard profile providers and
+  independent measurement factories. Load local YAML or JSON catalogs,
+  discover devices and reproduce seeded parameter draws.
+
+- Add measurement contract test vectors and `ImuOutput.to_si(config)` for
+  decoding scaled increments. Existing example profile loaders are unchanged.
+
 - Normalize radial accelerometer and gyro nonlinearity by measurement range.
   Nonzero coefficients now require a range. Keep fractional full-scale
   values unchanged. To reproduce an old inverse-square coefficient, multiply

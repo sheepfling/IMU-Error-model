@@ -1,0 +1,17 @@
+schema_version: 1
+devices:
+  - name: lab_demo
+    product:
+      kind: synthetic
+      aliases: [Lab teaching example]
+    caveats:
+      - Illustrative coefficients for testing. The reference describes the method only.
+    profiles:
+      nominal:
+        path: white.yaml
+        description: Independent white noise on each axis.
+        noise_evidence: assumed
+      diffusion:
+        path: diffusion.yaml
+        description: The same white noise with independent gyroscope bias diffusion.
+        noise_evidence: assumed

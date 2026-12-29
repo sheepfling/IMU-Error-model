@@ -343,4 +343,10 @@ class ProfileDocument(BaseModel):
     gyroscope: Annotated[AxisConfig, Field(description="Canonical gyroscope configuration.")] = Field(
         default_factory=AxisConfig
     )
+
+    @property
+    def config(self) -> ImuConfig:
+        """Build a runnable configuration from the two validated, immutable channels."""
+        return ImuConfig(accelerometer=self.accelerometer, gyroscope=self.gyroscope)
+    ####
 ####

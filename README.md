@@ -16,10 +16,29 @@ interval. The orientation input is `R_world_from_body`, a proper 3x3 rotation
 matrix. The model does not calculate gravity, dynamics, reconstruction, or
 state estimation.
 
+## Register an IMU
+
+A **profile provider** contributes discoverable devices and configurations
+for the standard simulator. A **measurement factory** creates a separate
+implementation of the interval interface. Both are opt-in. The
+[plugin guide](docs/plugins.md) covers local YAML and JSON packages,
+installed entry points, seeded parameter draws and validation.
+
+Try a data-only provider directly from this checkout.
+
+```python
+from imu_error_model import catalog
+
+lab = catalog.with_package("examples/catalog_plugin/lab_imu")
+device = lab.find(model="Lab teaching example")
+sensor = device.create("nominal")
+```
+
 ## Extension contract
 
 Alternate implementations satisfy `ImuModelProtocol` through structural typing.
-They implement `reset()` and:
+The [measurement contract](docs/measurement-v1.md) includes test vectors.
+Each model provides `reset()` and the following method.
 
 ```python
 measure(timestamp, velocity_without_gravity, orientation_world_from_body,

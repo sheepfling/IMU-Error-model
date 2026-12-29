@@ -123,17 +123,10 @@ def _validate_document(data: dict[str, object]) -> ProfileDocument:
 ####
 
 
-def _config_from_document(document: ProfileDocument) -> ImuConfig:
-    """Extract and revalidate the canonical config portion of a profile document."""
-    config_fields = set(ImuConfig.model_fields)
-    return ImuConfig.model_validate(document.model_dump(include=config_fields))
-####
-
-
 def _config_from_mapping(data: dict[str, object]) -> ImuConfig:
     """Validate either a config-only mapping or a complete profile document."""
     if {"model_name", "sample_period_s", "metadata"}.issubset(data):
-        return _config_from_document(_validate_document(data))
+        return _validate_document(data).config
     ####
     return ImuConfig.model_validate(data)
 ####
@@ -164,7 +157,7 @@ class LoadedProfile(BaseModel):
 def _loaded_profile_from_document(document: ProfileDocument, source_path: Path) -> LoadedProfile:
     """Build a validated loaded-profile object from a canonical document."""
     return LoadedProfile(
-        config=_config_from_document(document),
+        config=document.config,
         model_name=document.model_name,
         sample_period_s=document.sample_period_s,
         metadata=document.metadata,

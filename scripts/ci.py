@@ -63,7 +63,7 @@ def verify() -> None:
 def allan(duration: float, points: int) -> None:
     """Regenerate the standard Allan-deviation analysis artifacts."""
     run(
-        "examples/allan_variance.py",
+        "-m", "examples.allan_variance",
         "--duration",
         str(duration),
         "--points",
@@ -78,7 +78,7 @@ def allan(duration: float, points: int) -> None:
 def showcase(allan_duration: float, reconstruction_duration: float, temperature_points: int) -> None:
     """Regenerate polished storefront-oriented showcase plots."""
     run(
-        "examples/showcase.py",
+        "-m", "examples.showcase",
         "--allan-duration",
         str(allan_duration),
         "--reconstruction-duration",
@@ -168,6 +168,7 @@ def package_smoke() -> None:
         ####
         run_isolated("-m", "pip", "install", "--no-deps", "--no-index", "--no-build-isolation",
                      "--target", str(target), *map(str, wheels), *map(str, demos))
+        run_isolated("-m", "examples.noiseless_model", pythonpath=target)
         run_isolated("-m", "imu_error_model.plugins", "validate", "lab_ideal", pythonpath=target)
         run_isolated("-m", "pytest", "-q", "-o", "pythonpath=", *TESTS, pythonpath=target,
                      extra_environment={"IMU_ERROR_MODEL_EXPECTED_PACKAGE_ROOT": str(target)})

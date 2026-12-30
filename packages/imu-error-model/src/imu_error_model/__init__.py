@@ -8,7 +8,10 @@ from .characterization import (
 )
 from .checkpoint import ImuModelCheckpoint
 from .checkpoint_codecs import CheckpointCodecProtocol, PydanticJsonCheckpointCodec
-from .config import DEFAULT_REFERENCE_TEMPERATURE_C, AxisCalibration, AxisConfig, ImuConfig, ProfileMetadata, ProfileSource, SourceRole
+from .config import (
+    DEFAULT_REFERENCE_TEMPERATURE_C, AxisCalibration, AxisConfig, AxisValue, Covariance3, FlickerLevel,
+    ImuConfig, ProfileMetadata, ProfileSource, SourceRole,
+)
 from .example_profiles import (
     list_example_profile_categories,
     list_example_profiles,
@@ -36,6 +39,7 @@ from .thermal import LinearThermalModel, ThermalModel, ThermalState
 
 
 __all__ = [
+    "AxisValue", "Covariance3", "FlickerLevel",
     "AxisCalibration", "SourceRole", "AxisConfig", "ImuConfig", "ImuModel", "ImuOutput", "DEFAULT_REFERENCE_TEMPERATURE_C",
     "ImuModelProtocol", "CheckpointableImuModelProtocol", "ImuModelCheckpoint",
     "SerializableCheckpointableImuModelProtocol",

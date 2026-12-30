@@ -2,18 +2,23 @@ from datetime import date, datetime, timezone
 from enum import StrEnum
 import re
 from math import pi, sin
-from typing import Annotated, Self
+from typing import Annotated, Final, Self, TypeAlias
 
 from numpy import all as all_values, allclose, asarray, isfinite, linalg, ndarray
 from pydantic import SerializerFunctionWrapHandler, model_serializer
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, ValidationInfo, field_validator, model_validator
 
 
-DEFAULT_REFERENCE_TEMPERATURE_C = 25.0
+__all__ = [
+    "DEFAULT_REFERENCE_TEMPERATURE_C", "AxisValue", "Covariance3", "FlickerLevel",
+    "AxisCalibration", "AxisConfig", "ImuConfig", "ProfileDocument", "ProfileMetadata", "ProfileSource", "SourceRole",
+]
 
-AxisValue = float | tuple[float, float, float]
-_FlickerLevel = Annotated[float, Field(ge=0.0, allow_inf_nan=False)]
-Covariance3 = tuple[
+DEFAULT_REFERENCE_TEMPERATURE_C: Final = 25.0
+
+AxisValue: TypeAlias = float | tuple[float, float, float]
+FlickerLevel: TypeAlias = Annotated[float, Field(ge=0.0, allow_inf_nan=False)]
+Covariance3: TypeAlias = tuple[
     tuple[float, float, float],
     tuple[float, float, float],
     tuple[float, float, float],
@@ -121,7 +126,7 @@ class AxisConfig(BaseModel):
         ),
     ] = None
     flicker_bias_std: Annotated[
-        _FlickerLevel | tuple[_FlickerLevel, _FlickerLevel, _FlickerLevel],
+        FlickerLevel | tuple[FlickerLevel, FlickerLevel, FlickerLevel],
         Field(description="Non-negative Allan deviation target at the band center in sensor rate units. A scalar applies equally to XYZ, or provide three independent axis targets."),
     ] = 0.0
     flicker_min_correlation_time: Annotated[

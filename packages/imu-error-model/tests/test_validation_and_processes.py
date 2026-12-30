@@ -3,8 +3,9 @@ from typing import Any
 import pytest
 from numpy import array, diag, eye, inf, isclose, nan, ones, testing, zeros
 from numpy.random import default_rng
+from pydantic import TypeAdapter, ValidationError
 
-from imu_error_model import AxisConfig, ImuConfig, ImuModel
+from imu_error_model import AxisConfig, AxisValue, Covariance3, FlickerLevel, ImuConfig, ImuModel
 from imu_error_model.kinematics import rotation_vector_from_matrix, validate_orientation
 from imu_error_model.processes import (
     FlickerBiasProcess,
@@ -13,6 +14,22 @@ from imu_error_model.processes import (
     gauss_markov_parameters,
     white_noise,
 )
+
+
+def test_public_axis_types_validate_standalone_inputs() -> None:
+    levels = TypeAdapter(FlickerLevel)
+    level = levels.validate_python(0.001)
+    gains: AxisValue = (1.0, 1.0, 1.0)
+    covariance: Covariance3 = ((1., 0., 0.), (0., 2., 0.), (0., 0., 3.))
+    axis = AxisConfig(scale_factor=gains, noise_covariance=covariance, flicker_bias_std=(level, 0., level),
+                      flicker_min_correlation_time=1., flicker_max_correlation_time=100.)
+    assert axis.flicker_bias_std == (level, 0., level)
+    for value in (-1., inf, nan):
+        with pytest.raises(ValidationError):
+            levels.validate_python(value)
+        ####
+    ####
+####
 
 
 @pytest.mark.parametrize(

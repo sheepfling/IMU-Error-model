@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from functools import cache
 from importlib.resources import files
+from typing import TypeAlias
 
 from numpy import array, eye, ndarray, testing, zeros
 from pydantic import BaseModel, ConfigDict, TypeAdapter
@@ -13,7 +14,7 @@ from .signals import ImuOutput
 __all__ = ["verify_imu_model"]
 
 
-_Vector = tuple[float, float, float]
+_Vector: TypeAlias = tuple[float, float, float]
 
 
 class _MeasurementCase(BaseModel):

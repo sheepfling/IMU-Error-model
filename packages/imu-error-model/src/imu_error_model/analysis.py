@@ -2,11 +2,45 @@
 
 from dataclasses import dataclass
 from numbers import Integral
+from typing import NamedTuple
 
 import numpy as np
 from numpy.typing import ArrayLike
 
-__all__ = ["RateAnalysis", "allan_variance", "allan_deviation", "analyze_rates"]
+__all__ = ["AllanVariance", "AllanDeviation", "RateAnalysis", "allan_variance", "allan_deviation", "analyze_rates"]
+
+
+class AllanVariance(NamedTuple):
+    """Averaging times in seconds and variance in squared rate units."""
+
+    tau_s: np.ndarray
+    variance: np.ndarray
+####
+
+
+class AllanDeviation(NamedTuple):
+    """Averaging times in seconds and deviation in input rate units."""
+
+    tau_s: np.ndarray
+    deviation: np.ndarray
+####
+
+
+class _AllanEstimate(NamedTuple):
+    """Variance and contributing pair counts for each averaging time."""
+
+    tau_s: np.ndarray
+    variance: np.ndarray
+    pair_count: np.ndarray
+####
+
+
+class _WelchSpectrum(NamedTuple):
+    """One-sided power spectral density in squared rate units per Hz."""
+
+    frequency_hz: np.ndarray
+    psd: np.ndarray
+####
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +101,7 @@ def _rates(samples: ArrayLike, sample_period: float) -> np.ndarray:
 
 
 def _allan(values: np.ndarray, dt: float, clusters: ArrayLike | None, overlapping: bool
-           ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+           ) -> _AllanEstimate:
     n = len(values)
     sizes = np.unique(np.geomspace(1, n // 4, 24).astype(int)) if clusters is None else np.asarray(clusters)
     if (sizes.ndim != 1 or not sizes.size or sizes.dtype.kind not in "iu"
@@ -85,31 +119,31 @@ def _allan(values: np.ndarray, dt: float, clusters: ArrayLike | None, overlappin
         pairs.append(len(delta))
         variances.append(0.5 * np.mean(delta ** 2, axis=0))
     ####
-    return sizes * dt, np.asarray(variances), np.asarray(pairs)
+    return _AllanEstimate(sizes * dt, np.asarray(variances), np.asarray(pairs))
 ####
 
 
 def allan_variance(samples: ArrayLike, sample_period: float, cluster_sizes: ArrayLike | None = None,
-                   *, overlapping: bool = False) -> tuple[np.ndarray, np.ndarray]:
+                   *, overlapping: bool = False) -> AllanVariance:
     """Return (tau in seconds, variance) for rates, with cluster sizes in samples.
 
     Adjacent averages are separated by one cluster. Overlapping mode advances the
     pair by one sample. The default advances by one cluster and drops a partial tail.
     """
-    tau, variance, _ = _allan(_rates(samples, sample_period), sample_period, cluster_sizes, overlapping)
-    return tau, variance
+    estimate = _allan(_rates(samples, sample_period), sample_period, cluster_sizes, overlapping)
+    return AllanVariance(estimate.tau_s, estimate.variance)
 ####
 
 
 def allan_deviation(samples: ArrayLike, sample_period: float, cluster_sizes: ArrayLike | None = None,
-                    *, overlapping: bool = False) -> tuple[np.ndarray, np.ndarray]:
+                    *, overlapping: bool = False) -> AllanDeviation:
     """Return (tau in seconds, square root of Allan variance) in the input rate units."""
-    tau, variance = allan_variance(samples, sample_period, cluster_sizes, overlapping=overlapping)
-    return tau, np.sqrt(variance)
+    estimate = allan_variance(samples, sample_period, cluster_sizes, overlapping=overlapping)
+    return AllanDeviation(estimate.tau_s, np.sqrt(estimate.variance))
 ####
 
 
-def _welch(values: np.ndarray, dt: float, length: int) -> tuple[np.ndarray, np.ndarray]:
+def _welch(values: np.ndarray, dt: float, length: int) -> _WelchSpectrum:
     """Mean of one-sided, mean-removed periodograms with a periodic Hann window."""
     window = np.hanning(length + 1)[:-1]
     scale = dt / np.dot(window, window)
@@ -124,7 +158,7 @@ def _welch(values: np.ndarray, dt: float, length: int) -> tuple[np.ndarray, np.n
         power += np.abs(spectrum) ** 2
     ####
     power[1:(length + 1) // 2] *= 2
-    return np.fft.rfftfreq(length, dt), power * (scale / len(starts))
+    return _WelchSpectrum(np.fft.rfftfreq(length, dt), power * (scale / len(starts)))
 ####
 
 
@@ -140,9 +174,13 @@ def analyze_rates(samples: ArrayLike, sample_period: float, cluster_sizes: Array
     if not isinstance(length, Integral) or not 4 <= length <= len(values):
         raise ValueError("segment_length must be an integer from 4 through sample_count")
     ####
-    tau, variance, pairs = _allan(values, sample_period, cluster_sizes, overlapping)
-    frequency, psd = _welch(values, sample_period, int(length))
-    return RateAnalysis(sample_period, len(values), np.asarray(values.mean(axis=0)), np.asarray(values.std(axis=0)),
-                        np.asarray(np.sqrt(np.mean(values ** 2, axis=0))), tau, variance, pairs, overlapping,
-                        frequency, psd)
+    allan = _allan(values, sample_period, cluster_sizes, overlapping)
+    spectrum = _welch(values, sample_period, int(length))
+    return RateAnalysis(
+        sample_period=sample_period, sample_count=len(values),
+        mean=np.asarray(values.mean(axis=0)), std=np.asarray(values.std(axis=0)),
+        rms=np.asarray(np.sqrt(np.mean(values ** 2, axis=0))),
+        tau_s=allan.tau_s, allan_variance=allan.variance, pair_count=allan.pair_count,
+        overlapping=overlapping, frequency_hz=spectrum.frequency_hz, psd=spectrum.psd,
+    )
 ####

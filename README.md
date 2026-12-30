@@ -319,13 +319,17 @@ or require Matplotlib; the explicit analysis task owns generated artifacts.
 To compare dead-reckoning drift across all hardware-estimate profiles:
 
 ```bash
-python3 examples/dead_reckoning.py --duration 10
+python3 -m examples.dead_reckoning --duration 10
 ```
 
 This reconstructs position, velocity, and attitude from the model's `delta_v`
 and `delta_theta` outputs and writes a CSV summary. It is deliberately kept
 outside the core package; filters such as an MEKF belong in a separate
 estimation project.
+
+For rate samples in Python, `imu_error_model.analysis.allan_variance` and
+`allan_deviation` return named tuples. Read `tau_s` and either `variance` or
+`deviation`, or unpack the two arrays as before.
 
 For datasheet-oriented noise characterization, generate Allan-deviation data
 and charts across the same estimate profiles:
@@ -339,14 +343,14 @@ This writes `artifacts/allan/allan_deviation.csv` plus accelerometer and
 gyroscope PNG charts. The τ range can be controlled explicitly:
 
 ```bash
-python3 examples/allan_variance.py --duration 1000 \
+python3 -m examples.allan_variance --duration 1000 \
   --tau-min-s 0.01 --tau-max-s 250 --points 32
 ```
 
 To visualize the finite-band flicker fixture as well:
 
 ```bash
-python3 examples/allan_variance.py --duration 100 \
+python3 -m examples.allan_variance --duration 100 \
   --profile tests/profiles/test/flicker-band.json
 ```
 

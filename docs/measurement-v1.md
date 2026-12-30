@@ -9,7 +9,7 @@ is required. Checkpointing and thermal customization are optional.
 ## Run the checks
 
 From the repository root with the package installed, run
-`python examples/noiseless_model.py`. The [example](../examples/model_plugin/lab_model.py)
+`python -m examples.noiseless_model`. The [example](../examples/model_plugin/lab_model.py)
 keeps one previous state and computes its own rotation vector. This is
 also the [standalone measurement plugin](plugins.md#install-an-extension)
 in the example distribution.

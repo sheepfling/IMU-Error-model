@@ -1,5 +1,7 @@
 """Factories for structural measurement models without a standard configuration."""
 
+from typing import Final
+
 from numpy import eye, isfinite, ndarray, zeros
 from numpy.random import Generator
 
@@ -9,7 +11,7 @@ from .discovery import names, resolve
 
 __all__ = ["installed_model_plugins", "load_model_plugin", "validate_model_plugin"]
 
-GROUP = "imu_error_model.models.v1"
+GROUP: Final = "imu_error_model.models.v1"
 
 
 def installed_model_plugins() -> tuple[str, ...]:

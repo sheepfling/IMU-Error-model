@@ -21,6 +21,7 @@ from .example_profiles import (
 )
 from .interfaces import (
     CheckpointableImuModelProtocol,
+    ImuFactoryProtocol,
     ImuModelProtocol,
     SerializableCheckpointableImuModelProtocol,
 )
@@ -41,7 +42,7 @@ from .thermal import LinearThermalModel, ThermalModel, ThermalState
 __all__ = [
     "AxisValue", "Covariance3", "FlickerLevel",
     "AxisCalibration", "SourceRole", "AxisConfig", "ImuConfig", "ImuModel", "ImuOutput", "DEFAULT_REFERENCE_TEMPERATURE_C",
-    "ImuModelProtocol", "CheckpointableImuModelProtocol", "ImuModelCheckpoint",
+    "ImuFactoryProtocol", "ImuModelProtocol", "CheckpointableImuModelProtocol", "ImuModelCheckpoint",
     "SerializableCheckpointableImuModelProtocol",
     "CheckpointCodecProtocol", "PydanticJsonCheckpointCodec",
     "ImuChannelErrorProcessEstimate", "ImuErrorProcessEstimate", "PersistentProcessEstimate",

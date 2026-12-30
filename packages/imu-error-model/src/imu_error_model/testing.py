@@ -1,6 +1,5 @@
 """Behavioral checks for third-party implementations of measurement contract v1."""
 
-from collections.abc import Callable
 from functools import cache
 from importlib.resources import files
 from typing import TypeAlias
@@ -8,7 +7,7 @@ from typing import TypeAlias
 from numpy import array, eye, ndarray, testing, zeros
 from pydantic import BaseModel, ConfigDict, TypeAdapter
 
-from .interfaces import ImuModelProtocol
+from .interfaces import ImuFactoryProtocol
 from .signals import ImuOutput
 
 __all__ = ["verify_imu_model"]
@@ -39,7 +38,7 @@ def _cases() -> tuple[_MeasurementCase, ...]:
 ####
 
 
-def verify_imu_model(factory: Callable[[], ImuModelProtocol]) -> None:
+def verify_imu_model(factory: ImuFactoryProtocol) -> None:
     """Check a fresh noiseless, SI-output model. Raise on the first mismatch."""
     model = factory()
     vectors = _cases()

@@ -38,6 +38,18 @@ class ImuModelProtocol(Protocol):
 ####
 
 
+class ImuFactoryProtocol(Protocol):
+    """Create a fresh measurement model with its own trajectory state on each call.
+
+    A class, function or callable object can bind configuration and randomness
+    internally. Static checking verifies the signature. Runtime conformance
+    requires constructing and exercising the returned model.
+    """
+
+    def __call__(self) -> ImuModelProtocol: ...
+####
+
+
 @runtime_checkable
 class CheckpointableImuModelProtocol(Protocol[CheckpointT]):
     """Structural interface for models that can pause and resume exactly."""

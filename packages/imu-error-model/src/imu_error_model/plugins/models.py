@@ -5,11 +5,11 @@ from typing import Final
 from numpy import eye, isfinite, ndarray, zeros
 from numpy.random import Generator
 
-from ..interfaces import ImuModelProtocol
+from ..interfaces import ImuFactoryProtocol, ImuModelProtocol
 from ..signals import ImuOutput
 from .discovery import names, resolve
 
-__all__ = ["installed_model_plugins", "load_model_plugin", "validate_model_plugin"]
+__all__ = ["installed_model_plugins", "load_model_factory", "load_model_plugin", "validate_model_plugin"]
 
 GROUP: Final = "imu_error_model.models.v1"
 
@@ -20,26 +20,42 @@ def installed_model_plugins() -> tuple[str, ...]:
 ####
 
 
-def load_model_plugin(name: str, *, rng: Generator | None = None) -> ImuModelProtocol:
-    """Construct a fresh measurement model. Forward a requested RNG without silently dropping it."""
+def load_model_factory(name: str, *, rng: Generator | None = None) -> ImuFactoryProtocol:
+    """Resolve once, then construct and check a model on each call.
+
+    Without a generator the entry point receives no arguments. An explicit
+    generator is passed by reference on every call, so its stream advances.
+    """
     factory = resolve(GROUP, name)
-    model = factory() if rng is None else factory(rng=rng)
-    if (
-        isinstance(model, type)
-        or not isinstance(model, ImuModelProtocol)
-        or not callable(model.measure)
-        or not callable(model.reset)
-    ):
-        raise TypeError(f"Model plugin {name!r} must return an ImuModelProtocol instance")
+
+    def create() -> ImuModelProtocol:
+        model = factory() if rng is None else factory(rng=rng)
+        if (
+            isinstance(model, type)
+            or not isinstance(model, ImuModelProtocol)
+            or not callable(model.measure)
+            or not callable(model.reset)
+        ):
+            raise TypeError(f"Model plugin {name!r} must return an ImuModelProtocol instance")
+        ####
+        return model
     ####
-    return model
+
+    return create
+####
+
+
+def load_model_plugin(name: str, *, rng: Generator | None = None) -> ImuModelProtocol:
+    """Construct one model from an installed measurement factory."""
+    return load_model_factory(name, rng=rng)()
 ####
 
 
 def validate_model_plugin(name: str) -> None:
     """Probe initialization, an interval and reset on a disposable instance, allowing noisy outputs."""
-    model = load_model_plugin(name)
-    if model is load_model_plugin(name):
+    factory = load_model_factory(name)
+    model = factory()
+    if model is factory():
         raise ValueError(f"{name}: the factory must return a fresh model for every caller")
     ####
 

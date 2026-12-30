@@ -95,5 +95,5 @@ The repository-level analysis commands are documented in the root
 
 ```bash
 python3 scripts/ci.py allan
-python3 examples/dead_reckoning.py --duration 10
+python3 -m examples.dead_reckoning --duration 10
 ```

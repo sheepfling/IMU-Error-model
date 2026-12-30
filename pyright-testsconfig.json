@@ -1,6 +1,6 @@
 {
   "include": [
-    "tests"
+    "packages/imu-error-model/tests"
   ],
   "exclude": [
     "build",
@@ -8,7 +8,7 @@
     ".venv"
   ],
   "extraPaths": [
-    "src",
+    "packages/imu-error-model/src",
     "."
   ],
   "pythonVersion": "3.11",

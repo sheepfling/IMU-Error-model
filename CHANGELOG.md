@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- Package the simulator independently under `packages/imu-error-model`.
+  Existing profile loaders and the bundled examples remain available.
+  Applications can discover independent measurement factories.
+
+- Add independent bias diffusion alongside correlated drift, axis-specific
+  flicker levels, calibration and quadratic thermal terms. Their defaults
+  preserve existing profiles. Checkpoints include enabled persistent states.
+
+- Add measurement contract test vectors and `ImuOutput.to_si(config)` for
+  decoding scaled increments. Existing example profile loaders are unchanged.
+
 - Normalize radial accelerometer and gyro nonlinearity by measurement range.
   Nonzero coefficients now require a range. Keep fractional full-scale
   values unchanged. To reproduce an old inverse-square coefficient, multiply

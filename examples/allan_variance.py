@@ -7,12 +7,16 @@ import argparse
 import csv
 import json
 import os
+from math import sqrt
 from pathlib import Path
+from typing import NamedTuple, TypedDict
 
 import matplotlib
-from numpy import asarray, diff, eye, geomspace, mean, ndarray, random, sqrt, unique, zeros
+from numpy import asarray, eye, geomspace, ndarray, random, unique, zeros
 
+from imu_error_model.analysis import allan_deviation
 from imu_error_model import (
+    AxisConfig,
     ImuModel,
     LoadedProfile,
     list_example_profiles,
@@ -24,39 +28,6 @@ from imu_error_model import (
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
-
-def allan_deviation(
-        samples: ndarray, sample_period: float, cluster_sizes: ndarray | None = None
-) -> tuple[ndarray, ndarray]:
-    """Compute non-overlapping Allan deviation for a scalar rate sequence."""
-    samples = asarray(samples, dtype=float)
-    if samples.ndim != 1 or samples.size < 4:
-        raise ValueError("samples must be a one-dimensional sequence with at least four values")
-    ####
-    if sample_period <= 0:
-        raise ValueError("sample_period must be positive")
-    ####
-    if cluster_sizes is None:
-        maximum = samples.size // 4
-        cluster_sizes = unique(geomspace(1, maximum, num=24).astype(int))
-    ####
-    taus: list[float] = []
-    deviations: list[float] = []
-    for cluster_size in cluster_sizes:
-        if cluster_size < 1 or 2 * cluster_size > samples.size:
-            continue
-        ####
-        count = samples.size // cluster_size
-        means = samples[: count * cluster_size].reshape(count, cluster_size).mean(axis=1)
-        if means.size < 2:
-            continue
-        ####
-        taus.append(cluster_size * sample_period)
-        deviations.append(float(sqrt(0.5 * mean(diff(means) ** 2))))
-    ####
-    return asarray(taus), asarray(deviations)
-####
 
 
 def cluster_sizes_for_scale(
@@ -74,61 +45,86 @@ def cluster_sizes_for_scale(
 ####
 
 
-def collect_profile_rates(
-        path: Path | LoadedProfile, duration: float, seed: int
-) -> tuple[dict[str, str], ndarray, ndarray, float, dict[str, dict[str, float | None]]]:
-    if isinstance(path, LoadedProfile):
-        profile = path
-        config = profile.config
-        dt = profile.sample_period_s
-        identity = {
-            "model_name": profile.model_name,
-            "family": profile.metadata.family,
-            "grade": profile.metadata.grade,
-        }
-    elif path.suffix.lower() == ".json":
+def x_density(axis: AxisConfig) -> float:
+    """Match the X component recorded below, including axis-specific profiles."""
+    return axis.white_noise_density if axis.noise_covariance is None else sqrt(axis.noise_covariance[0][0])
+####
+
+
+class ProfileIdentity(TypedDict):
+    """Profile columns shared by both sensor series in the CSV export."""
+
+    model_name: str
+    family: str
+    grade: str
+####
+
+
+class ChannelParameters(TypedDict):
+    """X-axis white noise density in SI rate units per √Hz and bias correlation time in seconds."""
+
+    white_noise_density: float
+    bias_correlation_time: float | None
+####
+
+
+class ProfileRates(NamedTuple):
+    """Stationary X-axis samples and the configuration used to generate them.
+
+    Both arrays have shape (N,). Acceleration is in m/s² and angular rate
+    in rad/s. Parameters are keyed by accelerometer and gyroscope.
+    """
+
+    identity: ProfileIdentity
+    acceleration: ndarray
+    angular_rate: ndarray
+    sample_period_s: float
+    parameters: dict[str, ChannelParameters]
+####
+
+
+def collect_profile_rates(path: Path | LoadedProfile, duration: float, seed: int) -> ProfileRates:
+    """Simulate stationary X-axis rates over the requested duration in seconds."""
+    if isinstance(path, Path) and path.suffix.lower() == ".json":
         payload = json.loads(path.read_text(encoding="utf-8"))
         config = load_profile(path)
         dt = float(payload.get("sample_period_s", 0.01))
-        identity = {
-            "model_name": str(payload.get("model_name", path.stem)),
-            "family": str(payload.get("family", "test")),
-            "grade": str(payload.get("grade", "test")),
-        }
+        identity = ProfileIdentity(
+            model_name=str(payload.get("model_name", path.stem)),
+            family=str(payload.get("family", "test")),
+            grade=str(payload.get("grade", "test")),
+        )
     else:
-        profile = load_profile_document(path)
+        profile = path if isinstance(path, LoadedProfile) else load_profile_document(path)
         config = profile.config
         dt = profile.sample_period_s
-        identity = {
-            "model_name": profile.model_name,
-            "family": profile.metadata.family,
-            "grade": profile.metadata.grade,
-        }
+        identity = ProfileIdentity(
+            model_name=profile.model_name,
+            family=profile.metadata.family,
+            grade=profile.metadata.grade,
+        )
     ####
     count = int(duration / dt)
     model = ImuModel(config, rng=random.default_rng(seed))
-    accel_scale = config.accelerometer.output_scale
-    gyro_scale = config.gyroscope.output_scale
     accelerometer: list[float] = []
     gyroscope: list[float] = []
     for index in range(count + 1):
-        output = model.measure(index * dt, zeros(3), eye(3))
+        output = model.measure(index * dt, zeros(3), eye(3)).to_si(model.config)
         if output.dt:
-            accelerometer.append(float(output.delta_v[0]) / output.dt / accel_scale)
-            gyroscope.append(float(output.delta_theta[0]) / output.dt / gyro_scale)
+            accelerometer.append(float(output.acceleration[0]))
+            gyroscope.append(float(output.angular_rate[0]))
         ####
     ####
-    parameters = {
-        "accelerometer": {
-            "white_noise_density": config.accelerometer.white_noise_density,
-            "bias_correlation_time": config.accelerometer.bias_correlation_time,
+    return ProfileRates(
+        identity=identity,
+        acceleration=asarray(accelerometer),
+        angular_rate=asarray(gyroscope),
+        sample_period_s=dt,
+        parameters={
+            name: ChannelParameters(white_noise_density=x_density(axis), bias_correlation_time=axis.bias_correlation_time)
+            for name, axis in (("accelerometer", config.accelerometer), ("gyroscope", config.gyroscope))
         },
-        "gyroscope": {
-            "white_noise_density": config.gyroscope.white_noise_density,
-            "bias_correlation_time": config.gyroscope.bias_correlation_time,
-        },
-    }
-    return identity, asarray(accelerometer), asarray(gyroscope), dt, parameters
+    )
 ####
 
 
@@ -186,18 +182,19 @@ def main() -> int:
     profile_sources: list[Path | LoadedProfile] = [load_example_profile(name) for name in list_example_profiles()]
     profile_sources.extend(args.profile)
     for index, path in enumerate(profile_sources):
-        identity, acceleration, gyro, dt, parameters = collect_profile_rates(path, args.duration, index)
+        rates = collect_profile_rates(path, args.duration, index)
+        dt = rates.sample_period_s
         clusters = cluster_sizes_for_scale(dt, args.duration, args.tau_min_s, args.tau_max_s, args.points)
-        for sensor, values in (("accelerometer", acceleration), ("gyroscope", gyro)):
+        for sensor, values in (("accelerometer", rates.acceleration), ("gyroscope", rates.angular_rate)):
             if values.size < 4:
                 continue
             ####
-            tau, deviation = allan_deviation(values, dt, clusters)
-            sensor_parameters = parameters[sensor]
-            for tau_value, deviation_value in zip(tau, deviation):
+            curve = allan_deviation(values, dt, clusters)
+            sensor_parameters = rates.parameters[sensor]
+            for tau_value, deviation_value in zip(curve.tau_s, curve.deviation, strict=True):
                 rows.append(
                     {
-                        **identity,
+                        **rates.identity,
                         "sensor": sensor,
                         "tau_s": tau_value,
                         "deviation": deviation_value,

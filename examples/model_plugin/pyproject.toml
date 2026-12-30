@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "example-imu-model"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["imu-error-model>=0.1.5.dev0"]
+
+[project.entry-points."imu_error_model.models.v1"]
+lab_ideal = "lab_model:NoiselessModel"
+
+[project.entry-points."imu_error_model.providers.v1"]
+lab_family = "lab_family:provider"
+
+[tool.setuptools]
+py-modules = ["lab_model", "lab_family"]

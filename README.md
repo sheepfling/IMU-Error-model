@@ -16,10 +16,30 @@ interval. The orientation input is `R_world_from_body`, a proper 3x3 rotation
 matrix. The model does not calculate gravity, dynamics, reconstruction, or
 state estimation.
 
+## Repository layout
+
+The [simulator](packages/imu-error-model/README.md) is an independent
+Python distribution. Install the development environment from the root
+with `python -m pip install -e "packages/imu-error-model[dev]"`.
+The root configuration coordinates tests and documentation.
+
+Use a bundled example or supply your own configuration.
+
+```python
+from imu_error_model import ImuModel, load_example_profile
+
+profile = load_example_profile("ADIS16470")
+sensor = ImuModel(profile.config)
+```
+
+Independent simulators can register [measurement factories](docs/plugins.md).
+The core uses no hardware registry or research database.
+
 ## Extension contract
 
 Alternate implementations satisfy `ImuModelProtocol` through structural typing.
-They implement `reset()` and:
+The [measurement contract](docs/measurement-v1.md) includes test vectors.
+Each model provides `reset()` and the following method.
 
 ```python
 measure(timestamp, velocity_without_gravity, orientation_world_from_body,
@@ -192,7 +212,7 @@ uncertainty envelope, not fresh independent noise for every sample. The six-dime
 Install the development tools and run the same task runner used by GitHub:
 
 ```bash
-python3 -m pip install -e ".[dev]"
+python3 -m pip install -e "packages/imu-error-model[dev]"
 python3 scripts/ci.py test
 python3 scripts/ci.py coverage
 python3 scripts/ci.py lint
@@ -215,9 +235,11 @@ The helper assumes the development dependencies and a local LaTeX installation
 (`latexmk` or `pdflatex`) are available. Outputs are written under
 `docs/artifacts/`.
 
-Release versions are derived from Git tags by `setuptools-scm`. A release tag
-such as `v0.1.3` supplies the package version; untagged development builds get
-an automatically derived development version.
+The simulator uses `setuptools-scm` to derive its version from Git tags
+such as `v0.1.4`. Build from a checkout with full history and tags or from
+a published source distribution. Between releases, builds carry a development
+version. Publishing requires a `v<version>` tag matching the build metadata
+exactly. Tags for other packages have separate prefixes.
 
 `scripts/ci.py package` builds a wheel in a temporary directory, verifies that
 all committed package data is present in the wheel, installs it into an isolated
@@ -251,7 +273,7 @@ To regenerate the standard Allan-deviation analysis set, install the development
 dependencies and run:
 
 ```bash
-python3 -m pip install -e ".[dev]"
+python3 -m pip install -e "packages/imu-error-model[dev]"
 python3 scripts/ci.py allan
 ```
 
@@ -300,7 +322,7 @@ or require Matplotlib; the explicit analysis task owns generated artifacts.
 To compare dead-reckoning drift across all hardware-estimate profiles:
 
 ```bash
-python3 examples/dead_reckoning.py --duration 10
+python3 -m examples.dead_reckoning --duration 10
 ```
 
 This reconstructs position, velocity, and attitude from the model's `delta_v`
@@ -308,11 +330,15 @@ and `delta_theta` outputs and writes a CSV summary. It is deliberately kept
 outside the core package; filters such as an MEKF belong in a separate
 estimation project.
 
+For rate samples in Python, `imu_error_model.analysis.allan_variance` and
+`allan_deviation` return named tuples. Read `tau_s` and either `variance` or
+`deviation`, or unpack the two arrays as before.
+
 For datasheet-oriented noise characterization, generate Allan-deviation data
 and charts across the same estimate profiles:
 
 ```bash
-python3 -m pip install -e ".[dev]"
+python3 -m pip install -e "packages/imu-error-model[dev]"
 python3 scripts/ci.py allan
 ```
 
@@ -320,14 +346,14 @@ This writes `artifacts/allan/allan_deviation.csv` plus accelerometer and
 gyroscope PNG charts. The τ range can be controlled explicitly:
 
 ```bash
-python3 examples/allan_variance.py --duration 1000 \
+python3 -m examples.allan_variance --duration 1000 \
   --tau-min-s 0.01 --tau-max-s 250 --points 32
 ```
 
 To visualize the finite-band flicker fixture as well:
 
 ```bash
-python3 examples/allan_variance.py --duration 100 \
+python3 -m examples.allan_variance --duration 100 \
   --profile tests/profiles/test/flicker-band.json
 ```
 

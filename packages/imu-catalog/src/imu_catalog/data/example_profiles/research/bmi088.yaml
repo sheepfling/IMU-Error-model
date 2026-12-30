@@ -1,0 +1,40 @@
+# Notional simulation. Component white noise at an assumed 200 Hz simulation rate.
+# BST-BMI088-DS000-19 rev1.9, 2024-01. ±3 g, normal mode chip conditions. Selectable ranges are left unset.
+schema_version: 1
+model_name: Bosch BMI088
+sample_period_s: 0.005
+metadata:
+  family: bmi08x
+  vendor: Bosch
+  grade: unspecified
+  revision: bmi088-white-v1
+  source_date: '2026-12-25'
+  sources:
+  - url: https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf
+    role: datasheet
+    date: '2026-12-25'
+    archive_urls:
+    - https://web.archive.org/web/20261012192810id_/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf
+    - https://web.archive.org/web/*/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi088-ds001.pdf
+  tags:
+  - lidar_research
+  - white_noise_only
+  - gyro_technology_mems_vibratory
+  - accel_technology_mems
+  - imu_component
+  active: false
+accelerometer:
+  apply_clipping: false
+  noise_covariance:
+  - - 2.461961836096e-06
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 2.461961836096e-06
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 3.4717508704322505e-06
+gyroscope:
+  apply_clipping: false
+  white_noise_density: 0.0002443460952792061

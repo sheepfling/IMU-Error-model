@@ -1,0 +1,34 @@
+# Notional experimental phone model. Lago (2023), Table 5.2. Eight-hour stationary Kalibr-Allan study at nominal 100 Hz.
+# Use SI acceleration per Appendix B despite the printed radians. Apply each scalar equally to three independent axes. Axis aggregation is unknown.
+# Independent axes, diagonal SI density covariance. API limits and filtering unknown.
+schema_version: 1
+model_name: iPhone 13 Pro
+sample_period_s: 0.01
+metadata:
+  family: iphone
+  vendor: Apple
+  grade: consumer
+  revision: lago-2023-13-pro
+  source_date: "2026-12-25"
+  sources:
+    - url: "https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf"
+      date: "2026-12-25"
+      archive_urls:
+        - "https://web.archive.org/web/20261225210259/https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf"
+        - "https://web.archive.org/web/*/https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf"
+  tags: [ experimental, benchmark, white_noise_only, smartphone ]
+  active: false
+
+accelerometer:
+  apply_clipping: false
+  noise_covariance:
+    - [7.5777024999999994e-07, 0, 0]
+    - [0, 7.5777024999999994e-07, 0]
+    - [0, 0, 7.5777024999999994e-07]
+
+gyroscope:
+  apply_clipping: false
+  noise_covariance:
+    - [2.0707209999999999e-08, 0, 0]
+    - [0, 2.0707209999999999e-08, 0]
+    - [0, 0, 2.0707209999999999e-08]

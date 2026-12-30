@@ -1,0 +1,31 @@
+# Notional simulation. Component white noise at an assumed 200 Hz simulation rate.
+# DS-000189 Rev1.6. 10 Hz noise bandwidth. Selectable ranges are left unset.
+schema_version: 1
+model_name: TDK ICM-20948
+sample_period_s: 0.005
+metadata:
+  family: tdk_mems
+  vendor: TDK InvenSense
+  grade: unspecified
+  revision: icm_20948-white-v1
+  source_date: '2026-12-25'
+  sources:
+  - url: https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf
+    role: datasheet
+    date: '2026-12-25'
+    archive_urls:
+    - https://web.archive.org/web/20261010152253id_/https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf
+    - https://web.archive.org/web/*/https://cdn.sparkfun.com/assets/8/4/6/4/2/ds-000189-icm-20948-datasheet-2024.pdf
+  tags:
+  - lidar_research
+  - white_noise_only
+  - gyro_technology_mems_vibratory
+  - accel_technology_mems
+  - imu_component
+  active: false
+accelerometer:
+  apply_clipping: false
+  white_noise_density: 0.0022555295
+gyroscope:
+  apply_clipping: false
+  white_noise_density: 0.0002617993877991494

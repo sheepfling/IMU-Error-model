@@ -1,0 +1,298 @@
+{
+  "as_of": "2026-12-27",
+  "matches": {
+    "INS-DH-OEM / HG4930-CA51": "hg4930ca51"
+  },
+  "sources": {
+    "ins-dh-oem-1.8": {
+      "title": "Inertial Labs GPS-Aided INS-DH-OEM",
+      "revision": "Rev. 1.8",
+      "url": "https://cdn.geo-matching.com/voaGLMnK.pdf",
+      "sha256": "ef61e0beb0364bdb04b8ad8c8738c71b41bba70cc6a1499431595f1601da089e",
+      "bytes": 1686393,
+      "locator": "p. 3, IMU HG4930-CA51 and Update rate (IMU data)",
+      "page": 3,
+      "coordinates": "PDF points from top left, left/top/right/bottom",
+      "imu_box": [
+        60,
+        492,
+        550,
+        570
+      ],
+      "rate_box": [
+        175,
+        185,
+        550,
+        198
+      ],
+      "scope": "Integrated system. Both revisions reproduce the same specifications. Neither is an independent run or a byte backup of the other."
+    },
+    "ins-dh-oem-1.9": {
+      "title": "Inertial Labs GPS-Aided INS-DH-OEM",
+      "revision": "Rev. 1.9",
+      "url": "https://teleplanforsberg.com/wp-content/uploads/2022/07/INS-DH-OEM-Datasheet.rev1_.9_January_2022.pdf",
+      "sha256": "8399202465cb90d38f9f56a0dd9dfcbd87c8e9521892c673a44e010e1cb46f00",
+      "bytes": 1690098,
+      "locator": "p. 3, IMU HG4930-CA51 and Update rate (IMU data)",
+      "page": 3,
+      "coordinates": "PDF points from top left, left/top/right/bottom",
+      "imu_box": [
+        60,
+        492,
+        550,
+        570
+      ],
+      "rate_box": [
+        175,
+        185,
+        550,
+        198
+      ],
+      "scope": "Integrated system. Both revisions reproduce the same specifications. Neither is an independent run or a byte backup of the other."
+    }
+  },
+  "devices": {
+    "INS-DH-OEM / HG4930-CA51": [
+      {
+        "parameter": "gyro_range",
+        "value": 240,
+        "unit": "°/s",
+        "statistic": "symmetric range",
+        "condition": "Gyroscopes",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.8",
+        "notes": "System range, distinct from the bare IMU."
+      },
+      {
+        "parameter": "gyro_bias_stability",
+        "value": 0.25,
+        "unit": "°/h",
+        "statistic": "1σ",
+        "condition": "25 °C, Allan Variance",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.8",
+        "notes": "No averaging time or bias process identified."
+      },
+      {
+        "parameter": "gyro_bias_repeatability",
+        "value": 7,
+        "unit": "°/h",
+        "statistic": "1σ",
+        "condition": "Over temperature range",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.8",
+        "notes": "Includes temperature variation. No startup distribution established."
+      },
+      {
+        "parameter": "arw",
+        "value": 0.04,
+        "unit": "°/√h",
+        "statistic": "unspecified",
+        "condition": "Gyroscopes",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.8",
+        "notes": "Conversion uses the catalog white noise convention."
+      },
+      {
+        "parameter": "accel_range",
+        "value": 15,
+        "unit": "g",
+        "statistic": "symmetric range",
+        "condition": "Accelerometers",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.8",
+        "notes": "System range, distinct from the bare IMU."
+      },
+      {
+        "parameter": "accel_bias_stability",
+        "value": 0.025,
+        "unit": "mg",
+        "statistic": "1σ",
+        "condition": "25 °C, Allan Variance",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.8",
+        "notes": "No averaging time or bias process identified."
+      },
+      {
+        "parameter": "accel_bias_repeatability",
+        "value": 1.7,
+        "unit": "mg",
+        "statistic": "1σ",
+        "condition": "Over temperature range",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.8",
+        "notes": "Includes temperature variation. No startup distribution established."
+      },
+      {
+        "parameter": "vrw",
+        "value": 0.03,
+        "unit": "m/s/√h",
+        "statistic": "maximum",
+        "condition": "Accelerometers",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.8",
+        "notes": "A limit cannot establish the typical velocity random walk."
+      },
+      {
+        "parameter": "imu_rate",
+        "value": [
+          100,
+          600
+        ],
+        "unit": "Hz",
+        "statistic": "selectable settings",
+        "condition": "IMU data",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.8",
+        "notes": "Distinct from the INS output rate."
+      },
+      {
+        "parameter": "gyro_range",
+        "value": 240,
+        "unit": "°/s",
+        "statistic": "symmetric range",
+        "condition": "Gyroscopes",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.9",
+        "notes": "System range, distinct from the bare IMU."
+      },
+      {
+        "parameter": "gyro_bias_stability",
+        "value": 0.25,
+        "unit": "°/h",
+        "statistic": "1σ",
+        "condition": "25 °C, Allan Variance",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.9",
+        "notes": "No averaging time or bias process identified."
+      },
+      {
+        "parameter": "gyro_bias_repeatability",
+        "value": 7,
+        "unit": "°/h",
+        "statistic": "1σ",
+        "condition": "Over temperature range",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.9",
+        "notes": "Includes temperature variation. No startup distribution established."
+      },
+      {
+        "parameter": "arw",
+        "value": 0.04,
+        "unit": "°/√h",
+        "statistic": "unspecified",
+        "condition": "Gyroscopes",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.9",
+        "notes": "Conversion uses the catalog white noise convention."
+      },
+      {
+        "parameter": "accel_range",
+        "value": 15,
+        "unit": "g",
+        "statistic": "symmetric range",
+        "condition": "Accelerometers",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.9",
+        "notes": "System range, distinct from the bare IMU."
+      },
+      {
+        "parameter": "accel_bias_stability",
+        "value": 0.025,
+        "unit": "mg",
+        "statistic": "1σ",
+        "condition": "25 °C, Allan Variance",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.9",
+        "notes": "No averaging time or bias process identified."
+      },
+      {
+        "parameter": "accel_bias_repeatability",
+        "value": 1.7,
+        "unit": "mg",
+        "statistic": "1σ",
+        "condition": "Over temperature range",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.9",
+        "notes": "Includes temperature variation. No startup distribution established."
+      },
+      {
+        "parameter": "vrw",
+        "value": 0.03,
+        "unit": "m/s/√h",
+        "statistic": "maximum",
+        "condition": "Accelerometers",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.9",
+        "notes": "A limit cannot establish the typical velocity random walk."
+      },
+      {
+        "parameter": "imu_rate",
+        "value": [
+          100,
+          600
+        ],
+        "unit": "Hz",
+        "statistic": "selectable settings",
+        "condition": "IMU data",
+        "axis": "unspecified",
+        "entity_scope": "INS-DH-OEM / HG4930-CA51",
+        "evidence": "integrator specification",
+        "qualification": "context only",
+        "source_id": "ins-dh-oem-1.9",
+        "notes": "Distinct from the INS output rate."
+      }
+    ]
+  }
+}

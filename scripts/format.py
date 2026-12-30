@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PYTHON_ROOTS = ('packages/imu-error-model/src', 'packages/imu-error-model/tests', 'scripts', 'examples')
+PYTHON_ROOTS = ('packages/imu-error-model/src', 'packages/imu-catalog/src', 'packages/imu-error-model/tests', 'packages/imu-catalog/tests', 'tests', 'scripts', 'examples')
 
 def _run(*arguments: str) -> None:
     """Run one formatting command from the repository root."""

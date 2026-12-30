@@ -20,7 +20,7 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install -e "packages/imu-error-model[dev]"
+      - run: python -m pip install -e "packages/imu-error-model[dev]" -e "packages/imu-catalog[dev]"
       - run: python scripts/ci.py all
       - uses: actions/upload-artifact@v4
         if: matrix.python-version == '3.12'
@@ -56,8 +56,16 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install -e "packages/imu-error-model[dev]"
+      - run: python -m pip install -e "packages/imu-error-model[dev]" -e "packages/imu-catalog[dev]"
       - run: python scripts/build_docs.py
+      - run: python -m scripts.ci catalog
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imu-catalog
+          path: |
+            artifacts/catalog.html
+            artifacts/catalog-data/*.js
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: imu-error-model-documentation
@@ -77,7 +85,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: python -m pip install --upgrade pip
-      - run: python -m pip install -e "packages/imu-error-model[dev]"
+      - run: python -m pip install -e "packages/imu-error-model[dev]" -e "packages/imu-catalog[dev]"
       - run: python scripts/ci.py analysis --duration 120 --reconstruction-duration 30
       - uses: actions/upload-artifact@v4
         with:

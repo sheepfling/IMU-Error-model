@@ -1,0 +1,35 @@
+# Notional simulation choices are approximate modeling estimates, not official Apple specifications.
+# Experimental phone output, Capuano et al. (2023), Tables 4 and 5.
+# N² on the diagonal in SI. Axis independence and 100 Hz are simulation choices.
+schema_version: 1
+model_name: iPhone XR
+sample_period_s: 0.01
+metadata:
+  family: iphone
+  vendor: Apple
+  grade: consumer
+  revision: capuano-2023-xr
+  source_date: "2026-12-25"
+  sources:
+    - url: "https://www.mdpi.com/1424-8220/23/17/7609"
+      date: "2026-12-25"
+      archive_urls:
+        - "https://web.archive.org/web/20261225210310/https://www.mdpi.com/1424-8220/23/17/7609"
+        - "https://web.archive.org/web/20260201121332/https://www.mdpi.com/1424-8220/23/17/7609"
+        - "https://web.archive.org/web/*/https://www.mdpi.com/1424-8220/23/17/7609"
+  tags: [ experimental, benchmark, white_noise_only, smartphone ]
+  active: false
+
+accelerometer:
+  apply_clipping: false
+  noise_covariance:
+    - [0.000001392248964096, 0, 0]
+    - [0, 0.000001285477496521, 0]
+    - [0, 0, 0.000003068361802276]
+
+gyroscope:
+  apply_clipping: false
+  noise_covariance:
+    - [8.78292496E-8, 0, 0]
+    - [0, 1.62680735569E-7, 0]
+    - [0, 0, 0.000013384497861289]

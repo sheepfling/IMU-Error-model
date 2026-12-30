@@ -1,0 +1,38 @@
+# Notional simulation. TDK ICM-40609-D component noise proxy at the selected assembly rate.
+# Noise uses TDK ICM-40609-D densities. The assembly filter and spectral convention are unverified. Livox states ICM40609. The -D suffix is unconfirmed.
+schema_version: 1
+model_name: Livox MID-360
+sample_period_s: 0.005
+metadata:
+  family: livox_lidar
+  vendor: Livox
+  grade: unspecified
+  revision: livox_mid_360-white-v1
+  source_date: '2026-12-25'
+  sources:
+  - url: https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/02/Livox_Mid-360_User_Manual_EN.pdf
+    role: datasheet
+    date: '2026-12-25'
+    archive_urls:
+    - https://web.archive.org/web/20261225211318id_/https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/02/Livox_Mid-360_User_Manual_EN.pdf
+    - https://web.archive.org/web/*/https://robu-prod-media.s3.ap-south-1.amazonaws.com/uploads/2025/02/Livox_Mid-360_User_Manual_EN.pdf
+  - url: https://product.tdk.com.cn/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf
+    role: reference
+    date: '2026-12-25'
+    archive_urls:
+    - https://web.archive.org/web/20251114020845id_/https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf
+    - https://web.archive.org/web/*/https://product.tdk.com.cn/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000330_icm-40609-d_v1.2.pdf
+  tags:
+  - lidar_research
+  - white_noise_only
+  - gyro_technology_mems_vibratory
+  - accel_technology_mems
+  - integrated_perception
+  - lidar
+  active: false
+accelerometer:
+  apply_clipping: false
+  white_noise_density: 0.0009806650000000001
+gyroscope:
+  apply_clipping: false
+  white_noise_density: 7.853981633974481e-05

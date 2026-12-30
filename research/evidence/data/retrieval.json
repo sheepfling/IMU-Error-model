@@ -1,0 +1,422 @@
+{
+  "checked_on": "2026-12-26",
+  "files": {
+    "b54c8887a4670bd919b414be4325c16376a85d48f4bbfd21426e91b9940ce14b": {
+      "edition": "Trimble GS520 specification sheet, 2017, SITECH Japan copy",
+      "alternate_live": "https://www.sitech-japan.com/stj/file/solutions/SpecSheet-GS520.pdf",
+      "archive": "https://web.archive.org/web/20251007111654id_/https://www.sitech-japan.com/stj/file/solutions/SpecSheet-GS520.pdf",
+      "retrieval_note": "The Japanese live copy and archived replay both match all 502,934 bytes of the Northern California sheet, including the ambiguous acceleration unit on page 1."
+    },
+    "d8c66736da02b0d7f94eedaa55383f77d6c49efa62d0e985f1f696cc9bb2f7a0": {
+      "edition": "SITECH France 2024 catalog, Trimble Earthworks, PDF page 4",
+      "partial_archive": "https://web.archive.org/web/20260718144051id_/https://sitech-france.fr/wp-content/uploads/sites/2/2024/04/Catalogue-SITECH-France-2024.pdf",
+      "partial_sha256": "b3b336962761ceb1b9231345d35724161c54fa3cdfa9ca384bd5599abc5a66cf",
+      "partial_bytes": 5242880,
+      "exception": "The live PDF has 16,814,617 bytes. The archive returned the first 5,242,880 bytes only. Page 4 text is recoverable, but the capture cannot replace the PDF."
+    },
+    "0a3d09849af99df483840ae5e88fd1e7d93b56d94dce2e549d0de037b17528bb": {
+      "edition": "Prio-IMU, Jao et al. (2023)",
+      "archive": "https://web.archive.org/web/20240423070514id_/https://bpb-us-e2.wpmucdn.com/faculty.sites.uci.edu/dist/e/700/files/2023/04/IEEE_Inertial_2023_Prioritizable_IMU_Array_v3.pdf"
+    },
+    "757d76f18bf91c7d41fd55c85b25f8f77e34e335eb9bb53d92f27df47b4ad616": {
+      "edition": "BMI088, Huang et al. (2023)",
+      "archive": "https://web.archive.org/web/20240330173920id_/https://imumaster-1257689502.cos.ap-shanghai.myqcloud.com/2023/02/An_Optimal_Fusion_Method_of_Multiple_Inertial_Measurement_Units_Based_on_Measurement_Noise_Variance_Estimation.pdf",
+      "alternate_live": "https://imumaster-1257689502.cos.ap-shanghai.myqcloud.com/2023/02/An_Optimal_Fusion_Method_of_Multiple_Inertial_Measurement_Units_Based_on_Measurement_Noise_Variance_Estimation.pdf"
+    },
+    "12488d3a8e1b086a3872bc1d06fabad7bbbd84c2843c16cf989bc28c46af287c": {
+      "edition": "HG1700, Yi, Ohio State report 484",
+      "archive": "https://web.archive.org/web/20210110202344id_/https://earthsciences.osu.edu/sites/earthsciences.osu.edu/files/report-484.pdf"
+    },
+    "21af16762ba3963a5c1c207f2839d016ee1f22b8e5c48e55000cc46392eb3c1f": {
+      "edition": "iPhone 13 Pro, Lago (2023)",
+      "archive": "https://web.archive.org/web/20261225210259id_/https://hpcas.inesc-id.pt/~3dcave/papers/MSc_ArthurLago_2023.pdf"
+    },
+    "f3b9053bc8a10e108d87e17d571392e8d9d6042e7071165fe42c301b4e9826ec": {
+      "edition": "HG4930, Luong (2025), Figure 6.16(a) and Table 6.3",
+      "archive": "https://web.archive.org/web/20261018023940id_/https://ir-api.ua.edu/api/core/bitstreams/c4f3c18f-6263-4b0d-a102-6ecc0599aabf/content"
+    },
+    "010b9ed039595733f15427d76fdb3c329cef03c31613b26a5c1be0bdd7553ddb": {
+      "edition": "HG1930, FFI 2014/01970",
+      "exception": "KUDOS and FFI serve identical PDFs. The archived FFI publication page links to a download without a verified dated PDF replay.",
+      "alternate_live": "https://www.ffi.no/en/publications-archive/_/service/no.bouvet.ffi/publication-service?publicationId=0195fba2ab48-c290309a-8b2a-4bb6-8d43-a8c6b11e79ea&fileId=dc2f7332-ec43-4b40-839c-b6c87731e266",
+      "archived_landing_pages": {
+        "https://web.archive.org/web/20261226044428id_/https://www.ffi.no/en/publications-archive/rate-table-tests-of-low-cost-inertial-measurement-units": "83b4aad6165abc4e6e4eba719d2ee0b766ae1f1b736509ef3d9958871f0a2c89"
+      }
+    },
+    "cefa689dfb03731bbe9aa66057b24d37be6174a76c429c89af8f66ee7c8bc698": {
+      "edition": "iPhone 4, Niu et al. (2015)",
+      "archive": "https://web.archive.org/web/20220623135901id_/https://mdpi-res.com/d_attachment/education/education-05-00026/article_deploy/education-05-00026.pdf"
+    },
+    "18434f64ac279e692ea4c8aa8901c331a674779305fb122582c3d392f49f3197": {
+      "edition": "ICM-42688-P, Zhu et al. (2026)",
+      "archive": "https://web.archive.org/web/20260929162752id_/https://www.mdpi.com/2072-666X/17/8/969/pdf?version=1786960788"
+    },
+    "a981fad44669cab55213dc3a12bf3001896ab421798d608acd071a7d6019bd2e": {
+      "edition": "iPhone XR, Capuano et al. (2023)",
+      "archive": "https://web.archive.org/web/20250417005511id_/https://mdpi-res.com/d_attachment/sensors/sensors-23-07609/article_deploy/sensors-23-07609.pdf"
+    },
+    "f7731a929008215843093d4e9b7fd4f7085610c3065ab3a1d8d62c65a86c3a3a": {
+      "edition": "HG1120 N61-1777-000-000, June 2017",
+      "archive": "https://web.archive.org/web/20220307195240id_/https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG1120_PerfandEnvrioManual_Jul2017.pdf"
+    },
+    "bd64757b8f310fe417083a5b163fce2565e5f85f97ea2a31a18c4273fb0dcad3": {
+      "edition": "HG4930 N61-1775-000-000, June 2017",
+      "archive": "https://web.archive.org/web/20240415131731/https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf"
+    },
+    "10210fd8f0d0b79e5fc0dbf04e22e0b59c60d02c6e939462644e3f2a99525b0b": {
+      "edition": "ADIS16470, Lethander and Taylor (2023)",
+      "archive": "https://web.archive.org/web/20260614043128id_/https://navi.ion.org/content/navi/70/3/navi.563.full.pdf"
+    },
+    "ba962f209d8c331f53704d9d07230231799a0d8f2ee99f674779e5d4916f9bce": {
+      "edition": "TDK IAM-20680HT DS-000481 Rev. 1.1",
+      "archive": "https://web.archive.org/web/20251009020117id_/https://product.tdk.com/system/files/dam/doc/product/sensor/mortion-inertial/imu/data_sheet/ds-000481-iam-20680ht-v1.1.pdf"
+    },
+    "7ac507b197333233697b01e514c24b52b4ffcb4a6ec2055a19e0091506d08f96": {
+      "edition": "ICM-20948, CMU-RI-TR-26-31 (2026)",
+      "exception": "Both archived CMU pages link to the same thesis. Only the live PDF has been verified.",
+      "archived_landing_pages": {
+        "https://web.archive.org/web/20261226044618id_/https://publications.ri.cmu.edu/design-implementation-and-validation-of-a-state-estimator-for-the-moonranger-lunar-rover": "9a867b06b63477d7b92827a80151cc66ac27bcccb64878ae4a83cfd218fbcb98",
+        "https://web.archive.org/web/20260615195438id_/https://publications.ri.cmu.edu/design-implementation-and-validation-of-a-state-estimator-for-the-moonranger-lunar-rover": "97f6084805cb371104646540990de83698df40505e429738ec06559d6a85b6c0"
+      }
+    },
+    "1f87c5279e0a37db205e4a8a98d2121c1847bad673d7f114d67fc89e7234204c": {
+      "edition": "MTi-630 accelerometer, commit 6f813a27",
+      "archive": "https://web.archive.org/web/20261225211512id_/https://jorgedfr.github.io/3d_lidar_slam_benchmark_at_iilab/assets/dataset/sequences/allan_variance_xsens_mti_630_accelerometer.png",
+      "alternate_live": "https://jorgedfr.github.io/3d_lidar_slam_benchmark_at_iilab/assets/dataset/sequences/allan_variance_xsens_mti_630_accelerometer.png",
+      "warning": "The study website capture matches the Git-pinned figure byte for byte."
+    },
+    "9f89c0a0fdce26e9fae37445d80459bf16d0ba74a2c1f95ffe66faffe05fa56e": {
+      "edition": "MTi-630 gyroscope, commit 6f813a27",
+      "archive": "https://web.archive.org/web/20261225211511id_/https://jorgedfr.github.io/3d_lidar_slam_benchmark_at_iilab/assets/dataset/sequences/allan_variance_xsens_mti_630_gyroscope.png",
+      "alternate_live": "https://jorgedfr.github.io/3d_lidar_slam_benchmark_at_iilab/assets/dataset/sequences/allan_variance_xsens_mti_630_gyroscope.png",
+      "warning": "The study website capture matches the Git-pinned figure byte for byte."
+    },
+    "5166e8187b30e005f7cf89e030465c4e942dbda44fc1b22c9944646fcc3bf902": {
+      "edition": "Pulse-40 V2 accelerometer Allan plot",
+      "archive": "https://web.archive.org/web/20261225213953id_/https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_acc.png?version=1&modificationDate=1797436862075&api=v2"
+    },
+    "34a01a0c2f8d6abb93323ceb4ac667f8665e87e5938f85282f51203e6ff45197": {
+      "edition": "Pulse-40 V2 gyroscope Allan plot",
+      "archive": "https://web.archive.org/web/20261225213953id_/https://support.sbg-systems.com/download/attachments/149816311/pulse_40_av_gyr.png?version=2&modificationDate=1797437043532&api=v2"
+    },
+    "19648cec6614a5be0cdcf0b0e009e4c0b61df805f12fab3d5280fdd384547a12": {
+      "edition": "Pulse-80 Box and OEM accelerometer Allan plot",
+      "archive": "https://web.archive.org/web/20261225214024id_/https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_acc.png?version=1&modificationDate=1797437527048&api=v2"
+    },
+    "2ab93177beee08e52948476a371f084db8da4f2f722bb6de6c5660c42e9785ec": {
+      "edition": "Pulse-80 Box and OEM gyroscope Allan plot",
+      "archive": "https://web.archive.org/web/20261225214024id_/https://support.sbg-systems.com/download/attachments/160303021/pulse_80_av_gyr.png?version=1&modificationDate=1797437552542&api=v2"
+    },
+    "5d1cafad56b186305185e3bc20eb468bed030721ae56dd9a9d55efaa3b683e94": {
+      "edition": "Pulse-20 accelerometer Allan plot",
+      "archive": "https://web.archive.org/web/20261225213916id_/https://support.sbg-systems.com/download/attachments/160303331/pulse_20_av_acc.png?version=1&modificationDate=1797437389425&api=v2"
+    },
+    "ba99529bfc5eaa13af62727bf9f5868432ca1201c56422c904316e6854e2f9ea": {
+      "edition": "Pulse-20 gyroscope Allan plot",
+      "archive": "https://web.archive.org/web/20261225213916id_/https://support.sbg-systems.com/download/attachments/160303331/pulse_20_av_gyr.png?version=1&modificationDate=1797437410846&api=v2"
+    },
+    "f8e257220ce3fc178c4d90d9592ce2232bc309b0a90b0d9eb8c404d441905743": {
+      "edition": "Pulse-40 V1 accelerometer Allan plot",
+      "archive": "https://web.archive.org/web/20261225212054id_/https://support.sbg-systems.com/sc/imu/files/latest/149815355/149815351/1/1774453506083/AV_acc.png"
+    },
+    "3a3c993514fa6607e99de792eb6993433d1e792af2b85b91bc041bfe85b53536": {
+      "edition": "Pulse-40 V1 gyroscope Allan plot",
+      "archive": "https://web.archive.org/web/20261225212054id_/https://support.sbg-systems.com/sc/imu/files/latest/149815355/149815353/1/1774453506049/AV_gyr.png"
+    },
+    "0c9dedc681a388427c9aae0b08f54665ee287c35596729f11c46f97c45933de7": {
+      "edition": "Pulse-40 V1 specification table",
+      "archive": "https://web.archive.org/web/20261225212052id_/https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "a66a21ae007560711f30ae6d8af44fc818a85448bd6cb594999f9b8a4f9eb5ca": {
+      "edition": "Pulse-20 specification table",
+      "archive": "https://web.archive.org/web/20261225213915id_/https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual/performance-specifications",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "5ef210dbac4a8bdd80abd7354fbf6e4887be500b9d438e95e8b3b5a278af7716": {
+      "edition": "Pulse-40 V2 specification table",
+      "archive": "https://web.archive.org/web/20261225213952id_/https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "7c5216634809b16a54d43b9891bf13ecfc84b012acbf8185b0b8d348f2b09f7c": {
+      "edition": "Pulse-80 Box specification table",
+      "archive": "https://web.archive.org/web/20261225214022id_/https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "b851fedcedd4f6d447b941d03839b68dcddf9d513437490da5f3bb8946e796a4": {
+      "edition": "Pulse-80 OEM specification table",
+      "archive": "https://web.archive.org/web/20261225214117id_/https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual/performance-specifications",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "3856c2d3f66d39a41fabe6c9821814cd50f2ddb8391ebb9ee73eeee0a69d83be": {
+      "edition": "BMI088, Zimmermann (2022)",
+      "archive": "https://web.archive.org/web/20260713121607id_/https://www.h-ka.de/fileadmin/Hochschule_Karlsruhe_HKA/Bilder_FK-IMM/IMM_GEO/GUN/Abschluss/GUN_2203_Zimmermann-Thesis.pdf"
+    },
+    "299a5b512993df58dc4eb516a32334e14677fd90c7bdeaba1898a08e56d33a3e": {
+      "edition": "HG9900 product performance table",
+      "archive": "https://web.archive.org/web/20261011174455id_/https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit",
+      "warning": "Digest identifies the archived HTML. Live markup can change."
+    },
+    "7533bbdaf11f913ad099166ea99e7879d0acfab7fd72ac88cbb3916b4e676dd0": {
+      "edition": "HG1700, Hou, University of Calgary",
+      "archive": "https://web.archive.org/web/20261116053730id_/https://www.ucalgary.ca/engo_webdocs/NES/04.20201.HaiyingHou.pdf"
+    },
+    "27f483571786d449592104437790f63bc6ee8f201fb419e6c20503126127b4d3": {
+      "edition": "Xsens MTi 600-series Datasheet, MT1603P Rev. 2020.B",
+      "archive": "https://web.archive.org/web/20261205210014id_/https://www.xsens.com/hubfs/Downloads/Leaflets/MTi%20600-series%20Datasheet.pdf",
+      "requested_archive": "https://web.archive.org/web/20261226044605/https://www.xsens.com/hubfs/Downloads/Leaflets/MTi%20600-series%20Datasheet.pdf",
+      "warning": "The cover says June 2020 and the revision history lists September 2020. The requested December 26 replay redirected to December 5. Tables 6 and 7 corroborate the MTi-630 inputs only."
+    },
+    "2889e72eadad1e899aa5290985d9b2eede5c027c068dac37a4994e1601127155": {
+      "edition": "Bakalli et al. 2021, Figures 2 and 7",
+      "archive": "https://web.archive.org/web/20250715064059id_/https://www.scaillet.ch/pdfs/MS_GMWM.pdf",
+      "warning": "Use the 2023 abscissae. The 2021 time axis has inconsistent units."
+    },
+    "cfabdb1e58fcb32a88cf60f1789b38e4e9933c746366e7db401d48ae933ffb68": {
+      "edition": "Bakalli et al. 2023, Figures 1 and 6",
+      "archive": "https://web.archive.org/web/20240427073615id_/https://www.unige.ch/gfri/application/files/8216/7947/7781/MS_GMWM.pdf",
+      "warning": "X only. Between panels the printed variance scales disagree."
+    },
+    "4a8baf19607beff5801b0c91d588cd92d3a4883a2be9a0a909b3684cc130f91e": {
+      "edition": "SMAC, Process to Haar Wavelet Variance Formulae, May 2016",
+      "archive": "https://web.archive.org/web/20240419235948id_/https://smac-group.github.io/computing/2016/05/23/process-to-haar-wavelet-variance-formulae.html",
+      "warning": "Haar MODWT conversion convention."
+    },
+    "314c2bab3c3ef0156da6c958226a053fea66a1ed136336305497aa3253b7a9db": {
+      "edition": "Bosch BST-BMI085-FL0000, preliminary, January 2018",
+      "archive": "https://web.archive.org/web/20250711124600id_/https://www.bosch-sensortec.com/media/boschsensortec/downloads/product_flyer/bst-bmi085-fl000.pdf",
+      "warning": "Preliminary, unassigned axes for the acceleration density."
+    },
+    "851ac2db46ab30de5c4fd2623a48d6b21e65fb03d086033c040d94b2a792525b": {
+      "edition": "Kos, Tomažič & Umek, Sensors 16 (2016), Figure 4",
+      "archive": "https://web.archive.org/web/20160413173822id_/http://www.mdpi.com/1424-8220/16/3/301/pdf",
+      "alternate_live": "https://www.mdpi.com/1424-8220/16/3/301",
+      "second_archive": "https://web.archive.org/web/20261118131114id_/https://www.mdpi.com/1424-8220/16/3/301/pdf",
+      "warning": "The later response has a matching digest after gzip decoding. Follow the plotted dyadic grid despite the text."
+    },
+    "34620053bc1e7948f5cdc44949fec3a0a65e2eb399416af27584b5ed95a5ed74": {
+      "edition": "Buchanan, Oxford thesis (2023), p. 22, Figure 2.5",
+      "partial_archive": "https://web.archive.org/web/20261028141756id_/https://ora.ox.ac.uk/objects/uuid:cc933f71-fbac-41a4-8166-04eed1283d80/files/dxd07gt363",
+      "verified_prefix": {
+        "url": "https://web.archive.org/web/20261028141756if_/https://ora.ox.ac.uk/objects/uuid:cc933f71-fbac-41a4-8166-04eed1283d80/files/dxd07gt363",
+        "bytes": 46349618,
+        "checked_on": "2026-12-26"
+      },
+      "exception": "Truncated capture, SHA-256 of the 46,349,618-byte response only. Figure 2.5 and caption recovered from the intact page object 860. No complete replay.",
+      "archived_landing_pages": {
+        "https://web.archive.org/web/20250324034351id_/https://ora.ox.ac.uk/objects/uuid:cc933f71-fbac-41a4-8166-04eed1283d80": "eeea8cb61caa02d607eb35b34a249eb1851093162cd69230cbd4f74b37e3d8e0"
+      },
+      "retrieval_note": "The raw archive URL returned 404. The embedded replay returned the exact recorded prefix and reproduced the acceleration traces and fitted guide markers in Figure 2.5. The rest of the thesis remains unverified."
+    },
+    "8821cbb1b0db4b9954830d0ca8644aa1a74b15bc0b49831edceb53a744d65384": {
+      "edition": "Yu et al., IPNT 2023, pp. 187–190",
+      "alternate_live": "https://ipnt.or.kr/2023proc/61",
+      "exception": "Open the public conference page and follow the attachment in the same session. A direct request may yield HTML. No verified Wayback copy of the attachment.",
+      "archive_query_date": "2026-12-26",
+      "archive_index_result": "No closest capture for either HTTP or HTTPS download or conference page."
+    },
+    "2a67feac16a7752eae7fed69a79f9449da3bedd06d1a3a110e9dac13ecc0d7c0": {
+      "edition": "Kjørsvik et al., EuroCOW 2010, Table 1",
+      "archive_query_date": "2026-12-27",
+      "archive": "https://web.archive.org/web/20240414002353id_/https://www.isprs.org/proceedings/xxxviii/eurocow2010/euroCOW2010_files/papers/22.pdf",
+      "warning": "The lowercase proceedings path recovers identical bytes. The HG9900 times are processing assumptions."
+    },
+    "310e72823d6a7cf4233f7a4f948243464b6192365d3827c8f6cfa9e5d9220c17": {
+      "edition": "Brody et al., ARL-TR-9798, September 2023",
+      "archive_query_date": "2026-12-26",
+      "alternate_live": "https://arl.devcom.army.mil/arlreport/arl-tr-9798/",
+      "exception": "The publisher PDF is live. No verified archive of the PDF. Access to a DTIC copy was not confirmed.",
+      "archive_index_result": "No closest capture returned for the direct HTTPS address. Some alternate queries timed out."
+    },
+    "a9bc00e95a1fe50a252b987d891e642e04d5b625a58d096d62a2a7900937c1f7": {
+      "edition": "Sequeira et al., Flare Bright white paper 2023, updated PDF",
+      "archive_query_date": "2026-12-26",
+      "archive": "https://web.archive.org/web/20260107102009id_/https://flarebright.com/wp-content/uploads/2024/12/GPS-FreeCapabilityAssessment_UPDATED.pdf",
+      "warning": "The non-www archive URL recovers the exact current PDF. Four HG9900 entries are borrowed from HG1700."
+    },
+    "13c59a5a0a939cf1346a57c724f765ee9a2d3b49678cc2cca91b51bcf862b6b8": {
+      "edition": "Nassar (2003), UCGE 20183, Improving the Inertial Navigation System (INS) Error Model for INS and INS/DGPS Applications",
+      "checked_on": "2026-12-27",
+      "archive": "https://web.archive.org/web/20251213034621id_/https://www.ucalgary.ca/engo_webdocs/KPS/03.20183.SNassar.pdf"
+    },
+    "d2ffed7df97e79319a163917a9857d479d257c6e9c72a5dcb0c495240f6eaebd": {
+      "edition": "Amert and Fritzinger, NASA 20230000176, Hardware Demonstration and Improvements of the Stellar Positioning System",
+      "checked_on": "2026-12-27",
+      "archive": "https://web.archive.org/web/20230320152750id_/https://ntrs.nasa.gov/api/citations/20230000176/downloads/Hardware%20Demonstration%20and%20Improvements%20of%20the%20Stellar%20Positioning%20System.pdf?attachment=true",
+      "alternate_live": "https://ntrs.nasa.gov/api/citations/20230000176/downloads/Hardware%20Demonstration%20and%20Improvements%20of%20the%20Stellar%20Positioning%20System.pdf"
+    },
+    "dec7238fa39cfebf73f06d6edef907585c6b4f87a473af052817ab14b7a9b6bd": {
+      "edition": "Frey et al., Boxi, arXiv 2504.18500v1, 25 April 2025",
+      "checked_on": "2026-12-27",
+      "archive": "https://web.archive.org/web/20250711210649id_/https://arxiv.org/pdf/2504.18500v1",
+      "second_archive": "https://web.archive.org/web/20261205135428id_/https://arxiv.org/pdf/2504.18500",
+      "alternate_live": "https://arxiv.org/pdf/2504.18500"
+    },
+    "3d6984b33f3f08792dff97a518faaf40c18487325d475ba1225f5f703b36645e": {
+      "edition": "Tuna, Frey et al., GrandTour, arXiv 2602.18164v3, 8 July 2026",
+      "checked_on": "2026-12-27",
+      "archive": "https://web.archive.org/web/20260915195058id_/https://arxiv.org/pdf/2602.18164",
+      "alternate_live": "https://arxiv.org/pdf/2602.18164"
+    },
+    "be8f36668e916806d4c6a62ea8afa76b6736748201a34ae17003dd00cb9664e4": {
+      "edition": "Grand Tour Box, 24 September 2024, cpt7/allan_variance.csv",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/cpt7/allan_variance.csv",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:be8f36668e916806d4c6a62ea8afa76b6736748201a34ae17003dd00cb9664e4/raw/"
+    },
+    "980358d93ce3d88303f4f2f545b77e1ae53e16c39b96b1cfe7485ab303da7587": {
+      "edition": "Grand Tour Box, 24 September 2024, adis/allan_variance.csv",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/adis/allan_variance.csv",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:980358d93ce3d88303f4f2f545b77e1ae53e16c39b96b1cfe7485ab303da7587/raw/"
+    },
+    "f9ba519bb9860980640790a8b044a24df5dc0185e50ee72e646d1deb1eab6577": {
+      "edition": "Grand Tour Box, 24 September 2024, livox/allan_variance.csv",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/livox/allan_variance.csv",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:f9ba519bb9860980640790a8b044a24df5dc0185e50ee72e646d1deb1eab6577/raw/"
+    },
+    "1f2cbe6e52fae9065a90b3b91ce211a5e2183dd53284801a2880cefd51b35436": {
+      "edition": "Grand Tour Box, 24 September 2024, alphasense/allan_variance.csv",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/alphasense/allan_variance.csv",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:1f2cbe6e52fae9065a90b3b91ce211a5e2183dd53284801a2880cefd51b35436/raw/"
+    },
+    "7e9c861cdce0e6a030735b8d46ac42dcf00f21eba4483e49eec36c81dc3d74c6": {
+      "edition": "Grand Tour Box, 24 September 2024, adis/adis.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/adis/adis.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:7e9c861cdce0e6a030735b8d46ac42dcf00f21eba4483e49eec36c81dc3d74c6/raw/"
+    },
+    "53153e2cdbdcc96705a185e8040d23ca34c7af68f159817f812c4b580939d525": {
+      "edition": "Grand Tour Box, 24 September 2024, adis/imu.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/adis/imu.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:53153e2cdbdcc96705a185e8040d23ca34c7af68f159817f812c4b580939d525/raw/"
+    },
+    "d01694dbce9188fe645bb4d8b9ff49c85075e01802c250603462dceddfc01528": {
+      "edition": "Grand Tour Box, 24 September 2024, cpt7/cpt7.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/cpt7/cpt7.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:d01694dbce9188fe645bb4d8b9ff49c85075e01802c250603462dceddfc01528/raw/"
+    },
+    "dec9debeb40a0e7265393245cb8dec559ad60bed6fdbb6f543906294867317ca": {
+      "edition": "Grand Tour Box, 24 September 2024, cpt7/imu.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@ff01cb9493fb5f72dc000e5e05f3225ed1a02284/box_calibration/box_calibration/calibration/allan_variances/cpt7/imu.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:dec9debeb40a0e7265393245cb8dec559ad60bed6fdbb6f543906294867317ca/raw/"
+    },
+    "a22ad687e251e5d11fc30424aabe6efb3df02180696c4a21c1f364fcbc12a0cc": {
+      "edition": "Grand Tour Box, 24 September 2024, alphasense/alphasense.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/alphasense/alphasense.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:a22ad687e251e5d11fc30424aabe6efb3df02180696c4a21c1f364fcbc12a0cc/raw/"
+    },
+    "bc97ebecbdac7f157f15daf5cc822383ca0fa34c44fc6a030fd3614b7000dad3": {
+      "edition": "Grand Tour Box, 24 September 2024, alphasense/imu.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/alphasense/imu.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:bc97ebecbdac7f157f15daf5cc822383ca0fa34c44fc6a030fd3614b7000dad3/raw/"
+    },
+    "ec5845a84f99a9205768bb06aba89826a118e130554e74557bf2b200263f8def": {
+      "edition": "Grand Tour Box, 24 September 2024, livox/livox.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/livox/livox.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:ec5845a84f99a9205768bb06aba89826a118e130554e74557bf2b200263f8def/raw/"
+    },
+    "feff5a1bba7648330f9af1cee5200377bdfa403727011377bf4f6a1db3d65d59": {
+      "edition": "Grand Tour Box, 24 September 2024, livox/imu.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5056e5bf1de133c97daf91adda87c4ccbcbe1f3a/box_calibration/box_calibration/calibration/allan_variances/livox/imu.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:feff5a1bba7648330f9af1cee5200377bdfa403727011377bf4f6a1db3d65d59/raw/"
+    },
+    "226ea4398ba544755590e35d1f4c813eecd5a1ce24e6f918a7d7b7f69fe06ab3": {
+      "edition": "Grand Tour Box, 26 January 2025, livox/imu.yaml",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/grand_tour_box@5555744ad6f64b8a198c918533c48126ceaed03a/box_calibration/box_calibration/calibration/allan_variances/livox/imu.yaml",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:226ea4398ba544755590e35d1f4c813eecd5a1ce24e6f918a7d7b7f69fe06ab3/raw/"
+    },
+    "22f20ac9824bd342fd0c58e75f44c03cb36ab10acc9efbaae50b360d1324c44c": {
+      "edition": "Livox MID-360 communication protocol, 13 August 2024",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/Livox-SDK/livox_wiki_en@61235070b4f6df4b03332474f5dee81ff6209d45/source/tutorials/new_product/mid360/livox_eth_protocol_mid360.md",
+      "exception": "No dated Wayback replay of the revision located. A second route to the same Git revision returned identical bytes."
+    },
+    "1cc813603036627f1e7e98d099cc8710d65f213035ac796186bd5f1b302cbcbc": {
+      "edition": "Boxi Livox driver, packet callback",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/livox_ros_driver2@2898c2ebc2a3229f14b84a8a9e506c3a0bcd5fa5/src/comm/pub_handler.cpp",
+      "exception": "Exact Software Heritage bytes found. No dated visit linking this file to the fork or Wayback replay of the pinned URL was verified.",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:1cc813603036627f1e7e98d099cc8710d65f213035ac796186bd5f1b302cbcbc/raw/"
+    },
+    "846d8281a6313b1995f55c7d74166a17bdd77fed3c580062fb48d79ae03f8536": {
+      "edition": "Boxi Livox ROS driver, original and SI publishers",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/leggedrobotics/livox_ros_driver2@2898c2ebc2a3229f14b84a8a9e506c3a0bcd5fa5/src/lddc.cpp",
+      "exception": "No dated Wayback replay of the revision located. A second route to the same Git revision returned identical bytes."
+    },
+    "7100e3595b7ed3c7ca6f54e61780ce010b3dd7c59bce2d3e03b98fb57525d490": {
+      "edition": "Allan Variance ROS, September 2024, estimator",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/ori-drs/allan_variance_ros@481e0aa6fc5671bdabbf7141cf4a5df1da804a7b/src/AllanVarianceComputor.cpp",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:7100e3595b7ed3c7ca6f54e61780ce010b3dd7c59bce2d3e03b98fb57525d490/raw/"
+    },
+    "e83f6d6853fc06869d7611dfa59dcc78a4b240f34f1a1d9920a2b69f9952a191": {
+      "edition": "Allan Variance ROS, September 2024, calibration",
+      "checked_on": "2026-12-27",
+      "alternate_live": "https://cdn.jsdelivr.net/gh/ori-drs/allan_variance_ros@481e0aa6fc5671bdabbf7141cf4a5df1da804a7b/scripts/analysis.py",
+      "content_archive": "https://archive.softwareheritage.org/api/1/content/sha256:e83f6d6853fc06869d7611dfa59dcc78a4b240f34f1a1d9920a2b69f9952a191/raw/"
+    },
+    "fb5a76646f84f3179bee28ee3df37e1cf76e4da65401e11f948bb2cef6fef377": {
+      "edition": "Grand Tour Box issue #596, 2024-09-24, calibration",
+      "checked_on": "2026-12-27",
+      "exception": "No dated replay of this API response or issue page located. The observation retains the public comment URL, update time and a separate digest of the body."
+    },
+    "14b4c4215879175a462dda0cebd37ae569b0a11453a36e7b2256e5829c8f14fb": {
+      "edition": "Grand Tour Box issue #596, 2024-09-24, anomaly",
+      "checked_on": "2026-12-27",
+      "exception": "No dated replay of this API response or issue page located. The observation retains the public comment URL, update time and a separate digest of the body."
+    },
+    "cc526c75e2ddf673aabed2d45ce593c7306c0d0e7400e59ad16badbd3778ebc9": {
+      "edition": "Grand Tour Box issue #596, 2024-09-24, release",
+      "checked_on": "2026-12-27",
+      "exception": "No dated replay of this API response or issue page located. The observation retains the public comment URL, update time and a separate digest of the body."
+    },
+    "469cfae4fd5da979507b504e39a4f331211f45cbf871ce3ea568d7e0a16abbeb": {
+      "edition": "Grand Tour Box issue #1165, 2025-10-03, duration",
+      "checked_on": "2026-12-27",
+      "exception": "No dated replay of this API response or issue page located. The observation retains the public comment URL, update time and a separate digest of the body."
+    },
+    "f39754fff34479c3d08b7bba697f8df58bcfabad4640424672d3ecf029362e38": {
+      "edition": "Grand Tour Box issue #1165, 2025-10-06, coefficients",
+      "checked_on": "2026-12-27",
+      "exception": "No dated replay of this API response or issue page located. The observation retains the public comment URL, update time and a separate digest of the body."
+    }
+  },
+  "software_visits": {
+    "5056e5bf1de133c97daf91adda87c4ccbcbe1f3a": {
+      "origin_visit": "https://archive.softwareheritage.org/api/1/origin/https://github.com/leggedrobotics/grand_tour_box/visit/2/",
+      "date": "2026-11-06T23:18:07.962000+00:00",
+      "snapshot": "98618aa852f29a4111ed714edc92d4044b2ece45",
+      "ref": "refs/pull/603/head",
+      "head": "5056e5bf1de133c97daf91adda87c4ccbcbe1f3a",
+      "tree": "8f5f3ac2cb3665f487e43d2c7c6005206b8acdfb"
+    },
+    "5555744ad6f64b8a198c918533c48126ceaed03a": {
+      "origin_visit": "https://archive.softwareheritage.org/api/1/origin/https://github.com/leggedrobotics/grand_tour_box/visit/2/",
+      "date": "2026-11-06T23:18:07.962000+00:00",
+      "snapshot": "98618aa852f29a4111ed714edc92d4044b2ece45",
+      "ref": "refs/heads/main",
+      "head": "1e8513b1e8a0c31c0bb6fd77c9431c2303c1748b",
+      "tree": "3a567db23b085e15752662046589588c4dcf212a"
+    },
+    "481e0aa6fc5671bdabbf7141cf4a5df1da804a7b": {
+      "origin_visit": "https://archive.softwareheritage.org/api/1/origin/https://github.com/ori-drs/allan_variance_ros/visit/1/",
+      "date": "2026-12-09T18:53:15.547000+00:00",
+      "snapshot": "b00124af05acd7b76740403865d13ef8ea448672",
+      "ref": "refs/heads/master",
+      "head": "1d54b602ee7f2ba0427865d63afe4945d913ed24",
+      "tree": "61c1b777d2b4738d74ec69d508915a26b99191c7"
+    }
+  }
+}

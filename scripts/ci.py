@@ -17,10 +17,79 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 PROJECTS = (
     ROOT / "packages/imu-error-model",
+    ROOT / "packages/imu-catalog",
 )
 SOURCES = tuple(str(project / "src") for project in PROJECTS)
-TESTS = ('packages/imu-error-model/tests',)
+TESTS = ('packages/imu-error-model/tests', 'packages/imu-catalog/tests', 'tests')
 
+RESEARCH_CHECKS = (
+    "research/__main__.py",
+    "research/captures.py",
+    "research/benchmarks.py",
+    "research/index.py",
+    "research/ingestion.py",
+    "research/intake.py",
+    "research/stages.py",
+    "research/acceptance.py",
+    "research/archives.py",
+    "research/contracts.py",
+    "research/bundle.py",
+    "research/run_review.py",
+    "research/run_export.py",
+    "research/allan/capture/ffi_records.py",
+    "research/allan/capture/simulation_sources.py",
+    "research/allan/models/adis_paths.py",
+    "research/allan/models/axis_transfer.py",
+    "research/allan/models/sparse_figures.py",
+    "research/allan/models/board_fit.py",
+    "research/allan/models/component_transfer.py",
+    "research/allan/models/run_scenarios.py",
+    "research/allan/models/scenario_channels.py",
+    "research/allan/models/solver.py",
+    "research/allan/models/reviewed.py",
+    "research/characterization.py",
+    "research/allan/models/long_window.py",
+    "research/allan/models/peak.py",
+    "research/allan/validation/tails.py",
+    "research/allan/validation/tail_results.py",
+    "research/allan/validation/turns.py",
+    "research/allan/validation/bmi088.py",
+    "research/allan/validation/closeout.py",
+    "research/allan/validation/continuation.py",
+    "research/allan/validation/honeywell.py",
+    "research/allan/validation/secondary.py",
+    "research/allan/validation/family_transfer.py",
+    "research/prediction.py",
+    "research/allan/capture/field_units.py",
+    "research/allan/capture/field_records.py",
+    "research/allan/capture/independent.py",
+    "research/allan/validation/field.py",
+    "research/allan/validation/stream_fits.py",
+    "research/allan/validation/stream_limits.py",
+    "research/allan/validation/events.py",
+    "research/allan/validation/holdout.py",
+    "research/allan/validation/forecast.py",
+    "research/allan/validation/forecast_scores.py",
+    "research/allan/validation/drift.py",
+    "research/allan/validation/panels.py",
+    "research/long_runs.py",
+    "research/lidar/xsens_curves.py",
+    "research/lidar/xsens_sensitivity.py",
+    "research/units.py",
+    "research/records.py",
+    "research/reports.py",
+    "research/recovery.py",
+    "research/software.py",
+    "research/tables.py",
+    "research/allan/audit.py",
+    "research/allan/capture/__main__.py",
+    "research/allan/capture/digitize.py",
+    "research/allan/capture/figure_paths.py",
+    "research/allan/models/fit.py",
+    "research/allan/capture/pulse.py",
+    "research/allan/capture/pulse_records.py",
+    "research/allan/capture/pulse_visibility.py",
+)
 
 def run(*args: str) -> None:
     command = [sys.executable, *args]
@@ -57,7 +126,12 @@ def test() -> None:
 
 def verify() -> None:
     """Run source-backed profile and Allan-model regression checks."""
-    run("-m", "pytest", "-q", "packages/imu-error-model/tests/test_profile_verification.py", "packages/imu-error-model/tests/test_allan_parity.py")
+    run(
+        "-m", "pytest", "-q",
+        "packages/imu-error-model/tests/test_profile_verification.py",
+        "packages/imu-error-model/tests/test_allan_parity.py",
+        "tests/test_integrated_profile_verification.py",
+    )
 ####
 
 def allan(duration: float, points: int) -> None:
@@ -106,8 +180,8 @@ def coverage() -> None:
 ####
 
 def lint() -> None:
-    run("-m", "ruff", "check", *SOURCES, *TESTS, "scripts", "examples")
-    run("scripts/check_scope_markers.py", *SOURCES, *TESTS, "scripts", "examples")
+    run("-m", "ruff", "check", *SOURCES, *TESTS, "scripts", "examples", *RESEARCH_CHECKS)
+    run("scripts/check_scope_markers.py", *SOURCES, *TESTS, "scripts", "examples", *RESEARCH_CHECKS)
 ####
 
 def format_sources() -> None:
@@ -119,7 +193,7 @@ def markdown() -> None:
 ####
 
 def typecheck() -> None:
-    run("-m", "pyright", *SOURCES, "examples")
+    run("-m", "pyright", *SOURCES, "examples", *RESEARCH_CHECKS)
     run("-m", "pyright", "-p", "pyright-testsconfig.json")
 ####
 
@@ -159,7 +233,7 @@ def package_smoke() -> None:
         target = root / "installed"
         wheels = [build_wheel(project, root) for project in PROJECTS]
         demos = []
-        for plugin in ("model_plugin", "catalog_plugin"):
+        for plugin in ("model_plugin", "catalog_plugin", "independent_plugin"):
             example = ROOT / "examples" / plugin
             if example.is_dir():
                 demos.append(shutil.copytree(example, root / plugin, ignore=shutil.ignore_patterns(
@@ -174,9 +248,16 @@ def package_smoke() -> None:
         for member in ("lab_quiet", "lab_noisy"):
             run_isolated("-m", "imu_error_model.plugins", "validate", f"lab_family:{member}", pythonpath=target)
         ####
+        run_isolated("-m", "imu_error_model.plugins", "validate", "bench", pythonpath=target)
+        run_isolated("-m", "imu_catalog.plugins", "validate", "lab", "bench", "--website", pythonpath=target)
         run_isolated("-m", "pytest", "-q", "-o", "pythonpath=", *TESTS, pythonpath=target,
                      extra_environment={"IMU_ERROR_MODEL_EXPECTED_PACKAGE_ROOT": str(target)})
     ####
+####
+
+
+def catalog(mode: str = "--plots", *options: str) -> None:
+    run("examples/catalog_explorer.py", mode, *options)
 ####
 
 
@@ -224,8 +305,22 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="task", required=True)
     for name in ("test", "verify", "coverage", "lint", "format", "markdown", "typecheck", "build", "package", "allan", "showcase",
-                 "analysis", "all"):
+                 "analysis", "catalog", "all"):
         subparsers.add_parser(name)
+    ####
+    builder = subparsers.choices["catalog"]
+    builder.add_argument("--figure-runs", type=int, default=0, metavar="N",
+                         help="Generate additive simulation ensembles at primary figure scales (N >= 128)")
+    builder.add_argument("--include", action="append", default=[], type=Path, help="Add a data package or manifest")
+    builder.add_argument("--plugin", action="append", default=[], help="Load a trusted installed provider by name")
+    builder.add_argument("--validate", action="store_true", help="Validate without writing the website")
+    modes = builder.add_mutually_exclusive_group()
+    for mode, help_text in (
+        ("--light", "analytical plots only"),
+        ("--plots", "include 2,048 simulated samples per profile (default)"),
+        ("--full", "include 16,384 simulated samples per profile"),
+    ):
+        modes.add_argument(mode, dest="mode", action="store_const", const=mode, help=help_text)
     ####
     allan_parser = subparsers.choices["allan"]
     allan_parser.add_argument("--duration", type=float, default=120.0, help="all-profile record duration in seconds")
@@ -288,6 +383,18 @@ def main() -> int:
         build()
     elif args.task == "package":
         package_smoke()
+    elif args.task == "catalog":
+        options = ["--validate"] if args.validate else []
+        if args.figure_runs:
+            options.extend(("--figure-runs", str(args.figure_runs)))
+        ####
+        for path in args.include:
+            options.extend(("--include", str(path.resolve())))
+        ####
+        for name in args.plugin:
+            options.extend(("--plugin", name))
+        ####
+        catalog(args.mode or "--plots", *options)
     elif args.task == "docs":
         docs(args.build)
     else:
@@ -296,6 +403,7 @@ def main() -> int:
         typecheck()
         verify()
         coverage()
+        catalog()
         build()
         package_smoke()
     ####

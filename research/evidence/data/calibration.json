@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "sources": {
+    "s01": {"title":"ADIS16470 Rev. C · p. 3","url":"https://web.archive.org/web/20250917104040/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16470.pdf#page=3"},
+    "s02": {"title":"N61-1638-001-002, 12/18 · p2","url":"https://web.archive.org/web/20260123092034/https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit/documents/hon-aero-n61-1638-000-000-hg9900-inertial-measurement-unit-brochure-en.pdf?download=false#page=2"},
+    "s03": {"title":"SBG performance table · 2026-03-25 firmware 3.x","url":"https://support.sbg-systems.com/sc/imu/latest/legacy-pulse-40-v1/performance-specifications"},
+    "s04": {"title":"ADIS16475 Rev. D · p. 3","url":"https://web.archive.org/web/20261027101820/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16475.pdf#page=3"},
+    "s05": {"title":"ADIS16477 Rev. E · p. 4","url":"https://web.archive.org/web/20240416050624/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16477.pdf#page=4"},
+    "s06": {"title":"ADI Rev. A · p. 3","url":"https://web.archive.org/web/20250819035030/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16500.pdf#page=3"},
+    "s07": {"title":"ADI Rev. B · p. 3","url":"https://web.archive.org/web/20250809230818/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16501.pdf#page=3"},
+    "s08": {"title":"ADI Rev. C · p. 3","url":"https://web.archive.org/web/20240911211342/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf#page=3"},
+    "s09": {"title":"ADI Rev. C · p. 4","url":"https://web.archive.org/web/20240911211342/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16505.pdf#page=4"},
+    "s10": {"title":"ADI Rev. A · p. 3","url":"https://web.archive.org/web/20240409024922/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf#page=3"},
+    "s11": {"title":"ADI Rev. A · p. 4","url":"https://web.archive.org/web/20240409024922/https://www.analog.com/media/en/technical-documentation/data-sheets/ADIS16507.pdf#page=4"},
+    "s12": {"title":"ADI Rev. 0 · p. 4","url":"https://web.archive.org/web/20250322004700/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf#page=4"},
+    "s13": {"title":"ADI Rev. 0 · p. 5","url":"https://web.archive.org/web/20250322004700/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf#page=5"},
+    "s14": {"title":"ADI Rev. 0 · p. 6","url":"https://web.archive.org/web/20250322004700/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf#page=6"},
+    "s15": {"title":"ADI Rev. 0 · p. 7","url":"https://web.archive.org/web/20250322004700/https://www.analog.com/media/en/technical-documentation/data-sheets/adis16575-16576-16577.pdf#page=7"},
+    "s16": {"title":"N61-1777-000-000, June 2017 · pp. 5–7","url":"https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG1120_PerfandEnvrioManual_Jul2017.pdf#page=5"},
+    "s17": {"title":"2015-12-15 · slide 15","url":"https://insidegnss.com/assets/webinar/201512/Inside-GNSS_Case-Studies-in-GNSS-INS-Integration_20151215.pdf#page=15"},
+    "s18": {"title":"N61-3380-000-000 (2025-12) · p. 2","url":"https://web.archive.org/web/20261005040859/https://prod-edam.honeywellaerospace.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg4930-mems-inertial-measurement-unit/documents/hon-aero-n61-3380-000-000-hguide-4930-mems-imu-datasheet-en.pdf#page=2"},
+    "s19": {"title":"SBG performance table · 2026-08-25","url":"https://support.sbg-systems.com/sc/imu/latest/pulse-20-user-manual/performance-specifications"},
+    "s20": {"title":"SBG performance table · 2026-10-05","url":"https://support.sbg-systems.com/sc/imu/latest/pulse-40-oem-user-manual/performance-specifications"},
+    "s21": {"title":"SBG performance table · 2026-10-05","url":"https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications"},
+    "s22": {"title":"SBG performance table · 2025-09-02","url":"https://support.sbg-systems.com/sc/imu/latest/pulse-80-oem-user-manual/performance-specifications"}
+  },
+  "notes": {
+    "n01": "A temperature span does not identify a slope or a sign.",
+    "n02": "A magnitude does not identify signed XY, XZ and YZ angle errors.",
+    "n03": "A residual magnitude does not identify signed quadratic or cubic coefficients.",
+    "n04": "Positive boundary stress case only.",
+    "n05": "Magnitude only. The sign of a fixed gain is unknown.",
+    "n06": "A reset rotation requires a distribution over three rotation components.",
+    "n07": "The temperature-range specification does not isolate reset variance. The bias footnote describes a different quantity.",
+    "n08": "Sensitivity repeatability combines thermal hysteresis, cycling and operating life. Reset variance is unresolved.",
+    "n09": "The residual combines power cycling, time and temperature. Reset variance is unresolved.",
+    "n10": "The historical grade table gives a spread without a reset protocol for this configuration.",
+    "n11": "The historical family definition includes time and temperature. The grade table does not isolate reset variance.",
+    "n12": "Acceleration coupling requires a separate transfer function."
+  },
+  "groups": [
+    {
+      "applies_to": {"ADIS16470":["nominal","band_density","random_walk"]},
+      "readings": [
+        {"source":"s01","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−10 to +75 °C","note":"n01","value":0.25},
+        {"source":"s01","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"Table 1","note":"n02","value":0.1},
+        {"source":"s01","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−10 to +75 °C","note":"n01","value":0.1},
+        {"source":"s01","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"Table 1","note":"n02","value":0.1},
+        {"source":"s01","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"±2000 °/s · best-fit line","note":"n03","value":0.25},
+        {"source":"s01","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±10 g · best-fit line","note":"n03","value":0.02},
+        {"source":"s01","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±20 g · best-fit line","note":"n03","value":0.4},
+        {"source":"s01","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±40 g · best-fit line","note":"n03","value":1.5}
+      ]
+    },
+    {
+      "applies_to": {"hg9900":["nominal","random_walk"]},
+      "readings": [
+        {"source":"s02","channel":"Gyro","quantity":"Scale limit","unit":"ppm","condition":"Strictly below · 1σ","note":"n04","register_source":"h9900","parameter":"gyro_scale_upper_bound"},
+        {"source":"s02","channel":"Accel","quantity":"Scale limit","unit":"ppm","condition":"Strictly below · 1σ","note":"n04","register_source":"h9900","parameter":"accel_scale_upper_bound"}
+      ]
+    },
+    {
+      "applies_to": {"sbg_pulse_40":["nominal","random_walk","band_density"]},
+      "readings": [
+        {"source":"s03","channel":"Gyro","quantity":"Scale error","unit":"ppm","condition":"One year accelerated aging","note":"n05","published":"gyro_scale_error_ppm"},
+        {"source":"s03","channel":"Gyro","quantity":"Nonlinearity","unit":"ppm FS","condition":"One year accelerated aging","note":"n03","published":"gyro_nonlinearity_ppm_fs"},
+        {"source":"s03","channel":"Accel","quantity":"Scale error","unit":"ppm","condition":"One year accelerated aging · ±1 g","note":"n05","published":"accel_scale_error_ppm"},
+        {"source":"s03","channel":"Accel","quantity":"Nonlinearity","unit":"ppm FS","condition":"One year accelerated aging · ±1 g","note":"n03","published":"accel_nonlinearity_ppm_fs"},
+        {"source":"s03","channel":"Triad","quantity":"Misalignment","unit":"mrad","condition":"Over temperature","note":"n06","published":"misalignment_mrad"},
+        {"source":"s03","channel":"Triad","quantity":"Orthogonality","unit":"mrad","condition":"Over temperature","note":"n02","published":"orthogonality_mrad"}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16475-1":["nominal","band_density"]},
+      "readings": [
+        {"source":"s04","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.3},
+        {"source":"s04","channel":"Gyro","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.3},
+        {"source":"s04","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.1},
+        {"source":"s04","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.1},
+        {"source":"s04","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s04","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s04","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"±125 °/s · best-fit line","note":"n03","value":0.2},
+        {"source":"s04","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±2 g · best-fit line","note":"n03","value":0.25},
+        {"source":"s04","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±8 g X · best-fit line","note":"n03","value":0.5},
+        {"source":"s04","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±8 g Y/Z · best-fit line","note":"n03","value":1.5}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16475-2":["nominal","band_density"]},
+      "readings": [
+        {"source":"s04","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.3},
+        {"source":"s04","channel":"Gyro","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.3},
+        {"source":"s04","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.1},
+        {"source":"s04","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.1},
+        {"source":"s04","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s04","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s04","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"±500 °/s · best-fit line","note":"n03","value":0.2},
+        {"source":"s04","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±2 g · best-fit line","note":"n03","value":0.25},
+        {"source":"s04","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±8 g X · best-fit line","note":"n03","value":0.5},
+        {"source":"s04","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±8 g Y/Z · best-fit line","note":"n03","value":1.5}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16475-3":["nominal","band_density"]},
+      "readings": [
+        {"source":"s04","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.3},
+        {"source":"s04","channel":"Gyro","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.3},
+        {"source":"s04","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.1},
+        {"source":"s04","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.1},
+        {"source":"s04","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s04","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s04","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"±2000 °/s · best-fit line","note":"n03","value":0.25},
+        {"source":"s04","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±2 g · best-fit line","note":"n03","value":0.25},
+        {"source":"s04","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±8 g X · best-fit line","note":"n03","value":0.5},
+        {"source":"s04","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±8 g Y/Z · best-fit line","note":"n03","value":1.5}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16477-1":["nominal","band_density"]},
+      "readings": [
+        {"source":"s05","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.3},
+        {"source":"s05","channel":"Gyro","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.3},
+        {"source":"s05","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.1},
+        {"source":"s05","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.1},
+        {"source":"s05","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s05","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s05","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"±125 °/s · best-fit line","note":"n03","value":0.2},
+        {"source":"s05","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±10 g · best-fit line","note":"n03","value":0.02},
+        {"source":"s05","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±20 g · best-fit line","note":"n03","value":0.4},
+        {"source":"s05","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±40 g · best-fit line","note":"n03","value":1.5}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16477-2":["nominal","band_density"]},
+      "readings": [
+        {"source":"s05","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.3},
+        {"source":"s05","channel":"Gyro","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.3},
+        {"source":"s05","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.1},
+        {"source":"s05","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.1},
+        {"source":"s05","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s05","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s05","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"±500 °/s · best-fit line","note":"n03","value":0.2},
+        {"source":"s05","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±10 g · best-fit line","note":"n03","value":0.02},
+        {"source":"s05","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±20 g · best-fit line","note":"n03","value":0.4},
+        {"source":"s05","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±40 g · best-fit line","note":"n03","value":1.5}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16477-3":["nominal","band_density"]},
+      "readings": [
+        {"source":"s05","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.3},
+        {"source":"s05","channel":"Gyro","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.3},
+        {"source":"s05","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.1},
+        {"source":"s05","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.1},
+        {"source":"s05","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s05","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s05","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"±2000 °/s · best-fit line","note":"n03","value":0.25},
+        {"source":"s05","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±10 g · best-fit line","note":"n03","value":0.02},
+        {"source":"s05","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±20 g · best-fit line","note":"n03","value":0.4},
+        {"source":"s05","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±40 g · best-fit line","note":"n03","value":1.5}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16500":["nominal","band_density"]},
+      "readings": [
+        {"source":"s06","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.25},
+        {"source":"s06","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"Full scale · best-fit line","note":"n03","value":0.2},
+        {"source":"s06","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.3},
+        {"source":"s06","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s06","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s06","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±19.6 m/s² · best-fit line","note":"n03","value":0.25},
+        {"source":"s06","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.06}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16501":["nominal","band_density"]},
+      "readings": [
+        {"source":"s07","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.25},
+        {"source":"s07","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"Full scale · best-fit line","note":"n03","value":0.25},
+        {"source":"s07","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.5},
+        {"source":"s07","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s07","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s07","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±2 g · best-fit line","note":"n03","value":0.25},
+        {"source":"s07","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.07}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16505-1":["nominal"],"ADIS16505-2":["nominal"]},
+      "readings": [
+        {"source":"s08","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.25},
+        {"source":"s08","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"Full scale · best-fit line","note":"n03","value":0.2},
+        {"source":"s08","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.5},
+        {"source":"s09","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s09","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s09","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±19.6 m/s² · best-fit line","note":"n03","value":0.25},
+        {"source":"s09","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.07}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16505-3":["nominal"]},
+      "readings": [
+        {"source":"s08","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.25},
+        {"source":"s08","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"Full scale · best-fit line","note":"n03","value":0.2},
+        {"source":"s08","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.3},
+        {"source":"s09","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s09","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s09","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±19.6 m/s² · best-fit line","note":"n03","value":0.25},
+        {"source":"s09","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.07}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16507-1":["nominal","band_density"],"ADIS16507-2":["nominal","band_density"]},
+      "readings": [
+        {"source":"s10","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.25},
+        {"source":"s10","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"Full scale · best-fit line","note":"n03","value":0.2},
+        {"source":"s10","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.5},
+        {"source":"s11","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s11","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s11","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±19.6 m/s² · best-fit line","note":"n03","value":0.25},
+        {"source":"s11","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.06}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16507-3":["nominal","band_density"]},
+      "readings": [
+        {"source":"s10","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.25},
+        {"source":"s10","channel":"Gyro","quantity":"Nonlinearity","unit":"% FS","condition":"Full scale · best-fit line","note":"n03","value":0.2},
+        {"source":"s10","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.3},
+        {"source":"s11","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"−40 to +85 °C · 1σ","note":"n02","value":0.05},
+        {"source":"s11","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n07","value":0.1},
+        {"source":"s11","channel":"Accel","quantity":"Nonlinearity","unit":"% FS","condition":"±19.6 m/s² · best-fit line","note":"n03","value":0.25},
+        {"source":"s11","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.06}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16575-2":["nominal","band_density"]},
+      "readings": [
+        {"source":"s12","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"1σ","note":"n02","value":0.05},
+        {"source":"s12","channel":"Gyro","quantity":"Axis to package","unit":"°","condition":"1σ","note":"n06","value":0.25},
+        {"source":"s12","channel":"Gyro","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n08","value":0.13},
+        {"source":"s12","channel":"Gyro","quantity":"Linearity error","unit":"% FS","condition":"Half scale · best-fit line · 1σ","note":"n03","value":0.035},
+        {"source":"s12","channel":"Gyro","quantity":"Linearity error","unit":"% FS","condition":"Full scale · best-fit line · 1σ","note":"n03","value":0.45},
+        {"source":"s12","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.08},
+        {"source":"s13","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"Orthogonality","note":"n02","value":0.05},
+        {"source":"s13","channel":"Accel","quantity":"Axis to package","unit":"°","condition":"Package reference","note":"n06","value":0.25},
+        {"source":"s13","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n08","value":0.11},
+        {"source":"s13","channel":"Accel","quantity":"Linearity error","unit":"% FS","condition":"Half scale · best-fit line · 1σ","note":"n03","value":0.4},
+        {"source":"s13","channel":"Accel","quantity":"Linearity error","unit":"% FS","condition":"Full scale · best-fit line · 1σ","note":"n03","value":3.0},
+        {"source":"s13","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.005}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16576-2":["nominal","band_density"]},
+      "readings": [
+        {"source":"s12","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"1σ","note":"n02","value":0.05},
+        {"source":"s12","channel":"Gyro","quantity":"Axis to package","unit":"°","condition":"1σ","note":"n06","value":0.25},
+        {"source":"s12","channel":"Gyro","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n08","value":0.13},
+        {"source":"s12","channel":"Gyro","quantity":"Linearity error","unit":"% FS","condition":"Half scale · best-fit line · 1σ","note":"n03","value":0.035},
+        {"source":"s12","channel":"Gyro","quantity":"Linearity error","unit":"% FS","condition":"Full scale · best-fit line · 1σ","note":"n03","value":0.45},
+        {"source":"s12","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.08},
+        {"source":"s14","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"Orthogonality","note":"n02","value":0.05},
+        {"source":"s14","channel":"Accel","quantity":"Axis to package","unit":"°","condition":"Package reference","note":"n06","value":0.25},
+        {"source":"s14","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n08","value":0.2},
+        {"source":"s14","channel":"Accel","quantity":"Linearity error","unit":"% FS","condition":"Half scale · best-fit line · 1σ","note":"n03","value":0.3},
+        {"source":"s14","channel":"Accel","quantity":"Linearity error","unit":"% FS","condition":"Full scale · best-fit line · 1σ","note":"n03","value":1.2},
+        {"source":"s14","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.006}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16576-3":["nominal","band_density"]},
+      "readings": [
+        {"source":"s13","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"1σ","note":"n02","value":0.05},
+        {"source":"s13","channel":"Gyro","quantity":"Axis to package","unit":"°","condition":"Package reference","note":"n06","value":0.25},
+        {"source":"s13","channel":"Gyro","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n08","value":0.16},
+        {"source":"s13","channel":"Gyro","quantity":"Linearity error","unit":"% FS","condition":"Half scale · best-fit line · 1σ","note":"n03","value":0.04},
+        {"source":"s13","channel":"Gyro","quantity":"Linearity error","unit":"% FS","condition":"Full scale · best-fit line · 1σ","note":"n03","value":0.5},
+        {"source":"s13","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.072},
+        {"source":"s14","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"Orthogonality","note":"n02","value":0.05},
+        {"source":"s14","channel":"Accel","quantity":"Axis to package","unit":"°","condition":"Package reference","note":"n06","value":0.25},
+        {"source":"s14","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n08","value":0.2},
+        {"source":"s14","channel":"Accel","quantity":"Linearity error","unit":"% FS","condition":"Half scale · best-fit line · 1σ","note":"n03","value":0.3},
+        {"source":"s14","channel":"Accel","quantity":"Linearity error","unit":"% FS","condition":"Full scale · best-fit line · 1σ","note":"n03","value":1.2},
+        {"source":"s14","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.006}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16577-2":["nominal","band_density"]},
+      "readings": [
+        {"source":"s12","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"1σ","note":"n02","value":0.05},
+        {"source":"s12","channel":"Gyro","quantity":"Axis to package","unit":"°","condition":"1σ","note":"n06","value":0.25},
+        {"source":"s12","channel":"Gyro","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n08","value":0.13},
+        {"source":"s12","channel":"Gyro","quantity":"Linearity error","unit":"% FS","condition":"Half scale · best-fit line · 1σ","note":"n03","value":0.035},
+        {"source":"s12","channel":"Gyro","quantity":"Linearity error","unit":"% FS","condition":"Full scale · best-fit line · 1σ","note":"n03","value":0.45},
+        {"source":"s12","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.08},
+        {"source":"s15","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"Orthogonality","note":"n02","value":0.05},
+        {"source":"s15","channel":"Accel","quantity":"Axis to package","unit":"°","condition":"Package reference","note":"n06","value":0.25},
+        {"source":"s15","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n08","value":0.2},
+        {"source":"s15","channel":"Accel","quantity":"Linearity error","unit":"% FS","condition":"Half scale · best-fit line · 1σ","note":"n03","value":0.3},
+        {"source":"s15","channel":"Accel","quantity":"Linearity error","unit":"% FS","condition":"Full scale · best-fit line · 1σ","note":"n03","value":5.0},
+        {"source":"s15","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.008}
+      ]
+    },
+    {
+      "applies_to": {"ADIS16577-3":["nominal","band_density"]},
+      "readings": [
+        {"source":"s13","channel":"Gyro","quantity":"Axis to axis","unit":"°","condition":"1σ","note":"n02","value":0.05},
+        {"source":"s13","channel":"Gyro","quantity":"Axis to package","unit":"°","condition":"Package reference","note":"n06","value":0.25},
+        {"source":"s13","channel":"Gyro","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n08","value":0.16},
+        {"source":"s13","channel":"Gyro","quantity":"Linearity error","unit":"% FS","condition":"Half scale · best-fit line · 1σ","note":"n03","value":0.04},
+        {"source":"s13","channel":"Gyro","quantity":"Linearity error","unit":"% FS","condition":"Full scale · best-fit line · 1σ","note":"n03","value":0.5},
+        {"source":"s13","channel":"Gyro","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.072},
+        {"source":"s15","channel":"Accel","quantity":"Axis to axis","unit":"°","condition":"Orthogonality","note":"n02","value":0.05},
+        {"source":"s15","channel":"Accel","quantity":"Axis to package","unit":"°","condition":"Package reference","note":"n06","value":0.25},
+        {"source":"s15","channel":"Accel","quantity":"Scale repeatability","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n08","value":0.2},
+        {"source":"s15","channel":"Accel","quantity":"Linearity error","unit":"% FS","condition":"Half scale · best-fit line · 1σ","note":"n03","value":0.3},
+        {"source":"s15","channel":"Accel","quantity":"Linearity error","unit":"% FS","condition":"Full scale · best-fit line · 1σ","note":"n03","value":5.0},
+        {"source":"s15","channel":"Accel","quantity":"Scale over temperature","unit":"%","condition":"−40 to +85 °C · 1σ","note":"n01","value":0.008}
+      ]
+    },
+    {
+      "applies_to": {"hg1120aa50":["nominal","full_temperature"],"hg1120ba50":["nominal","full_temperature"],"hg1120ca50":["nominal","full_temperature"]},
+      "readings": [
+        {"source":"s16","channel":"Accel","quantity":"Scale repeatability","unit":"ppm","condition":"Historical grade · 1σ","note":"n09","definition_url":"https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG1120_PerfandEnvrioManual_Jul2017.pdf#page=9","register_source":"h1120m","parameter":"accel_scale_repeatability"},
+        {"source":"s16","channel":"Gyro","quantity":"Scale repeatability","unit":"ppm","condition":"Historical grade · 1σ","note":"n09","definition_url":"https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG1120_PerfandEnvrioManual_Jul2017.pdf#page=8","register_source":"h1120m","parameter":"gyro_scale_repeatability"},
+        {"source":"s16","channel":"Gyro","quantity":"Linearity","unit":"% FS","condition":"Full rate range · negligible below 100 °/s","note":"n03","value":1.0},
+        {"source":"s16","channel":"Accel","quantity":"Linearity","unit":"% FS","condition":"Full scale · negligible below 2 g · inconsistent units column","note":"n03","value":1.0},
+        {"source":"s16","channel":"Both","quantity":"Non-orthogonality","unit":"µrad","condition":"Table 9 · 1σ","note":"n02","value":1200.0},
+        {"source":"s16","channel":"Both","quantity":"Accel to gyro alignment","unit":"µrad","condition":"Table 9 · 1σ","note":"n06","value":1200.0},
+        {"source":"s16","channel":"Mount","quantity":"Mount repeatability with pins","unit":"µrad","condition":"Table 9 · maximum","note":"n06","value":3600.0}
+      ]
+    },
+    {
+      "applies_to": {"hg1930aa50":["nominal","standard"],"hg1930ba50":["nominal","standard"],"hg1930ca50":["nominal","standard"]},
+      "readings": [
+        {"source":"s17","channel":"Gyro","quantity":"Scale repeatability","unit":"ppm","condition":"Historical grade · 1σ","note":"n10","register_source":"h1930hist","parameter":"gyro_scale_repeatability"},
+        {"source":"s17","channel":"Accel","quantity":"Scale repeatability","unit":"ppm","condition":"Historical grade · 1σ","note":"n10","register_source":"h1930hist","parameter":"accel_scale_repeatability"},
+        {"source":"s17","channel":"Both","quantity":"Non-orthogonality","unit":"µrad","condition":"Historical grade · 1σ","note":"n02","register_source":"h1930hist","parameter":"nonorthogonality"}
+      ]
+    },
+    {
+      "applies_to": {"hg4930aa51":["nominal"],"hg4930ab50":["nominal"],"hg4930an01":["nominal"],"hg4930an04":["nominal"]},
+      "readings": [
+        {"source":"s18","channel":"Gyro","quantity":"Scale repeatability","unit":"ppm","condition":"Factory fresh · grade A · 1σ","note":"n11","definition_url":"https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf#page=7","published":"original.calibration.gyro_scale_repeatability_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Scale accuracy","unit":"ppm","condition":"Factory fresh · grade A · 1σ","note":"n05","published":"original.calibration.accel_scale_accuracy_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Linearity error","unit":"ppm","condition":"Factory fresh · grade A · 1σ","note":"n03","published":"original.calibration.gyro_linearity_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Nonlinearity","unit":"ppm","condition":"Factory fresh · grade A · 1σ","note":"n03","published":"original.calibration.accel_nonlinearity_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Axis misalignment","unit":"µrad","condition":"Factory fresh · grade A · 1σ","note":"n06","published":"original.calibration.gyro_misalignment_urad"},
+        {"source":"s18","channel":"Accel","quantity":"Axis misalignment","unit":"µrad","condition":"Factory fresh · grade A · 1σ","note":"n06","published":"original.calibration.accel_misalignment_urad"},
+        {"source":"s18","channel":"Gyro","quantity":"Static scale sensitivity","unit":"ppm/g","condition":"Factory fresh · grade A · 1σ","note":"n12","value":2.0}
+      ]
+    },
+    {
+      "applies_to": {"hg4930aa51":["ten_year"],"hg4930ab50":["ten_year"],"hg4930an01":["ten_year"],"hg4930an04":["ten_year"]},
+      "readings": [
+        {"source":"s18","channel":"Gyro","quantity":"Scale repeatability","unit":"ppm","condition":"Full life (10 years) · grade A · 1σ","note":"n11","definition_url":"https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf#page=7","published":"original.calibration.gyro_scale_repeatability_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Scale accuracy","unit":"ppm","condition":"Full life (10 years) · grade A · 1σ","note":"n05","published":"original.calibration.accel_scale_accuracy_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Linearity error","unit":"ppm","condition":"Full life (10 years) · grade A · 1σ","note":"n03","published":"original.calibration.gyro_linearity_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Nonlinearity","unit":"ppm","condition":"Full life (10 years) · grade A · 1σ","note":"n03","published":"original.calibration.accel_nonlinearity_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Axis misalignment","unit":"µrad","condition":"Full life (10 years) · grade A · 1σ","note":"n06","published":"original.calibration.gyro_misalignment_urad"},
+        {"source":"s18","channel":"Accel","quantity":"Axis misalignment","unit":"µrad","condition":"Full life (10 years) · grade A · 1σ","note":"n06","published":"original.calibration.accel_misalignment_urad"},
+        {"source":"s18","channel":"Gyro","quantity":"Static scale sensitivity","unit":"ppm/g","condition":"Full life (10 years) · grade A · 1σ","note":"n12","value":50.0}
+      ]
+    },
+    {
+      "applies_to": {"hg4930ba51":["nominal"]},
+      "readings": [
+        {"source":"s18","channel":"Gyro","quantity":"Scale repeatability","unit":"ppm","condition":"Factory fresh · grade B · 1σ","note":"n11","definition_url":"https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf#page=7","published":"original.calibration.gyro_scale_repeatability_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Scale accuracy","unit":"ppm","condition":"Factory fresh · grade B · 1σ","note":"n05","published":"original.calibration.accel_scale_accuracy_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Linearity error","unit":"ppm","condition":"Factory fresh · grade B · 1σ","note":"n03","published":"original.calibration.gyro_linearity_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Nonlinearity","unit":"ppm","condition":"Factory fresh · grade B · 1σ","note":"n03","published":"original.calibration.accel_nonlinearity_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Axis misalignment","unit":"µrad","condition":"Factory fresh · grade B · 1σ","note":"n06","published":"original.calibration.gyro_misalignment_urad"},
+        {"source":"s18","channel":"Accel","quantity":"Axis misalignment","unit":"µrad","condition":"Factory fresh · grade B · 1σ","note":"n06","published":"original.calibration.accel_misalignment_urad"},
+        {"source":"s18","channel":"Gyro","quantity":"Static scale sensitivity","unit":"ppm/g","condition":"Factory fresh · grade B · 1σ","note":"n12","value":1.0}
+      ]
+    },
+    {
+      "applies_to": {"hg4930ba51":["ten_year"]},
+      "readings": [
+        {"source":"s18","channel":"Gyro","quantity":"Scale repeatability","unit":"ppm","condition":"Full life (10 years) · grade B · 1σ","note":"n11","definition_url":"https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf#page=7","published":"original.calibration.gyro_scale_repeatability_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Scale accuracy","unit":"ppm","condition":"Full life (10 years) · grade B · 1σ","note":"n05","published":"original.calibration.accel_scale_accuracy_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Linearity error","unit":"ppm","condition":"Full life (10 years) · grade B · 1σ","note":"n03","published":"original.calibration.gyro_linearity_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Nonlinearity","unit":"ppm","condition":"Full life (10 years) · grade B · 1σ","note":"n03","published":"original.calibration.accel_nonlinearity_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Axis misalignment","unit":"µrad","condition":"Full life (10 years) · grade B · 1σ","note":"n06","published":"original.calibration.gyro_misalignment_urad"},
+        {"source":"s18","channel":"Accel","quantity":"Axis misalignment","unit":"µrad","condition":"Full life (10 years) · grade B · 1σ","note":"n06","published":"original.calibration.accel_misalignment_urad"},
+        {"source":"s18","channel":"Gyro","quantity":"Static scale sensitivity","unit":"ppm/g","condition":"Full life (10 years) · grade B · 1σ","note":"n12","value":50.0}
+      ]
+    },
+    {
+      "applies_to": {"hg4930ca51":["nominal"],"hg4930cb50":["nominal"],"hg4930cn01":["nominal"],"hg4930cn04":["nominal"]},
+      "readings": [
+        {"source":"s18","channel":"Gyro","quantity":"Scale repeatability","unit":"ppm","condition":"Factory fresh · grade C · 1σ","note":"n11","definition_url":"https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf#page=7","published":"original.calibration.gyro_scale_repeatability_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Scale accuracy","unit":"ppm","condition":"Factory fresh · grade C · 1σ","note":"n05","published":"original.calibration.accel_scale_accuracy_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Linearity error","unit":"ppm","condition":"Factory fresh · grade C · 1σ","note":"n03","published":"original.calibration.gyro_linearity_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Nonlinearity","unit":"ppm","condition":"Factory fresh · grade C · 1σ","note":"n03","published":"original.calibration.accel_nonlinearity_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Axis misalignment","unit":"µrad","condition":"Factory fresh · grade C · 1σ","note":"n06","published":"original.calibration.gyro_misalignment_urad"},
+        {"source":"s18","channel":"Accel","quantity":"Axis misalignment","unit":"µrad","condition":"Factory fresh · grade C · 1σ","note":"n06","published":"original.calibration.accel_misalignment_urad"},
+        {"source":"s18","channel":"Gyro","quantity":"Static scale sensitivity","unit":"ppm/g","condition":"Factory fresh · grade C · 1σ","note":"n12","value":0.5}
+      ]
+    },
+    {
+      "applies_to": {"hg4930ca51":["ten_year"],"hg4930cb50":["ten_year"],"hg4930cn01":["ten_year"],"hg4930cn04":["ten_year"]},
+      "readings": [
+        {"source":"s18","channel":"Gyro","quantity":"Scale repeatability","unit":"ppm","condition":"Full life (10 years) · grade C · 1σ","note":"n11","definition_url":"https://media.digikey.com/pdf/Data%20Sheets/Honeywell%20PDFs/HG4930_PerfandEnvrioManual_Jul2017.pdf#page=7","published":"original.calibration.gyro_scale_repeatability_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Scale accuracy","unit":"ppm","condition":"Full life (10 years) · grade C · 1σ","note":"n05","published":"original.calibration.accel_scale_accuracy_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Linearity error","unit":"ppm","condition":"Full life (10 years) · grade C · 1σ","note":"n03","published":"original.calibration.gyro_linearity_ppm"},
+        {"source":"s18","channel":"Accel","quantity":"Nonlinearity","unit":"ppm","condition":"Full life (10 years) · grade C · 1σ","note":"n03","published":"original.calibration.accel_nonlinearity_ppm"},
+        {"source":"s18","channel":"Gyro","quantity":"Axis misalignment","unit":"µrad","condition":"Full life (10 years) · grade C · 1σ","note":"n06","published":"original.calibration.gyro_misalignment_urad"},
+        {"source":"s18","channel":"Accel","quantity":"Axis misalignment","unit":"µrad","condition":"Full life (10 years) · grade C · 1σ","note":"n06","published":"original.calibration.accel_misalignment_urad"},
+        {"source":"s18","channel":"Gyro","quantity":"Static scale sensitivity","unit":"ppm/g","condition":"Full life (10 years) · grade C · 1σ","note":"n12","value":50.0}
+      ]
+    },
+    {
+      "applies_to": {"sbg_pulse_20":["nominal"]},
+      "readings": [
+        {"source":"s19","channel":"Gyro","quantity":"Scale error","unit":"ppm","condition":"One year accelerated aging","note":"n05","published":"gyro_scale_error_ppm"},
+        {"source":"s19","channel":"Gyro","quantity":"Nonlinearity","unit":"ppm FS","condition":"One year accelerated aging","note":"n03","published":"gyro_nonlinearity_ppm_fs"},
+        {"source":"s19","channel":"Accel","quantity":"Scale error","unit":"ppm","condition":"One year accelerated aging · ±1 g","note":"n05","published":"accel_scale_error_ppm"},
+        {"source":"s19","channel":"Accel","quantity":"Nonlinearity","unit":"ppm FS","condition":"One year accelerated aging · ±1 g","note":"n03","published":"accel_nonlinearity_ppm_fs"},
+        {"source":"s19","channel":"Triad","quantity":"Misalignment","unit":"mrad","condition":"Over temperature","note":"n06","published":"misalignment_mrad"},
+        {"source":"s19","channel":"Triad","quantity":"Orthogonality","unit":"mrad","condition":"Over temperature","note":"n02","published":"orthogonality_mrad"}
+      ]
+    },
+    {
+      "applies_to": {"sbg_pulse_40_v2":["nominal","band_density"]},
+      "readings": [
+        {"source":"s20","channel":"Gyro","quantity":"Scale error","unit":"ppm","condition":"One year accelerated aging","note":"n05","published":"gyro_scale_error_ppm"},
+        {"source":"s20","channel":"Gyro","quantity":"Nonlinearity","unit":"ppm FS","condition":"One year accelerated aging","note":"n03","published":"gyro_nonlinearity_ppm_fs"},
+        {"source":"s20","channel":"Accel","quantity":"Scale error","unit":"ppm","condition":"One year accelerated aging · ±1 g","note":"n05","published":"accel_scale_error_ppm"},
+        {"source":"s20","channel":"Accel","quantity":"Nonlinearity","unit":"ppm FS","condition":"One year accelerated aging · ±1 g","note":"n03","published":"accel_nonlinearity_ppm_fs"},
+        {"source":"s20","channel":"Triad","quantity":"Misalignment","unit":"mrad","condition":"Over temperature","note":"n06","published":"misalignment_mrad"},
+        {"source":"s20","channel":"Triad","quantity":"Orthogonality","unit":"mrad","condition":"Over temperature","note":"n02","published":"orthogonality_mrad"}
+      ]
+    },
+    {
+      "applies_to": {"sbg_pulse_80":["nominal","band_density"]},
+      "readings": [
+        {"source":"s21","channel":"Gyro","quantity":"Scale error","unit":"ppm","condition":"One year accelerated aging","note":"n05","published":"gyro_scale_error_ppm"},
+        {"source":"s21","channel":"Gyro","quantity":"Nonlinearity","unit":"ppm FS","condition":"One year accelerated aging","note":"n03","published":"gyro_nonlinearity_ppm_fs"},
+        {"source":"s21","channel":"Accel","quantity":"Scale error","unit":"ppm","condition":"One year accelerated aging · ±1 g","note":"n05","published":"accel_scale_error_ppm"},
+        {"source":"s21","channel":"Accel","quantity":"Nonlinearity","unit":"ppm FS","condition":"One year accelerated aging · ±1 g","note":"n03","published":"accel_nonlinearity_ppm_fs"},
+        {"source":"s21","channel":"Triad","quantity":"Misalignment","unit":"mrad","condition":"Over temperature","note":"n06","published":"misalignment_mrad"},
+        {"source":"s21","channel":"Triad","quantity":"Orthogonality","unit":"mrad","condition":"Over temperature","note":"n02","published":"orthogonality_mrad"}
+      ]
+    },
+    {
+      "applies_to": {"sbg_pulse_80_oem":["nominal","band_density"]},
+      "readings": [
+        {"source":"s22","channel":"Gyro","quantity":"Scale error","unit":"ppm","condition":"One year accelerated aging","note":"n05","published":"gyro_scale_error_ppm"},
+        {"source":"s22","channel":"Gyro","quantity":"Nonlinearity","unit":"ppm FS","condition":"One year accelerated aging","note":"n03","published":"gyro_nonlinearity_ppm_fs"},
+        {"source":"s22","channel":"Accel","quantity":"Scale error","unit":"ppm","condition":"One year accelerated aging · ±1 g","note":"n05","published":"accel_scale_error_ppm"},
+        {"source":"s22","channel":"Accel","quantity":"Nonlinearity","unit":"ppm FS","condition":"One year accelerated aging · ±1 g","note":"n03","published":"accel_nonlinearity_ppm_fs"},
+        {"source":"s22","channel":"Triad","quantity":"Misalignment","unit":"mrad","condition":"Over temperature","note":"n06","published":"misalignment_mrad"},
+        {"source":"s22","channel":"Triad","quantity":"Orthogonality","unit":"mrad","condition":"Over temperature","note":"n02","published":"orthogonality_mrad"}
+      ]
+    }
+  ]
+}

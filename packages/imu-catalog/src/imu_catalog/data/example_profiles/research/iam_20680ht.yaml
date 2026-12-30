@@ -1,0 +1,31 @@
+# Notional simulation. Component white noise at an assumed 200 Hz simulation rate.
+# DS-000481 Rev1.0. low noise mode chip. Selectable ranges are left unset.
+schema_version: 1
+model_name: TDK IAM-20680HT
+sample_period_s: 0.005
+metadata:
+  family: tdk_mems
+  vendor: TDK InvenSense
+  grade: unspecified
+  revision: iam_20680ht-white-v1
+  source_date: '2026-12-25'
+  sources:
+  - url: https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf
+    role: datasheet
+    date: '2026-12-25'
+    archive_urls:
+    - https://web.archive.org/web/20250906034929id_/https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf
+    - https://web.archive.org/web/*/https://invensense.tdk.com/wp-content/uploads/2022/11/DS-000481-IAM-20680HT-Rev.1.0-TYP.pdf
+  tags:
+  - lidar_research
+  - white_noise_only
+  - gyro_technology_mems_vibratory
+  - accel_technology_mems
+  - imu_component
+  active: false
+accelerometer:
+  apply_clipping: false
+  white_noise_density: 0.0013238977500000001
+gyroscope:
+  apply_clipping: false
+  white_noise_density: 8.726646259971648e-05

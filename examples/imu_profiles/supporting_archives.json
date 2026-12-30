@@ -1,0 +1,14 @@
+{
+  "https://parts.cat.com/en/catcorp/product/642-3881": {
+    "url": "https://web.archive.org/web/20260213083852id_/https://s7d2.scene7.com/is/content/Caterpillar/CM20250311-0e8c8-46c11#page=25",
+    "sha256": "963d669f0c9916f3226fe26bbc4d23410c773c69bad04ea5823759c63c6446d2",
+    "label": "CAT kit guide AEXQ4186-00 · p. 25",
+    "note": "Kit 642-3881 references installation document M0162933."
+  },
+  "https://parts.cat.com/en/catcorp/product/596-7347": {
+    "url": "https://web.archive.org/web/20261225215851id_/https://www.industry.gov.au/sites/default/files/nmi/certificates-approval/2026-01/6-20a-15_r1.pdf#page=3",
+    "sha256": "c2144d00aaf74a503b7064704cbac949530e29d9ce9be4d107fe29ddf7062770",
+    "label": "NMI 6/20A/15 Rev 1 · p. 3",
+    "note": "Lists 596-7347 as an IMU option."
+  }
+}

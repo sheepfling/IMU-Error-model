@@ -1,0 +1,37 @@
+{
+  "dataset": "IILABS 3D",
+  "paper_doi": "10.1109/ACCESS.2025.3643753",
+  "dataset_page": "https://jorgedfr.github.io/3d_lidar_slam_benchmark_at_iilab/content/dataset/sequences/calibration_sequences/",
+  "stationary_duration_hours_reported": 3,
+  "recordings": [
+    {
+      "id": "calib_xsens_imu",
+      "filename": "xsens_imu_calib_2024-12-10-08-59-21.bag",
+      "url": "https://open-datasets.inesctec.pt/Aja94l1j/calibration/intrinsic/imu/xsens_imu_calib_2024-12-10-08-59-21.bag",
+      "retrieval": "HTTP 503 on attempted retrieval",
+      "sha256": null,
+      "independently_analyzed": false
+    },
+    {
+      "id": "calib_livox_imu",
+      "filename": "livox_imu_calib_2025-02-13-09-49-44.bag",
+      "url": "https://open-datasets.inesctec.pt/Aja94l1j/calibration/intrinsic/imu/livox_imu_calib_2025-02-13-09-49-44.bag",
+      "retrieval": "HTTP 503 on attempted retrieval",
+      "sha256": null,
+      "independently_analyzed": false
+    },
+    {
+      "id": "calib_ouster_imu",
+      "filename": "ouster_imu_calib_2025-02-14-13-19-26.bag",
+      "url": "https://open-datasets.inesctec.pt/Aja94l1j/calibration/intrinsic/imu/ouster_imu_calib_2025-02-14-13-19-26.bag",
+      "retrieval": "HTTP 503 on attempted retrieval",
+      "sha256": null,
+      "independently_analyzed": false
+    }
+  ],
+  "m3dgr": {
+    "url": "https://github.com/sjtuyinjie/M3DGR",
+    "calibration_commit": "5fc892c84defef42feb2418f7d38897bef40f490",
+    "raw_stationary_replay": false
+  }
+}

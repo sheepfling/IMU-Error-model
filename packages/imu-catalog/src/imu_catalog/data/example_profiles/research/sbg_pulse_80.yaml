@@ -1,0 +1,35 @@
+# Notional white noise only. Independent axes. No bandwidth filter or bias process.
+# N = random walk in SI / 60. Timing uses the maximum configured output rate.
+schema_version: 1
+model_name: SBG_PULSE_80
+sample_period_s: 0.0005
+metadata:
+  family: sbg_pulse
+  vendor: SBG Systems
+  grade: tactical
+  revision: "2026-10-05-walk-v1"
+  source_date: "2026-12-24"
+  active: false
+  tags: [candidate, white_noise_only, gyro_technology_mems_vibratory, accel_technology_mems]
+  sources:
+    - url: "https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications"
+      date: "2026-12-24"
+      role: specification
+      archive_urls:
+        - "https://web.archive.org/web/20261225214022/https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications"
+        - "https://web.archive.org/web/*/https://support.sbg-systems.com/sc/imu/latest/pulse-80-box-user-manual/performance-specifications"
+    - url: "https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
+      date: "2026-12-24"
+      role: datasheet
+      archive_urls:
+        - "https://web.archive.org/web/20261225214107id_/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
+        - "https://web.archive.org/web/20250425082837/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
+        - "https://web.archive.org/web/*/https://www.sbg-systems.com/wp-content/uploads/SBG-Pulse-80-MK062EN.pdf"
+accelerometer:
+  measurement_range: 392.266
+  apply_clipping: false
+  white_noise_density: 0.0003333333333333333
+gyroscope:
+  measurement_range: 6.981317007977318
+  apply_clipping: false
+  white_noise_density: 2.908882086657216e-06

@@ -1,0 +1,25 @@
+{
+  "edition_notes": {
+    "ADIS16575/76/77 Rev 0": "The archive contains Rev 0. The ordering variants and random walks also agree with Rev A."
+  },
+  "parameters": {
+    "h4930": {
+      "gyro_scale_accuracy": "Gyro scale repeatability (corrected label)"
+    }
+  },
+  "titles": {
+    "https://aerospace.honeywell.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit": "Honeywell HG9900 inertial measurement unit",
+    "https://hexagondownloads.blob.core.windows.net/public/Novatel/assets/Documents/Papers/HG1700-SPAN58/HG1700-SPAN58.pdf": "NovAtel UIMU-HG1700-AG58 · D10152 v15, May 2023",
+    "https://parts.cat.com/en/catcorp/product/333-8538": "Cat 333-8538",
+    "https://parts.cat.com/en/catcorp/product/433-6936": "Cat 433-6936",
+    "https://parts.cat.com/en/catcorp/product/470-4959": "Cat 470-4959",
+    "https://parts.cat.com/en/catcorp/product/552-6116": "Cat 552-6116",
+    "https://parts.cat.com/en/catcorp/product/563-0598": "Cat 563-0598",
+    "https://parts.cat.com/en/catcorp/product/596-7347": "Cat 596-7347",
+    "https://parts.cat.com/en/catcorp/product/642-3881": "Cat 642-3881",
+    "https://parts.cat.com/en/catcorp/product/670-0535": "Cat 670-0535",
+    "https://parts.cat.com/es/catcorp/product/670-0535": "Cat 670-0535",
+    "https://prod-edam.honeywell.com/content/dam/honeywell-edam/aero/en-us/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit/documents/hon-aero-n61-1638-000-000-hg9900-inertial-measurement-unit-brochure-en.pdf?download=false": "Honeywell HG9900 inertial measurement unit",
+    "https://www.honeywellaerospace.com/us/en/products-and-services/products/navigation-and-sensors/inertial-measurement-units/hg9900-inertial-measurement-unit": "Honeywell HG9900 inertial measurement unit"
+  }
+}

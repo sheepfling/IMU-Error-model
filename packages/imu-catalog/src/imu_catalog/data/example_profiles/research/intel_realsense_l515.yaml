@@ -1,0 +1,49 @@
+# Notional simulation. Bosch BMI085 component noise proxy at the selected assembly rate.
+# Noise uses Bosch BMI085 densities. The assembly filter and spectral convention are unverified. The component test used ±2 g. The assembly specifies ±4 g.
+schema_version: 1
+model_name: Intel RealSense L515
+sample_period_s: 0.005
+metadata:
+  family: realsense_lidar
+  vendor: Intel
+  grade: unspecified
+  revision: intel_realsense_l515-white-v1
+  source_date: '2026-12-25'
+  sources:
+  - url: https://realsenseai.com/wp-content/uploads/2025/06/Intel_RealSense_LiDAR_L515_Datasheet_Rev003.pdf
+    role: datasheet
+    date: '2026-12-25'
+    archive_urls:
+    - https://web.archive.org/web/20251211003154id_/https://realsenseai.com/wp-content/uploads/2025/06/Intel_RealSense_LiDAR_L515_Datasheet_Rev003.pdf
+    - https://web.archive.org/web/*/https://realsenseai.com/wp-content/uploads/2025/06/Intel_RealSense_LiDAR_L515_Datasheet_Rev003.pdf
+  - url: https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi085-ds001.pdf
+    role: reference
+    date: '2026-12-25'
+    archive_urls:
+    - https://web.archive.org/web/20250920112434id_/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi085-ds001.pdf
+    - https://web.archive.org/web/*/https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmi085-ds001.pdf
+  tags:
+  - lidar_research
+  - white_noise_only
+  - gyro_technology_mems_vibratory
+  - accel_technology_mems
+  - integrated_perception
+  - lidar
+  active: false
+accelerometer:
+  apply_clipping: false
+  measurement_range: 39.2266
+  noise_covariance:
+  - - 1.0602784860530625e-06
+    - 0.0
+    - 0.0
+  - - 0.0
+    - 1.0602784860530625e-06
+    - 0.0
+  - - 0.0
+    - 0.0
+    - 1.752705252455063e-06
+gyroscope:
+  apply_clipping: false
+  measurement_range: 17.453292519943297
+  white_noise_density: 0.0002443460952792061

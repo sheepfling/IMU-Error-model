@@ -1,11 +1,11 @@
 # Workspace configuration. Each distribution has its own build metadata.
 [tool.pytest.ini_options]
-testpaths = ["packages/imu-error-model/tests"]
-pythonpath = ["packages/imu-error-model/src"]
+testpaths = ["packages/imu-error-model/tests", "packages/imu-catalog/tests", "tests"]
+pythonpath = ["packages/imu-error-model/src", "packages/imu-catalog/src"]
 
 [tool.coverage.run]
 branch = true
-source = ["imu_error_model"]
+source = ["imu_error_model", "imu_catalog"]
 
 [tool.coverage.report]
 exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:"]
@@ -19,8 +19,8 @@ select = ["E", "F"]
 ignore = ["E501", "E702"]
 
 [tool.pyright]
-extraPaths = ["packages/imu-error-model/src"]
-include = ["packages/imu-error-model/src", "examples"]
+extraPaths = ["packages/imu-error-model/src", "packages/imu-catalog/src"]
+include = ["packages/imu-error-model/src", "packages/imu-catalog/src", "examples"]
 exclude = ["build", "dist", ".venv"]
 pythonVersion = "3.11"
 typeCheckingMode = "basic"

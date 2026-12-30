@@ -28,7 +28,7 @@ from .discovery import (
 )
 from .presentation import DevicePresentation, packaged_presentations
 from ..example_profiles import list_example_profiles, load_example_profile
-from imu_error_model.interfaces import ImuModelProtocol
+from imu_error_model.interfaces import ImuFactoryProtocol, ImuModelProtocol
 from imu_error_model.model import ImuModel
 from imu_error_model.profiles import LoadedProfile, profile_from_document
 
@@ -908,6 +908,15 @@ class Catalog(Mapping[str, Device]):
 
     def devices(self) -> tuple[Device, ...]:
         return tuple(self.values())
+    ####
+
+    def factories(self) -> Mapping[str, ImuFactoryProtocol]:
+        """Advertise one nominal factory per device, keyed by its canonical name.
+
+        Pass this bound method to ImuRegistry or register it as a provider.
+        Profile selection and parameter sampling remain available through Device.
+        """
+        return {device.name: device.create for device in self.devices()}
     ####
 
     def debug_devices(self) -> tuple[Device, ...]:

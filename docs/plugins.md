@@ -6,6 +6,7 @@ Choose the interface by what the extension supplies.
 | --- | --- | --- |
 | Devices and profiles for the standard simulator | `imu_catalog.providers.v1` | A searchable catalog of device configurations |
 | A simulator with its own state or integration | `imu_error_model.models.v1` | A fresh object implementing the [measurement contract](measurement-v1.md) |
+| Multiple measurement factories | `imu_error_model.providers.v1` | A [family of factories](factory-providers.md) behind one entry point |
 
 For a searchable custom simulator, [register both](#list-an-independent-implementation-in-the-catalog). Each group has its
 own names. A measurement factory alone supplies no device specifications,
@@ -142,8 +143,39 @@ NumPy generator to `device.create("stochastic", seed=7, rng=generator)`
 for measurement noise. Reading the offerings consumes neither stream.
 A fixed profile takes no parameter seed.
 
-For a family of models, [register one factory provider](factory-providers.md)
-and generate the available names in Python.
+## Use a catalog as a factory provider
+
+A catalog already knows how to construct its devices. Pass its bound
+`factories` method to the simulator registry to expose one nominal factory
+per device. This requires no additional entry points.
+
+```python
+from imu_catalog import catalog
+from imu_error_model import ImuRegistry
+
+registry = ImuRegistry(catalog.factories)
+print(registry.names())
+factory = registry.factory("ADIS16470")
+first, second = factory(), factory()
+```
+
+This works with any `Catalog`, including an index built from your own
+providers. Use `index[device].create(profile, ...)` for non-nominal profiles
+or parameter draws. To publish a catalog of standard configurations to
+simulator clients, expose an index in your module and register its bound
+method once.
+
+```toml
+[project.entry-points."imu_error_model.providers.v1"]
+instruments = "my_package:index.factories"
+```
+
+For independent classes, the [factory provider](factory-providers.md)
+can return constructors directly. A searchable catalog can reference
+individual members with `Measurement(plugin="lab_family:lab_quiet", ...)`
+and `Measurement(plugin="lab_family:lab_noisy", ...)`. Keep those references
+pointing to the provider that implements the models. A reference back
+to the same catalog factory would recurse.
 
 ## Install an extension
 

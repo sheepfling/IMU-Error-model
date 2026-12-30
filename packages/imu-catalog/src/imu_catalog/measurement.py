@@ -1,25 +1,18 @@
 """Opt-in stationary experiments for independent measurement implementations."""
 
 from collections.abc import Callable
-from typing import Protocol
 
 import numpy as np
 from pydantic import Field
 
-from imu_error_model import ImuModelProtocol, ImuOutput
+from imu_error_model import ImuFactoryProtocol as MeasurementFactory
+from imu_error_model import ImuOutput
 from imu_error_model.analysis import analyze_rates
 from imu_error_model.config import ProfileSource
 
 from .quantities import Specification
 
 __all__ = ["Measurement", "StationaryStudy", "StationaryResult", "MeasurementFactory", "stationary_study"]
-
-
-class MeasurementFactory(Protocol):
-    """A constructor for one fresh trajectory, with its own internal configuration."""
-
-    def __call__(self) -> ImuModelProtocol: ...
-####
 
 
 class StationaryStudy(Specification):
@@ -31,9 +24,9 @@ class StationaryStudy(Specification):
 
 
 class Measurement(Specification):
-    """An explicit reference to an installed measurement entry point. No profile document is required."""
+    """A standalone measurement name or a provider:member reference."""
 
-    plugin: str = Field(pattern=r"^[A-Za-z0-9_.-]+$")
+    plugin: str = Field(pattern=r"^[A-Za-z0-9_.-]+(:[A-Za-z0-9_.-]+)?$")
     description: str = Field(pattern=r"\S")
     revision: str = Field(pattern=r"\S")
     grade: str = ""

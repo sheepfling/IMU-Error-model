@@ -11,9 +11,11 @@ import numpy as np
 import pytest
 
 from examples.catalog_explorer import measurement_records
-from imu_catalog import Catalog, Device, ModelOperations, catalog, stationary_study
+from imu_catalog import (
+    Catalog, Device, DeviceIdentity, DeviceKind, Measurement, ModelOperations, catalog, stationary_study,
+)
 from imu_catalog.plugins import ProfileProvider, validate_catalog
-from imu_error_model import ImuOutput
+from imu_error_model import ImuFactoryProviderProtocol, ImuModel, ImuOutput, ImuRegistry
 from imu_error_model.plugins import discovery, installed_model_plugins
 from imu_error_model.testing import verify_imu_model
 
@@ -130,5 +132,55 @@ def test_invalid_measurement_data_is_rejected() -> None:
     ####
     with pytest.raises(ValueError):
         stationary_study(BadModel, samples=9, sample_period_s=0.01)
+    ####
+####
+
+
+def test_catalog_provides_each_nominal_factory() -> None:
+    provider: ImuFactoryProviderProtocol = catalog.factories
+    registry = ImuRegistry(provider)
+    assert registry.names() == tuple(sorted(catalog))
+    for name in registry.names():
+        factory = registry.factory(name)
+        first, second = factory(), factory()
+        assert first is not second
+        assert isinstance(first, ImuModel) and first.config == catalog[name].resolve().config
+    ####
+####
+
+
+def test_catalog_references_multiple_members_of_one_entry_point(monkeypatch: pytest.MonkeyPatch) -> None:
+    source = Path(__file__).resolve().parents[1] / "examples/model_plugin"
+    group = "imu_error_model.providers.v1"
+    entries = tomllib.loads((source / "pyproject.toml").read_text())["project"]["entry-points"][group]
+    points = EntryPoints(EntryPoint(name=k, value=v, group=group) for k, v in entries.items())
+    monkeypatch.setattr(discovery, "entry_points", points.select)
+    monkeypatch.syspath_prepend(str(source))
+    monkeypatch.delitem(sys.modules, "lab_family", raising=False)
+    devices = []
+    for member in ("lab_quiet", "lab_noisy"):
+        identity = DeviceIdentity(name=member, model_name=member, vendor="Lab",
+                                  family="Synthetic", kind=DeviceKind.SYNTHETIC)
+        reference = Measurement(plugin=f"lab_family:{member}", revision="1", description="Test fixture")
+        devices.append(Device.from_model(identity, reference))
+    ####
+    index = Catalog(ProfileProvider(devices))
+    registry = ImuRegistry(index.factories)
+    assert registry.names() == ("lab_noisy", "lab_quiet")
+    assert "lab_family" not in sys.modules
+    validate_catalog(index, website=True)
+    rng = np.random.default_rng(17)
+    quiet = registry.factory("lab_quiet", rng=rng)()
+    noisy = index["lab_noisy"].create()
+    assert isinstance(quiet, ImuModel) and isinstance(noisy, ImuModel)
+    assert quiet.rng is rng
+    assert quiet.config.gyroscope.white_noise_density < noisy.config.gyroscope.white_noise_density
+####
+
+
+@pytest.mark.parametrize("name", ["bad:", ":missing", "provider:one:two"])
+def test_measurement_rejects_malformed_provider_names(name: str) -> None:
+    with pytest.raises(ValueError):
+        Measurement(plugin=name, revision="1", description="Test fixture")
     ####
 ####

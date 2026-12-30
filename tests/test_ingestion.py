@@ -10,6 +10,7 @@ from math import radians
 from pathlib import Path
 import subprocess
 import sys
+from typing import Literal
 from urllib.request import Request
 from zipfile import ZipFile
 
@@ -925,6 +926,28 @@ def test_platform_roundoff_isolated_to_computed_diagnostics(reviewed: ingestion.
     assert before == acceptance.snapshot(single)
     object.__setattr__(stability, "white_equal_s", tuple(x * 1.001 for x in original))
     assert before != acceptance.snapshot(single)
+####
+
+
+@pytest.mark.parametrize("device,role", [("ADIS16470", "walk_case"), ("hg1120aa50", "growth_case")])
+def test_long_projection_roundoff_preserves_only_the_fingerprint(
+    reviewed: ingestion.Review, device: str, role: Literal["walk_case", "growth_case"],
+) -> None:
+    """A small accumulated pole error should not reopen an unchanged study."""
+    key = device, "nominal"
+    profile = reviewed.profiles[key].model_copy(deep=True)
+    single = replace(reviewed, profiles={key: profile})
+    before = acceptance.snapshot(single)
+    option = profile.comparison.opt_in[role]
+    assert isinstance(option, RunScenario)
+    row = option.examples[-1]
+    original = row.scenario_accel_m_s
+    for delta, stable in ((5e-10, True), (1e-3, False)):
+        perturbed = tuple(value * (1 + delta) for value in original)
+        object.__setattr__(row, "scenario_accel_m_s", perturbed)
+        assert (acceptance.snapshot(single) == before) is stable
+        assert row.scenario_accel_m_s == perturbed
+    ####
 ####
 
 

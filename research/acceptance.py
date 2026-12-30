@@ -101,16 +101,16 @@ def _reading(path: Path, pointer: str, cache: dict[Path, object]) -> object:
 ####
 
 
-def _derived(value: object) -> object:
+def _derived(value: object, digits: int = 12) -> object:
     """Ignore platform libm rounding in recalculated diagnostic fields only."""
     if isinstance(value, float):
-        return float(format(value, ".12g"))
+        return float(format(value, f".{digits}g"))
     ####
     if isinstance(value, dict):
-        return {k: _derived(v) for k, v in value.items()}
+        return {k: _derived(v, digits) for k, v in value.items()}
     ####
     if isinstance(value, list):
-        return [_derived(v) for v in value]
+        return [_derived(v, digits) for v in value]
     ####
     return value
 ####
@@ -176,10 +176,27 @@ def snapshot(checked: Review) -> IntakeLock:
         # readings, saved fits and executable configurations retain full precision.
         comparison = record.comparison.model_dump(mode="json")
         for role in record.comparison.opt_in:
-            if role in ("short_noise_case", "growth_case", "walk_case"):
-                options = comparison["opt_in"]
-                options[role] = _derived(options[role])
+            if role not in ("short_noise_case", "growth_case", "walk_case"):
+                continue
             ####
+            option = comparison["opt_in"][role]
+            # A one-ulp pole difference can accumulate over millions of samples.
+            # Quantize only the recomputed projections and two-hour walk anchor
+            # more coarsely. The parent cases retain the original inputs.
+            if role in ("growth_case", "walk_case"):
+                for row in option["examples"]:
+                    for field in ("scenario_gyro_rad", "scenario_accel_m_s"):
+                        row[field] = _derived(row[field], 7)
+                    ####
+                ####
+            ####
+            if role == "walk_case":
+                for sensor in ("gyroscope", "accelerometer"):
+                    axis = option["document"][sensor]
+                    axis["bias_random_walk_density"] = _derived(axis["bias_random_walk_density"], 7)
+                ####
+            ####
+            comparison["opt_in"][role] = _derived(option)
         ####
         model = record.model.model_dump(mode="json")
         for name, channel in record.model.channels.items():

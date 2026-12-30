@@ -50,9 +50,11 @@ def test_figure_replay_and_two_hour_forecast() -> None:
             assert source and panel["sha256"] == source.source_sha256
             for a, check in panel["axes"].items():
                 original = saved[device]["panels"][sensor]["axes"][a]
-                for k in ("code", "two_hour", "prefix_two_hour", "failures", "train_s"):
+                for k in ("code", "two_hour", "prefix_two_hour", "failures"):
                     assert check[k] == original[k]
                 ####
+                # Reconstructed log-axis times can differ by a few ulps across libm builds.
+                np.testing.assert_array_max_ulp(check["train_s"], original["train_s"], maxulp=4)
                 for k in ("max_error", "withheld_rms", "late_rms"):
                     assert check[k] == pytest.approx(original[k], rel=1e-4)
                 ####

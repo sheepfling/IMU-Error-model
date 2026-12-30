@@ -70,8 +70,15 @@ it to `research/intake.lock` in the same change as the evidence. Run
 `python -m research --check` and regenerate the bundle. Builds never update
 acceptance. The family filter limits the offering list. The input inventory
 and publication check always cover the entire catalog, including unassigned
-observations. For portable comparisons the lock uses 12 significant digits
-for the recomputed short-noise diagnostic and white-noise crossing times.
+observations.
+
+The lock normally fingerprints recalculated diagnostics to 12 significant
+digits. A rounding difference in a decay factor can accumulate over millions
+of native samples. For this reason the lock uses seven significant digits
+for the two-hour walk anchor and the resulting walk and growth projections.
+Perturbing the decay factor by one floating-point step in either direction
+changed these calculations by up to about five parts in ten billion.
+This rounding applies only to the fingerprint.
 Source digests, saved fits, executable configuration hashes and exported
 numerical values retain their original precision. The status command requires a consistent evidence ledger.
 Use candidate stage receipts while that earlier review is pending.

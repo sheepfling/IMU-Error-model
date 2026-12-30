@@ -78,7 +78,10 @@ of native samples. For this reason the lock uses seven significant digits
 for the two-hour walk anchor and the resulting walk and growth projections.
 Perturbing the decay factor by one floating-point step in either direction
 changed these calculations by up to about five parts in ten billion.
-This rounding applies only to the fingerprint.
+Releasing the slowest flicker mode also recalculates three amplitudes from
+the same calibration. The lock uses ten significant digits for those derived
+flicker, startup and walk coefficients. This rounding applies only to the
+fingerprint.
 Source digests, saved fits, executable configuration hashes and exported
 numerical values retain their original precision. The status command requires a consistent evidence ledger.
 Use candidate stage receipts while that earlier review is pending.

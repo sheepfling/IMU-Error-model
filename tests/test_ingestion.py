@@ -951,6 +951,25 @@ def test_long_projection_roundoff_preserves_only_the_fingerprint(
 ####
 
 
+def test_flicker_recalibration_roundoff_is_local_to_the_sensitivity_case(reviewed: ingestion.Review) -> None:
+    key = "hg1120aa50", "nominal"
+    profile = reviewed.profiles[key].model_copy(deep=True)
+    single = replace(reviewed, profiles={key: profile})
+    before = acceptance.snapshot(single)
+    option = profile.comparison.opt_in["growth_case"]
+    assert isinstance(option, RunScenario) and option.kind == "slow_walk"
+    axis = option.document.gyroscope
+    for field in ("flicker_bias_std", "turn_on_bias_std", "bias_random_walk_density"):
+        original = getattr(axis, field)
+        object.__setattr__(axis, field, original * (1 + 7e-13))
+        assert acceptance.snapshot(single) == before
+        object.__setattr__(axis, field, original * 1.001)
+        assert acceptance.snapshot(single) != before
+        object.__setattr__(axis, field, original)
+    ####
+####
+
+
 def test_intake_rejects_partial_or_short_growth_case(reviewed: ingestion.Review) -> None:
     original = reviewed.profiles["sbg_pulse_40_v2", "nominal"]
     for truncated in (False, True):

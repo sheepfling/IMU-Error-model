@@ -189,11 +189,17 @@ def snapshot(checked: Review) -> IntakeLock:
                         row[field] = _derived(row[field], 7)
                     ####
                 ####
-            ####
-            if role == "walk_case":
                 for sensor in ("gyroscope", "accelerometer"):
                     axis = option["document"][sensor]
-                    axis["bias_random_walk_density"] = _derived(axis["bias_random_walk_density"], 7)
+                    if role == "walk_case":
+                        axis["bias_random_walk_density"] = _derived(axis["bias_random_walk_density"], 7)
+                    elif option["kind"] == "slow_walk":
+                        # Releasing the slowest flicker mode recalibrates these
+                        # amplitudes from differences of near-equal exponentials.
+                        for field in ("flicker_bias_std", "turn_on_bias_std", "bias_random_walk_density"):
+                            axis[field] = _derived(axis[field], 10)
+                        ####
+                    ####
                 ####
             ####
             comparison["opt_in"][role] = _derived(option)

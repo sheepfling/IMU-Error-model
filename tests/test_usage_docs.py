@@ -1,5 +1,6 @@
 """Exercise the runnable introduction of each user guide with an isolated namespace."""
 
+import os
 from pathlib import Path
 
 import pytest
@@ -11,7 +12,14 @@ import pytest
         ("README.md", 1),
         ("README.md", 2),
         ("examples/imu_profiles/README.md", 1),
-        ("docs/measurement-v1.md", 1),
+        ("docs/measurement-v1.md", 2),
+        pytest.param(
+            "docs/measurement-v1.md", 1,
+            marks=pytest.mark.skipif(
+                "IMU_ERROR_MODEL_EXPECTED_PACKAGE_ROOT" not in os.environ,
+                reason="The package check installs the lab_ideal example entry point",
+            ),
+        ),
         ("examples/imu_profiles/trimble.md", 1),
         ("examples/imu_profiles/caterpillar.md", 1),
         ("examples/imu_profiles/analog-devices.md", 1),

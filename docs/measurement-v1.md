@@ -57,8 +57,9 @@ on every possible trajectory. Use static type checking for method signatures.
 
 Read the JSON array in order, one call per row. Inputs are `end_time` in
 seconds, `velocity_without_gravity` in world m/s, `orientation_world_from_body`
-as three rows of a proper rotation matrix mapping body column vectors to
-world axes, and `temperature_celsius` in °C or null. Use finite values.
+as a proper rotation matrix mapping body vectors to world axes, and
+`temperature_celsius` in °C or null. Use finite values. In Python, pass
+a flat `(3,)` velocity and a `(3, 3)` rotation matrix for each call.
 
 1. Start fresh. Echo the first timestamp as both boundaries and return two
    zero 3-vectors. Preserve the current temperature, including null.

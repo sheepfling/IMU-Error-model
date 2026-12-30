@@ -33,7 +33,12 @@ class ImuModelProtocol(Protocol):
             orientation_world_from_body: ndarray,
             temperature_celsius: float | None = None,
     ) -> ImuOutput:
-        """Return noisy body-frame increments for the current truth state."""
+        """Return body-frame increments for one truth sample at `timestamp` in seconds.
+
+        `velocity_without_gravity` is a (3,) world vector in m/s.
+        `orientation_world_from_body` is a (3, 3) proper rotation matrix.
+        Both output increments are (3,) vectors in the body axes at interval start.
+        """
         ...
 ####
 

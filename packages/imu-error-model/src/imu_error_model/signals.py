@@ -11,6 +11,7 @@ from .config import ImuConfig
 class ImuOutput:
     """Sensor increments in the body frame over an explicit time interval.
 
+    Both increments are NumPy arrays of shape (3,).
     With unit output scales, `delta_v` is the accelerometer velocity increment in m/s, expressed in
     body axes at `start_time`. `delta_theta` is the gyroscope rotation
     vector in radians from `start_time` to `end_time`, also expressed in

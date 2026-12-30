@@ -7,6 +7,9 @@ A distribution can publish a zero-argument factory under
 When callers supply a random generator, the factory must accept the
 `rng` keyword.
 
+For a family of models, [register one factory provider](factory-providers.md)
+and generate the available names in Python.
+
 ## Install an extension
 
 The [example project](../examples/model_plugin/pyproject.toml) registers

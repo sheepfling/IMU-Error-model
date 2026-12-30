@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Protocol, TypeVar, runtime_checkable
 
 from numpy import ndarray
@@ -52,6 +53,17 @@ class ImuFactoryProtocol(Protocol):
     """
 
     def __call__(self) -> ImuModelProtocol: ...
+####
+
+
+class ImuFactoryProviderProtocol(Protocol):
+    """Advertise named measurement factories without constructing any models.
+
+    Keys are unique model names. Each value creates a fresh trajectory
+    when called. The registry snapshots the mapping once per provider.
+    """
+
+    def __call__(self) -> Mapping[str, ImuFactoryProtocol]: ...
 ####
 
 

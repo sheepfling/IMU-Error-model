@@ -13,6 +13,9 @@ a fresh `ImuModelProtocol` instance. Use a model class directly when its
 constructor takes no required arguments. A function or callable object can
 supply private settings without exposing an `ImuConfig`.
 
+To publish several models through one entry point, see
+[factory providers](factory-providers.md).
+
 For the [installed example](plugins.md#install-an-extension), resolve the
 entry point once and create a model for each trajectory.
 

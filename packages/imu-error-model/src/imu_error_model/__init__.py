@@ -22,10 +22,12 @@ from .example_profiles import (
 from .interfaces import (
     CheckpointableImuModelProtocol,
     ImuFactoryProtocol,
+    ImuFactoryProviderProtocol,
     ImuModelProtocol,
     SerializableCheckpointableImuModelProtocol,
 )
 from .model import ImuModel
+from .plugins import ImuRegistry
 from .profiles import (
     LoadedProfile,
     config_from_mapping,
@@ -42,7 +44,7 @@ from .thermal import LinearThermalModel, ThermalModel, ThermalState
 __all__ = [
     "AxisValue", "Covariance3", "FlickerLevel",
     "AxisCalibration", "SourceRole", "AxisConfig", "ImuConfig", "ImuModel", "ImuOutput", "DEFAULT_REFERENCE_TEMPERATURE_C",
-    "ImuFactoryProtocol", "ImuModelProtocol", "CheckpointableImuModelProtocol", "ImuModelCheckpoint",
+    "ImuRegistry", "ImuFactoryProviderProtocol", "ImuFactoryProtocol", "ImuModelProtocol", "CheckpointableImuModelProtocol", "ImuModelCheckpoint",
     "SerializableCheckpointableImuModelProtocol",
     "CheckpointCodecProtocol", "PydanticJsonCheckpointCodec",
     "ImuChannelErrorProcessEstimate", "ImuErrorProcessEstimate", "PersistentProcessEstimate",

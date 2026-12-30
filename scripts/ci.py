@@ -244,6 +244,10 @@ def package_smoke() -> None:
                      "--target", str(target), *map(str, wheels), *map(str, demos))
         run_isolated("-m", "examples.noiseless_model", pythonpath=target)
         run_isolated("-m", "imu_error_model.plugins", "validate", "lab_ideal", pythonpath=target)
+        run_isolated("-m", "imu_error_model.plugins", "list", "--provider", "lab_family", pythonpath=target)
+        for member in ("lab_quiet", "lab_noisy"):
+            run_isolated("-m", "imu_error_model.plugins", "validate", f"lab_family:{member}", pythonpath=target)
+        ####
         run_isolated("-m", "imu_error_model.plugins", "validate", "bench", pythonpath=target)
         run_isolated("-m", "imu_catalog.plugins", "validate", "lab", "bench", "--website", pythonpath=target)
         run_isolated("-m", "pytest", "-q", "-o", "pythonpath=", *TESTS, pythonpath=target,

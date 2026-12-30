@@ -9,7 +9,7 @@ from imu_error_model import ImuOutput
 
 
 def rotation_log(rotation: ndarray) -> ndarray:
-    """Principal rotation vector using the skew part and the invariant axis."""
+    """Map a proper (3, 3) rotation matrix to its (3,) principal rotation vector in radians."""
     skew = rotation - rotation.T
     vector = array([skew[2, 1], skew[0, 2], skew[1, 0]]) / 2
     sine = norm(vector)
@@ -29,7 +29,12 @@ def rotation_log(rotation: ndarray) -> ndarray:
 
 @dataclass(frozen=True)
 class TruthSample:
-    """Previous timestamp, gravity-excluded velocity and world-from-body rotation."""
+    """Truth state at the start of the interval.
+
+    `timestamp` is in seconds. `velocity` is a gravity-excluded world vector
+    of shape (3,) in m/s. `orientation` is a proper (3, 3) rotation matrix
+    that maps body vectors into world coordinates.
+    """
 
     timestamp: float
     velocity: ndarray
@@ -52,6 +57,11 @@ class NoiselessModel:
             self, timestamp: float, velocity_without_gravity: ndarray,
             orientation_world_from_body: ndarray, temperature_celsius: float | None = None,
     ) -> ImuOutput:
+        """Sample one (3,) world velocity and one (3, 3) body-to-world rotation.
+
+        Return `delta_v` (m/s) and `delta_theta` (rad) as (3,) vectors in
+        the initial body frame of this interval. The first call returns zeros.
+        """
         velocity = asarray(velocity_without_gravity, dtype=float)
         orientation = asarray(orientation_world_from_body, dtype=float)
         if not isfinite(timestamp) or (temperature_celsius is not None and not isfinite(temperature_celsius)):

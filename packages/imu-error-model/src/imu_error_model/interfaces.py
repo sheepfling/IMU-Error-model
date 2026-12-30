@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Protocol, TypeVar, runtime_checkable
 
 from numpy import ndarray
@@ -33,7 +34,12 @@ class ImuModelProtocol(Protocol):
             orientation_world_from_body: ndarray,
             temperature_celsius: float | None = None,
     ) -> ImuOutput:
-        """Return noisy body-frame increments for the current truth state."""
+        """Return body-frame increments for one truth sample at `timestamp` in seconds.
+
+        `velocity_without_gravity` is a (3,) world vector in m/s.
+        `orientation_world_from_body` is a (3, 3) proper rotation matrix.
+        Both output increments are (3,) vectors in the body axes at interval start.
+        """
         ...
 ####
 
@@ -47,6 +53,17 @@ class ImuFactoryProtocol(Protocol):
     """
 
     def __call__(self) -> ImuModelProtocol: ...
+####
+
+
+class ImuFactoryProviderProtocol(Protocol):
+    """Advertise named measurement factories without constructing any models.
+
+    Keys are unique model names. Each value creates a fresh trajectory
+    when called. The registry snapshots the mapping once per provider.
+    """
+
+    def __call__(self) -> Mapping[str, ImuFactoryProtocol]: ...
 ####
 
 

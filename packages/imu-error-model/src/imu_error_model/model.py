@@ -398,10 +398,10 @@ class ImuModel:
                 temperature_celsius: float | None = None) -> ImuOutput:
         """Sample the model at `timestamp` and return body-frame increments.
 
-        `velocity_without_gravity` is a world-frame velocity in m/s and
-        `orientation_world_from_body` maps body-frame vectors into world
-        axes. `temperature_celsius` is optional; when omitted, thermal
-        corrections are skipped for this sample.
+        `velocity_without_gravity` is a (3,) world-frame velocity in m/s.
+        `orientation_world_from_body` is a (3, 3) rotation matrix mapping
+        body-frame vectors into world axes. Omitting `temperature_celsius`
+        skips thermal corrections for this sample.
         """
         if not isfinite(timestamp) or (temperature_celsius is not None and not isfinite(temperature_celsius)):
             raise ValueError("timestamp and temperature_celsius must be finite when supplied")

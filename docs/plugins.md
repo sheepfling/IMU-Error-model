@@ -142,6 +142,9 @@ NumPy generator to `device.create("stochastic", seed=7, rng=generator)`
 for measurement noise. Reading the offerings consumes neither stream.
 A fixed profile takes no parameter seed.
 
+For a family of models, [register one factory provider](factory-providers.md)
+and generate the available names in Python.
+
 ## Install an extension
 
 The [catalog example](../examples/catalog_plugin/pyproject.toml)

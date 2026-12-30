@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from dataclasses import dataclass, replace
 
 from numpy import ndarray, zeros
@@ -23,7 +25,7 @@ class ImuOutput:
     end_time: float
     temperature_celsius: float | None  # degrees Celsius (°C), or None when unavailable
 
-    def to_si(self, config: ImuConfig) -> "ImuOutput":
+    def to_si(self, config: ImuConfig) -> ImuOutput:
         """Decode a raw sample once using the producing configuration.
 
         Preserve timing, temperature and sensor errors. The returned increments

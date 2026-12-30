@@ -6,13 +6,15 @@ from importlib.resources import files
 from importlib.resources.abc import Traversable
 from io import StringIO
 from pathlib import Path, PurePosixPath
+from typing import Final
 
 from .profiles import LoadedProfile, load_profile_document_stream
 
 
-_DEFAULT_CATEGORY = "hardware_estimates"
-_BASELINE_CATEGORY = "baselines"
-_SUPPORTED_SUFFIXES = {".json", ".jsonc", ".yaml", ".yml"}
+_DEFAULT_CATEGORY: Final = "hardware_estimates"
+_BASELINE_CATEGORY: Final = "baselines"
+_SUPPORTED_SUFFIXES: Final = frozenset({".json", ".jsonc", ".yaml", ".yml"})
+
 
 def _resource_part(value: str | Path, label: str) -> tuple[str, ...]:
     """Validate a resource selector and return its normalized path parts."""

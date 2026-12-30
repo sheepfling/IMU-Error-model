@@ -11,7 +11,11 @@ def names(group: str) -> tuple[str, ...]:
 
 
 def resolve(group: str, name: str) -> Callable[..., object]:
-    """Load exactly one trusted factory from the requested contract."""
+    """Resolve a raw callable without assuming a particular entry point group.
+
+    Each group checks its own call and return contract. Only measurement
+    plugins produce an ImuFactoryProtocol through load_model_factory().
+    """
     matches = list(entry_points(group=group, name=name))
     if len(matches) != 1:
         raise ValueError(f"Expected exactly one {group} entry named {name!r}, found {len(matches)}")

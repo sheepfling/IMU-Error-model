@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from imu_error_model.analysis import allan_deviation, allan_variance, analyze_rates
+from imu_error_model.analysis import AllanDeviation, AllanVariance, allan_deviation, allan_variance, analyze_rates
 from imu_error_model.plot import plot_analysis
 
 
@@ -18,9 +18,18 @@ def test_allan_pairs(overlap: bool) -> None:
     ####
     np.testing.assert_allclose(result.tau_s, [.25, .5, .75])
     np.testing.assert_allclose(result.white_noise_density[:, 0], result.allan_deviation[:, 0] * np.sqrt(result.tau_s))
-    tau, variance = allan_variance(rates, .25, [2], overlapping=overlap)
-    np.testing.assert_allclose(variance, result.allan_variance[1, 0])
-    np.testing.assert_allclose(tau, [.5])
+    variance = allan_variance(rates, .25, [2], overlapping=overlap)
+    deviation = allan_deviation(rates, .25, [2], overlapping=overlap)
+    assert isinstance(variance, AllanVariance)
+    assert isinstance(deviation, AllanDeviation)
+    for curve in (variance, deviation):
+        tau, values = curve
+        np.testing.assert_allclose(tau, [.5])
+        assert tau is curve.tau_s
+        assert values is (curve.variance if isinstance(curve, AllanVariance) else curve.deviation)
+    ####
+    np.testing.assert_allclose(variance.variance, result.allan_variance[1, 0])
+    np.testing.assert_allclose(deviation.deviation, result.allan_deviation[1, 0])
 ####
 
 

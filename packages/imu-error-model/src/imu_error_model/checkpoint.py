@@ -1,7 +1,7 @@
 """Versioned checkpoints for resumable IMU model simulations."""
 
 from math import isfinite
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, TypeAlias
 
 from pydantic import SerializerFunctionWrapHandler, model_serializer, model_validator
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
@@ -9,10 +9,10 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator
 from .config import ImuConfig
 
 
-Vector3 = tuple[float, float, float]
-Matrix3 = tuple[Vector3, Vector3, Vector3]
-FlickerStates = tuple[Vector3, ...]
-RngBitGeneratorName = Literal["PCG64", "PCG64DXSM", "Philox", "SFC64", "MT19937"]
+Vector3: TypeAlias = tuple[float, float, float]
+Matrix3: TypeAlias = tuple[Vector3, Vector3, Vector3]
+FlickerStates: TypeAlias = tuple[Vector3, ...]
+RngBitGeneratorName: TypeAlias = Literal["PCG64", "PCG64DXSM", "Philox", "SFC64", "MT19937"]
 
 class ImuModelCheckpoint(BaseModel):
     """Complete resumable state for `imu_error_model.ImuModel`."""
@@ -61,12 +61,14 @@ class ImuModelCheckpoint(BaseModel):
 
     @model_validator(mode="after")
     def validate_gain_draws(self) -> Self:
+        """Check both channels against the configuration before restoring persistent state."""
         self.check_walks()
         self.check_gain_draws()
         return self
     ####
 
     def check_walks(self) -> None:
+        """Require walk state exactly when enabled, with finite values and zero on undriven axes."""
         for axis, walk in ((self.config.accelerometer, self.accelerometer_walk),
                            (self.config.gyroscope, self.gyroscope_walk)):
             density = axis.bias_random_walk_density
@@ -81,6 +83,7 @@ class ImuModelCheckpoint(BaseModel):
     ####
 
     def check_gain_draws(self) -> None:
+        """Require gain draws exactly when enabled, with finite values and zero on fixed axes."""
         for axis, draw in ((self.config.accelerometer, self.accelerometer_gain_draw),
                            (self.config.gyroscope, self.gyroscope_gain_draw)):
             enabled = axis.calibration is not None and axis.calibration.draws_gain

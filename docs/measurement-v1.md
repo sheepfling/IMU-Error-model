@@ -6,10 +6,35 @@ Implement `reset` and `measure` as specified by
 [ImuModelProtocol](../packages/imu-error-model/src/imu_error_model/interfaces.py). No inheritance
 is required. Checkpointing and thermal customization are optional.
 
+## Create independent trajectories
+
+`ImuFactoryProtocol` describes a callable that takes no arguments and returns
+a fresh `ImuModelProtocol` instance. Use a model class directly when its
+constructor takes no required arguments. A function or callable object can
+supply private settings without exposing an `ImuConfig`.
+
+For the [installed example](plugins.md#install-an-extension), resolve the
+entry point once and create a model for each trajectory.
+
+```python
+from imu_error_model import ImuFactoryProtocol
+from imu_error_model.plugins import load_model_factory
+
+factory: ImuFactoryProtocol = load_model_factory("lab_ideal")
+first = factory()
+second = factory()
+```
+
+`load_model_factory(name, rng=generator)` binds a NumPy generator. Each call
+forwards that same generator to the plugin by keyword, so the models share
+a random stream. For separate streams, bind separate generators. Omitting
+`rng` calls the plugin with no arguments. Use `load_model_plugin(name)` when
+you need a single instance.
+
 ## Run the checks
 
 From the repository root with the package installed, run
-`python examples/noiseless_model.py`. The [example](../examples/model_plugin/lab_model.py)
+`python -m examples.noiseless_model`. The [example](../examples/model_plugin/lab_model.py)
 keeps one previous state and computes its own rotation vector. This is
 also the [standalone measurement plugin](plugins.md#install-an-extension)
 in the example distribution.

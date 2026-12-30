@@ -1,86 +1,18 @@
 import json
-import re
 from pathlib import Path
 from typing import Annotated, IO, Mapping
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import jsonc
 from .config import ImuConfig, ProfileDocument, ProfileMetadata
-
-
-def _strip_jsonc(text: str) -> str:
-    """Remove JSONC comments and trailing commas without touching strings."""
-    output: list[str] = []
-    in_string = False
-    escaped = False
-    in_line_comment = False
-    in_block_comment = False
-    index = 0
-    while index < len(text):
-        char = text[index]
-        next_char = text[index + 1] if index + 1 < len(text) else ""
-        if in_line_comment:
-            if char == "\n":
-                in_line_comment = False
-                output.append(char)
-            ####
-            index += 1
-            continue
-        ####
-        if in_block_comment:
-            if char == "*" and next_char == "/":
-                in_block_comment = False
-                index += 2
-            else:
-                if char == "\n":
-                    output.append(char)
-                ####
-                index += 1
-            ####
-            continue
-        ####
-        if in_string:
-            output.append(char)
-            if escaped:
-                escaped = False
-            elif char == "\\":
-                escaped = True
-            elif char == '"':
-                in_string = False
-            ####
-            index += 1
-            continue
-        ####
-        if char == '"':
-            in_string = True
-            output.append(char)
-        elif char == "/" and next_char == "/":
-            in_line_comment = True
-            index += 2
-            continue
-        elif char == "/" and next_char == "*":
-            in_block_comment = True
-            index += 2
-            continue
-        else:
-            output.append(char)
-        ####
-        index += 1
-    ####
-    return re.sub(r",\s*([}\]])", r"\1", "".join(output))
-####
-
-def _load_jsonc(text: str) -> object:
-    data = json.loads(_strip_jsonc(text))
-    return data
-####
 
 
 def _load_text(text: str, profile_format: str) -> object:
     """Parse profile text when no filename is available to select a format."""
     if profile_format in {"json", "jsonc"}:
-        return _load_jsonc(text)
+        return jsonc.loads(text)
     ####
     data = yaml.safe_load(text)
     return data

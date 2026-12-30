@@ -461,8 +461,13 @@ The helper assumes the development dependencies and a local LaTeX installation
 (`latexmk` or `pdflatex`) are available. Outputs are written under
 `docs/artifacts/`.
 
-Each package declares its own version in its `pyproject.toml`. A published
-release selects a single distribution by matching the exact version with
+The simulator uses `setuptools-scm` to derive its version from Git tags
+such as `v0.1.4`. Build from a checkout with full history and tags or from
+a published source distribution. Between releases, simulator builds carry a
+development version. The catalog declares its version in
+`packages/imu-catalog/pyproject.toml`.
+
+Publishing selects one distribution by matching its build metadata to
 `v<version>` for the simulator or `imu-catalog-v<version>` for the catalog.
 Release a compatible simulator before releasing a catalog that requires it.
 
@@ -543,13 +548,17 @@ or require Matplotlib; the explicit analysis task owns generated artifacts.
 To compare dead-reckoning drift across all hardware-estimate profiles:
 
 ```bash
-python3 examples/dead_reckoning.py --duration 10
+python3 -m examples.dead_reckoning --duration 10
 ```
 
 This reconstructs position, velocity, and attitude from the model's `delta_v`
 and `delta_theta` outputs and writes a CSV summary. It is deliberately kept
 outside the core package; filters such as an MEKF belong in a separate
 estimation project.
+
+For rate samples in Python, `imu_error_model.analysis.allan_variance` and
+`allan_deviation` return named tuples. Read `tau_s` and either `variance` or
+`deviation`, or unpack the two arrays as before.
 
 For datasheet-oriented noise characterization, generate Allan-deviation data
 and charts across the same estimate profiles:
@@ -563,14 +572,14 @@ This writes `artifacts/allan/allan_deviation.csv` plus accelerometer and
 gyroscope PNG charts. The τ range can be controlled explicitly:
 
 ```bash
-python3 examples/allan_variance.py --duration 1000 \
+python3 -m examples.allan_variance --duration 1000 \
   --tau-min-s 0.01 --tau-max-s 250 --points 32
 ```
 
 To visualize the finite-band flicker fixture as well:
 
 ```bash
-python3 examples/allan_variance.py --duration 100 \
+python3 -m examples.allan_variance --duration 100 \
   --profile tests/profiles/test/flicker-band.json
 ```
 

@@ -235,8 +235,11 @@ The helper assumes the development dependencies and a local LaTeX installation
 (`latexmk` or `pdflatex`) are available. Outputs are written under
 `docs/artifacts/`.
 
-The simulator declares its version in `packages/imu-error-model/pyproject.toml`.
-Publishing a release requires a `v<version>` tag that matches it exactly.
+The simulator uses `setuptools-scm` to derive its version from Git tags
+such as `v0.1.4`. Build from a checkout with full history and tags or from
+a published source distribution. Between releases, builds carry a development
+version. Publishing requires a `v<version>` tag matching the build metadata
+exactly. Tags for other packages have separate prefixes.
 
 `scripts/ci.py package` builds a wheel in a temporary directory, verifies that
 all committed package data is present in the wheel, installs it into an isolated

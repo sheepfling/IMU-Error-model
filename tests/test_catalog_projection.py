@@ -13,6 +13,7 @@ from examples.qualification.horizon import window
 from imu_error_model import AxisConfig
 from imu_catalog import catalog
 from imu_catalog.qualification import stress_case
+from research.allan.validation.replay import integral_rtol
 
 
 def test_basis_follows_configuration_before_evidence() -> None:
@@ -145,7 +146,12 @@ def test_projection_uses_profile_grid_and_respects_study_limits(monkeypatch, tmp
     dt = stress.document.sample_period_s
     expected = native_moments(stress.config.gyroscope, dt, round(3600 / dt))
     np.testing.assert_allclose(hour["sigma_si"], component.white_noise_density * np.sqrt(3600), rtol=1e-12)
-    np.testing.assert_allclose(hour["alternatives_si"]["stress_case"], expected.integral_sigma, rtol=1e-12)
+    # Recomputing a saved projection compounds roundoff over native updates.
+    # Apply the same pole-dependent roundoff budget as the evidence replay.
+    np.testing.assert_allclose(
+        hour["alternatives_si"]["stress_case"], expected.integral_sigma,
+        rtol=integral_rtol(stress.config.gyroscope, dt, 3600), atol=0,
+    )
     assert "scenario" not in data["ADIS16477-2"]["accumulation"][-1]["gyro"]["alternatives_si"]
     for trace in data["bmi085"]["repeats"]:
         assert trace["sensor"] == "accel" and trace["record_s"] == 10800

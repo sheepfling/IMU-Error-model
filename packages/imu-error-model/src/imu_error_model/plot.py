@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Literal
 
-import numpy as np
+from numpy import any as any_values
+from numpy.ma import masked_less_equal
 
 from .analysis import RateAnalysis
 
@@ -55,12 +56,13 @@ def plot_analysis(result: RateAnalysis, *, unit: str, title: str = "IMU rate ana
     for ax, (name, x, y, xlabel, ylabel) in zip(axes, panels):
         ax.set_title(name, loc="left", weight="bold", fontsize=11, pad=10)
         ax.set(xlabel=xlabel, ylabel=ylabel, xscale="log")
-        if np.any(y > 0):
+        log_scale = any_values(y > 0)
+        if log_scale:
             ax.set_yscale("log")
         ####
         for index, (label, column) in enumerate(zip(labels, y.reshape(len(x), channels).T)):
             color = colors[index] if index < len(colors) else None
-            data = np.ma.masked_less_equal(column, 0) if np.any(y > 0) else column
+            data = masked_less_equal(column, 0) if log_scale else column
             ax.plot(x, data, label=label, color=color, lw=1.25, marker="." if len(x) < 60 else None)
         ####
         ax.grid(alpha=.25)

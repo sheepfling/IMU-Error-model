@@ -1,6 +1,6 @@
 from numpy import ones, testing
 
-from examples.allan_variance import allan_deviation, cluster_sizes_for_scale
+from examples.allan_variance import ProfileRates, allan_deviation, cluster_sizes_for_scale, collect_profile_rates
 from examples.dead_reckoning import run_case
 from imu_error_model import LoadedProfile
 
@@ -22,4 +22,17 @@ def test_allan_cluster_scale_is_configurable() -> None:
     assert clusters[0] >= 10
     assert clusters[-1] <= 100 // 4 / .01
     assert len(clusters) <= 12
+####
+
+def test_stationary_rates_keep_named_and_positional_access(hg9900_profile: LoadedProfile) -> None:
+    dt = hg9900_profile.sample_period_s
+    rates = collect_profile_rates(hg9900_profile, duration=8 * dt, seed=42)
+    assert isinstance(rates, ProfileRates)
+    identity, acceleration, angular_rate, period, parameters = rates
+    assert identity is rates.identity and identity["model_name"] == hg9900_profile.model_name
+    assert acceleration is rates.acceleration and angular_rate is rates.angular_rate
+    assert acceleration.shape == angular_rate.shape == (8,)
+    assert period == rates.sample_period_s == dt
+    assert parameters is rates.parameters
+    assert set(parameters) == {"accelerometer", "gyroscope"}
 ####
